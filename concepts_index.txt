@@ -176,6 +176,14 @@ f20261128-5|A|sql|Rolling 3-day average with RANGE|Payments/UPI TECH:Rolling 3-d
 f20261128-6|A|plsql|BEFORE INSERT trigger sets :NEW|E-commerce/Returns
 f20261128-7|A|plsql|Autonomous log survives ROLLBACK|Streaming/Subscriptions
 f20261128-8|A|sql|Calendar rows with CONNECT BY LEVEL|HR/Attendance
+f20261129-1|E|sql|ORDER BY two columns for ties|E-commerce/Phone pre-orders TREND:Vivo X500 Launch
+f20261129-2|E|sql|INTERSECT for common rows|Hotels/Bookings
+f20261129-3|M|sql|Change versus week open with FIRST_VALUE|Treasury/Index fund desk TREND:Nifty Record High
+f20261129-4|M|sql|First date running total crosses target|Gaming/Tournament points
+f20261129-5|A|sql|Second highest salary per department|HR/Payroll TECH:Second highest salary
+f20261129-6|A|plsql|EXIT WHEN placement after FETCH|Logistics/Deliveries
+f20261129-7|A|plsql|Inner block exception keeps loop going|Insurance/Claims
+f20261129-8|A|sql|Merge overlapping time intervals|Telecom/Tower outages
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -201,3 +209,4 @@ fl20261125|lesson|Correlated versus non-correlated subquery
 fl20261126|lesson|Implicit cursor attributes
 fl20261127|lesson|DECODE versus CASE
 fl20261128|lesson|Filter in ON versus WHERE for LEFT JOIN
+fl20261129|lesson|NOT IN and NULLs

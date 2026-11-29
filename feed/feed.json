@@ -15897,6 +15897,877 @@
      "find": "WHERE  p.emp_id IS NULL"
     }
    ]
+  },
+  {
+   "id": "f20261129-1",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "ORDER BY two columns for ties",
+   "domain": "E-commerce/Phone pre-orders",
+   "title": "Top cities for phone pre-orders",
+   "scenario": "A new flagship phone just opened pre-orders on a shopping app. The marketing team wants cities ranked by number of pre-orders. Several cities are tied, so the list must still come out in a fixed order.",
+   "schema": "PREORDERS(order_id VARCHAR2(5),\n          city     VARCHAR2(20),\n          model    VARCHAR2(15))  -- X500 or X500 Pro",
+   "data": [
+    {
+     "name": "PREORDERS",
+     "cols": [
+      "order_id",
+      "city",
+      "model"
+     ],
+     "rows": [
+      [
+       "P1",
+       "Mumbai",
+       "X500"
+      ],
+      [
+       "P2",
+       "Delhi",
+       "X500 Pro"
+      ],
+      [
+       "P3",
+       "Pune",
+       "X500"
+      ],
+      [
+       "P4",
+       "Mumbai",
+       "X500 Pro"
+      ],
+      [
+       "P5",
+       "Delhi",
+       "X500"
+      ],
+      [
+       "P6",
+       "Jaipur",
+       "X500 Pro"
+      ],
+      [
+       "P7",
+       "Pune",
+       "X500 Pro"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city",
+     "preorders"
+    ],
+    "rows": [
+     [
+      "Delhi",
+      "2"
+     ],
+     [
+      "Mumbai",
+      "2"
+     ],
+     [
+      "Pune",
+      "2"
+     ],
+     [
+      "Jaipur",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "Delhi, Mumbai and Pune tie on 2, so the second sort key puts them in A-Z order.",
+   "task": "Show each city with its number of pre-orders, highest first. When two cities tie, list them alphabetically.",
+   "hint": "Add a second column after the count in ORDER BY to break ties.",
+   "solution": "SELECT city, COUNT(*) AS preorders\nFROM   preorders\nGROUP  BY city\nORDER  BY preorders DESC, city;",
+   "simple": "Think of a class race where three children finish at the same time. The teacher writes their names in alphabetical order so the list is always the same. Here SQL counts pre-orders per city, sorts by the count, and uses the city name as the tie-breaker.",
+   "remember": "Second ORDER BY column = the tie-breaker.",
+   "why": "Without a tie-breaker, Oracle may return tied rows in any order, and the order can change between runs or plans. ORDER BY applies keys left to right, so city is only used when preorders is equal. A column alias like preorders can be used in ORDER BY because ORDER BY runs after SELECT.",
+   "tip": "I always add a unique tie-breaker to ORDER BY so reports and pagination are repeatable.",
+   "steps": [
+    {
+     "say": "Step one. Group the pre-orders by city.",
+     "find": "FROM   preorders",
+     "to": "GROUP  BY city"
+    },
+    {
+     "say": "Step two. Count how many orders each city has.",
+     "find": "SELECT city, COUNT(*) AS preorders"
+    },
+    {
+     "say": "Finally, sort by the count, biggest first, and break ties by city name.",
+     "find": "ORDER  BY preorders DESC, city;"
+    }
+   ],
+   "trend": {
+    "topic": "Vivo X500 Launch",
+    "hook": "New phone pre-orders are flying! Which city wins, and what happens when cities tie?",
+    "hashtags": [
+     "vivox500",
+     "smartphonelaunch",
+     "sql"
+    ]
+   }
+  },
+  {
+   "id": "f20261129-2",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "INTERSECT for common rows",
+   "domain": "Hotels/Bookings",
+   "title": "Guests who stayed in both cities",
+   "scenario": "A hotel chain wants to reward guests who stayed at both its Goa and Jaipur properties this month. Some guests stayed in the same city more than once.",
+   "schema": "STAYS(guest_name VARCHAR2(20),\n      city       VARCHAR2(20),\n      checkin    DATE)",
+   "data": [
+    {
+     "name": "STAYS",
+     "cols": [
+      "guest_name",
+      "city",
+      "checkin"
+     ],
+     "rows": [
+      [
+       "Anil",
+       "Goa",
+       "02-11-2026"
+      ],
+      [
+       "Anil",
+       "Goa",
+       "20-11-2026"
+      ],
+      [
+       "Anil",
+       "Jaipur",
+       "10-11-2026"
+      ],
+      [
+       "Bhavna",
+       "Goa",
+       "05-11-2026"
+      ],
+      [
+       "Chetan",
+       "Jaipur",
+       "08-11-2026"
+      ],
+      [
+       "Divya",
+       "Jaipur",
+       "12-11-2026"
+      ],
+      [
+       "Divya",
+       "Goa",
+       "22-11-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "guest_name"
+    ],
+    "rows": [
+     [
+      "Anil"
+     ],
+     [
+      "Divya"
+     ]
+    ]
+   },
+   "output_note": "Anil stayed in Goa twice but appears once, because INTERSECT removes duplicates.",
+   "task": "List the guests who stayed in Goa and also in Jaipur, each name once, in alphabetical order.",
+   "hint": "Take the Goa list and the Jaipur list and keep only names found in both.",
+   "solution": "SELECT guest_name FROM stays WHERE city = 'Goa'\nINTERSECT\nSELECT guest_name FROM stays WHERE city = 'Jaipur'\nORDER  BY guest_name;",
+   "simple": "Imagine two birthday party guest lists. You put them side by side and circle only the names that appear on both. INTERSECT does exactly that: it keeps rows that are in the first query and also in the second, and shows each one only once.",
+   "remember": "INTERSECT = names on both lists, once each.",
+   "why": "INTERSECT returns distinct rows that appear in both result sets, comparing all selected columns. Both queries must select the same number of columns with compatible types. A single WHERE city IN (...) would wrongly include Bhavna and Chetan, who visited only one city.",
+   "tip": "For \"customers who did both A and B\" I reach for INTERSECT or a GROUP BY with HAVING COUNT(DISTINCT ...) = 2.",
+   "steps": [
+    {
+     "say": "Step one. Get every guest who stayed in Goa.",
+     "find": "SELECT guest_name FROM stays WHERE city = 'Goa'"
+    },
+    {
+     "say": "Step two. INTERSECT keeps only names that also appear in the Jaipur list.",
+     "find": "INTERSECT",
+     "to": "SELECT guest_name FROM stays WHERE city = 'Jaipur'"
+    },
+    {
+     "say": "Finally, sort the names. Anil and Divya get the reward.",
+     "find": "ORDER  BY guest_name;"
+    }
+   ]
+  },
+  {
+   "id": "f20261129-3",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Change versus week open with FIRST_VALUE",
+   "domain": "Treasury/Index fund desk",
+   "title": "Fund move since Monday open",
+   "scenario": "A bank's treasury desk tracks two index ETFs it holds while the Nifty is near record levels. For each day it wants the percent change against the first close of the week. Rows were loaded out of date order.",
+   "schema": "ETF_NAV(fund_code VARCHAR2(10),\n        nav_date  DATE,\n        close_nav NUMBER(10,2))  -- sample prices, not real",
+   "data": [
+    {
+     "name": "ETF_NAV",
+     "cols": [
+      "fund_code",
+      "nav_date",
+      "close_nav"
+     ],
+     "rows": [
+      [
+       "N50ETF",
+       "26-11-2026",
+       "245.10"
+      ],
+      [
+       "N50ETF",
+       "25-11-2026",
+       "242.50"
+      ],
+      [
+       "N50ETF",
+       "27-11-2026",
+       "247.85"
+      ],
+      [
+       "BANKETF",
+       "27-11-2026",
+       "558.60"
+      ],
+      [
+       "BANKETF",
+       "25-11-2026",
+       "560.00"
+      ],
+      [
+       "BANKETF",
+       "26-11-2026",
+       "553.00"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "fund_code",
+     "nav_date",
+     "close_nav",
+     "pct_vs_open"
+    ],
+    "rows": [
+     [
+      "BANKETF",
+      "25-11-2026",
+      "560",
+      "0"
+     ],
+     [
+      "BANKETF",
+      "26-11-2026",
+      "553",
+      "-1.25"
+     ],
+     [
+      "BANKETF",
+      "27-11-2026",
+      "558.6",
+      "-0.25"
+     ],
+     [
+      "N50ETF",
+      "25-11-2026",
+      "242.5",
+      "0"
+     ],
+     [
+      "N50ETF",
+      "26-11-2026",
+      "245.1",
+      "1.07"
+     ],
+     [
+      "N50ETF",
+      "27-11-2026",
+      "247.85",
+      "2.21"
+     ]
+    ]
+   },
+   "output_note": "All prices are invented sample data. The ORDER BY inside OVER picks 25-11 as the first close, even though it was not the first row loaded.",
+   "task": "For every fund and day, show close_nav and its percent change versus the fund's earliest close in the table, rounded to 2 decimals.",
+   "hint": "FIRST_VALUE with PARTITION BY fund_code ORDER BY nav_date gives each row its fund's first close.",
+   "solution": "SELECT fund_code, nav_date, close_nav,\n       ROUND((close_nav - FIRST_VALUE(close_nav)\n                OVER (PARTITION BY fund_code ORDER BY nav_date)) * 100\n             / FIRST_VALUE(close_nav)\n                OVER (PARTITION BY fund_code ORDER BY nav_date), 2) AS pct_vs_open\nFROM   etf_nav\nORDER  BY fund_code, nav_date;",
+   "simple": "Think of measuring your height on a wall chart. You always compare with the first mark you made, not yesterday's mark. FIRST_VALUE gives every row the first price of its own fund, so SQL can work out how much the price moved since that start.",
+   "remember": "FIRST_VALUE = everyone compares with the starting line.",
+   "why": "FIRST_VALUE returns the value from the first row of the window, and with the default frame that first row stays fixed for the whole partition. PARTITION BY restarts the starting point for each fund. The ORDER BY inside OVER decides which row is first, not the order rows were loaded.",
+   "tip": "For change-since-start I use FIRST_VALUE, and for day-over-day change I use LAG.",
+   "steps": [
+    {
+     "say": "Step one. FIRST_VALUE gives each row its fund's first close, ordered by date.",
+     "find": "ROUND((close_nav - FIRST_VALUE(close_nav)",
+     "to": "OVER (PARTITION BY fund_code ORDER BY nav_date)) * 100"
+    },
+    {
+     "say": "Step two. Divide the change by that same first close.",
+     "find": "/ FIRST_VALUE(close_nav)",
+     "to": "OVER (PARTITION BY fund_code ORDER BY nav_date), 2) AS pct_vs_open"
+    },
+    {
+     "say": "Finally, sort by fund and date. The Nifty fund is up two point two one percent.",
+     "find": "ORDER  BY fund_code, nav_date;"
+    }
+   ],
+   "trend": {
+    "topic": "Nifty Record High",
+    "hook": "Nifty is near record highs! How much did a fund move since Monday? One window function tells you.",
+    "hashtags": [
+     "nifty",
+     "sensex",
+     "stockmarket"
+    ]
+   }
+  },
+  {
+   "id": "f20261129-4",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "First date running total crosses target",
+   "domain": "Gaming/Tournament points",
+   "title": "When did players reach 1000 points?",
+   "scenario": "A mobile game gives a gold badge when a player's total tournament points reach 1000. The team wants the date each player earned the badge. Some players have not reached it yet.",
+   "schema": "PLAYER_POINTS(player     VARCHAR2(20),\n              match_date DATE,\n              points     NUMBER)",
+   "data": [
+    {
+     "name": "PLAYER_POINTS",
+     "cols": [
+      "player",
+      "match_date",
+      "points"
+     ],
+     "rows": [
+      [
+       "Arjun",
+       "01-11-2026",
+       "400"
+      ],
+      [
+       "Arjun",
+       "02-11-2026",
+       "350"
+      ],
+      [
+       "Arjun",
+       "03-11-2026",
+       "300"
+      ],
+      [
+       "Meera",
+       "01-11-2026",
+       "600"
+      ],
+      [
+       "Meera",
+       "02-11-2026",
+       "400"
+      ],
+      [
+       "Kabir",
+       "01-11-2026",
+       "300"
+      ],
+      [
+       "Kabir",
+       "03-11-2026",
+       "450"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player",
+     "badge_date"
+    ],
+    "rows": [
+     [
+      "Arjun",
+      "03-11-2026"
+     ],
+     [
+      "Meera",
+      "02-11-2026"
+     ]
+    ]
+   },
+   "output_note": "Meera hits exactly 1000 on 02-11, so >= matters. Kabir stops at 750 and does not appear.",
+   "task": "For each player, show the first match date on which their running total of points reached 1000 or more.",
+   "hint": "Build a running SUM per player, keep rows at or above 1000, then take the MIN date.",
+   "solution": "WITH r AS (\n  SELECT player, match_date,\n         SUM(points) OVER (PARTITION BY player ORDER BY match_date) AS run_pts\n  FROM   player_points\n)\nSELECT player, MIN(match_date) AS badge_date\nFROM   r\nWHERE  run_pts >= 1000\nGROUP  BY player\nORDER  BY player;",
+   "simple": "Think of a piggy bank where you drop coins every day. You want to know the first day the total reached 1000. SQL keeps a running total for each player, keeps only the days at 1000 or more, and picks the earliest of those days.",
+   "remember": "Running SUM, filter the target, take the earliest date.",
+   "why": "SUM with ORDER BY inside OVER gives a cumulative total per player. A window function cannot be used directly in WHERE, so it is computed in a CTE first and filtered outside. After the filter, MIN(match_date) gives the first crossing date, and players who never cross simply drop out.",
+   "tip": "Window results must be wrapped in a subquery or CTE before you can filter on them.",
+   "steps": [
+    {
+     "say": "Step one. Keep a running total of points for each player, in date order.",
+     "find": "SUM(points) OVER (PARTITION BY player ORDER BY match_date) AS run_pts"
+    },
+    {
+     "say": "Step two. Keep only the days where the total is one thousand or more.",
+     "find": "WHERE  run_pts >= 1000"
+    },
+    {
+     "say": "Finally, the earliest of those days is the badge date. Kabir never gets there.",
+     "find": "SELECT player, MIN(match_date) AS badge_date",
+     "to": "GROUP  BY player"
+    }
+   ]
+  },
+  {
+   "id": "f20261129-5",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Second highest salary per department",
+   "domain": "HR/Payroll",
+   "title": "Second highest pay in each department",
+   "scenario": "HR is reviewing pay bands and wants the second highest salary in every department. Two IT staff share the top salary, and in Ops everyone earns the same.",
+   "schema": "DEPARTMENTS(dept_name VARCHAR2(20))\nEMPLOYEES(emp_id VARCHAR2(5),\n          dept   VARCHAR2(20),\n          salary NUMBER)",
+   "data": [
+    {
+     "name": "DEPARTMENTS",
+     "cols": [
+      "dept_name"
+     ],
+     "rows": [
+      [
+       "Finance"
+      ],
+      [
+       "IT"
+      ],
+      [
+       "Ops"
+      ]
+     ]
+    },
+    {
+     "name": "EMPLOYEES",
+     "cols": [
+      "emp_id",
+      "dept",
+      "salary"
+     ],
+     "rows": [
+      [
+       "E1",
+       "IT",
+       "90000"
+      ],
+      [
+       "E2",
+       "IT",
+       "90000"
+      ],
+      [
+       "E3",
+       "IT",
+       "75000"
+      ],
+      [
+       "E4",
+       "Finance",
+       "80000"
+      ],
+      [
+       "E5",
+       "Finance",
+       "70000"
+      ],
+      [
+       "E6",
+       "Ops",
+       "50000"
+      ],
+      [
+       "E7",
+       "Ops",
+       "50000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dept_name",
+     "second_highest"
+    ],
+    "rows": [
+     [
+      "Finance",
+      "70000"
+     ],
+     [
+      "IT",
+      "75000"
+     ],
+     [
+      "Ops",
+      "NULL"
+     ]
+    ]
+   },
+   "output_note": "IT shows 75000, not 90000, because DENSE_RANK gives both 90000 rows rank 1. Ops has no second distinct salary, so it shows NULL.",
+   "task": "Show every department with its second highest distinct salary. Departments without one must still appear with NULL.",
+   "hint": "DENSE_RANK per department, then LEFT JOIN from DEPARTMENTS on rank 2.",
+   "solution": "WITH r AS (\n  SELECT dept, salary,\n         DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS rnk\n  FROM   employees\n)\nSELECT d.dept_name, MAX(r.salary) AS second_highest\nFROM   departments d\nLEFT   JOIN r\n       ON r.dept = d.dept_name AND r.rnk = 2\nGROUP  BY d.dept_name\nORDER  BY d.dept_name;",
+   "simple": "Imagine a race where two runners tie for first. The next runner is still second place, not third. DENSE_RANK numbers salaries that way, so SQL can pick rank 2 in each department, and the department list makes sure even Ops shows up with an empty answer.",
+   "remember": "Ties share a rank; DENSE_RANK never skips numbers.",
+   "why": "DENSE_RANK assigns equal ranks to ties without gaps, so rank 2 is the second distinct salary; ROW_NUMBER would wrongly return 90000 for IT. Filtering rnk = 2 in the ON clause keeps departments with no match. MAX collapses duplicate rank-2 rows and turns no match into NULL.",
+   "tip": "For Nth highest I use DENSE_RANK and say how I treat ties and missing values before writing the query.",
+   "steps": [
+    {
+     "say": "Step one. Rank salaries inside each department, highest first. Ties share the same rank.",
+     "find": "DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS rnk"
+    },
+    {
+     "say": "Step two. Start from the department list and join only rank two rows.",
+     "find": "FROM   departments d",
+     "to": "ON r.dept = d.dept_name AND r.rnk = 2"
+    },
+    {
+     "say": "Finally, MAX gives one salary per department, and Ops shows null.",
+     "find": "SELECT d.dept_name, MAX(r.salary) AS second_highest",
+     "to": "GROUP  BY d.dept_name"
+    }
+   ],
+   "tech": {
+    "pattern": "Second highest salary",
+    "company": "Amazon",
+    "source": "LeetCode",
+    "url": "https://leetcode.com/studyplan/top-sql-50/"
+   }
+  },
+  {
+   "id": "f20261129-6",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "EXIT WHEN placement after FETCH",
+   "domain": "Logistics/Deliveries",
+   "title": "Fix the double-counted last parcel",
+   "scenario": "A delivery hub totals the cash-on-delivery amount its riders must deposit. The old loop added the amount before checking %NOTFOUND, so the Pune total came out too high.",
+   "schema": "DELIVERIES(parcel_id VARCHAR2(5),\n           hub       VARCHAR2(10),\n           cod_amt   NUMBER)   -- 0 for prepaid\nHUB_CASH(hub       VARCHAR2(10),\n         total_cod NUMBER)",
+   "data": [
+    {
+     "name": "DELIVERIES",
+     "cols": [
+      "parcel_id",
+      "hub",
+      "cod_amt"
+     ],
+     "rows": [
+      [
+       "D1",
+       "Pune",
+       "450"
+      ],
+      [
+       "D2",
+       "Pune",
+       "0"
+      ],
+      [
+       "D3",
+       "Pune",
+       "1200"
+      ],
+      [
+       "D4",
+       "Pune",
+       "300"
+      ],
+      [
+       "D5",
+       "Mumbai",
+       "700"
+      ]
+     ]
+    },
+    {
+     "name": "HUB_CASH",
+     "cols": [
+      "hub",
+      "total_cod"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "hub",
+     "total_cod"
+    ],
+    "rows": [
+     [
+      "Pune",
+      "1950"
+     ]
+    ]
+   },
+   "output_note": "HUB_CASH after the block. The old loop gave 2250: the last FETCH fails but v_amt still holds 300, which was added again before the EXIT.",
+   "task": "Write the block that totals cod_amt for the Pune hub with an explicit cursor and saves it in HUB_CASH, making sure no parcel is counted twice.",
+   "hint": "Put EXIT WHEN %NOTFOUND straight after the FETCH, before using the fetched value.",
+   "solution": "DECLARE\n  CURSOR c_cod IS\n    SELECT cod_amt FROM deliveries WHERE hub = 'Pune' ORDER BY parcel_id;\n  v_amt   deliveries.cod_amt%TYPE;\n  v_total NUMBER := 0;\nBEGIN\n  OPEN c_cod;\n  LOOP\n    FETCH c_cod INTO v_amt;\n    EXIT WHEN c_cod%NOTFOUND;\n    v_total := v_total + v_amt;\n  END LOOP;\n  CLOSE c_cod;\n\n  INSERT INTO hub_cash (hub, total_cod) VALUES ('Pune', v_total);\n  COMMIT;\nEND;\n/",
+   "simple": "Think of taking sweets out of a jar one by one and counting them. When your hand comes out empty, you must stop before counting, or you will count the last sweet again. The loop fetches a row, checks if nothing came back, and only then adds the amount.",
+   "remember": "FETCH, then EXIT WHEN, then use the value.",
+   "why": "When FETCH finds no more rows it raises no error and leaves the variable unchanged, so it still holds the previous row's value. If the addition comes before EXIT WHEN, that stale value is added a second time. Checking %NOTFOUND immediately after FETCH, or using a cursor FOR loop, avoids the bug.",
+   "tip": "I prefer cursor FOR loops, and when I use explicit FETCH I always put EXIT WHEN on the very next line.",
+   "steps": [
+    {
+     "say": "Step one. The cursor reads cash amounts for the Pune hub only.",
+     "find": "SELECT cod_amt FROM deliveries WHERE hub = 'Pune' ORDER BY parcel_id;"
+    },
+    {
+     "say": "Step two. Fetch a row and exit right away if nothing came back.",
+     "find": "FETCH c_cod INTO v_amt;",
+     "to": "EXIT WHEN c_cod%NOTFOUND;"
+    },
+    {
+     "say": "Step three. Only then add the amount, so the last parcel is counted once.",
+     "find": "v_total := v_total + v_amt;"
+    },
+    {
+     "say": "Finally, save the total. Pune owes one thousand nine hundred fifty rupees.",
+     "find": "INSERT INTO hub_cash (hub, total_cod) VALUES ('Pune', v_total);"
+    }
+   ]
+  },
+  {
+   "id": "f20261129-7",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Inner block exception keeps loop going",
+   "domain": "Insurance/Claims",
+   "title": "One bad claim must not stop all",
+   "scenario": "An insurer splits approved claims into monthly installments. One claim was keyed with 0 installments. The batch must record that claim as FAILED and still process the rest.",
+   "schema": "CLAIMS(claim_id     VARCHAR2(5),\n       claim_amt    NUMBER,\n       installments NUMBER)\nCLAIM_PAYOUTS(claim_id        VARCHAR2(5),\n              per_installment NUMBER,\n              status          VARCHAR2(6))  -- OK or FAILED",
+   "data": [
+    {
+     "name": "CLAIMS",
+     "cols": [
+      "claim_id",
+      "claim_amt",
+      "installments"
+     ],
+     "rows": [
+      [
+       "C1",
+       "120000",
+       "12"
+      ],
+      [
+       "C2",
+       "50000",
+       "0"
+      ],
+      [
+       "C3",
+       "90000",
+       "6"
+      ],
+      [
+       "C4",
+       "50000",
+       "3"
+      ]
+     ]
+    },
+    {
+     "name": "CLAIM_PAYOUTS",
+     "cols": [
+      "claim_id",
+      "per_installment",
+      "status"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "claim_id",
+     "per_installment",
+     "status"
+    ],
+    "rows": [
+     [
+      "C1",
+      "10000",
+      "OK"
+     ],
+     [
+      "C2",
+      "NULL",
+      "FAILED"
+     ],
+     [
+      "C3",
+      "15000",
+      "OK"
+     ],
+     [
+      "C4",
+      "16666.67",
+      "OK"
+     ]
+    ]
+   },
+   "output_note": "CLAIM_PAYOUTS after the block. Without the inner BEGIN/EXCEPTION, ORA-01476 at C2 would end the whole loop and C3, C4 would never be processed.",
+   "task": "Write a block that inserts each claim's per-installment amount (rounded to 2 decimals) with status OK, or NULL with status FAILED when the division fails, without stopping the loop.",
+   "hint": "Wrap the insert in its own BEGIN ... EXCEPTION ... END inside the loop.",
+   "solution": "BEGIN\n  FOR r IN (SELECT claim_id, claim_amt, installments\n            FROM claims ORDER BY claim_id) LOOP\n    BEGIN\n      INSERT INTO claim_payouts (claim_id, per_installment, status)\n      VALUES (r.claim_id, ROUND(r.claim_amt / r.installments, 2), 'OK');\n    EXCEPTION\n      WHEN ZERO_DIVIDE THEN\n        INSERT INTO claim_payouts (claim_id, per_installment, status)\n        VALUES (r.claim_id, NULL, 'FAILED');\n    END;\n  END LOOP;\n  COMMIT;\nEND;\n/",
+   "simple": "Imagine a teacher checking a stack of homework. If one page is torn, she puts a note on it and moves to the next page instead of going home. The small BEGIN-EXCEPTION block around each insert catches the bad claim, writes FAILED, and the loop carries on.",
+   "remember": "Small block inside the loop = one error, not a dead batch.",
+   "why": "An exception jumps to the nearest enclosing handler; without an inner block that is the outer block, which ends the loop. The inner block handles ZERO_DIVIDE (ORA-01476) locally, so control returns to the next loop iteration. Only the failed statement is rolled back, and the earlier inserts remain.",
+   "tip": "In batch jobs I handle row-level errors in an inner block and log them, so one bad record never stops the run.",
+   "steps": [
+    {
+     "say": "Step one. Loop through every claim in order.",
+     "find": "FOR r IN (SELECT claim_id, claim_amt, installments",
+     "to": "FROM claims ORDER BY claim_id) LOOP"
+    },
+    {
+     "say": "Step two. Inside a small block, divide the amount by installments and insert it as OK.",
+     "find": "INSERT INTO claim_payouts (claim_id, per_installment, status)",
+     "to": "VALUES (r.claim_id, ROUND(r.claim_amt / r.installments, 2), 'OK');"
+    },
+    {
+     "say": "Step three. If the division by zero fails, catch it and save the claim as failed.",
+     "find": "WHEN ZERO_DIVIDE THEN",
+     "to": "VALUES (r.claim_id, NULL, 'FAILED');"
+    },
+    {
+     "say": "Finally, the loop keeps going, so claims three and four are paid too.",
+     "find": "END LOOP;"
+    }
+   ]
+  },
+  {
+   "id": "f20261129-8",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Merge overlapping time intervals",
+   "domain": "Telecom/Tower outages",
+   "title": "Merge overlapping tower outage windows",
+   "scenario": "A telecom operator logs outage alerts per tower, and alerts often overlap or touch. The network team needs merged outage windows with their real length in minutes.",
+   "schema": "OUTAGES(tower_id   VARCHAR2(5),\n        start_time DATE,\n        end_time   DATE)",
+   "data": [
+    {
+     "name": "OUTAGES",
+     "cols": [
+      "tower_id",
+      "start_time",
+      "end_time"
+     ],
+     "rows": [
+      [
+       "T1",
+       "28-11-2026 10:00",
+       "28-11-2026 10:30"
+      ],
+      [
+       "T1",
+       "28-11-2026 10:20",
+       "28-11-2026 11:00"
+      ],
+      [
+       "T1",
+       "28-11-2026 11:00",
+       "28-11-2026 11:15"
+      ],
+      [
+       "T1",
+       "28-11-2026 12:00",
+       "28-11-2026 12:10"
+      ],
+      [
+       "T2",
+       "28-11-2026 09:00",
+       "28-11-2026 09:45"
+      ],
+      [
+       "T2",
+       "28-11-2026 09:50",
+       "28-11-2026 10:05"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "tower_id",
+     "outage_start",
+     "outage_end",
+     "minutes"
+    ],
+    "rows": [
+     [
+      "T1",
+      "28-11-2026 10:00",
+      "28-11-2026 11:15",
+      "75"
+     ],
+     [
+      "T1",
+      "28-11-2026 12:00",
+      "28-11-2026 12:10",
+      "10"
+     ],
+     [
+      "T2",
+      "28-11-2026 09:00",
+      "28-11-2026 09:45",
+      "45"
+     ],
+     [
+      "T2",
+      "28-11-2026 09:50",
+      "28-11-2026 10:05",
+      "15"
+     ]
+    ]
+   },
+   "output_note": "The 11:00 alert touches the end of the merged 10:00-11:00 window, so it joins it. T2 has a 5-minute gap, so it stays two windows.",
+   "task": "Merge overlapping or touching outages per tower and show each merged window's start, end and length in minutes.",
+   "hint": "Compare each start with the latest end seen so far; a start after it begins a new group.",
+   "solution": "WITH o AS (\n  SELECT tower_id, start_time, end_time,\n         MAX(end_time) OVER (PARTITION BY tower_id ORDER BY start_time\n           ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS prev_end\n  FROM   outages\n), g AS (\n  SELECT o.*,\n         SUM(CASE WHEN start_time <= prev_end THEN 0 ELSE 1 END)\n           OVER (PARTITION BY tower_id ORDER BY start_time\n                 ROWS UNBOUNDED PRECEDING) AS grp\n  FROM   o\n)\nSELECT tower_id, MIN(start_time) AS outage_start, MAX(end_time) AS outage_end,\n       ROUND((MAX(end_time) - MIN(start_time)) * 24 * 60) AS minutes\nFROM   g\nGROUP  BY tower_id, grp\nORDER  BY tower_id, outage_start;",
+   "simple": "Think of colouring a timeline with markers. If a new stripe starts before the last one ends, you just keep colouring the same block. SQL remembers the latest end time so far, starts a new block only when there is a gap, and then measures each block.",
+   "remember": "Start after the latest end so far? New group.",
+   "why": "MAX(end_time) over all previous rows gives the furthest end reached so far, which catches overlaps even when a short alert sits inside a long one. A running SUM of new-group flags labels each merged window. In Oracle, DATE minus DATE gives days, so multiplying by 24 * 60 gives minutes.",
+   "tip": "For merging intervals I compare with the running MAX of end times, not just LAG, because LAG misses nested intervals.",
+   "steps": [
+    {
+     "say": "Step one. For each alert, find the latest end time of all earlier alerts on that tower.",
+     "find": "MAX(end_time) OVER (PARTITION BY tower_id ORDER BY start_time",
+     "to": "ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS prev_end"
+    },
+    {
+     "say": "Step two. If an alert starts after that, it begins a new group. A running sum numbers the groups.",
+     "find": "SUM(CASE WHEN start_time <= prev_end THEN 0 ELSE 1 END)",
+     "to": "ROWS UNBOUNDED PRECEDING) AS grp"
+    },
+    {
+     "say": "Finally, each group becomes one window. Tower one was down seventy five minutes straight.",
+     "find": "SELECT tower_id, MIN(start_time) AS outage_start, MAX(end_time) AS outage_end,",
+     "to": "GROUP  BY tower_id, grp"
+    }
+   ]
   }
  ],
  "lessons": [
@@ -16086,6 +16957,17 @@
    "example": "WITH emp AS (\n  SELECT 1 AS id, 'Asha' AS name FROM dual UNION ALL\n  SELECT 2, 'Bilal' FROM dual\n), leave_req AS (\n  SELECT 1 AS emp_id, 'APPROVED' AS status FROM dual UNION ALL\n  SELECT 2, 'REJECTED' FROM dual\n)\nSELECT e.name, l.status\nFROM   emp e\nLEFT   JOIN leave_req l\n       ON l.emp_id = e.id AND l.status = 'APPROVED';\n-- Moving l.status = 'APPROVED' to WHERE drops Bilal entirely",
    "gotcha": "WHERE right_table.col = 'X' after a LEFT JOIN silently makes it an inner join.",
    "line": "In a LEFT JOIN I put conditions on the optional table in ON, because the same condition in WHERE removes the unmatched rows."
+  },
+  {
+   "id": "fl20261129",
+   "concept": "NOT IN and NULLs",
+   "why": "It is a classic interview trap that silently returns zero rows in real reports.",
+   "simple": "Imagine asking: which children are not on the absent list? If one name on the absent list is smudged and unreadable, you cannot be sure about anyone, so you answer nobody. NOT IN behaves the same way: one NULL in the list makes the whole check unknown, and no rows come back.",
+   "remember": "One NULL in NOT IN = zero rows.",
+   "explain": "x NOT IN (a, b, NULL) expands to x <> a AND x <> b AND x <> NULL, and x <> NULL is UNKNOWN, so the whole condition is never TRUE. This happens whenever the subquery column can return NULL. NOT EXISTS checks for matching rows instead of comparing values, so NULLs in the subquery do not break it. Alternatively, add WHERE col IS NOT NULL inside the NOT IN subquery.",
+   "example": "WITH cust AS (\n  SELECT 1 AS id FROM dual UNION ALL\n  SELECT 2 FROM dual UNION ALL\n  SELECT 3 FROM dual\n), blocked AS (\n  SELECT 1 AS cust_id FROM dual UNION ALL\n  SELECT NULL FROM dual\n)\nSELECT id\nFROM   cust c\nWHERE  NOT EXISTS (SELECT 1 FROM blocked b WHERE b.cust_id = c.id);\n-- returns 2 and 3; WHERE id NOT IN (SELECT cust_id FROM blocked) returns nothing",
+   "gotcha": "NOT IN against a nullable subquery column can return no rows with no error at all.",
+   "line": "I use NOT EXISTS for anti-joins because NOT IN returns nothing if the subquery yields even one NULL."
   }
  ]
 }
