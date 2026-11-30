@@ -16768,6 +16768,893 @@
      "to": "GROUP  BY tower_id, grp"
     }
    ]
+  },
+  {
+   "id": "f20261130-1",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "SUM and COUNT in one GROUP BY",
+   "domain": "Quick commerce/Winter demand",
+   "title": "Which city buys most air purifiers?",
+   "scenario": "Winter is here and a quick-commerce app is seeing a rush of air purifier orders. The ops team wants orders, units and revenue per city, busiest city first.",
+   "schema": "PURIFIER_ORDERS(order_id VARCHAR2(5),\n                city     VARCHAR2(20),\n                units    NUMBER,   -- purifiers in the order\n                amount   NUMBER)   -- order value in rupees",
+   "data": [
+    {
+     "name": "PURIFIER_ORDERS",
+     "cols": [
+      "order_id",
+      "city",
+      "units",
+      "amount"
+     ],
+     "rows": [
+      [
+       "O1",
+       "Delhi",
+       "2",
+       "25998"
+      ],
+      [
+       "O2",
+       "Noida",
+       "1",
+       "12999"
+      ],
+      [
+       "O3",
+       "Delhi",
+       "1",
+       "8999"
+      ],
+      [
+       "O4",
+       "Gurugram",
+       "3",
+       "38997"
+      ],
+      [
+       "O5",
+       "Noida",
+       "2",
+       "17998"
+      ],
+      [
+       "O6",
+       "Delhi",
+       "1",
+       "12999"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city",
+     "orders",
+     "total_units",
+     "total_amount"
+    ],
+    "rows": [
+     [
+      "Delhi",
+      "3",
+      "4",
+      "47996"
+     ],
+     [
+      "Gurugram",
+      "1",
+      "3",
+      "38997"
+     ],
+     [
+      "Noida",
+      "2",
+      "3",
+      "30997"
+     ]
+    ]
+   },
+   "output_note": "Gurugram and Noida tie on 3 units, so the second ORDER BY column (city) decides.",
+   "task": "For each city show the number of orders, total units and total amount. Sort by total units (highest first), then city name.",
+   "hint": "One GROUP BY city can hold COUNT(*) and two SUMs together.",
+   "solution": "SELECT city,\n       COUNT(*)    AS orders,\n       SUM(units)  AS total_units,\n       SUM(amount) AS total_amount\nFROM   purifier_orders\nGROUP  BY city\nORDER  BY total_units DESC, city;",
+   "simple": "Think of sorting shopping bills into one pile per city. For each pile you count the bills, add up the purifiers and add up the rupees. GROUP BY makes the piles, COUNT and SUM do the counting and adding, and ORDER BY puts the biggest pile on top.",
+   "remember": "One GROUP BY, many aggregates side by side.",
+   "why": "GROUP BY city collapses all rows of a city into one row, and every aggregate in the SELECT list is computed over that same group. COUNT(*) counts rows while SUM adds a column. ORDER BY can use the column alias because it runs after SELECT, and a second sort key breaks ties.",
+   "tip": "I always add a second ORDER BY column so tied groups come out in a stable, predictable order.",
+   "steps": [
+    {
+     "say": "Step one. Group all orders by city.",
+     "find": "GROUP  BY city"
+    },
+    {
+     "say": "Step two. For each city, count the orders and add up units and amount.",
+     "find": "COUNT(*)    AS orders,",
+     "to": "SUM(amount) AS total_amount"
+    },
+    {
+     "say": "Finally, sort by units, highest first, and use the city name to break the tie.",
+     "find": "ORDER  BY total_units DESC, city;"
+    }
+   ],
+   "trend": {
+    "topic": "Air Purifier Demand",
+    "hook": "Winter smog means air purifiers are flying off the shelves! Which city orders the most?",
+    "hashtags": [
+     "airpurifier",
+     "winter",
+     "quickcommerce"
+    ]
+   }
+  },
+  {
+   "id": "f20261130-2",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Parentheses with OR and AND",
+   "domain": "Ed-tech/Course enrolments",
+   "title": "Pune or Indore, fee under 9000",
+   "scenario": "An ed-tech startup wants students from Pune or Indore who paid less than 9000 rupees. A quick query without brackets also returned a 9999-rupee student.",
+   "schema": "ENROLMENTS(student_id   VARCHAR2(5),\n           student_name VARCHAR2(30),\n           city         VARCHAR2(20),\n           course       VARCHAR2(30),\n           fee          NUMBER)  -- rupees",
+   "data": [
+    {
+     "name": "ENROLMENTS",
+     "cols": [
+      "student_id",
+      "student_name",
+      "city",
+      "course",
+      "fee"
+     ],
+     "rows": [
+      [
+       "S1",
+       "Asha",
+       "Pune",
+       "SQL Basics",
+       "4999"
+      ],
+      [
+       "S2",
+       "Ravi",
+       "Indore",
+       "Python",
+       "5999"
+      ],
+      [
+       "S3",
+       "Meena",
+       "Kochi",
+       "SQL Basics",
+       "4999"
+      ],
+      [
+       "S4",
+       "Arjun",
+       "Pune",
+       "Data Science",
+       "9999"
+      ],
+      [
+       "S5",
+       "Kiran",
+       "Jaipur",
+       "Python",
+       "5999"
+      ],
+      [
+       "S6",
+       "Divya",
+       "Indore",
+       "SQL Basics",
+       "4999"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "student_name",
+     "city",
+     "course",
+     "fee"
+    ],
+    "rows": [
+     [
+      "Asha",
+      "Pune",
+      "SQL Basics",
+      "4999"
+     ],
+     [
+      "Divya",
+      "Indore",
+      "SQL Basics",
+      "4999"
+     ],
+     [
+      "Ravi",
+      "Indore",
+      "Python",
+      "5999"
+     ]
+    ]
+   },
+   "output_note": "Without brackets, city = 'Pune' OR (city = 'Indore' AND fee < 9000) also returns Arjun (9999).",
+   "task": "List name, city, course and fee of students from Pune or Indore whose fee is below 9000, ordered by student name.",
+   "hint": "AND is evaluated before OR, so wrap the two city checks in brackets.",
+   "solution": "SELECT student_name, city, course, fee\nFROM   enrolments\nWHERE  (city = 'Pune' OR city = 'Indore')\nAND    fee < 9000\nORDER  BY student_name;",
+   "simple": "In maths, 2 + 3 x 4 is 14 because multiply goes first, unless you write brackets. SQL treats AND like multiply: it goes before OR. Brackets around the two cities make SQL first pick Pune or Indore, and only then check the fee.",
+   "remember": "AND beats OR. Brackets beat both.",
+   "why": "Oracle evaluates NOT, then AND, then OR. Without parentheses the fee filter binds only to the Indore condition, so every Pune row passes. Grouping the OR in parentheses applies the fee check to both cities; IN ('Pune','Indore') gives the same result.",
+   "tip": "Whenever I mix AND and OR in a WHERE clause, I add parentheses even if precedence would work, so the intent is obvious.",
+   "steps": [
+    {
+     "say": "Step one. In brackets, keep students from Pune or Indore.",
+     "find": "WHERE  (city = 'Pune' OR city = 'Indore')"
+    },
+    {
+     "say": "Step two. Then keep only fees below nine thousand, for both cities.",
+     "find": "AND    fee < 9000"
+    },
+    {
+     "say": "Finally, sort the students by name.",
+     "find": "ORDER  BY student_name;"
+    }
+   ]
+  },
+  {
+   "id": "f20261130-3",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "AVG OVER () beside each row",
+   "domain": "Treasury/Forex desk",
+   "title": "Rupee weaker than its week average?",
+   "scenario": "The rupee has been swinging against the dollar as crude prices move. A bank's forex desk wants each day's sample USD/INR rate next to that week's average, flagging days when the rupee was weaker.",
+   "schema": "USD_INR_RATES(rate_date DATE,\n              usd_inr   NUMBER(6,2))  -- rupees per 1 USD (sample data)",
+   "data": [
+    {
+     "name": "USD_INR_RATES",
+     "cols": [
+      "rate_date",
+      "usd_inr"
+     ],
+     "rows": [
+      [
+       "20-11-2026",
+       "93.40"
+      ],
+      [
+       "23-11-2026",
+       "93.80"
+      ],
+      [
+       "24-11-2026",
+       "94.10"
+      ],
+      [
+       "25-11-2026",
+       "94.60"
+      ],
+      [
+       "26-11-2026",
+       "94.20"
+      ],
+      [
+       "27-11-2026",
+       "94.50"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "rate_date",
+     "usd_inr",
+     "week_avg",
+     "rupee_vs_avg"
+    ],
+    "rows": [
+     [
+      "23-11-2026",
+      "93.80",
+      "94.24",
+      "STRONGER"
+     ],
+     [
+      "24-11-2026",
+      "94.10",
+      "94.24",
+      "STRONGER"
+     ],
+     [
+      "25-11-2026",
+      "94.60",
+      "94.24",
+      "WEAKER"
+     ],
+     [
+      "26-11-2026",
+      "94.20",
+      "94.24",
+      "STRONGER"
+     ],
+     [
+      "27-11-2026",
+      "94.50",
+      "94.24",
+      "WEAKER"
+     ]
+    ]
+   },
+   "output_note": "All rates are invented sample data. The 20-11 row is removed by WHERE before the window runs, so it does not affect the average.",
+   "task": "For 23-11-2026 to 27-11-2026, show each rate, the week's average rate (2 decimals) and WEAKER if the rate is above that average, else STRONGER.",
+   "hint": "AVG(usd_inr) OVER () gives the average of all filtered rows on every row.",
+   "solution": "SELECT rate_date,\n       usd_inr,\n       ROUND(AVG(usd_inr) OVER (), 2) AS week_avg,\n       CASE WHEN usd_inr > AVG(usd_inr) OVER ()\n            THEN 'WEAKER' ELSE 'STRONGER' END AS rupee_vs_avg\nFROM   usd_inr_rates\nWHERE  rate_date BETWEEN DATE '2026-11-23' AND DATE '2026-11-27'\nORDER  BY rate_date;",
+   "simple": "Imagine your class average marks written next to every student's own marks, so each one can see if they are above or below. AVG OVER () does exactly that: it works out one average and prints it on every row. A higher dollar rate means the rupee is weaker, so rows above the average get WEAKER.",
+   "remember": "OVER () = one answer, repeated on every row.",
+   "why": "An analytic AVG with an empty OVER () treats the whole result set as one partition, but unlike GROUP BY it keeps every detail row. Analytic functions run after WHERE, so only the five filtered days feed the average. The same window expression can be reused inside CASE to compare each row against it.",
+   "tip": "To compare a row with a group total or average without a self-join, I use an aggregate with OVER ().",
+   "steps": [
+    {
+     "say": "Step one. Keep only the five trading days of this week.",
+     "find": "WHERE  rate_date BETWEEN DATE '2026-11-23' AND DATE '2026-11-27'"
+    },
+    {
+     "say": "Step two. Work out the week's average rate and show it on every row.",
+     "find": "ROUND(AVG(usd_inr) OVER (), 2) AS week_avg,"
+    },
+    {
+     "say": "Finally, if the day's rate is above the average, the rupee was weaker.",
+     "find": "CASE WHEN usd_inr > AVG(usd_inr) OVER ()",
+     "to": "THEN 'WEAKER' ELSE 'STRONGER' END AS rupee_vs_avg"
+    }
+   ],
+   "trend": {
+    "topic": "Rupee vs Dollar",
+    "hook": "The rupee keeps swinging against the dollar! Was today weaker than the week's average?",
+    "hashtags": [
+     "rupee",
+     "usdinr",
+     "forex"
+    ]
+   }
+  },
+  {
+   "id": "f20261130-4",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Top 2 per group with DENSE_RANK",
+   "domain": "Airlines/Flight delays",
+   "title": "Two worst delay levels per airline",
+   "scenario": "An aviation dashboard shows each airline's routes by average delay. Two SkyJet routes share the same worst delay, and the team wants both shown plus the next level.",
+   "schema": "FLIGHT_DELAYS(airline       VARCHAR2(20),\n              route         VARCHAR2(10),\n              avg_delay_min NUMBER)  -- average delay in minutes",
+   "data": [
+    {
+     "name": "FLIGHT_DELAYS",
+     "cols": [
+      "airline",
+      "route",
+      "avg_delay_min"
+     ],
+     "rows": [
+      [
+       "SkyJet",
+       "DEL-BOM",
+       "42"
+      ],
+      [
+       "SkyJet",
+       "BLR-HYD",
+       "35"
+      ],
+      [
+       "SkyJet",
+       "DEL-PAT",
+       "42"
+      ],
+      [
+       "SkyJet",
+       "CCU-GAU",
+       "20"
+      ],
+      [
+       "AirVeda",
+       "BOM-GOI",
+       "28"
+      ],
+      [
+       "AirVeda",
+       "BLR-PNQ",
+       "15"
+      ],
+      [
+       "AirVeda",
+       "AMD-BOM",
+       "22"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "airline",
+     "route",
+     "avg_delay_min",
+     "rnk"
+    ],
+    "rows": [
+     [
+      "AirVeda",
+      "BOM-GOI",
+      "28",
+      "1"
+     ],
+     [
+      "AirVeda",
+      "AMD-BOM",
+      "22",
+      "2"
+     ],
+     [
+      "SkyJet",
+      "DEL-BOM",
+      "42",
+      "1"
+     ],
+     [
+      "SkyJet",
+      "DEL-PAT",
+      "42",
+      "1"
+     ],
+     [
+      "SkyJet",
+      "BLR-HYD",
+      "35",
+      "2"
+     ]
+    ]
+   },
+   "output_note": "With ROW_NUMBER, SkyJet would lose BLR-HYD; with RANK it would jump from 1 to 3 and also lose BLR-HYD.",
+   "task": "For each airline, return routes with the two highest distinct average delays, keeping ties. Show the rank and order by airline, rank, route.",
+   "hint": "DENSE_RANK gives tied rows the same rank and does not skip the next number.",
+   "solution": "SELECT airline, route, avg_delay_min, rnk\nFROM  (SELECT f.*,\n              DENSE_RANK() OVER (PARTITION BY airline\n                                 ORDER BY avg_delay_min DESC) AS rnk\n       FROM   flight_delays f)\nWHERE  rnk <= 2\nORDER  BY airline, rnk, route;",
+   "simple": "In a race, if two runners tie for first, both get gold and the next runner gets silver, not bronze. DENSE_RANK hands out ranks that way inside each airline. Then we keep only gold and silver routes.",
+   "remember": "DENSE_RANK: ties share, no numbers skipped.",
+   "why": "PARTITION BY airline restarts the ranking for each airline, and ORDER BY avg_delay_min DESC puts the worst delays first. DENSE_RANK assigns equal values the same rank with no gaps, so rnk <= 2 returns the top two distinct delay values. The filter must be in an outer query because analytic functions cannot appear in WHERE.",
+   "tip": "For top-N with ties I pick DENSE_RANK for N distinct values, RANK for N positions, and ROW_NUMBER for exactly N rows.",
+   "steps": [
+    {
+     "say": "Step one. Rank routes inside each airline, worst delay first.",
+     "find": "DENSE_RANK() OVER (PARTITION BY airline",
+     "to": "ORDER BY avg_delay_min DESC) AS rnk"
+    },
+    {
+     "say": "Step two. Tied routes share rank one, and the next route gets rank two.",
+     "find": "FROM   flight_delays f)"
+    },
+    {
+     "say": "Finally, keep only ranks one and two in the outer query.",
+     "find": "WHERE  rnk <= 2"
+    }
+   ]
+  },
+  {
+   "id": "f20261130-5",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Three in a row with LAG and LEAD",
+   "domain": "Healthcare/ICU monitors",
+   "title": "Same alarm three times in a row",
+   "scenario": "ICU bedside monitors log alert codes, and readings from all beds are mixed in one table. A nurse must be paged when one bed raises the same non-OK alert three readings in a row.",
+   "schema": "MONITOR_ALERTS(reading_id NUMBER,       -- increases with time\n               bed_no     VARCHAR2(5),\n               alert_code VARCHAR2(10))  -- OK, HR_HIGH, SPO2_LOW",
+   "data": [
+    {
+     "name": "MONITOR_ALERTS",
+     "cols": [
+      "reading_id",
+      "bed_no",
+      "alert_code"
+     ],
+     "rows": [
+      [
+       "1",
+       "B1",
+       "HR_HIGH"
+      ],
+      [
+       "2",
+       "B2",
+       "SPO2_LOW"
+      ],
+      [
+       "3",
+       "B1",
+       "HR_HIGH"
+      ],
+      [
+       "4",
+       "B2",
+       "SPO2_LOW"
+      ],
+      [
+       "5",
+       "B1",
+       "HR_HIGH"
+      ],
+      [
+       "6",
+       "B2",
+       "OK"
+      ],
+      [
+       "7",
+       "B2",
+       "SPO2_LOW"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "bed_no",
+     "alert_code"
+    ],
+    "rows": [
+     [
+      "B1",
+      "HR_HIGH"
+     ]
+    ]
+   },
+   "output_note": "B2 has SPO2_LOW three times, but OK breaks the run. Without PARTITION BY bed_no, B1's readings are never next to each other and nothing is found.",
+   "task": "Return each bed and alert code (once) where the same alert other than OK appears in at least three consecutive readings of that bed.",
+   "hint": "Compare each reading with the previous and next reading of the same bed.",
+   "solution": "SELECT DISTINCT bed_no, alert_code\nFROM  (SELECT bed_no, alert_code,\n              LAG(alert_code)  OVER (PARTITION BY bed_no ORDER BY reading_id) AS prev_code,\n              LEAD(alert_code) OVER (PARTITION BY bed_no ORDER BY reading_id) AS next_code\n       FROM   monitor_alerts)\nWHERE  alert_code = prev_code\nAND    alert_code = next_code\nAND    alert_code <> 'OK'\nORDER  BY bed_no;",
+   "simple": "Imagine kids in a queue, each holding a coloured card. If you and the kids just before and after you all hold red, that is three reds in a row. LAG peeks at the one before, LEAD peeks at the one after, and we do this separately for each bed's own queue.",
+   "remember": "LAG looks back, LEAD looks ahead: three match = streak.",
+   "why": "PARTITION BY bed_no builds a separate ordered sequence per bed, so interleaved readings of other beds do not break the comparison. A row whose code equals both its LAG and LEAD is the middle of a run of at least three. DISTINCT collapses longer runs, which would otherwise produce several middle rows.",
+   "tip": "For N-in-a-row with small N I use LAG and LEAD; for any length I switch to the ROW_NUMBER difference (gaps and islands) method.",
+   "steps": [
+    {
+     "say": "Step one. For each bed separately, peek at the previous alert code.",
+     "find": "LAG(alert_code)  OVER (PARTITION BY bed_no ORDER BY reading_id) AS prev_code,"
+    },
+    {
+     "say": "Step two. And peek at the next alert code of the same bed.",
+     "find": "LEAD(alert_code) OVER (PARTITION BY bed_no ORDER BY reading_id) AS next_code"
+    },
+    {
+     "say": "Step three. Keep rows where all three codes match and the code is not OK.",
+     "find": "WHERE  alert_code = prev_code",
+     "to": "AND    alert_code <> 'OK'"
+    },
+    {
+     "say": "Finally, DISTINCT shows each bed and alarm just once.",
+     "find": "SELECT DISTINCT bed_no, alert_code"
+    }
+   ],
+   "tech": {
+    "pattern": "Consecutive Numbers",
+    "company": "Amazon",
+    "source": "LeetCode",
+    "url": "https://leetcode.com/studyplan/top-sql-50/"
+   }
+  },
+  {
+   "id": "f20261130-6",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Sparse loop with FIRST and NEXT",
+   "domain": "Social media/Creator payouts",
+   "title": "Pay creators after deleting small ones",
+   "scenario": "A short-video app pays creators only when earnings reach 500 rupees. The batch loads earnings into a collection, deletes small amounts, then pays the rest. The old FOR 1..COUNT loop crashed.",
+   "schema": "CREATOR_EARNINGS(creator_id VARCHAR2(5),\n                 amount     NUMBER)  -- rupees this month\nCREATOR_PAYOUTS(creator_id VARCHAR2(5),\n                amount     NUMBER)",
+   "data": [
+    {
+     "name": "CREATOR_EARNINGS",
+     "cols": [
+      "creator_id",
+      "amount"
+     ],
+     "rows": [
+      [
+       "CR1",
+       "1200"
+      ],
+      [
+       "CR2",
+       "300"
+      ],
+      [
+       "CR3",
+       "850"
+      ],
+      [
+       "CR4",
+       "450"
+      ],
+      [
+       "CR5",
+       "2000"
+      ]
+     ]
+    },
+    {
+     "name": "CREATOR_PAYOUTS",
+     "cols": [
+      "creator_id",
+      "amount"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "creator_id",
+     "amount"
+    ],
+    "rows": [
+     [
+      "CR1",
+      "1200"
+     ],
+     [
+      "CR3",
+      "850"
+     ],
+     [
+      "CR5",
+      "2000"
+     ]
+    ]
+   },
+   "output_note": "CREATOR_PAYOUTS after the block. A FOR i IN 1 .. l_rows.COUNT loop would run i = 1 to 3 and fail at deleted index 2 with ORA-01403 no data found.",
+   "task": "Write a block that bulk-loads earnings, deletes entries below 500 from the collection, then inserts the remaining ones into CREATOR_PAYOUTS without hitting the deleted gaps.",
+   "hint": "Walk the collection with FIRST and NEXT, which skip deleted elements.",
+   "solution": "DECLARE\n  TYPE t_earn IS TABLE OF creator_earnings%ROWTYPE;\n  l_rows t_earn;\n  i      PLS_INTEGER;\nBEGIN\n  SELECT * BULK COLLECT INTO l_rows\n  FROM   creator_earnings ORDER BY creator_id;\n\n  FOR k IN 1 .. l_rows.COUNT LOOP\n    IF l_rows(k).amount < 500 THEN\n      l_rows.DELETE(k);\n    END IF;\n  END LOOP;\n\n  i := l_rows.FIRST;\n  WHILE i IS NOT NULL LOOP\n    INSERT INTO creator_payouts (creator_id, amount)\n    VALUES (l_rows(i).creator_id, l_rows(i).amount);\n    i := l_rows.NEXT(i);\n  END LOOP;\n  COMMIT;\nEND;\n/",
+   "simple": "Picture a row of numbered lockers where some lockers were removed, leaving gaps. If you open locker 1, 2, 3 in order, you crash into a missing one. FIRST tells you the first real locker, and NEXT jumps straight to the next real one, skipping the gaps.",
+   "remember": "Deleted gaps? Walk with FIRST and NEXT, not 1..COUNT.",
+   "why": "DELETE(k) on a nested table removes the element but keeps the other subscripts, so the collection becomes sparse and COUNT drops to 3 while the last index is still 5. Reading a deleted subscript raises NO_DATA_FOUND. FIRST and NEXT return only existing subscripts and NEXT returns NULL after the last, which ends the WHILE loop.",
+   "tip": "After deleting from a collection I loop with FIRST/NEXT, or use FORALL ... INDICES OF for bulk DML.",
+   "steps": [
+    {
+     "say": "Step one. Load all creator earnings into a collection in one go.",
+     "find": "SELECT * BULK COLLECT INTO l_rows"
+    },
+    {
+     "say": "Step two. Delete creators who earned less than five hundred rupees, leaving gaps.",
+     "find": "IF l_rows(k).amount < 500 THEN",
+     "to": "l_rows.DELETE(k);"
+    },
+    {
+     "say": "Step three. Start at the first real element and insert the payout.",
+     "find": "i := l_rows.FIRST;",
+     "to": "VALUES (l_rows(i).creator_id, l_rows(i).amount);"
+    },
+    {
+     "say": "Finally, NEXT jumps over the gaps, and the loop ends when it returns null.",
+     "find": "i := l_rows.NEXT(i);"
+    }
+   ]
+  },
+  {
+   "id": "f20261130-7",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "NO_DATA_FOUND in a function called from SQL",
+   "domain": "Core banking/Branch master",
+   "title": "Missing branch shows blank, not error",
+   "scenario": "A bank report calls a function to show each account's branch city. One account has an IFSC that is not in the branch master. The report showed a blank city instead of failing.",
+   "schema": "BRANCHES(ifsc VARCHAR2(11),\n         city VARCHAR2(20))\nACCOUNTS(acc_no VARCHAR2(6),\n         ifsc   VARCHAR2(11))",
+   "data": [
+    {
+     "name": "BRANCHES",
+     "cols": [
+      "ifsc",
+      "city"
+     ],
+     "rows": [
+      [
+       "BERY0000101",
+       "Mumbai"
+      ],
+      [
+       "BERY0000102",
+       "Chennai"
+      ],
+      [
+       "BERY0000103",
+       "Pune"
+      ]
+     ]
+    },
+    {
+     "name": "ACCOUNTS",
+     "cols": [
+      "acc_no",
+      "ifsc"
+     ],
+     "rows": [
+      [
+       "A101",
+       "BERY0000101"
+      ],
+      [
+       "A102",
+       "BERY0000103"
+      ],
+      [
+       "A103",
+       "BERY0000999"
+      ],
+      [
+       "A104",
+       "BERY0000102"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "acc_no",
+     "ifsc",
+     "city"
+    ],
+    "rows": [
+     [
+      "A101",
+      "BERY0000101",
+      "Mumbai"
+     ],
+     [
+      "A102",
+      "BERY0000103",
+      "Pune"
+     ],
+     [
+      "A103",
+      "BERY0000999",
+      "UNKNOWN"
+     ],
+     [
+      "A104",
+      "BERY0000102",
+      "Chennai"
+     ]
+    ]
+   },
+   "output_note": "Without the handler, A103 shows NULL: SQL treats an unhandled NO_DATA_FOUND from a function as 'no value' instead of raising ORA-01403.",
+   "task": "Write get_branch_city(p_ifsc) that returns the branch city, or 'UNKNOWN' when the IFSC does not exist. Then list every account with its city.",
+   "hint": "Handle NO_DATA_FOUND inside the function and return an explicit value.",
+   "solution": "CREATE OR REPLACE FUNCTION get_branch_city (p_ifsc IN VARCHAR2)\n  RETURN VARCHAR2\nIS\n  l_city branches.city%TYPE;\nBEGIN\n  SELECT city INTO l_city\n  FROM   branches\n  WHERE  ifsc = p_ifsc;\n  RETURN l_city;\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN\n    RETURN 'UNKNOWN';\nEND;\n/\n\nSELECT acc_no, ifsc, get_branch_city(ifsc) AS city\nFROM   accounts\nORDER  BY acc_no;",
+   "simple": "Imagine asking a librarian for a book that is not there, and she just hands you nothing without saying a word. You might think the book is blank! Our function now says UNKNOWN out loud, so the report clearly shows the branch is missing.",
+   "remember": "In SQL, a silent NO_DATA_FOUND becomes NULL. Handle it.",
+   "why": "SELECT INTO raises NO_DATA_FOUND when no row matches. When a PL/SQL function is called from a SQL statement, Oracle treats an unhandled NO_DATA_FOUND as a NULL result rather than an error, so bad master data hides silently. Handling it explicitly makes the missing case visible and keeps behaviour the same when the function is called from PL/SQL.",
+   "tip": "Functions used in SQL should handle NO_DATA_FOUND themselves, because SQL silently turns it into NULL.",
+   "steps": [
+    {
+     "say": "Step one. Look up the city for the given IFSC code.",
+     "find": "SELECT city INTO l_city",
+     "to": "WHERE  ifsc = p_ifsc;"
+    },
+    {
+     "say": "Step two. If no branch matches, catch no data found and return UNKNOWN.",
+     "find": "WHEN NO_DATA_FOUND THEN",
+     "to": "RETURN 'UNKNOWN';"
+    },
+    {
+     "say": "Finally, call the function for every account in the report.",
+     "find": "SELECT acc_no, ifsc, get_branch_city(ifsc) AS city"
+    }
+   ]
+  },
+  {
+   "id": "f20261130-8",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Running count of new customers",
+   "domain": "Retail/Supermarket loyalty",
+   "title": "New shoppers per day, running total",
+   "scenario": "A supermarket loyalty team tracks visits by card number. For each visit date they want how many first-time shoppers came and the running total of unique shoppers, even on days with no new ones.",
+   "schema": "VISITS(visit_date  DATE,\n       customer_id VARCHAR2(5))  -- one row per visit",
+   "data": [
+    {
+     "name": "VISITS",
+     "cols": [
+      "visit_date",
+      "customer_id"
+     ],
+     "rows": [
+      [
+       "24-11-2026",
+       "C1"
+      ],
+      [
+       "24-11-2026",
+       "C2"
+      ],
+      [
+       "25-11-2026",
+       "C1"
+      ],
+      [
+       "25-11-2026",
+       "C3"
+      ],
+      [
+       "26-11-2026",
+       "C2"
+      ],
+      [
+       "27-11-2026",
+       "C3"
+      ],
+      [
+       "27-11-2026",
+       "C4"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "visit_date",
+     "new_customers",
+     "total_customers"
+    ],
+    "rows": [
+     [
+      "24-11-2026",
+      "2",
+      "2"
+     ],
+     [
+      "25-11-2026",
+      "1",
+      "3"
+     ],
+     [
+      "26-11-2026",
+      "0",
+      "3"
+     ],
+     [
+      "27-11-2026",
+      "1",
+      "4"
+     ]
+    ]
+   },
+   "output_note": "On 26-11 only a returning shopper came, so new_customers is 0 and the total stays at 3.",
+   "task": "For every visit date, show the number of customers visiting for the first time and the running total of unique customers so far.",
+   "hint": "Find each customer's first visit with MIN, LEFT JOIN it to the list of dates, then run SUM over COUNT.",
+   "solution": "WITH first_visit AS (\n  SELECT customer_id, MIN(visit_date) AS first_date\n  FROM   visits\n  GROUP  BY customer_id\n), days AS (\n  SELECT DISTINCT visit_date FROM visits\n)\nSELECT d.visit_date,\n       COUNT(f.customer_id) AS new_customers,\n       SUM(COUNT(f.customer_id)) OVER (ORDER BY d.visit_date) AS total_customers\nFROM   days d\nLEFT JOIN first_visit f ON f.first_date = d.visit_date\nGROUP  BY d.visit_date\nORDER  BY d.visit_date;",
+   "simple": "Think of a guest book at a shop: each person signs only on their very first visit. Each day you count the new signatures, and you also keep a running total of everyone who has ever signed. The LEFT JOIN makes sure a day with no new signatures still shows up with zero.",
+   "remember": "First visit = MIN date. Running total = SUM(COUNT) OVER.",
+   "why": "MIN(visit_date) per customer gives the date each customer became new, removing repeat visits. The LEFT JOIN from all distinct dates keeps days with no first-timers, and COUNT(f.customer_id) returns 0 for them because it skips NULLs. A window SUM over the grouped COUNT is evaluated after GROUP BY, giving the cumulative unique count.",
+   "tip": "For cumulative distinct counts I first reduce each entity to its first-seen date, then take a running SUM, because COUNT(DISTINCT) cannot be used with an ORDER BY window.",
+   "steps": [
+    {
+     "say": "Step one. Find the first visit date of every customer.",
+     "find": "SELECT customer_id, MIN(visit_date) AS first_date"
+    },
+    {
+     "say": "Step two. Make a list of all visit dates, and left join first visits to it.",
+     "find": "SELECT DISTINCT visit_date FROM visits",
+     "to": "LEFT JOIN first_visit f ON f.first_date = d.visit_date"
+    },
+    {
+     "say": "Step three. Count new customers per day. Days with none show zero.",
+     "find": "COUNT(f.customer_id) AS new_customers,"
+    },
+    {
+     "say": "Finally, add those daily counts into a running total.",
+     "find": "SUM(COUNT(f.customer_id)) OVER (ORDER BY d.visit_date) AS total_customers"
+    }
+   ]
   }
  ],
  "lessons": [
@@ -16968,6 +17855,17 @@
    "example": "WITH cust AS (\n  SELECT 1 AS id FROM dual UNION ALL\n  SELECT 2 FROM dual UNION ALL\n  SELECT 3 FROM dual\n), blocked AS (\n  SELECT 1 AS cust_id FROM dual UNION ALL\n  SELECT NULL FROM dual\n)\nSELECT id\nFROM   cust c\nWHERE  NOT EXISTS (SELECT 1 FROM blocked b WHERE b.cust_id = c.id);\n-- returns 2 and 3; WHERE id NOT IN (SELECT cust_id FROM blocked) returns nothing",
    "gotcha": "NOT IN against a nullable subquery column can return no rows with no error at all.",
    "line": "I use NOT EXISTS for anti-joins because NOT IN returns nothing if the subquery yields even one NULL."
+  },
+  {
+   "id": "fl20261130",
+   "concept": "LAG and LEAD default values",
+   "why": "Interviewers check whether you know why the first row of a LAG comparison comes back NULL and how to fix it cleanly.",
+   "simple": "In a queue, the first child has nobody in front of them. If you ask 'who is before you?', they say 'nobody'. LAG gives NULL in that case, but you can tell it what to say instead, like 0, by passing a default value.",
+   "remember": "LAG(col, 1, 0): look one back, say 0 if nobody.",
+   "explain": "LAG(expr, offset, default) and LEAD(expr, offset, default) return the value offset rows before or after the current row within the partition. When that row does not exist (first or last rows), they return the default, which is NULL if omitted. Supplying a default avoids wrapping the call in NVL and keeps day-over-day calculations from returning NULL on the first row. The default must be type-compatible with expr, and it is NOT used when the neighbouring row exists but its value is NULL.",
+   "example": "WITH sales AS (\n  SELECT 1 AS day_no, 100 AS amt FROM dual UNION ALL\n  SELECT 2, 140 FROM dual UNION ALL\n  SELECT 3, 120 FROM dual\n)\nSELECT day_no, amt,\n       LAG(amt)       OVER (ORDER BY day_no) AS prev_null,\n       LAG(amt, 1, 0) OVER (ORDER BY day_no) AS prev_zero,\n       amt - LAG(amt, 1, amt) OVER (ORDER BY day_no) AS change\nFROM   sales;\n-- day 1: prev_null NULL, prev_zero 0, change 0",
+   "gotcha": "The default only fills a missing row; a real neighbouring row holding NULL still returns NULL.",
+   "line": "I pass the third argument to LAG or LEAD instead of wrapping it in NVL, and I remember it only covers rows outside the partition."
   }
  ]
 }

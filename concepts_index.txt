@@ -184,6 +184,14 @@ f20261129-5|A|sql|Second highest salary per department|HR/Payroll TECH:Second hi
 f20261129-6|A|plsql|EXIT WHEN placement after FETCH|Logistics/Deliveries
 f20261129-7|A|plsql|Inner block exception keeps loop going|Insurance/Claims
 f20261129-8|A|sql|Merge overlapping time intervals|Telecom/Tower outages
+f20261130-1|E|sql|SUM and COUNT in one GROUP BY|Quick commerce/Winter demand TREND:Air Purifier Demand
+f20261130-2|E|sql|Parentheses with OR and AND|Ed-tech/Course enrolments
+f20261130-3|M|sql|AVG OVER () beside each row|Treasury/Forex desk TREND:Rupee vs Dollar
+f20261130-4|M|sql|Top 2 per group with DENSE_RANK|Airlines/Flight delays
+f20261130-5|A|sql|Three in a row with LAG and LEAD|Healthcare/ICU monitors TECH:Consecutive Numbers
+f20261130-6|A|plsql|Sparse loop with FIRST and NEXT|Social media/Creator payouts
+f20261130-7|A|plsql|NO_DATA_FOUND in a function called from SQL|Core banking/Branch master
+f20261130-8|A|sql|Running count of new customers|Retail/Supermarket loyalty
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -210,3 +218,4 @@ fl20261126|lesson|Implicit cursor attributes
 fl20261127|lesson|DECODE versus CASE
 fl20261128|lesson|Filter in ON versus WHERE for LEFT JOIN
 fl20261129|lesson|NOT IN and NULLs
+fl20261130|lesson|LAG and LEAD default values
