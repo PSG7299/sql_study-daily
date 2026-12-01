@@ -17655,6 +17655,909 @@
      "find": "SUM(COUNT(f.customer_id)) OVER (ORDER BY d.visit_date) AS total_customers"
     }
    ]
+  },
+  {
+   "id": "f20261201-1",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "MAX and MIN per group",
+   "domain": "Sports/Badminton",
+   "title": "Fastest and slowest smash per player",
+   "scenario": "A badminton finals app tracks smash speeds for every match. Fans want each player's fastest and slowest smash side by side, best smasher first.",
+   "schema": "SMASH_STATS(player     VARCHAR2(30),\n            match_no   NUMBER,\n            smash_kmph NUMBER)  -- top smash speed in that match",
+   "data": [
+    {
+     "name": "SMASH_STATS",
+     "cols": [
+      "player",
+      "match_no",
+      "smash_kmph"
+     ],
+     "rows": [
+      [
+       "Arjun Rao",
+       "1",
+       "398"
+      ],
+      [
+       "Arjun Rao",
+       "2",
+       "405"
+      ],
+      [
+       "Meera Iyer",
+       "1",
+       "352"
+      ],
+      [
+       "Meera Iyer",
+       "2",
+       "361"
+      ],
+      [
+       "Kabir Shah",
+       "1",
+       "412"
+      ],
+      [
+       "Kabir Shah",
+       "2",
+       "389"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player",
+     "fastest",
+     "slowest"
+    ],
+    "rows": [
+     [
+      "Kabir Shah",
+      "412",
+      "389"
+     ],
+     [
+      "Arjun Rao",
+      "405",
+      "398"
+     ],
+     [
+      "Meera Iyer",
+      "361",
+      "352"
+     ]
+    ]
+   },
+   "output_note": "Kabir is first because his fastest smash, 412, is the highest even though his slowest is lower than Arjun's.",
+   "task": "Show each player's fastest and slowest smash speed, sorted by fastest smash, highest first.",
+   "hint": "Group by player and use MAX and MIN on the speed column.",
+   "solution": "SELECT player,\n       MAX(smash_kmph) AS fastest,\n       MIN(smash_kmph) AS slowest\nFROM   smash_stats\nGROUP  BY player\nORDER  BY fastest DESC;",
+   "simple": "Think of a sports day register where each child's jumps are written down. For each child you circle the longest jump and the shortest jump. GROUP BY makes one pile per player, MAX picks the biggest number in the pile and MIN picks the smallest.",
+   "remember": "One pile per player: MAX is the top, MIN is the bottom.",
+   "why": "GROUP BY player collapses all match rows of a player into one group. MAX and MIN are aggregate functions evaluated per group, so both can sit in the same SELECT. ORDER BY can use the column alias because ORDER BY runs after SELECT.",
+   "tip": "I can order by a SELECT alias, but not use that alias in WHERE or GROUP BY in Oracle.",
+   "steps": [
+    {
+     "say": "Step one. Group all smash rows by player, so each player gets one pile.",
+     "find": "GROUP  BY player"
+    },
+    {
+     "say": "Step two. MAX picks the fastest smash and MIN picks the slowest from each pile.",
+     "find": "MAX(smash_kmph) AS fastest,",
+     "to": "MIN(smash_kmph) AS slowest"
+    },
+    {
+     "say": "Finally, sort by the fastest smash, highest first.",
+     "find": "ORDER  BY fastest DESC;"
+    }
+   ],
+   "trend": {
+    "topic": "BWF World Tour Finals",
+    "hook": "Badminton finals season is here. Who smashes the fastest? Let SQL decide!",
+    "hashtags": [
+     "bwf",
+     "badminton",
+     "bwfworldtourfinals"
+    ]
+   }
+  },
+  {
+   "id": "f20261201-2",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "BETWEEN includes both ends",
+   "domain": "Electricity/Billing",
+   "title": "Find consumers in the subsidy slab",
+   "scenario": "A state power company gives a winter subsidy to homes using 100 to 200 units this month. Both 100 and 200 count. Billing needs the list.",
+   "schema": "METER_READINGS(consumer_id VARCHAR2(6),\n               city        VARCHAR2(20),\n               units       NUMBER)  -- units used this month",
+   "data": [
+    {
+     "name": "METER_READINGS",
+     "cols": [
+      "consumer_id",
+      "city",
+      "units"
+     ],
+     "rows": [
+      [
+       "C101",
+       "Pune",
+       "99"
+      ],
+      [
+       "C102",
+       "Nagpur",
+       "100"
+      ],
+      [
+       "C103",
+       "Pune",
+       "150"
+      ],
+      [
+       "C104",
+       "Nashik",
+       "200"
+      ],
+      [
+       "C105",
+       "Pune",
+       "201"
+      ],
+      [
+       "C106",
+       "Nagpur",
+       "180"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "consumer_id",
+     "city",
+     "units"
+    ],
+    "rows": [
+     [
+      "C102",
+      "Nagpur",
+      "100"
+     ],
+     [
+      "C103",
+      "Pune",
+      "150"
+     ],
+     [
+      "C106",
+      "Nagpur",
+      "180"
+     ],
+     [
+      "C104",
+      "Nashik",
+      "200"
+     ]
+    ]
+   },
+   "output_note": "C102 with exactly 100 and C104 with exactly 200 are included; 99 and 201 are not.",
+   "task": "List consumers who used from 100 to 200 units, both ends included, sorted by units.",
+   "hint": "BETWEEN low AND high already includes the low and high values.",
+   "solution": "SELECT consumer_id, city, units\nFROM   meter_readings\nWHERE  units BETWEEN 100 AND 200\nORDER  BY units;",
+   "simple": "Imagine a ride that says children from 100 cm to 200 cm can go. A child who is exactly 100 cm can ride, and so can one who is exactly 200 cm. BETWEEN works the same way: it keeps values at both edges and everything in the middle.",
+   "remember": "BETWEEN is a closed gate: both edges get in.",
+   "why": "units BETWEEN 100 AND 200 is the same as units >= 100 AND units <= 200, so both boundaries are inclusive. The lower value must come first; BETWEEN 200 AND 100 returns no rows. For dates with a time part, BETWEEN can miss rows late on the last day.",
+   "tip": "With DATE columns I prefer >= start AND < next_day instead of BETWEEN, so time parts are not lost.",
+   "steps": [
+    {
+     "say": "Step one. Read every meter reading from the table.",
+     "find": "FROM   meter_readings"
+    },
+    {
+     "say": "Step two. BETWEEN keeps units from 100 to 200, including exactly 100 and exactly 200.",
+     "find": "WHERE  units BETWEEN 100 AND 200"
+    },
+    {
+     "say": "Finally, sort the list by units, smallest first.",
+     "find": "ORDER  BY units;"
+    }
+   ]
+  },
+  {
+   "id": "f20261201-3",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "CROSS JOIN to a one-row rate",
+   "domain": "Loans/Silver loan",
+   "title": "Silver loans above 75% LTV",
+   "scenario": "A bank gives loans against pledged silver. Today's silver rate sits in a one-row table, priced per kg. Risk wants loans where the loan-to-value is above 75%.",
+   "schema": "SILVER_LOANS(loan_id      VARCHAR2(5),\n             branch       VARCHAR2(20),\n             silver_grams NUMBER,   -- pledged silver in grams\n             outstanding  NUMBER)   -- loan balance in rupees\nSILVER_RATE(rate_date   DATE,\n            rate_per_kg NUMBER)     -- one row: today's rate",
+   "data": [
+    {
+     "name": "SILVER_LOANS",
+     "cols": [
+      "loan_id",
+      "branch",
+      "silver_grams",
+      "outstanding"
+     ],
+     "rows": [
+      [
+       "L1",
+       "Jaipur",
+       "2000",
+       "250000"
+      ],
+      [
+       "L2",
+       "Indore",
+       "1500",
+       "220000"
+      ],
+      [
+       "L3",
+       "Jaipur",
+       "5000",
+       "700000"
+      ],
+      [
+       "L4",
+       "Surat",
+       "800",
+       "90000"
+      ],
+      [
+       "L5",
+       "Indore",
+       "3000",
+       "405000"
+      ]
+     ]
+    },
+    {
+     "name": "SILVER_RATE",
+     "cols": [
+      "rate_date",
+      "rate_per_kg"
+     ],
+     "rows": [
+      [
+       "01-12-2026",
+       "180000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "loan_id",
+     "branch",
+     "silver_value",
+     "ltv_pct"
+    ],
+    "rows": [
+     [
+      "L2",
+      "Indore",
+      "270000",
+      "81.5"
+     ],
+     [
+      "L3",
+      "Jaipur",
+      "900000",
+      "77.8"
+     ]
+    ]
+   },
+   "output_note": "L5 is exactly 75.0%, so it is not above the limit. Sample rate only, not a real price.",
+   "task": "Show loans whose outstanding is more than 75% of the silver's value at today's rate. Return silver value and LTV % (1 decimal), highest LTV first.",
+   "hint": "CROSS JOIN the one-row rate table and divide grams by 1000 before multiplying by the per-kg rate.",
+   "solution": "SELECT l.loan_id, l.branch,\n       l.silver_grams / 1000 * r.rate_per_kg AS silver_value,\n       ROUND(l.outstanding * 100 /\n             (l.silver_grams / 1000 * r.rate_per_kg), 1) AS ltv_pct\nFROM   silver_loans l\nCROSS  JOIN silver_rate r\nWHERE  l.outstanding * 100 /\n       (l.silver_grams / 1000 * r.rate_per_kg) > 75\nORDER  BY ltv_pct DESC;",
+   "simple": "Think of a pawn shop that lends money against silver anklets. First it checks today's silver price on one board, then works out what each anklet is worth. If the loan is more than three quarters of that worth, it is risky. CROSS JOIN puts that one price board next to every loan row.",
+   "remember": "One-row rate table? CROSS JOIN it to every row.",
+   "why": "A CROSS JOIN with a table of exactly one row adds that row's columns to every loan without needing a join key. The rate is per kg, so grams must be divided by 1000 first. The WHERE repeats the expression because a SELECT alias cannot be used in WHERE.",
+   "tip": "I make sure the rate table really returns one row, otherwise a CROSS JOIN multiplies the loans.",
+   "steps": [
+    {
+     "say": "Step one. Cross join today's single silver rate onto every loan.",
+     "find": "CROSS  JOIN silver_rate r"
+    },
+    {
+     "say": "Step two. Convert grams to kilos and multiply by the rate to get the silver value.",
+     "find": "l.silver_grams / 1000 * r.rate_per_kg AS silver_value"
+    },
+    {
+     "say": "Step three. Loan divided by value, times one hundred, gives loan to value percent.",
+     "find": "ROUND(l.outstanding * 100 /",
+     "to": "(l.silver_grams / 1000 * r.rate_per_kg), 1) AS ltv_pct"
+    },
+    {
+     "say": "Finally, keep loans above seventy five percent, riskiest first.",
+     "find": "WHERE  l.outstanding * 100 /",
+     "to": "ORDER  BY ltv_pct DESC;"
+    }
+   ],
+   "trend": {
+    "topic": "Silver Price",
+    "hook": "Silver prices keep swinging. Which silver loans just crossed the danger line?",
+    "hashtags": [
+     "silverprice",
+     "silverrate",
+     "silverloan"
+    ]
+   }
+  },
+  {
+   "id": "f20261201-4",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Filter on LAG in an outer query",
+   "domain": "Food delivery/Riders",
+   "title": "Riders idle more than 20 minutes",
+   "scenario": "A food-delivery app wants to see when riders wait too long between orders. Idle time is the gap from one delivery to the rider's next pickup.",
+   "schema": "RIDER_DELIVERIES(rider_id     VARCHAR2(4),\n                 picked_at    DATE,  -- order picked up\n                 delivered_at DATE)  -- order delivered",
+   "data": [
+    {
+     "name": "RIDER_DELIVERIES",
+     "cols": [
+      "rider_id",
+      "picked_at",
+      "delivered_at"
+     ],
+     "rows": [
+      [
+       "R1",
+       "01-12-2026 12:00",
+       "01-12-2026 12:25"
+      ],
+      [
+       "R1",
+       "01-12-2026 12:40",
+       "01-12-2026 13:05"
+      ],
+      [
+       "R1",
+       "01-12-2026 13:45",
+       "01-12-2026 14:10"
+      ],
+      [
+       "R2",
+       "01-12-2026 12:10",
+       "01-12-2026 12:30"
+      ],
+      [
+       "R2",
+       "01-12-2026 12:35",
+       "01-12-2026 13:00"
+      ],
+      [
+       "R2",
+       "01-12-2026 13:30",
+       "01-12-2026 13:50"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "rider_id",
+     "picked_at",
+     "idle_min"
+    ],
+    "rows": [
+     [
+      "R1",
+      "01-12-2026 13:45",
+      "40"
+     ],
+     [
+      "R2",
+      "01-12-2026 13:30",
+      "30"
+     ]
+    ]
+   },
+   "output_note": "Each rider's first pickup has no earlier delivery, so its idle time is NULL and it drops out.",
+   "task": "For each rider, find pickups where the idle time since that rider's previous delivery was more than 20 minutes. Show idle minutes.",
+   "hint": "Compute LAG(delivered_at) per rider in an inline view, then filter outside it.",
+   "solution": "SELECT rider_id, picked_at, idle_min\nFROM  (SELECT rider_id, picked_at,\n              ROUND((picked_at - LAG(delivered_at)\n                     OVER (PARTITION BY rider_id ORDER BY picked_at))\n                    * 24 * 60) AS idle_min\n       FROM   rider_deliveries)\nWHERE  idle_min > 20\nORDER  BY rider_id, picked_at;",
+   "simple": "Imagine a delivery rider with a stopwatch. When one order is delivered, the watch starts, and it stops at the next pickup. LAG looks at the rider's previous row to get the last delivery time. We do the maths first, then keep only long waits.",
+   "remember": "Window results are filtered one level up.",
+   "why": "Analytic functions are computed after WHERE, so idle_min cannot be filtered in the same query block; an inline view is needed. PARTITION BY rider_id stops one rider's gap being measured against another rider. Subtracting two DATEs gives days, so multiplying by 24 * 60 gives minutes.",
+   "tip": "I wrap LAG in an inline view because WHERE runs before window functions.",
+   "steps": [
+    {
+     "say": "Step one. LAG fetches the same rider's previous delivery time.",
+     "find": "ROUND((picked_at - LAG(delivered_at)",
+     "to": "OVER (PARTITION BY rider_id ORDER BY picked_at))"
+    },
+    {
+     "say": "Step two. Date minus date gives days, so multiply by twenty four and sixty for minutes.",
+     "find": "* 24 * 60) AS idle_min"
+    },
+    {
+     "say": "Finally, the outer query keeps only waits longer than twenty minutes.",
+     "find": "WHERE  idle_min > 20"
+    }
+   ]
+  },
+  {
+   "id": "f20261201-5",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Next-day success with NOT EXISTS",
+   "domain": "Digital banking/Net banking activation",
+   "title": "Activated net banking on day two",
+   "scenario": "New customers activate net banking with an OTP. The digital team wants customers who had no successful OTP on signup day but succeeded on the very next day.",
+   "schema": "NB_SIGNUPS(customer_id VARCHAR2(4),\n           signup_date DATE)   -- date only\nNB_OTP_LOGS(customer_id VARCHAR2(4),\n            attempt_at  DATE,  -- date and time\n            status      VARCHAR2(7))  -- SUCCESS / FAILED",
+   "data": [
+    {
+     "name": "NB_SIGNUPS",
+     "cols": [
+      "customer_id",
+      "signup_date"
+     ],
+     "rows": [
+      [
+       "C1",
+       "01-11-2026"
+      ],
+      [
+       "C2",
+       "01-11-2026"
+      ],
+      [
+       "C3",
+       "02-11-2026"
+      ],
+      [
+       "C4",
+       "02-11-2026"
+      ],
+      [
+       "C5",
+       "03-11-2026"
+      ]
+     ]
+    },
+    {
+     "name": "NB_OTP_LOGS",
+     "cols": [
+      "customer_id",
+      "attempt_at",
+      "status"
+     ],
+     "rows": [
+      [
+       "C1",
+       "01-11-2026 10:00",
+       "FAILED"
+      ],
+      [
+       "C1",
+       "02-11-2026 09:00",
+       "SUCCESS"
+      ],
+      [
+       "C2",
+       "01-11-2026 11:00",
+       "SUCCESS"
+      ],
+      [
+       "C2",
+       "02-11-2026 08:30",
+       "SUCCESS"
+      ],
+      [
+       "C3",
+       "03-11-2026 23:50",
+       "SUCCESS"
+      ],
+      [
+       "C4",
+       "04-11-2026 10:15",
+       "SUCCESS"
+      ],
+      [
+       "C5",
+       "04-11-2026 18:20",
+       "FAILED"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "customer_id"
+    ],
+    "rows": [
+     [
+      "C1"
+     ],
+     [
+      "C3"
+     ]
+    ]
+   },
+   "output_note": "C2 already succeeded on signup day, C4 succeeded on day three, and C5 never succeeded. C3 counts because 23:50 is still the next day.",
+   "task": "Return customers whose first successful OTP came exactly one day after signup, with no success on the signup day itself.",
+   "hint": "Join on TRUNC(attempt_at) = signup_date + 1 and use NOT EXISTS for a same-day success.",
+   "solution": "SELECT DISTINCT s.customer_id\nFROM   nb_signups s\nJOIN   nb_otp_logs o\n  ON   o.customer_id = s.customer_id\n AND   o.status = 'SUCCESS'\n AND   TRUNC(o.attempt_at) = s.signup_date + 1\nWHERE  NOT EXISTS (SELECT 1\n                   FROM   nb_otp_logs x\n                   WHERE  x.customer_id = s.customer_id\n                   AND    x.status = 'SUCCESS'\n                   AND    TRUNC(x.attempt_at) = s.signup_date)\nORDER  BY s.customer_id;",
+   "simple": "Think of a school register where a child joins on Monday. We want children who did not finish their first task on Monday, but did finish it on Tuesday. The join finds a Tuesday success, and NOT EXISTS makes sure there was no Monday success.",
+   "remember": "Day two match, day one NOT EXISTS.",
+   "why": "TRUNC removes the time part, so an attempt at 23:50 still matches signup_date + 1. NOT EXISTS excludes customers with any same-day success and is safe with NULLs, unlike NOT IN. DISTINCT protects against several next-day successes producing duplicate rows.",
+   "tip": "For 'did X on day N but not before', I join for day N and use NOT EXISTS for the earlier day.",
+   "steps": [
+    {
+     "say": "Step one. Join each signup to a successful OTP on the next calendar day.",
+     "find": "JOIN   nb_otp_logs o",
+     "to": "AND   TRUNC(o.attempt_at) = s.signup_date + 1"
+    },
+    {
+     "say": "Step two. TRUNC drops the time, so a late night attempt still counts as that day.",
+     "find": "AND   TRUNC(o.attempt_at) = s.signup_date + 1"
+    },
+    {
+     "say": "Step three. NOT EXISTS removes customers who already succeeded on signup day.",
+     "find": "WHERE  NOT EXISTS (SELECT 1",
+     "to": "AND    TRUNC(x.attempt_at) = s.signup_date)"
+    },
+    {
+     "say": "Finally, DISTINCT gives each customer once.",
+     "find": "SELECT DISTINCT s.customer_id"
+    }
+   ],
+   "tech": {
+    "pattern": "Second Day Confirmation",
+    "company": "TikTok",
+    "source": "DataLemur",
+    "url": "https://datalemur.com/questions"
+   }
+  },
+  {
+   "id": "f20261201-6",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "RETURNING BULK COLLECT INTO",
+   "domain": "Hotels/Loyalty points",
+   "title": "Log new points after a bonus",
+   "scenario": "A hotel chain gives 500 bonus points to every GOLD guest. Audit wants each changed guest and the new balance logged, without querying the table again.",
+   "schema": "GUEST_POINTS(guest_id VARCHAR2(4),\n             tier     VARCHAR2(6),  -- GOLD / SILVER\n             points   NUMBER)\nPOINTS_LOG(guest_id   VARCHAR2(4),\n           new_points NUMBER)",
+   "data": [
+    {
+     "name": "GUEST_POINTS",
+     "cols": [
+      "guest_id",
+      "tier",
+      "points"
+     ],
+     "rows": [
+      [
+       "G1",
+       "GOLD",
+       "1000"
+      ],
+      [
+       "G2",
+       "SILVER",
+       "800"
+      ],
+      [
+       "G3",
+       "GOLD",
+       "2500"
+      ],
+      [
+       "G4",
+       "GOLD",
+       "0"
+      ],
+      [
+       "G5",
+       "SILVER",
+       "300"
+      ]
+     ]
+    },
+    {
+     "name": "POINTS_LOG",
+     "cols": [
+      "guest_id",
+      "new_points"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "guest_id",
+     "new_points"
+    ],
+    "rows": [
+     [
+      "G1",
+      "1500"
+     ],
+     [
+      "G3",
+      "3000"
+     ],
+     [
+      "G4",
+      "500"
+     ]
+    ]
+   },
+   "output_note": "POINTS_LOG after the block (row order may vary). RETURNING gives the values after the update, so G4 is logged with 500, not 0.",
+   "task": "Write a block that adds 500 points to all GOLD guests and logs each guest's new balance using one UPDATE and one bulk insert.",
+   "hint": "Use RETURNING guest_id, points BULK COLLECT INTO two collections, then FORALL.",
+   "solution": "DECLARE\n  TYPE t_ids IS TABLE OF guest_points.guest_id%TYPE;\n  TYPE t_pts IS TABLE OF guest_points.points%TYPE;\n  l_ids t_ids;\n  l_pts t_pts;\nBEGIN\n  UPDATE guest_points\n  SET    points = points + 500\n  WHERE  tier = 'GOLD'\n  RETURNING guest_id, points BULK COLLECT INTO l_ids, l_pts;\n\n  FORALL i IN 1 .. l_ids.COUNT\n    INSERT INTO points_log (guest_id, new_points)\n    VALUES (l_ids(i), l_pts(i));\n  COMMIT;\nEND;\n/",
+   "simple": "Imagine a teacher adding bonus marks to every gold-star student's card. While writing each new mark, she also notes it on a slip, so she never has to read the cards again. RETURNING is that slip: the UPDATE hands back the new values straight away.",
+   "remember": "RETURNING hands back new values from the same UPDATE.",
+   "why": "RETURNING ... BULK COLLECT INTO captures values from every updated row in one round trip, showing the post-update values. Without BULK COLLECT, a multi-row UPDATE with RETURNING INTO raises ORA-01422. FORALL then inserts all log rows in a single context switch.",
+   "tip": "I use RETURNING BULK COLLECT to avoid a second SELECT after DML, which also avoids race conditions.",
+   "steps": [
+    {
+     "say": "Step one. Add five hundred points to every gold guest.",
+     "find": "UPDATE guest_points",
+     "to": "WHERE  tier = 'GOLD'"
+    },
+    {
+     "say": "Step two. RETURNING collects each changed guest and the new balance into two collections.",
+     "find": "RETURNING guest_id, points BULK COLLECT INTO l_ids, l_pts;"
+    },
+    {
+     "say": "Finally, FORALL writes all log rows in one go, then we commit.",
+     "find": "FORALL i IN 1 .. l_ids.COUNT",
+     "to": "COMMIT;"
+    }
+   ]
+  },
+  {
+   "id": "f20261201-7",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "String-keyed associative array totals",
+   "domain": "Real estate/Rent collection",
+   "title": "Total rent per city in PL/SQL",
+   "scenario": "A rental platform totals rent by city inside a PL/SQL batch before saving. The developer uses an associative array keyed by city name.",
+   "schema": "RENT_PAYMENTS(flat_id VARCHAR2(4),\n              city    VARCHAR2(30),\n              amount  NUMBER)  -- rent in rupees\nCITY_RENT_TOTALS(city       VARCHAR2(30),\n                 total_rent NUMBER)",
+   "data": [
+    {
+     "name": "RENT_PAYMENTS",
+     "cols": [
+      "flat_id",
+      "city",
+      "amount"
+     ],
+     "rows": [
+      [
+       "F1",
+       "Pune",
+       "25000"
+      ],
+      [
+       "F2",
+       "Bengaluru",
+       "40000"
+      ],
+      [
+       "F3",
+       "Pune",
+       "18000"
+      ],
+      [
+       "F4",
+       "Chennai",
+       "30000"
+      ],
+      [
+       "F5",
+       "Bengaluru",
+       "35000"
+      ]
+     ]
+    },
+    {
+     "name": "CITY_RENT_TOTALS",
+     "cols": [
+      "city",
+      "total_rent"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "city",
+     "total_rent"
+    ],
+    "rows": [
+     [
+      "Bengaluru",
+      "75000"
+     ],
+     [
+      "Chennai",
+      "30000"
+     ],
+     [
+      "Pune",
+      "43000"
+     ]
+    ]
+   },
+   "output_note": "CITY_RENT_TOTALS after the block, inserted in alphabetical key order. Reading l_tot(r.city) before it exists would raise ORA-01403.",
+   "task": "Write a block that sums rent per city in an associative array indexed by VARCHAR2, then inserts each city total into CITY_RENT_TOTALS.",
+   "hint": "Check EXISTS before adding to a key, then walk keys with FIRST and NEXT.",
+   "solution": "DECLARE\n  TYPE t_tot IS TABLE OF NUMBER INDEX BY VARCHAR2(30);\n  l_tot  t_tot;\n  l_city VARCHAR2(30);\nBEGIN\n  FOR r IN (SELECT city, amount FROM rent_payments) LOOP\n    IF l_tot.EXISTS(r.city) THEN\n      l_tot(r.city) := l_tot(r.city) + r.amount;\n    ELSE\n      l_tot(r.city) := r.amount;\n    END IF;\n  END LOOP;\n\n  l_city := l_tot.FIRST;\n  WHILE l_city IS NOT NULL LOOP\n    INSERT INTO city_rent_totals (city, total_rent)\n    VALUES (l_city, l_tot(l_city));\n    l_city := l_tot.NEXT(l_city);\n  END LOOP;\n  COMMIT;\nEND;\n/",
+   "simple": "Picture a row of piggy banks, each with a city name on it. For every rent payment, you find the right piggy bank and drop the money in; if there is no piggy bank yet, you make a new one. At the end you visit the piggy banks in A to Z order and write down each total.",
+   "remember": "Name-tag piggy banks: check EXISTS, then add.",
+   "why": "An associative array indexed by VARCHAR2 lets the city name itself be the key, so totals build without a search. Reading a key that was never assigned raises NO_DATA_FOUND, hence the EXISTS check. FIRST and NEXT return string keys in sorted order based on NLS_SORT, which is why Bengaluru comes first.",
+   "tip": "String-indexed associative arrays work like hash maps in PL/SQL, and their keys come back sorted.",
+   "steps": [
+    {
+     "say": "Step one. Declare an associative array where the city name is the key.",
+     "find": "TYPE t_tot IS TABLE OF NUMBER INDEX BY VARCHAR2(30);"
+    },
+    {
+     "say": "Step two. If the city already exists, add the rent, otherwise start a new total.",
+     "find": "IF l_tot.EXISTS(r.city) THEN",
+     "to": "l_tot(r.city) := r.amount;"
+    },
+    {
+     "say": "Step three. Start at the first key, which is the alphabetically smallest city.",
+     "find": "l_city := l_tot.FIRST;"
+    },
+    {
+     "say": "Finally, insert each total and move to the next city until none are left.",
+     "find": "INSERT INTO city_rent_totals (city, total_rent)",
+     "to": "l_city := l_tot.NEXT(l_city);"
+    }
+   ]
+  },
+  {
+   "id": "f20261201-8",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "GROUPING SETS without city subtotals",
+   "domain": "Ride-hailing/Trips",
+   "title": "Fare totals by city and vehicle",
+   "scenario": "A ride-hailing app wants one report with fares per city and vehicle, totals per vehicle across all cities, and a grand total. City subtotals are not needed.",
+   "schema": "RIDES(city    VARCHAR2(20),\n      vehicle VARCHAR2(10),  -- Auto / Cab / Bike\n      fare    NUMBER)        -- rupees",
+   "data": [
+    {
+     "name": "RIDES",
+     "cols": [
+      "city",
+      "vehicle",
+      "fare"
+     ],
+     "rows": [
+      [
+       "Mumbai",
+       "Auto",
+       "120"
+      ],
+      [
+       "Mumbai",
+       "Cab",
+       "450"
+      ],
+      [
+       "Mumbai",
+       "Auto",
+       "80"
+      ],
+      [
+       "Delhi",
+       "Cab",
+       "300"
+      ],
+      [
+       "Delhi",
+       "Bike",
+       "60"
+      ],
+      [
+       "Delhi",
+       "Cab",
+       "200"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city",
+     "vehicle",
+     "rides",
+     "total_fare"
+    ],
+    "rows": [
+     [
+      "Delhi",
+      "Bike",
+      "1",
+      "60"
+     ],
+     [
+      "Delhi",
+      "Cab",
+      "2",
+      "500"
+     ],
+     [
+      "Mumbai",
+      "Auto",
+      "2",
+      "200"
+     ],
+     [
+      "Mumbai",
+      "Cab",
+      "1",
+      "450"
+     ],
+     [
+      "ALL CITIES",
+      "Auto",
+      "2",
+      "200"
+     ],
+     [
+      "ALL CITIES",
+      "Bike",
+      "1",
+      "60"
+     ],
+     [
+      "ALL CITIES",
+      "Cab",
+      "3",
+      "950"
+     ],
+     [
+      "ALL CITIES",
+      "ALL",
+      "6",
+      "1210"
+     ]
+    ]
+   },
+   "output_note": "ROLLUP(city, vehicle) would give city subtotals instead of vehicle totals, so GROUPING SETS is needed here.",
+   "task": "Return ride count and total fare for each city and vehicle, for each vehicle across all cities, and a grand total. Label rolled-up columns.",
+   "hint": "List exactly the groups you want in GROUPING SETS and label them with GROUPING().",
+   "solution": "SELECT CASE WHEN GROUPING(city) = 1 THEN 'ALL CITIES' ELSE city END AS city,\n       CASE WHEN GROUPING(vehicle) = 1 THEN 'ALL' ELSE vehicle END AS vehicle,\n       COUNT(*)  AS rides,\n       SUM(fare) AS total_fare\nFROM   rides\nGROUP  BY GROUPING SETS ((city, vehicle), (vehicle), ())\nORDER  BY GROUPING(city), city, GROUPING(vehicle), vehicle;",
+   "simple": "Imagine a class teacher making a marks sheet. She wants marks by class and subject, then each subject's total for the whole school, and one big total at the bottom. GROUPING SETS lets you list exactly which totals you want, all in one report.",
+   "remember": "GROUPING SETS: pick exactly the totals you want.",
+   "why": "GROUPING SETS runs several GROUP BYs in one pass and unions the results; () is the grand total. GROUPING(col) returns 1 when that column was rolled up, which tells a real NULL apart from a subtotal row. ROLLUP only builds left-to-right hierarchies, so it cannot skip city subtotals while keeping vehicle totals.",
+   "tip": "When ROLLUP gives too many or the wrong subtotals, I switch to GROUPING SETS and list the exact groups.",
+   "steps": [
+    {
+     "say": "Step one. GROUPING SETS asks for city and vehicle, vehicle only, and a grand total.",
+     "find": "GROUP  BY GROUPING SETS ((city, vehicle), (vehicle), ())"
+    },
+    {
+     "say": "Step two. Count rides and add up fares for each of those groups.",
+     "find": "COUNT(*)  AS rides,",
+     "to": "SUM(fare) AS total_fare"
+    },
+    {
+     "say": "Step three. GROUPING returns one on total rows, so we label them ALL.",
+     "find": "CASE WHEN GROUPING(city) = 1 THEN 'ALL CITIES' ELSE city END AS city,",
+     "to": "CASE WHEN GROUPING(vehicle) = 1 THEN 'ALL' ELSE vehicle END AS vehicle,"
+    },
+    {
+     "say": "Finally, detail rows come first and the grand total comes last.",
+     "find": "ORDER  BY GROUPING(city), city, GROUPING(vehicle), vehicle;"
+    }
+   ]
   }
  ],
  "lessons": [
@@ -17866,6 +18769,17 @@
    "example": "WITH sales AS (\n  SELECT 1 AS day_no, 100 AS amt FROM dual UNION ALL\n  SELECT 2, 140 FROM dual UNION ALL\n  SELECT 3, 120 FROM dual\n)\nSELECT day_no, amt,\n       LAG(amt)       OVER (ORDER BY day_no) AS prev_null,\n       LAG(amt, 1, 0) OVER (ORDER BY day_no) AS prev_zero,\n       amt - LAG(amt, 1, amt) OVER (ORDER BY day_no) AS change\nFROM   sales;\n-- day 1: prev_null NULL, prev_zero 0, change 0",
    "gotcha": "The default only fills a missing row; a real neighbouring row holding NULL still returns NULL.",
    "line": "I pass the third argument to LAG or LEAD instead of wrapping it in NVL, and I remember it only covers rows outside the partition."
+  },
+  {
+   "id": "fl20261201",
+   "concept": "WHERE versus HAVING",
+   "why": "Interviewers check that you know which filter runs before grouping and which runs after.",
+   "simple": "Think of sorting fruit into baskets. WHERE throws away bad fruit before it goes into any basket. HAVING looks at the full baskets and throws away baskets that are too light. One filters rows, the other filters groups.",
+   "remember": "WHERE filters rows; HAVING filters groups.",
+   "explain": "WHERE is applied to individual rows before GROUP BY, so it cannot use aggregate functions like SUM or COUNT. HAVING is applied after the groups are formed and can test aggregates. A condition on a plain column belongs in WHERE, because removing rows early means less data to group. Using both together is common: WHERE trims rows, HAVING trims groups.",
+   "example": "WITH orders AS (\n  SELECT 'Pune' city, 500 amt FROM dual UNION ALL\n  SELECT 'Pune', 700 FROM dual UNION ALL\n  SELECT 'Pune', 200 FROM dual UNION ALL\n  SELECT 'Goa',  900 FROM dual\n)\nSELECT city, SUM(amt) AS total\nFROM   orders\nWHERE  amt > 400\nGROUP  BY city\nHAVING SUM(amt) > 1000;\n-- Pune 1200",
+   "gotcha": "Writing WHERE SUM(amt) > 1000 raises ORA-00934: group function is not allowed here.",
+   "line": "I filter rows in WHERE before grouping and use HAVING only for conditions on aggregates."
   }
  ]
 }

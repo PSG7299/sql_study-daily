@@ -192,6 +192,14 @@ f20261130-5|A|sql|Three in a row with LAG and LEAD|Healthcare/ICU monitors TECH:
 f20261130-6|A|plsql|Sparse loop with FIRST and NEXT|Social media/Creator payouts
 f20261130-7|A|plsql|NO_DATA_FOUND in a function called from SQL|Core banking/Branch master
 f20261130-8|A|sql|Running count of new customers|Retail/Supermarket loyalty
+f20261201-1|E|sql|MAX and MIN per group|Sports/Badminton TREND:BWF World Tour Finals
+f20261201-2|E|sql|BETWEEN includes both ends|Electricity/Billing
+f20261201-3|M|sql|CROSS JOIN to a one-row rate|Loans/Silver loan TREND:Silver Price
+f20261201-4|M|sql|Filter on LAG in an outer query|Food delivery/Riders
+f20261201-5|A|sql|Next-day success with NOT EXISTS|Digital banking/Net banking activation TECH:Second Day Confirmation
+f20261201-6|A|plsql|RETURNING BULK COLLECT INTO|Hotels/Loyalty points
+f20261201-7|A|plsql|String-keyed associative array totals|Real estate/Rent collection
+f20261201-8|A|sql|GROUPING SETS without city subtotals|Ride-hailing/Trips
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -219,3 +227,4 @@ fl20261127|lesson|DECODE versus CASE
 fl20261128|lesson|Filter in ON versus WHERE for LEFT JOIN
 fl20261129|lesson|NOT IN and NULLs
 fl20261130|lesson|LAG and LEAD default values
+fl20261201|lesson|WHERE versus HAVING
