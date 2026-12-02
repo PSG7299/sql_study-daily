@@ -200,6 +200,14 @@ f20261201-5|A|sql|Next-day success with NOT EXISTS|Digital banking/Net banking a
 f20261201-6|A|plsql|RETURNING BULK COLLECT INTO|Hotels/Loyalty points
 f20261201-7|A|plsql|String-keyed associative array totals|Real estate/Rent collection
 f20261201-8|A|sql|GROUPING SETS without city subtotals|Ride-hailing/Trips
+f20261202-1|E|sql|SUM of a computed expression|Gadgets/Phone launch sales TREND:iQOO 16 Launch
+f20261202-2|E|sql|DISTINCT on two columns|Telecom/Roaming packs
+f20261202-3|M|sql|Count down days with LAG|Trading/MCX crude futures TREND:Crude Oil Price
+f20261202-4|M|sql|COUNT OVER to show duplicates|Healthcare/Appointments
+f20261202-5|A|sql|UNION ALL both sides then rank|Payments/UPI TECH:Who Has the Most Friends
+f20261202-6|A|plsql|FORALL failure keeps earlier rows|Education/Exam marks
+f20261202-7|A|plsql|Function returning SYS_REFCURSOR|Gaming/In-app purchases
+f20261202-8|A|sql|Recursive WITH quantity explosion|Retail/Gift hampers
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -228,3 +236,4 @@ fl20261128|lesson|Filter in ON versus WHERE for LEFT JOIN
 fl20261129|lesson|NOT IN and NULLs
 fl20261130|lesson|LAG and LEAD default values
 fl20261201|lesson|WHERE versus HAVING
+fl20261202|lesson|DISTINCT applies to the whole row

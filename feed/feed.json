@@ -18558,6 +18558,851 @@
      "find": "ORDER  BY GROUPING(city), city, GROUPING(vehicle), vehicle;"
     }
    ]
+  },
+  {
+   "id": "f20261202-1",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "SUM of a computed expression",
+   "domain": "Gadgets/Phone launch sales",
+   "title": "Launch-day phone revenue by city",
+   "scenario": "A new iQOO 16 phone just went on sale. The store team wants launch-day revenue per city. Each order has a quantity and a unit price.",
+   "schema": "IQOO16_ORDERS(order_id   VARCHAR2(4),\n              city       VARCHAR2(20),\n              variant    VARCHAR2(6),   -- 12GB / 16GB\n              qty        NUMBER,        -- phones in the order\n              unit_price NUMBER)        -- rupees per phone",
+   "data": [
+    {
+     "name": "IQOO16_ORDERS",
+     "cols": [
+      "order_id",
+      "city",
+      "variant",
+      "qty",
+      "unit_price"
+     ],
+     "rows": [
+      [
+       "O1",
+       "Mumbai",
+       "12GB",
+       "2",
+       "49999"
+      ],
+      [
+       "O2",
+       "Delhi",
+       "16GB",
+       "1",
+       "54999"
+      ],
+      [
+       "O3",
+       "Bengaluru",
+       "12GB",
+       "1",
+       "49999"
+      ],
+      [
+       "O4",
+       "Mumbai",
+       "16GB",
+       "1",
+       "54999"
+      ],
+      [
+       "O5",
+       "Delhi",
+       "12GB",
+       "1",
+       "49999"
+      ],
+      [
+       "O6",
+       "Bengaluru",
+       "16GB",
+       "2",
+       "54999"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city",
+     "revenue"
+    ],
+    "rows": [
+     [
+      "Bengaluru",
+      "159997"
+     ],
+     [
+      "Mumbai",
+      "154997"
+     ],
+     [
+      "Delhi",
+      "104998"
+     ]
+    ]
+   },
+   "output_note": "Sample numbers only. Mumbai and Bengaluru both sold 3 phones, but Bengaluru sold more of the costlier variant.",
+   "task": "Show total revenue (qty times unit price) per city, highest revenue first.",
+   "hint": "Multiply inside SUM, then GROUP BY city.",
+   "solution": "SELECT city,\n       SUM(qty * unit_price) AS revenue\nFROM   iqoo16_orders\nGROUP  BY city\nORDER  BY revenue DESC;",
+   "simple": "Think of a shopkeeper's bill book. For every bill he first does quantity times price, then adds all bills of one city together. SUM(qty * unit_price) does exactly that: multiply each row, then add them up per city.",
+   "remember": "Multiply first, then SUM: SUM(qty * price).",
+   "why": "Oracle evaluates the expression qty * unit_price for every row before the SUM aggregates them per group. SUM(qty) * SUM(unit_price) would give a wrong, inflated number. The ORDER BY can use the column alias because it runs after SELECT.",
+   "tip": "I always compute line amounts inside the aggregate, never multiply two aggregates.",
+   "steps": [
+    {
+     "say": "Step one. For every order, multiply quantity by unit price.",
+     "find": "SUM(qty * unit_price) AS revenue"
+    },
+    {
+     "say": "Step two. Group the orders by city, so each city's amounts add up together.",
+     "find": "GROUP  BY city"
+    },
+    {
+     "say": "Finally, sort so the city with the most revenue comes first.",
+     "find": "ORDER  BY revenue DESC;"
+    }
+   ],
+   "trend": {
+    "topic": "iQOO 16 Launch",
+    "hook": "iQOO 16 is launching in India. Which city spent the most on day one?",
+    "hashtags": [
+     "iqoo16",
+     "smartphone",
+     "sql"
+    ]
+   }
+  },
+  {
+   "id": "f20261202-2",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "DISTINCT on two columns",
+   "domain": "Telecom/Roaming packs",
+   "title": "Unique customer and country pairs",
+   "scenario": "A telecom company sells international roaming packs. Some customers bought the same country pack more than once. Marketing wants each customer and country only once.",
+   "schema": "ROAMING_RECHARGES(recharge_id VARCHAR2(4),\n                  mobile_no   VARCHAR2(6),\n                  country     VARCHAR2(20),\n                  amount      NUMBER)   -- rupees",
+   "data": [
+    {
+     "name": "ROAMING_RECHARGES",
+     "cols": [
+      "recharge_id",
+      "mobile_no",
+      "country",
+      "amount"
+     ],
+     "rows": [
+      [
+       "R1",
+       "M101",
+       "UAE",
+       "599"
+      ],
+      [
+       "R2",
+       "M101",
+       "UAE",
+       "599"
+      ],
+      [
+       "R3",
+       "M101",
+       "Thailand",
+       "799"
+      ],
+      [
+       "R4",
+       "M102",
+       "UAE",
+       "599"
+      ],
+      [
+       "R5",
+       "M102",
+       "UAE",
+       "999"
+      ],
+      [
+       "R6",
+       "M103",
+       "Singapore",
+       "799"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "mobile_no",
+     "country"
+    ],
+    "rows": [
+     [
+      "M101",
+      "Thailand"
+     ],
+     [
+      "M101",
+      "UAE"
+     ],
+     [
+      "M102",
+      "UAE"
+     ],
+     [
+      "M103",
+      "Singapore"
+     ]
+    ]
+   },
+   "output_note": "M102 bought two UAE packs with different amounts, but appears once because amount is not selected.",
+   "task": "List every distinct mobile number and country pair, sorted by mobile number and country.",
+   "hint": "Put DISTINCT once, right after SELECT; it applies to both columns together.",
+   "solution": "SELECT DISTINCT mobile_no, country\nFROM   roaming_recharges\nORDER  BY mobile_no, country;",
+   "simple": "Imagine a guest register where the same family signs in many times for the same city. You want each family-and-city pair written only once. DISTINCT looks at both columns together and throws away repeated pairs.",
+   "remember": "DISTINCT checks the whole row, not one column.",
+   "why": "DISTINCT removes duplicate rows based on all selected columns together, so M101 appears twice because the country differs. Columns not selected, like amount, do not affect duplicates. DISTINCT(mobile_no), country is not a per-column distinct; the brackets are ignored.",
+   "tip": "DISTINCT works on the full select list, so I pick only the columns that define uniqueness.",
+   "steps": [
+    {
+     "say": "Step one. DISTINCT keeps each mobile number and country pair only once.",
+     "find": "SELECT DISTINCT mobile_no, country"
+    },
+    {
+     "say": "Step two. Read from the roaming recharges table.",
+     "find": "FROM   roaming_recharges"
+    },
+    {
+     "say": "Finally, sort by mobile number, then country.",
+     "find": "ORDER  BY mobile_no, country;"
+    }
+   ]
+  },
+  {
+   "id": "f20261202-3",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Count down days with LAG",
+   "domain": "Trading/MCX crude futures",
+   "title": "How many days did crude fall?",
+   "scenario": "A bank's commodity desk tracks two crude oil futures contracts. Risk wants to know on how many days each contract closed lower than its previous day.",
+   "schema": "CRUDE_PRICES(contract    VARCHAR2(10),  -- CRUDE_DEC / CRUDE_JAN\n             trade_date  DATE,\n             close_price NUMBER)        -- rupees per barrel",
+   "data": [
+    {
+     "name": "CRUDE_PRICES",
+     "cols": [
+      "contract",
+      "trade_date",
+      "close_price"
+     ],
+     "rows": [
+      [
+       "CRUDE_DEC",
+       "01-12-2026",
+       "6100"
+      ],
+      [
+       "CRUDE_DEC",
+       "02-12-2026",
+       "6050"
+      ],
+      [
+       "CRUDE_DEC",
+       "03-12-2026",
+       "6050"
+      ],
+      [
+       "CRUDE_DEC",
+       "04-12-2026",
+       "5990"
+      ],
+      [
+       "CRUDE_JAN",
+       "01-12-2026",
+       "6150"
+      ],
+      [
+       "CRUDE_JAN",
+       "02-12-2026",
+       "6180"
+      ],
+      [
+       "CRUDE_JAN",
+       "03-12-2026",
+       "6120"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "contract",
+     "down_days"
+    ],
+    "rows": [
+     [
+      "CRUDE_DEC",
+      "2"
+     ],
+     [
+      "CRUDE_JAN",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "Invented sample prices. A flat day (03-12 for DEC) is not a fall, and each contract's first day has no previous close.",
+   "task": "For each contract, count the days whose close was lower than the previous trading day's close of the same contract.",
+   "hint": "LAG with PARTITION BY contract in an inner query, then filter and count outside.",
+   "solution": "SELECT contract, COUNT(*) AS down_days\nFROM (\n  SELECT contract, trade_date, close_price,\n         LAG(close_price) OVER (PARTITION BY contract\n                                ORDER BY trade_date) AS prev_close\n  FROM   crude_prices\n)\nWHERE  close_price < prev_close\nGROUP  BY contract\nORDER  BY contract;",
+   "simple": "Imagine writing your daily weight in a diary and putting a tick on days it went down. You must compare each day with the day before in the same diary. LAG peeks at yesterday's price for the same contract, and we count the ticks.",
+   "remember": "LAG = peek at yesterday in the same group.",
+   "why": "LAG cannot be used in WHERE because window functions run after WHERE, so it goes in an inline view. PARTITION BY contract stops JAN's first day comparing with DEC's last day. The first row gets NULL from LAG, and close_price < NULL is unknown, so it is not counted.",
+   "tip": "I wrap LAG in a subquery when I need to filter on it, since analytic functions are evaluated after WHERE.",
+   "steps": [
+    {
+     "say": "Step one. LAG fetches the previous close of the same contract, in date order.",
+     "find": "LAG(close_price) OVER (PARTITION BY contract",
+     "to": "ORDER BY trade_date) AS prev_close"
+    },
+    {
+     "say": "Step two. Outside, keep only days where today's close is lower than yesterday's.",
+     "find": "WHERE  close_price < prev_close"
+    },
+    {
+     "say": "Finally, count those down days for each contract.",
+     "find": "SELECT contract, COUNT(*) AS down_days",
+     "to": "GROUP  BY contract"
+    }
+   ],
+   "trend": {
+    "topic": "Crude Oil Price",
+    "hook": "Crude oil is swinging again. Can SQL count the falling days?",
+    "hashtags": [
+     "crudeoil",
+     "mcx",
+     "sql"
+    ]
+   }
+  },
+  {
+   "id": "f20261202-4",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "COUNT OVER to show duplicates",
+   "domain": "Healthcare/Appointments",
+   "title": "Find double-booked doctor slots",
+   "scenario": "A clinic app had a bug that allowed two patients to book the same doctor at the same time. The front desk needs every clashing booking, not just the slot, so they can call the patients.",
+   "schema": "APPOINTMENTS(appt_id   VARCHAR2(4),\n             doctor    VARCHAR2(20),\n             slot_time DATE,          -- date and time\n             patient   VARCHAR2(20))",
+   "data": [
+    {
+     "name": "APPOINTMENTS",
+     "cols": [
+      "appt_id",
+      "doctor",
+      "slot_time",
+      "patient"
+     ],
+     "rows": [
+      [
+       "A1",
+       "Dr Rao",
+       "10-12-2026 10:00",
+       "Meena"
+      ],
+      [
+       "A2",
+       "Dr Rao",
+       "10-12-2026 10:00",
+       "Arjun"
+      ],
+      [
+       "A3",
+       "Dr Rao",
+       "10-12-2026 10:30",
+       "Kavya"
+      ],
+      [
+       "A4",
+       "Dr Iyer",
+       "10-12-2026 10:00",
+       "Ravi"
+      ],
+      [
+       "A5",
+       "Dr Iyer",
+       "10-12-2026 11:00",
+       "Sana"
+      ],
+      [
+       "A6",
+       "Dr Iyer",
+       "10-12-2026 11:00",
+       "Farhan"
+      ],
+      [
+       "A7",
+       "Dr Iyer",
+       "10-12-2026 11:00",
+       "Divya"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "appt_id",
+     "doctor",
+     "slot_time",
+     "patient",
+     "bookings"
+    ],
+    "rows": [
+     [
+      "A5",
+      "Dr Iyer",
+      "10-12-2026 11:00",
+      "Sana",
+      "3"
+     ],
+     [
+      "A6",
+      "Dr Iyer",
+      "10-12-2026 11:00",
+      "Farhan",
+      "3"
+     ],
+     [
+      "A7",
+      "Dr Iyer",
+      "10-12-2026 11:00",
+      "Divya",
+      "3"
+     ],
+     [
+      "A1",
+      "Dr Rao",
+      "10-12-2026 10:00",
+      "Meena",
+      "2"
+     ],
+     [
+      "A2",
+      "Dr Rao",
+      "10-12-2026 10:00",
+      "Arjun",
+      "2"
+     ]
+    ]
+   },
+   "output_note": "Ravi at 10:00 is fine: same time as Dr Rao's clash, but a different doctor.",
+   "task": "Return every appointment that shares its doctor and slot time with another booking, along with how many bookings that slot has.",
+   "hint": "COUNT(*) OVER (PARTITION BY doctor, slot_time) keeps each row and adds the group count.",
+   "solution": "SELECT appt_id, doctor, slot_time, patient, bookings\nFROM (\n  SELECT a.*,\n         COUNT(*) OVER (PARTITION BY doctor, slot_time) AS bookings\n  FROM   appointments a\n)\nWHERE  bookings > 1\nORDER  BY doctor, slot_time, appt_id;",
+   "simple": "Imagine a class register where two kids were given the same seat. You want the names of all kids sharing a seat, not just the seat number. COUNT OVER writes, next to each kid, how many kids have that seat, and then we keep counts above one.",
+   "remember": "GROUP BY squashes rows; COUNT OVER keeps them.",
+   "why": "GROUP BY doctor, slot_time HAVING COUNT(*) > 1 returns only the slot keys, losing appt_id and patient. COUNT(*) OVER (PARTITION BY ...) attaches the group size to every detail row without collapsing. It must be filtered in an outer query because analytic functions run after WHERE and HAVING.",
+   "tip": "To list full duplicate rows I use COUNT(*) OVER (PARTITION BY key) in an inline view instead of joining back to a GROUP BY.",
+   "steps": [
+    {
+     "say": "Step one. Next to each booking, count how many bookings share that doctor and time.",
+     "find": "COUNT(*) OVER (PARTITION BY doctor, slot_time) AS bookings"
+    },
+    {
+     "say": "Step two. Keep only bookings where that count is more than one.",
+     "find": "WHERE  bookings > 1"
+    },
+    {
+     "say": "Finally, sort by doctor and slot so clashes sit together.",
+     "find": "ORDER  BY doctor, slot_time, appt_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261202-5",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "UNION ALL both sides then rank",
+   "domain": "Payments/UPI",
+   "title": "Account with most UPI counterparties",
+   "scenario": "A bank's fraud team wants the UPI account that deals with the most different accounts, whether it sent or received money. Repeat transfers to the same person count once.",
+   "schema": "UPI_TRANSFERS(txn_id VARCHAR2(4),\n              payer  VARCHAR2(4),   -- sending account\n              payee  VARCHAR2(4),   -- receiving account\n              amount NUMBER)        -- rupees",
+   "data": [
+    {
+     "name": "UPI_TRANSFERS",
+     "cols": [
+      "txn_id",
+      "payer",
+      "payee",
+      "amount"
+     ],
+     "rows": [
+      [
+       "T1",
+       "A1",
+       "A2",
+       "500"
+      ],
+      [
+       "T2",
+       "A1",
+       "A3",
+       "1200"
+      ],
+      [
+       "T3",
+       "A4",
+       "A1",
+       "300"
+      ],
+      [
+       "T4",
+       "A2",
+       "A1",
+       "750"
+      ],
+      [
+       "T5",
+       "A1",
+       "A2",
+       "200"
+      ],
+      [
+       "T6",
+       "A3",
+       "A4",
+       "900"
+      ],
+      [
+       "T7",
+       "A5",
+       "A3",
+       "450"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "account_id",
+     "counterparties"
+    ],
+    "rows": [
+     [
+      "A1",
+      "3"
+     ],
+     [
+      "A3",
+      "3"
+     ]
+    ]
+   },
+   "output_note": "A1 has 5 transfers but only 3 different counterparties, so it ties with A3. Row order of the tie may vary.",
+   "task": "Find the account(s) with the most distinct counterparties across sent and received transfers. Return all accounts in case of a tie.",
+   "hint": "Stack payer-payee and payee-payer with UNION ALL, then COUNT(DISTINCT) and FETCH FIRST WITH TIES.",
+   "solution": "WITH pairs AS (\n  SELECT payer AS account_id, payee AS other FROM upi_transfers\n  UNION ALL\n  SELECT payee, payer FROM upi_transfers\n)\nSELECT account_id, COUNT(DISTINCT other) AS counterparties\nFROM   pairs\nGROUP  BY account_id\nORDER  BY counterparties DESC\nFETCH FIRST 1 ROW WITH TIES;",
+   "simple": "Think of a friendship list where every handshake has two people. To count each person's friends, you write the handshake twice: once from each person's side. Then you count the different names on each person's list, and the person with the longest list wins, ties included.",
+   "remember": "Flip the pair, stack it, count distinct.",
+   "why": "Each transfer involves two accounts, so UNION ALL with the columns swapped gives one row per account per transfer. COUNT(DISTINCT other) removes repeat partners like A1 and A2. FETCH FIRST 1 ROW WITH TIES returns every row equal to the top value, unlike ROWNUM = 1.",
+   "tip": "For undirected relationships I normalise both directions with UNION ALL before aggregating.",
+   "steps": [
+    {
+     "say": "Step one. List each transfer from the sender's side and again from the receiver's side.",
+     "find": "SELECT payer AS account_id, payee AS other FROM upi_transfers",
+     "to": "SELECT payee, payer FROM upi_transfers"
+    },
+    {
+     "say": "Step two. For every account, count how many different accounts it dealt with.",
+     "find": "SELECT account_id, COUNT(DISTINCT other) AS counterparties",
+     "to": "GROUP  BY account_id"
+    },
+    {
+     "say": "Finally, sort by that count and keep the top account, plus any ties.",
+     "find": "ORDER  BY counterparties DESC",
+     "to": "FETCH FIRST 1 ROW WITH TIES;"
+    }
+   ],
+   "tech": {
+    "pattern": "Who Has the Most Friends",
+    "company": "Meta",
+    "source": "LeetCode",
+    "url": "https://leetcode.com/studyplan/top-sql-50/"
+   }
+  },
+  {
+   "id": "f20261202-6",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "FORALL failure keeps earlier rows",
+   "domain": "Education/Exam marks",
+   "title": "What survives a failed FORALL?",
+   "scenario": "A school loads exam marks with FORALL. One mark is a typo (105) and breaks the CHECK constraint. The principal wants the good rows before the error kept and the error printed.",
+   "schema": "EXAM_MARKS(roll_no VARCHAR2(4),\n           marks   NUMBER CHECK (marks BETWEEN 0 AND 100))",
+   "data": [
+    {
+     "name": "EXAM_MARKS",
+     "cols": [
+      "roll_no",
+      "marks"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "roll_no",
+     "marks"
+    ],
+    "rows": [
+     [
+      "R1",
+      "78"
+     ],
+     [
+      "R2",
+      "91"
+     ]
+    ]
+   },
+   "output_note": "EXAM_MARKS after the block. R3 fails with ORA-02290, only that one INSERT is rolled back, R1 and R2 stay and are committed, and R4 is never tried.",
+   "task": "Load the four rolls with one FORALL. If a row fails, print the error and commit whatever was inserted before it. What is in EXAM_MARKS afterwards?",
+   "hint": "Without SAVE EXCEPTIONS, FORALL stops at the first bad row but does not undo earlier rows.",
+   "solution": "DECLARE\n  TYPE t_rolls IS TABLE OF exam_marks.roll_no%TYPE;\n  TYPE t_marks IS TABLE OF exam_marks.marks%TYPE;\n  l_rolls t_rolls := t_rolls('R1', 'R2', 'R3', 'R4');\n  l_marks t_marks := t_marks(78, 91, 105, 64);\nBEGIN\n  FORALL i IN 1 .. l_rolls.COUNT\n    INSERT INTO exam_marks (roll_no, marks)\n    VALUES (l_rolls(i), l_marks(i));\n  COMMIT;\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('Load stopped: ' || SQLERRM);\n    COMMIT;\nEND;\n/",
+   "simple": "Imagine a teacher entering marks into a register one by one. On the third student she spots an impossible 105 and stops. The first two marks are already written, and she keeps them. FORALL works the same way: rows before the error stay, the bad row and everything after it are not saved.",
+   "remember": "FORALL stops at the bad row; earlier rows stay.",
+   "why": "FORALL runs one INSERT per element and Oracle's statement-level rollback undoes only the failing execution. The exception propagates to the handler, where the earlier inserts are still pending in the transaction, so COMMIT saves R1 and R2. SAVE EXCEPTIONS would let R4 load too and report R3 via SQL%BULK_EXCEPTIONS.",
+   "tip": "I explain that a failed FORALL without SAVE EXCEPTIONS leaves earlier iterations uncommitted but not rolled back, so the handler decides.",
+   "steps": [
+    {
+     "say": "Step one. Two collections hold four roll numbers and marks. The third mark, one hundred and five, is a typo.",
+     "find": "l_rolls t_rolls := t_rolls('R1', 'R2', 'R3', 'R4');",
+     "to": "l_marks t_marks := t_marks(78, 91, 105, 64);"
+    },
+    {
+     "say": "Step two. FORALL inserts row by row. R1 and R2 go in, then R3 breaks the check constraint and FORALL stops.",
+     "find": "FORALL i IN 1 .. l_rolls.COUNT",
+     "to": "VALUES (l_rolls(i), l_marks(i));"
+    },
+    {
+     "say": "Finally, the handler prints the error and commits, so R1 and R2 are saved. R4 was never tried.",
+     "find": "WHEN OTHERS THEN",
+     "to": "COMMIT;"
+    }
+   ]
+  },
+  {
+   "id": "f20261202-7",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Function returning SYS_REFCURSOR",
+   "domain": "Gaming/In-app purchases",
+   "title": "Return top spenders as a cursor",
+   "scenario": "A mobile game's backend asks the database for big spenders above a limit. The API layer wants a cursor it can fetch from, not a fixed table.",
+   "schema": "PURCHASES(player_id VARCHAR2(4),\n          item      VARCHAR2(20),\n          amount    NUMBER)   -- rupees",
+   "data": [
+    {
+     "name": "PURCHASES",
+     "cols": [
+      "player_id",
+      "item",
+      "amount"
+     ],
+     "rows": [
+      [
+       "P1",
+       "Skin",
+       "299"
+      ],
+      [
+       "P2",
+       "Season pass",
+       "499"
+      ],
+      [
+       "P1",
+       "Gems",
+       "199"
+      ],
+      [
+       "P3",
+       "Skin",
+       "299"
+      ],
+      [
+       "P2",
+       "Gems",
+       "99"
+      ],
+      [
+       "P4",
+       "Season pass",
+       "499"
+      ],
+      [
+       "P3",
+       "Gems",
+       "99"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "P2 598"
+     ],
+     [
+      "P4 499"
+     ],
+     [
+      "P1 498"
+     ]
+    ]
+   },
+   "output_note": "Lines printed by the anonymous block. P3 spent 398, below the 450 limit, so it is not returned.",
+   "task": "Write a function top_spenders(p_min) that returns a SYS_REFCURSOR of players whose total spend is at least p_min, biggest first. Then fetch and print it for 450.",
+   "hint": "OPEN l_rc FOR SELECT ... and RETURN l_rc; the caller FETCHes in a loop and CLOSEs.",
+   "solution": "CREATE OR REPLACE FUNCTION top_spenders (p_min IN NUMBER)\n  RETURN SYS_REFCURSOR\nIS\n  l_rc SYS_REFCURSOR;\nBEGIN\n  OPEN l_rc FOR\n    SELECT player_id, SUM(amount) AS total_spend\n    FROM   purchases\n    GROUP  BY player_id\n    HAVING SUM(amount) >= p_min\n    ORDER  BY total_spend DESC;\n  RETURN l_rc;\nEND;\n/\nDECLARE\n  l_rc     SYS_REFCURSOR;\n  l_player purchases.player_id%TYPE;\n  l_total  NUMBER;\nBEGIN\n  l_rc := top_spenders(450);\n  LOOP\n    FETCH l_rc INTO l_player, l_total;\n    EXIT WHEN l_rc%NOTFOUND;\n    DBMS_OUTPUT.PUT_LINE(l_player || ' ' || l_total);\n  END LOOP;\n  CLOSE l_rc;\nEND;\n/",
+   "simple": "Think of a library giving you a token instead of a pile of books. With the token you collect the books one at a time from the counter. A ref cursor is that token: the function hands it over, and the caller fetches rows one by one, then gives it back by closing it.",
+   "remember": "Ref cursor = a token you fetch rows from.",
+   "why": "SYS_REFCURSOR is a weakly typed cursor variable that can be opened in one program and fetched in another, which is how Java or .NET clients read PL/SQL results. p_min is bound automatically inside OPEN FOR, so there is no hard parse per value. The caller must CLOSE it, or open cursors leak and eventually hit ORA-01000.",
+   "tip": "I return SYS_REFCURSOR from packages so application code gets a result set without knowing the SQL.",
+   "steps": [
+    {
+     "say": "Step one. The function opens a cursor for players whose total spend reaches the limit, biggest first.",
+     "find": "OPEN l_rc FOR",
+     "to": "ORDER  BY total_spend DESC;"
+    },
+    {
+     "say": "Step two. It returns the open cursor to whoever called it.",
+     "find": "RETURN l_rc;"
+    },
+    {
+     "say": "Step three. The caller fetches rows in a loop until no rows are left, printing each player.",
+     "find": "l_rc := top_spenders(450);",
+     "to": "END LOOP;"
+    },
+    {
+     "say": "Finally, close the cursor so it does not stay open.",
+     "find": "CLOSE l_rc;"
+    }
+   ]
+  },
+  {
+   "id": "f20261202-8",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Recursive WITH quantity explosion",
+   "domain": "Retail/Gift hampers",
+   "title": "Total items inside a gift hamper",
+   "scenario": "A store sells year-end gift hampers. A hamper holds boxes, and boxes hold items. The warehouse needs total pieces of each item for one H1 hamper.",
+   "schema": "HAMPER_PARTS(parent VARCHAR2(10),  -- hamper or box\n             child  VARCHAR2(10),  -- box or item inside it\n             qty    NUMBER)        -- how many child per parent",
+   "data": [
+    {
+     "name": "HAMPER_PARTS",
+     "cols": [
+      "parent",
+      "child",
+      "qty"
+     ],
+     "rows": [
+      [
+       "H1",
+       "BOX_A",
+       "2"
+      ],
+      [
+       "H1",
+       "CARD",
+       "1"
+      ],
+      [
+       "H1",
+       "BOX_B",
+       "1"
+      ],
+      [
+       "BOX_A",
+       "CHOC",
+       "3"
+      ],
+      [
+       "BOX_A",
+       "NUTS",
+       "1"
+      ],
+      [
+       "BOX_B",
+       "CHOC",
+       "2"
+      ],
+      [
+       "BOX_B",
+       "CANDLE",
+       "1"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "item",
+     "total_qty"
+    ],
+    "rows": [
+     [
+      "CANDLE",
+      "1"
+     ],
+     [
+      "CARD",
+      "1"
+     ],
+     [
+      "CHOC",
+      "8"
+     ],
+     [
+      "NUTS",
+      "2"
+     ]
+    ]
+   },
+   "output_note": "CHOC = 2 boxes x 3 + 1 box x 2 = 8. BOX_A and BOX_B are not leaf items, so they are filtered out.",
+   "task": "Using recursive WITH, return each leaf item and the total quantity needed for one H1 hamper, sorted by item.",
+   "hint": "Multiply the parent's running quantity by the child's qty at each level, then SUM leaf rows.",
+   "solution": "WITH bom (item, qty) AS (\n  SELECT child, qty\n  FROM   hamper_parts\n  WHERE  parent = 'H1'\n  UNION ALL\n  SELECT p.child, b.qty * p.qty\n  FROM   bom b\n  JOIN   hamper_parts p ON p.parent = b.item\n)\nSELECT item, SUM(qty) AS total_qty\nFROM   bom\nWHERE  item NOT IN (SELECT parent FROM hamper_parts)\nGROUP  BY item\nORDER  BY item;",
+   "simple": "Imagine opening a big gift box that has smaller boxes inside, and those have chocolates. If there are 2 small boxes with 3 chocolates each, that is 6 chocolates. The recursive query opens box after box, multiplying as it goes, and then adds up the chocolates from every box.",
+   "remember": "Recursive WITH: open each box, multiply the counts.",
+   "why": "The anchor member returns H1's direct children; the recursive member joins each found item to its own children and multiplies quantities, so depth does not need to be known. Leaf items are those that never appear as a parent. The same item reached through different paths (CHOC) is combined with SUM.",
+   "tip": "For bill-of-materials I use recursive WITH and carry the multiplied quantity down each level.",
+   "steps": [
+    {
+     "say": "Step one. Start with what sits directly inside hamper H1.",
+     "find": "SELECT child, qty",
+     "to": "WHERE  parent = 'H1'"
+    },
+    {
+     "say": "Step two. Keep opening boxes: join each item to its contents and multiply the quantities.",
+     "find": "SELECT p.child, b.qty * p.qty",
+     "to": "JOIN   hamper_parts p ON p.parent = b.item"
+    },
+    {
+     "say": "Step three. Keep only real items, the ones that are never a box themselves.",
+     "find": "WHERE  item NOT IN (SELECT parent FROM hamper_parts)"
+    },
+    {
+     "say": "Finally, add up each item from all boxes and sort by name.",
+     "find": "SELECT item, SUM(qty) AS total_qty",
+     "to": "ORDER  BY item;"
+    }
+   ]
   }
  ],
  "lessons": [
@@ -18780,6 +19625,17 @@
    "example": "WITH orders AS (\n  SELECT 'Pune' city, 500 amt FROM dual UNION ALL\n  SELECT 'Pune', 700 FROM dual UNION ALL\n  SELECT 'Pune', 200 FROM dual UNION ALL\n  SELECT 'Goa',  900 FROM dual\n)\nSELECT city, SUM(amt) AS total\nFROM   orders\nWHERE  amt > 400\nGROUP  BY city\nHAVING SUM(amt) > 1000;\n-- Pune 1200",
    "gotcha": "Writing WHERE SUM(amt) > 1000 raises ORA-00934: group function is not allowed here.",
    "line": "I filter rows in WHERE before grouping and use HAVING only for conditions on aggregates."
+  },
+  {
+   "id": "fl20261202",
+   "concept": "DISTINCT applies to the whole row",
+   "why": "Interviewers check whether you think DISTINCT works on one column or on the full select list.",
+   "simple": "Imagine a guest book where you only cross out a line if every word in it matches another line. Two lines with the same name but different cities both stay. DISTINCT works like that: a row is removed only if all its selected columns repeat.",
+   "remember": "DISTINCT compares whole rows, every selected column.",
+   "explain": "SELECT DISTINCT removes rows that are duplicates across all columns in the select list. Writing DISTINCT(col1), col2 does not make it per-column; the brackets are just an expression around col1. Columns not selected never affect duplicate detection. To count unique values of one column inside a group, use COUNT(DISTINCT col) instead.",
+   "example": "WITH visits AS (\n  SELECT 'Asha' AS name, 'Pune' AS city FROM dual UNION ALL\n  SELECT 'Asha', 'Pune'  FROM dual UNION ALL\n  SELECT 'Asha', 'Delhi' FROM dual\n)\nSELECT DISTINCT name, city\nFROM   visits;   -- 2 rows: Asha/Pune, Asha/Delhi",
+   "gotcha": "DISTINCT on many columns often hides a bad join instead of fixing it.",
+   "line": "DISTINCT de-duplicates on the full projection, so I select only the columns that define uniqueness."
   }
  ]
 }
