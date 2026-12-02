@@ -3,16 +3,16 @@
 Learner: Oracle PL/SQL developer, 5+ years (data migration, reconciliation, utPLSQL, payroll packages),
 switching jobs (banking/finance and product companies) in India. NO hands-on performance-tuning experience; confidence is
 fragile, so easy questions must be genuinely easy. Each question also becomes a YouTube Short
-(Query with Berry), so keep spoken parts short.
+(Data Bytes), so keep spoken parts short.
 
-## Daily mix: 8 questions + 1 lesson
-- 2 × `"lvl":"E"`: one basic concept each (GROUP BY, HAVING, JOIN types, CASE, NVL/COALESCE, DISTINCT,
+## Daily mix: 15 questions + 1 lesson
+- 3 × `"lvl":"E"`: one basic concept each (GROUP BY, HAVING, JOIN types, CASE, NVL/COALESCE, DISTINCT,
   ORDER BY/FETCH FIRST, IN/BETWEEN/LIKE, simple subquery, basic date functions, UNION). Solution 3-6 lines.
-- 2 × `"lvl":"M"`: realistic, one twist (NULL, tie, date boundary, LEFT JOIN, ROW_NUMBER/RANK, LAG, simple PIVOT).
-- 4 × `"lvl":"A"`: window frames, gaps and islands, MATCH_RECOGNIZE, recursive WITH, ROLLUP/CUBE/GROUPING SETS,
+- 5 × `"lvl":"M"`: realistic, one twist (NULL, tie, date boundary, LEFT JOIN, ROW_NUMBER/RANK, LAG, simple PIVOT).
+- 7 × `"lvl":"A"`: window frames, gaps and islands, MATCH_RECOGNIZE, recursive WITH, ROLLUP/CUBE/GROUPING SETS,
   MERGE, bulk PL/SQL, collections, dynamic SQL with binds, autonomous transactions, locking, compound triggers,
-  partitioning, materialized views. At least 2 have `"kind":"plsql"` (one becomes the weekday Short, the other goes into the Sunday long video).
-- Exactly 1 of the 8 (usually an A sql) is a **tech-interview** question: an ORIGINAL question built on a
+  partitioning, materialized views. At least 3 have `"kind":"plsql"` (one becomes the weekday Short, the other goes into the Sunday long video).
+- Exactly 1 of the 15 (usually an A sql) is a **tech-interview** question: an ORIGINAL question built on a
   pattern known to be asked at tech/fintech companies (DataLemur / LeetCode SQL lists), e.g. second-highest
   salary, Nth transaction per user, repeated payments within N minutes, consecutive years/days (islands),
   rolling averages, top-N per group, retention / reactivated users, YoY growth, median, swapped rows,
@@ -20,7 +20,7 @@ fragile, so easy questions must be genuinely easy. Each question also becomes a 
   NEVER copy their question text, tables or data. Add
   `"tech": {"pattern": "<pattern name>", "company": "<company it is listed for>", "source": "DataLemur" or "LeetCode", "url": "https://datalemur.com/questions" or "https://leetcode.com/studyplan/top-sql-50/"}`.
   Rotate patterns; check concepts_index.txt (`TECH:` entries) to avoid repeats.
-- Exactly 2 of the 8 are **trending** questions, for YouTube views (never the tech one):
+- Exactly 2 of the 15 are **trending** questions, for YouTube views (never the tech one):
   1. **Trending (non-movie)** (an E or M `sql`): NO movies, films, box office, OTT film releases or actors.
      Search wider and rotate between: cricket and other sports (series, IPL auction, World Cup, kabaddi, F1),
      phone and gadget launches, AI and tech news (new AI apps, app downloads), big online sale events
@@ -38,9 +38,9 @@ fragile, so easy questions must be genuinely easy. Each question also becomes a 
   Do not repeat a topic used in the last 5 days (check `TREND:` entries in concepts_index.txt). Add
   `"trend": {"topic": "<short searchable name, e.g. GTA 6 or Gold Price Fall>", "hook": "<one spoken sentence,
   max 20 words>", "hashtags": ["gta6", "gtavi"]}`.
-- **Domain mix (every day): at most 3 of the 8 in banking/finance** (core banking, loans, cards, UPI, KYC, trading,
-  treasury, insurance; the markets trending question counts as one of these). The other 5+ come from DIFFERENT
-  everyday domains, one domain per question and no domain twice in a day, rotating through: e-commerce
+- **Domain mix (every day): at most 5 of the 15 in banking/finance** (core banking, loans, cards, UPI, KYC, trading,
+  treasury, insurance; the markets trending question counts as one of these). The other 10+ come from DIFFERENT
+  everyday domains, no domain more than twice in a day, rotating through: e-commerce
   (Flipkart/Amazon-style orders, returns, carts), food delivery (Swiggy/Zomato-style orders, riders, ratings),
   ride-hailing and logistics (trips, drivers, deliveries, warehouses), streaming and social media (watch time,
   subscriptions, followers, posts), sports and IPL (matches, players, runs, auctions), airlines and travel
