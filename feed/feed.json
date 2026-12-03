@@ -19403,6 +19403,1567 @@
      "to": "ORDER  BY item;"
     }
    ]
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Strike rate with SUM ratio",
+   "domain": "Sports/Cricket ODI series",
+   "title": "Best strike rate in the ODI series",
+   "scenario": "India and Sri Lanka are playing an ODI series. A fan app stores each batter's runs and balls per match. It wants the series strike rate for every batter.",
+   "schema": "BATTING(match_no NUMBER,       -- match 1, 2, 3\n        player   VARCHAR2(20),  -- batter name\n        runs     NUMBER,        -- runs scored\n        balls    NUMBER)        -- balls faced",
+   "data": [
+    {
+     "name": "BATTING",
+     "cols": [
+      "match_no",
+      "player",
+      "runs",
+      "balls"
+     ],
+     "rows": [
+      [
+       "1",
+       "Arjun",
+       "54",
+       "60"
+      ],
+      [
+       "1",
+       "Kabir",
+       "20",
+       "12"
+      ],
+      [
+       "1",
+       "Rohan",
+       "88",
+       "80"
+      ],
+      [
+       "2",
+       "Arjun",
+       "10",
+       "8"
+      ],
+      [
+       "2",
+       "Kabir",
+       "45",
+       "40"
+      ],
+      [
+       "2",
+       "Rohan",
+       "30",
+       "35"
+      ],
+      [
+       "3",
+       "Arjun",
+       "72",
+       "70"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player",
+     "runs",
+     "strike_rate"
+    ],
+    "rows": [
+     [
+      "Kabir",
+      "65",
+      "125"
+     ],
+     [
+      "Rohan",
+      "118",
+      "102.6"
+     ],
+     [
+      "Arjun",
+      "136",
+      "98.6"
+     ]
+    ]
+   },
+   "output_note": "Kabir: 65 runs off 52 balls = 125.0. All numbers are invented sample data.",
+   "task": "Show each player's total runs and series strike rate (runs x 100 / balls, 1 decimal), highest strike rate first.",
+   "hint": "Add up runs and balls first, then divide the two totals.",
+   "solution": "SELECT player,\n       SUM(runs) AS runs,\n       ROUND(SUM(runs) * 100 / SUM(balls), 1) AS strike_rate\nFROM   batting\nGROUP  BY player\nORDER  BY strike_rate DESC;",
+   "simple": "Think of a scorebook. For each batter you add all runs and all balls from every match. Then you check how many runs they make per 100 balls. GROUP BY makes one line per batter, and SUM adds up their matches.",
+   "remember": "Sum first, divide later.",
+   "why": "GROUP BY player collapses the three matches into one row per batter. Dividing SUM(runs) by SUM(balls) gives the true series rate; averaging per-match rates would give a short innings the same weight as a long one. ORDER BY can use the column alias strike_rate.",
+   "tip": "For ratios across groups I divide the summed numerator by the summed denominator, not average the per-row ratios.",
+   "steps": [
+    {
+     "say": "Step one. Make one group per player.",
+     "find": "GROUP  BY player"
+    },
+    {
+     "say": "Step two. Add up all their runs from every match.",
+     "find": "SUM(runs) AS runs"
+    },
+    {
+     "say": "Step three. Divide total runs by total balls, times one hundred, rounded to one decimal.",
+     "find": "ROUND(SUM(runs) * 100 / SUM(balls), 1) AS strike_rate"
+    },
+    {
+     "say": "Finally, the fastest scorer comes first.",
+     "find": "ORDER  BY strike_rate DESC;"
+    }
+   ],
+   "trend": {
+    "topic": "India vs Sri Lanka ODI Series",
+    "hook": "India face Sri Lanka in an ODI series. Who has the best strike rate? Let SQL decide.",
+    "hashtags": [
+     "INDvSL",
+     "ODI",
+     "cricket"
+    ]
+   },
+   "id": "f20261203-1"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "NVL2 to label rows",
+   "domain": "Streaming/Subscriptions",
+   "title": "Label subscribers active or cancelled",
+   "scenario": "A streaming app keeps a cancel date for users who stopped their plan. Users still paying have no cancel date. Support wants a simple status label.",
+   "schema": "SUBSCRIBERS(user_id     NUMBER,\n            name        VARCHAR2(30),\n            cancel_date DATE)   -- NULL = still subscribed",
+   "data": [
+    {
+     "name": "SUBSCRIBERS",
+     "cols": [
+      "user_id",
+      "name",
+      "cancel_date"
+     ],
+     "rows": [
+      [
+       "1",
+       "Ananya",
+       "NULL"
+      ],
+      [
+       "2",
+       "Ravi",
+       "15-11-2026"
+      ],
+      [
+       "3",
+       "Pooja",
+       "NULL"
+      ],
+      [
+       "4",
+       "Imran",
+       "02-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "name",
+     "status"
+    ],
+    "rows": [
+     [
+      "1",
+      "Ananya",
+      "Active"
+     ],
+     [
+      "2",
+      "Ravi",
+      "Cancelled"
+     ],
+     [
+      "3",
+      "Pooja",
+      "Active"
+     ],
+     [
+      "4",
+      "Imran",
+      "Cancelled"
+     ]
+    ]
+   },
+   "task": "Show every subscriber with a status: 'Cancelled' if cancel_date has a value, otherwise 'Active'. Use NVL2.",
+   "hint": "NVL2(x, a, b) returns a when x is not null and b when it is null.",
+   "solution": "SELECT user_id, name,\n       NVL2(cancel_date, 'Cancelled', 'Active') AS status\nFROM   subscribers\nORDER  BY user_id;",
+   "simple": "Think of a gym register. If someone wrote a leaving date, they have left. If the box is empty, they still come. NVL2 looks at the box and picks one of two words.",
+   "remember": "NVL2: filled gives the first, empty gives the second.",
+   "why": "NVL2 takes three arguments: it returns the second when the first is not null and the third when it is null. Unlike NVL it never returns the tested value itself. It is shorter than CASE WHEN cancel_date IS NOT NULL THEN ... END.",
+   "tip": "I use NVL2 when I need a label based only on whether a column is filled.",
+   "steps": [
+    {
+     "say": "Step one. Look at the cancel date for every subscriber.",
+     "find": "SELECT user_id, name,"
+    },
+    {
+     "say": "Step two. If it has a date, say Cancelled. If it is empty, say Active.",
+     "find": "NVL2(cancel_date, 'Cancelled', 'Active') AS status"
+    },
+    {
+     "say": "Finally, list them by user id.",
+     "find": "ORDER  BY user_id;"
+    }
+   ],
+   "id": "f20261203-2"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "LIKE with underscore wildcard",
+   "domain": "Airlines/Seat selection",
+   "title": "Find window A seats in front rows",
+   "scenario": "An airline offers free upgrades to passengers in window seat A of rows 1 to 9. Seat numbers are stored as text like 1A or 12A.",
+   "schema": "SEATS(flight_no VARCHAR2(6),\n      seat_no   VARCHAR2(4),   -- row number + letter, e.g. 7A\n      passenger VARCHAR2(30))",
+   "data": [
+    {
+     "name": "SEATS",
+     "cols": [
+      "flight_no",
+      "seat_no",
+      "passenger"
+     ],
+     "rows": [
+      [
+       "AI101",
+       "1A",
+       "Meera"
+      ],
+      [
+       "AI101",
+       "12A",
+       "Farhan"
+      ],
+      [
+       "AI101",
+       "3C",
+       "Divya"
+      ],
+      [
+       "AI101",
+       "7A",
+       "Sameer"
+      ],
+      [
+       "AI101",
+       "21F",
+       "Lakshmi"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "seat_no",
+     "passenger"
+    ],
+    "rows": [
+     [
+      "1A",
+      "Meera"
+     ],
+     [
+      "7A",
+      "Sameer"
+     ]
+    ]
+   },
+   "output_note": "12A has two characters before A, so '_A' does not match it.",
+   "task": "List seats in rows 1 to 9 with letter A, using LIKE.",
+   "hint": "An underscore matches exactly one character; a percent sign matches any number.",
+   "solution": "SELECT seat_no, passenger\nFROM   seats\nWHERE  seat_no LIKE '_A'\nORDER  BY seat_no;",
+   "simple": "Imagine a fill-in-the-blank game where each blank holds exactly one letter. '_A' means one blank and then A, so only short seat numbers fit. 12A needs two blanks, so it does not fit.",
+   "remember": "Underscore = exactly one character.",
+   "why": "In LIKE, _ matches exactly one character and % matches zero or more. '_A' therefore matches two-character values ending in A, which are single-digit rows. '%A' would wrongly include 12A.",
+   "tip": "I use _ when the length matters and % when it does not.",
+   "steps": [
+    {
+     "say": "Step one. Read seat numbers and passengers.",
+     "find": "SELECT seat_no, passenger"
+    },
+    {
+     "say": "Step two. Keep seats with exactly one character before the letter A.",
+     "find": "WHERE  seat_no LIKE '_A'"
+    },
+    {
+     "say": "Finally, sort by seat number.",
+     "find": "ORDER  BY seat_no;"
+    }
+   ],
+   "id": "f20261203-3"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Compare row to group average",
+   "domain": "Food delivery/Restaurants",
+   "title": "Restaurants beating their city average",
+   "scenario": "A food delivery app ranks restaurants by monthly orders. Marketing wants restaurants doing better than the average restaurant in their own city.",
+   "schema": "RESTAURANT_ORDERS(restaurant VARCHAR2(30),\n                  city       VARCHAR2(20),\n                  orders     NUMBER)   -- orders this month",
+   "data": [
+    {
+     "name": "RESTAURANT_ORDERS",
+     "cols": [
+      "restaurant",
+      "city",
+      "orders"
+     ],
+     "rows": [
+      [
+       "Biryani House",
+       "Hyderabad",
+       "420"
+      ],
+      [
+       "Paradise Grill",
+       "Hyderabad",
+       "300"
+      ],
+      [
+       "Dosa Corner",
+       "Hyderabad",
+       "180"
+      ],
+      [
+       "Tandoor Hub",
+       "Delhi",
+       "500"
+      ],
+      [
+       "Momo Point",
+       "Delhi",
+       "260"
+      ],
+      [
+       "Pizza Yard",
+       "Pune",
+       "150"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "restaurant",
+     "city",
+     "orders",
+     "city_avg"
+    ],
+    "rows": [
+     [
+      "Tandoor Hub",
+      "Delhi",
+      "500",
+      "380"
+     ],
+     [
+      "Biryani House",
+      "Hyderabad",
+      "420",
+      "300"
+     ]
+    ]
+   },
+   "output_note": "Paradise Grill equals the Hyderabad average (300), so it is not above it. Pizza Yard is alone in Pune, so it equals its own average.",
+   "task": "Return restaurants whose orders are strictly above their city's average, with that average, sorted by city and restaurant.",
+   "hint": "Compute AVG OVER (PARTITION BY city) in an inline view, then filter outside.",
+   "solution": "SELECT restaurant, city, orders, city_avg\nFROM  (SELECT r.*,\n              AVG(orders) OVER (PARTITION BY city) AS city_avg\n       FROM   restaurant_orders r)\nWHERE  orders > city_avg\nORDER  BY city, restaurant;",
+   "simple": "Think of a class test. Each class has its own average mark. A student is a star if they beat their own class average, not the whole school's. The query writes each city's average next to every restaurant, then keeps the ones above it.",
+   "remember": "Window first, filter outside.",
+   "why": "AVG ... OVER (PARTITION BY city) keeps every row and adds the city average beside it. Window functions cannot be used in WHERE of the same query, so the filter goes in the outer query. A city with one restaurant always equals its own average and drops out.",
+   "tip": "To compare a row with its group, I add the group value with an analytic function and filter in an outer query.",
+   "steps": [
+    {
+     "say": "Step one. Next to every restaurant, write its city's average orders.",
+     "find": "AVG(orders) OVER (PARTITION BY city) AS city_avg"
+    },
+    {
+     "say": "Step two. Keep only restaurants strictly above that average.",
+     "find": "WHERE  orders > city_avg"
+    },
+    {
+     "say": "Finally, sort by city and restaurant name.",
+     "find": "ORDER  BY city, restaurant;"
+    }
+   ],
+   "id": "f20261203-4"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Open-ended range with NVL end date",
+   "domain": "Telecom/Plan subscriptions",
+   "title": "Plans active on a given day",
+   "scenario": "A telecom company stores each plan's start and end date. Postpaid plans with no end date are still running. Finance needs every plan active on 15-12-2026.",
+   "schema": "PLAN_SUBS(sub_id     VARCHAR2(5),\n          plan       VARCHAR2(20),\n          start_date DATE,\n          end_date   DATE)   -- NULL = no end yet",
+   "data": [
+    {
+     "name": "PLAN_SUBS",
+     "cols": [
+      "sub_id",
+      "plan",
+      "start_date",
+      "end_date"
+     ],
+     "rows": [
+      [
+       "S1",
+       "POSTPAID_599",
+       "01-10-2026",
+       "NULL"
+      ],
+      [
+       "S2",
+       "PREPAID_299",
+       "01-11-2026",
+       "30-11-2026"
+      ],
+      [
+       "S3",
+       "PREPAID_349",
+       "10-12-2026",
+       "08-01-2027"
+      ],
+      [
+       "S4",
+       "POSTPAID_799",
+       "20-12-2026",
+       "NULL"
+      ],
+      [
+       "S5",
+       "PREPAID_199",
+       "01-12-2026",
+       "15-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "sub_id",
+     "plan"
+    ],
+    "rows": [
+     [
+      "S1",
+      "POSTPAID_599"
+     ],
+     [
+      "S3",
+      "PREPAID_349"
+     ],
+     [
+      "S5",
+      "PREPAID_199"
+     ]
+    ]
+   },
+   "output_note": "S1 has no end date, so NVL treats it as never ending. S5 ends exactly on 15-12-2026 and still counts.",
+   "task": "List plans active on 15-12-2026 (start on or before it, end on or after it, or no end date).",
+   "hint": "Replace a NULL end date with a far-future date before comparing.",
+   "solution": "SELECT sub_id, plan\nFROM   plan_subs\nWHERE  start_date <= DATE '2026-12-15'\nAND    NVL(end_date, DATE '9999-12-31') >= DATE '2026-12-15'\nORDER  BY sub_id;",
+   "simple": "Think of library books. Some have a return date, some are still out with no return date yet. Still out means the book is with you today. NVL fills the empty date with a date far in the future, so those plans count as running.",
+   "remember": "No end date? Pretend it ends in 9999.",
+   "why": "Comparing NULL with >= gives UNKNOWN, so open plans like S1 would vanish without NVL. Mapping NULL to DATE '9999-12-31' makes the open range compare correctly. Both ends use <= and >= so boundary days are included.",
+   "tip": "For open-ended validity ranges I map NULL end dates to a high date, or write end_date IS NULL OR end_date >= :d.",
+   "steps": [
+    {
+     "say": "Step one. The plan must have started on or before the fifteenth.",
+     "find": "WHERE  start_date <= DATE '2026-12-15'"
+    },
+    {
+     "say": "Step two. An empty end date becomes year 9999, so running plans pass the end check.",
+     "find": "AND    NVL(end_date, DATE '9999-12-31') >= DATE '2026-12-15'"
+    },
+    {
+     "say": "Finally, list them by subscription id.",
+     "find": "ORDER  BY sub_id;"
+    }
+   ],
+   "id": "f20261203-5"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Return rate via LEFT JOIN COUNT",
+   "domain": "E-commerce/Returns",
+   "title": "Return rate for each category",
+   "scenario": "An online store wants the return rate per category. Some categories had no returns at all, and they must still show 0 percent.",
+   "schema": "ORDERS(order_id NUMBER, category VARCHAR2(20))\nRETURNS(order_id    NUMBER,   -- returned order\n        return_date DATE)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "category"
+     ],
+     "rows": [
+      [
+       "101",
+       "Mobiles"
+      ],
+      [
+       "102",
+       "Mobiles"
+      ],
+      [
+       "103",
+       "Mobiles"
+      ],
+      [
+       "104",
+       "Fashion"
+      ],
+      [
+       "105",
+       "Fashion"
+      ],
+      [
+       "106",
+       "Books"
+      ]
+     ]
+    },
+    {
+     "name": "RETURNS",
+     "cols": [
+      "order_id",
+      "return_date"
+     ],
+     "rows": [
+      [
+       "102",
+       "30-11-2026"
+      ],
+      [
+       "104",
+       "01-12-2026"
+      ],
+      [
+       "105",
+       "02-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "category",
+     "orders",
+     "returned",
+     "return_pct"
+    ],
+    "rows": [
+     [
+      "Fashion",
+      "2",
+      "2",
+      "100"
+     ],
+     [
+      "Mobiles",
+      "3",
+      "1",
+      "33.3"
+     ],
+     [
+      "Books",
+      "1",
+      "0",
+      "0"
+     ]
+    ]
+   },
+   "output_note": "COUNT(r.order_id) skips the NULLs from unmatched orders, so Books shows 0 returns.",
+   "task": "For each category show total orders, returned orders and return percentage (1 decimal), highest rate first.",
+   "hint": "LEFT JOIN returns, then compare COUNT(*) with COUNT(r.order_id).",
+   "solution": "SELECT o.category,\n       COUNT(*)          AS orders,\n       COUNT(r.order_id) AS returned,\n       ROUND(COUNT(r.order_id) * 100 / COUNT(*), 1) AS return_pct\nFROM   orders o\nLEFT   JOIN returns r ON r.order_id = o.order_id\nGROUP  BY o.category\nORDER  BY return_pct DESC;",
+   "simple": "Imagine a teacher counting homework. Every student is on the list, but only some handed in their book back. COUNT(*) counts all students, COUNT of the returned column counts only filled boxes. Divide one by the other and you get the percentage.",
+   "remember": "COUNT(*) counts rows; COUNT(col) skips NULLs.",
+   "why": "The LEFT JOIN keeps every order; unmatched orders get NULL in r.order_id. COUNT(*) counts all orders, while COUNT(r.order_id) counts only returned ones. An INNER JOIN would drop Books and make every category look like 100 percent returns.",
+   "tip": "For rates I LEFT JOIN the event table and count the joined key, so zero-event groups stay in the result.",
+   "steps": [
+    {
+     "say": "Step one. Keep every order and attach its return if there is one.",
+     "find": "LEFT   JOIN returns r ON r.order_id = o.order_id"
+    },
+    {
+     "say": "Step two. Count all orders, and count only the ones that were returned.",
+     "find": "COUNT(*)          AS orders,",
+     "to": "COUNT(r.order_id) AS returned,"
+    },
+    {
+     "say": "Step three. Returned times one hundred, divided by all orders.",
+     "find": "ROUND(COUNT(r.order_id) * 100 / COUNT(*), 1) AS return_pct"
+    },
+    {
+     "say": "Finally, one row per category, worst return rate first.",
+     "find": "GROUP  BY o.category",
+     "to": "ORDER  BY return_pct DESC;"
+    }
+   ],
+   "id": "f20261203-6"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Clip range to a month with LEAST/GREATEST",
+   "domain": "HR/Leave management",
+   "title": "Leave days falling in December",
+   "scenario": "HR plans December staffing. Some leaves start in November or run into January. Only the days inside December 2026 should be counted.",
+   "schema": "LEAVES(emp_id    VARCHAR2(5),\n       from_date DATE,   -- first leave day\n       to_date   DATE)   -- last leave day",
+   "data": [
+    {
+     "name": "LEAVES",
+     "cols": [
+      "emp_id",
+      "from_date",
+      "to_date"
+     ],
+     "rows": [
+      [
+       "E1",
+       "28-11-2026",
+       "03-12-2026"
+      ],
+      [
+       "E2",
+       "10-12-2026",
+       "14-12-2026"
+      ],
+      [
+       "E3",
+       "29-12-2026",
+       "05-01-2027"
+      ],
+      [
+       "E4",
+       "15-11-2026",
+       "20-11-2026"
+      ],
+      [
+       "E5",
+       "24-11-2026",
+       "02-01-2027"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "dec_days"
+    ],
+    "rows": [
+     [
+      "E1",
+      "3"
+     ],
+     [
+      "E2",
+      "5"
+     ],
+     [
+      "E3",
+      "3"
+     ],
+     [
+      "E5",
+      "31"
+     ]
+    ]
+   },
+   "output_note": "E4's leave ends before December, so it is filtered out. E5 covers the whole month: 31 days.",
+   "task": "For each leave that touches December 2026, show the number of leave days inside December (both ends counted).",
+   "hint": "Start = later of from_date and 1 Dec; end = earlier of to_date and 31 Dec.",
+   "solution": "SELECT emp_id,\n       LEAST(to_date, DATE '2026-12-31')\n       - GREATEST(from_date, DATE '2026-12-01') + 1 AS dec_days\nFROM   leaves\nWHERE  from_date <= DATE '2026-12-31'\nAND    to_date   >= DATE '2026-12-01'\nORDER  BY emp_id;",
+   "simple": "Imagine cutting a long ribbon to fit a box. If the ribbon starts before the box, you cut the start. If it runs past the box, you cut the end. GREATEST moves the start into December, LEAST pulls the end back, and then we count the days.",
+   "remember": "Clip with GREATEST start, LEAST end, then plus one.",
+   "why": "Two ranges overlap when each starts before the other ends, which the WHERE clause checks. GREATEST(from_date, month start) and LEAST(to_date, month end) clip the leave to December. Date minus date gives days, and +1 counts both end days.",
+   "tip": "To count days of a range inside a period I clip with GREATEST and LEAST and add one for inclusive ends.",
+   "steps": [
+    {
+     "say": "Step one. Keep only leaves that touch December at all.",
+     "find": "WHERE  from_date <= DATE '2026-12-31'",
+     "to": "AND    to_date   >= DATE '2026-12-01'"
+    },
+    {
+     "say": "Step two. Cut the end back to the thirty-first, and the start forward to the first.",
+     "find": "LEAST(to_date, DATE '2026-12-31')",
+     "to": "- GREATEST(from_date, DATE '2026-12-01') + 1 AS dec_days"
+    },
+    {
+     "say": "Finally, plus one counts both the first and last day.",
+     "find": "+ 1 AS dec_days"
+    }
+   ],
+   "id": "f20261203-7"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Readmission within 30 days with LEAD",
+   "domain": "Healthcare/Hospital admissions",
+   "title": "Patients readmitted within thirty days",
+   "scenario": "A hospital tracks readmissions. If a patient is admitted again within 30 days of discharge, the case is reviewed by the quality team.",
+   "schema": "ADMISSIONS(patient_id     VARCHAR2(5),\n           admit_date     DATE,\n           discharge_date DATE)",
+   "data": [
+    {
+     "name": "ADMISSIONS",
+     "cols": [
+      "patient_id",
+      "admit_date",
+      "discharge_date"
+     ],
+     "rows": [
+      [
+       "P1",
+       "01-09-2026",
+       "05-09-2026"
+      ],
+      [
+       "P1",
+       "20-09-2026",
+       "22-09-2026"
+      ],
+      [
+       "P1",
+       "30-11-2026",
+       "02-12-2026"
+      ],
+      [
+       "P2",
+       "10-10-2026",
+       "12-10-2026"
+      ],
+      [
+       "P2",
+       "11-11-2026",
+       "13-11-2026"
+      ],
+      [
+       "P3",
+       "05-11-2026",
+       "08-11-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "patient_id",
+     "discharge_date",
+     "next_admit",
+     "gap_days"
+    ],
+    "rows": [
+     [
+      "P1",
+      "05-09-2026",
+      "20-09-2026",
+      "15"
+     ],
+     [
+      "P2",
+      "12-10-2026",
+      "11-11-2026",
+      "30"
+     ]
+    ]
+   },
+   "output_note": "P2's gap is exactly 30 days, so it counts. P3 has no next admission, so the gap is NULL and is filtered out.",
+   "task": "For every discharge followed by another admission within 30 days, show the discharge date, next admission date and gap in days.",
+   "hint": "LEAD(admit_date) per patient gives the next admission on the same row as the discharge.",
+   "solution": "SELECT patient_id, discharge_date, next_admit,\n       next_admit - discharge_date AS gap_days\nFROM  (SELECT a.*,\n              LEAD(admit_date) OVER (PARTITION BY patient_id\n                                     ORDER BY admit_date) AS next_admit\n       FROM   admissions a)\nWHERE  next_admit - discharge_date <= 30\nORDER  BY patient_id;",
+   "simple": "Think of a diary for each patient. On every page you peek at the next page to see when they came back. If they came back within 30 days of leaving, you mark it. LEAD is the peek at the next page.",
+   "remember": "LEAD = peek at my next visit.",
+   "why": "LEAD(admit_date) partitioned by patient and ordered by admit_date puts the next admission on the current row. Subtracting discharge_date gives the gap in days. The last visit gets NULL from LEAD, and NULL <= 30 is not true, so it drops out.",
+   "tip": "For 'came back within N days' questions I use LEAD per customer and filter the gap in an outer query.",
+   "steps": [
+    {
+     "say": "Step one. For each patient, put the next admission date beside every visit.",
+     "find": "LEAD(admit_date) OVER (PARTITION BY patient_id",
+     "to": "ORDER BY admit_date) AS next_admit"
+    },
+    {
+     "say": "Step two. Subtract the discharge date to get the gap in days.",
+     "find": "next_admit - discharge_date AS gap_days"
+    },
+    {
+     "say": "Finally, keep gaps of thirty days or less.",
+     "find": "WHERE  next_admit - discharge_date <= 30"
+    }
+   ],
+   "id": "f20261203-8"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Relational division with COUNT DISTINCT",
+   "domain": "Retail banking/Cross-sell",
+   "title": "Customers holding every product type",
+   "scenario": "A bank's cross-sell team wants customers who hold every product type in the catalogue. Some customers have two credit cards, which must not fool the count.",
+   "schema": "PRODUCTS(product_type VARCHAR2(10))   -- catalogue\nHOLDINGS(customer_id  VARCHAR2(5),\n         account_no   VARCHAR2(10),\n         product_type VARCHAR2(10))",
+   "data": [
+    {
+     "name": "PRODUCTS",
+     "cols": [
+      "product_type"
+     ],
+     "rows": [
+      [
+       "SAVINGS"
+      ],
+      [
+       "FD"
+      ],
+      [
+       "CARD"
+      ]
+     ]
+    },
+    {
+     "name": "HOLDINGS",
+     "cols": [
+      "customer_id",
+      "account_no",
+      "product_type"
+     ],
+     "rows": [
+      [
+       "C1",
+       "SB1001",
+       "SAVINGS"
+      ],
+      [
+       "C1",
+       "FD2001",
+       "FD"
+      ],
+      [
+       "C1",
+       "CC3001",
+       "CARD"
+      ],
+      [
+       "C2",
+       "CC3002",
+       "CARD"
+      ],
+      [
+       "C2",
+       "CC3003",
+       "CARD"
+      ],
+      [
+       "C2",
+       "SB1002",
+       "SAVINGS"
+      ],
+      [
+       "C3",
+       "FD2002",
+       "FD"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "customer_id"
+    ],
+    "rows": [
+     [
+      "C1"
+     ]
+    ]
+   },
+   "output_note": "C2 has 3 accounts but only 2 distinct types, so COUNT(*) would wrongly include C2.",
+   "task": "Return customers who hold at least one account of every product type in PRODUCTS. Do not hard-code the number of types.",
+   "hint": "Compare COUNT(DISTINCT product_type) with the catalogue count from a subquery.",
+   "solution": "SELECT customer_id\nFROM   holdings\nGROUP  BY customer_id\nHAVING COUNT(DISTINCT product_type) =\n       (SELECT COUNT(*) FROM products)\nORDER  BY customer_id;",
+   "simple": "Think of a sticker album with three stickers to collect. A friend with two copies of the same sticker has not finished the album. We count how many different stickers each person has and compare it with the album size.",
+   "remember": "Has all = distinct count equals catalogue count.",
+   "why": "This is relational division: find groups that match every row of another set. COUNT(DISTINCT product_type) ignores duplicate cards, and the scalar subquery keeps the target dynamic when new product types are added. COUNT(*) would count accounts, not types.",
+   "tip": "For 'customers who bought every category' I group by customer and compare COUNT(DISTINCT) to the catalogue count.",
+   "steps": [
+    {
+     "say": "Step one. Make one group per customer.",
+     "find": "GROUP  BY customer_id"
+    },
+    {
+     "say": "Step two. Count how many different product types they hold, ignoring duplicate cards.",
+     "find": "HAVING COUNT(DISTINCT product_type) ="
+    },
+    {
+     "say": "Finally, that must equal the number of types in the catalogue.",
+     "find": "(SELECT COUNT(*) FROM products)"
+    }
+   ],
+   "tech": {
+    "pattern": "Supercloud Customer (customers buying every category)",
+    "company": "Microsoft",
+    "source": "DataLemur",
+    "url": "https://datalemur.com/questions"
+   },
+   "id": "f20261203-9"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "First breach date with ROW_NUMBER",
+   "domain": "Loans/Gold loan",
+   "title": "First day a gold loan crossed LTV",
+   "scenario": "When gold prices fall, gold loans can cross the 75 percent loan-to-value limit. The risk team wants the first date each loan crossed it this week.",
+   "schema": "GOLD_LOANS(loan_id    VARCHAR2(5),\n           gold_grams NUMBER,\n           principal  NUMBER)        -- rupees outstanding\nGOLD_RATES(rate_date     DATE,\n           rate_per_gram NUMBER)     -- sample rate in rupees",
+   "data": [
+    {
+     "name": "GOLD_LOANS",
+     "cols": [
+      "loan_id",
+      "gold_grams",
+      "principal"
+     ],
+     "rows": [
+      [
+       "GL1",
+       "20",
+       "105000"
+      ],
+      [
+       "GL2",
+       "10",
+       "60000"
+      ],
+      [
+       "GL3",
+       "15",
+       "70000"
+      ]
+     ]
+    },
+    {
+     "name": "GOLD_RATES",
+     "cols": [
+      "rate_date",
+      "rate_per_gram"
+     ],
+     "rows": [
+      [
+       "01-12-2026",
+       "7400"
+      ],
+      [
+       "02-12-2026",
+       "7150"
+      ],
+      [
+       "03-12-2026",
+       "6900"
+      ],
+      [
+       "04-12-2026",
+       "7050"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "loan_id",
+     "breach_date",
+     "ltv_pct"
+    ],
+    "rows": [
+     [
+      "GL1",
+      "03-12-2026",
+      "76.1"
+     ],
+     [
+      "GL2",
+      "01-12-2026",
+      "81.1"
+     ]
+    ]
+   },
+   "output_note": "GL1 goes 70.9, 73.4, 76.1, 74.5: first breach is 03-12. GL3 never crosses 75. Rates are invented sample data, not real prices.",
+   "task": "For each loan, return the first date its LTV (principal x 100 / (grams x rate)) went above 75, with that LTV to 1 decimal. Skip loans that never crossed.",
+   "hint": "Pair every loan with every day, keep breaching rows, then ROW_NUMBER by date.",
+   "solution": "SELECT loan_id, breach_date, ltv_pct\nFROM  (SELECT l.loan_id, r.rate_date AS breach_date,\n              ROUND(l.principal * 100 / (l.gold_grams * r.rate_per_gram), 1) AS ltv_pct,\n              ROW_NUMBER() OVER (PARTITION BY l.loan_id\n                                 ORDER BY r.rate_date) AS rn\n       FROM   gold_loans l\n       CROSS  JOIN gold_rates r\n       WHERE  l.principal * 100 > 75 * l.gold_grams * r.rate_per_gram)\nWHERE  rn = 1\nORDER  BY loan_id;",
+   "simple": "Imagine a piggy bank full of gold coins that you borrowed money against. Each day gold gets cheaper or dearer, so your coins are worth a different amount. We check every day, keep the days your loan was too big for the coins, and pick the earliest one.",
+   "remember": "Cross join days, filter breaches, take row one.",
+   "why": "CROSS JOIN pairs every loan with every daily rate so LTV can be computed per day. The WHERE keeps only breaching days, written without division so it stays exact. ROW_NUMBER ordered by date picks the earliest breach per loan, and loans with no breaching rows simply disappear.",
+   "tip": "For 'first date a condition became true' I filter the qualifying rows and take ROW_NUMBER = 1 per key.",
+   "steps": [
+    {
+     "say": "Step one. Pair every gold loan with every day's gold rate.",
+     "find": "CROSS  JOIN gold_rates r"
+    },
+    {
+     "say": "Step two. Keep only days where the loan is above seventy five percent of the gold value.",
+     "find": "WHERE  l.principal * 100 > 75 * l.gold_grams * r.rate_per_gram)"
+    },
+    {
+     "say": "Step three. Number each loan's breach days from the earliest.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY l.loan_id",
+     "to": "ORDER BY r.rate_date) AS rn"
+    },
+    {
+     "say": "Finally, keep only the first breach day for each loan.",
+     "find": "WHERE  rn = 1"
+    }
+   ],
+   "trend": {
+    "topic": "Gold Price Fall",
+    "hook": "Gold prices slipped this week. Which gold loans crossed the safe limit first?",
+    "hashtags": [
+     "goldprice",
+     "goldloan",
+     "goldrate"
+    ]
+   },
+   "id": "f20261203-10"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Centered moving average window",
+   "domain": "Electricity/Smart meters",
+   "title": "Smooth daily smart meter readings",
+   "scenario": "A power company smooths daily smart-meter usage to spot real trends. Each day is averaged with the day before and the day after, per meter.",
+   "schema": "METER_READINGS(meter_id  VARCHAR2(5),\n               read_date DATE,\n               kwh       NUMBER)   -- units used that day",
+   "data": [
+    {
+     "name": "METER_READINGS",
+     "cols": [
+      "meter_id",
+      "read_date",
+      "kwh"
+     ],
+     "rows": [
+      [
+       "M1",
+       "01-12-2026",
+       "10"
+      ],
+      [
+       "M1",
+       "02-12-2026",
+       "14"
+      ],
+      [
+       "M1",
+       "03-12-2026",
+       "30"
+      ],
+      [
+       "M1",
+       "04-12-2026",
+       "12"
+      ],
+      [
+       "M1",
+       "05-12-2026",
+       "16"
+      ],
+      [
+       "M2",
+       "01-12-2026",
+       "8"
+      ],
+      [
+       "M2",
+       "02-12-2026",
+       "6"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "meter_id",
+     "read_date",
+     "kwh",
+     "smooth_kwh"
+    ],
+    "rows": [
+     [
+      "M1",
+      "01-12-2026",
+      "10",
+      "12"
+     ],
+     [
+      "M1",
+      "02-12-2026",
+      "14",
+      "18"
+     ],
+     [
+      "M1",
+      "03-12-2026",
+      "30",
+      "18.67"
+     ],
+     [
+      "M1",
+      "04-12-2026",
+      "12",
+      "19.33"
+     ],
+     [
+      "M1",
+      "05-12-2026",
+      "16",
+      "14"
+     ],
+     [
+      "M2",
+      "01-12-2026",
+      "8",
+      "7"
+     ],
+     [
+      "M2",
+      "02-12-2026",
+      "6",
+      "7"
+     ]
+    ]
+   },
+   "output_note": "First and last days have only one neighbour, so they average 2 rows, not 3. The frame never crosses from M1 into M2.",
+   "task": "For each reading show the average of the previous, current and next day for the same meter, rounded to 2 decimals.",
+   "hint": "Use ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING with PARTITION BY meter_id.",
+   "solution": "SELECT meter_id, read_date, kwh,\n       ROUND(AVG(kwh) OVER (PARTITION BY meter_id\n                            ORDER BY read_date\n                            ROWS BETWEEN 1 PRECEDING\n                                     AND 1 FOLLOWING), 2) AS smooth_kwh\nFROM   meter_readings\nORDER  BY meter_id, read_date;",
+   "simple": "Imagine three friends standing in a line, and each one's height is mixed with their neighbours to get a fair middle number. The person at the end has only one neighbour, so they mix with just one. The window slides along each meter's days and averages its little group.",
+   "remember": "1 PRECEDING to 1 FOLLOWING = me and my two neighbours.",
+   "why": "The ROWS frame looks one physical row back and one forward within each meter partition. At partition edges the frame shrinks, so AVG divides by 2 instead of 3. A spike like 30 kWh is softened to about 18.67.",
+   "tip": "For a centered average I use ROWS BETWEEN n PRECEDING AND n FOLLOWING, and mention that edge rows have fewer values.",
+   "steps": [
+    {
+     "say": "Step one. Work on each meter separately, in date order.",
+     "find": "AVG(kwh) OVER (PARTITION BY meter_id",
+     "to": "ORDER BY read_date"
+    },
+    {
+     "say": "Step two. The window holds yesterday, today and tomorrow.",
+     "find": "ROWS BETWEEN 1 PRECEDING",
+     "to": "AND 1 FOLLOWING), 2) AS smooth_kwh"
+    },
+    {
+     "say": "Finally, list each meter's days in order with the smooth value.",
+     "find": "ORDER  BY meter_id, read_date;"
+    }
+   ],
+   "id": "f20261203-11"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Prerequisite path with SYS_CONNECT_BY_PATH",
+   "domain": "Education/Course prerequisites",
+   "title": "Show the full course prerequisite path",
+   "scenario": "An ed-tech site shows learners the chain of courses they must finish first. Each course stores the one course it directly requires.",
+   "schema": "COURSES(course_id VARCHAR2(10),\n        title     VARCHAR2(30),\n        prereq_id VARCHAR2(10))   -- NULL = starting course",
+   "data": [
+    {
+     "name": "COURSES",
+     "cols": [
+      "course_id",
+      "title",
+      "prereq_id"
+     ],
+     "rows": [
+      [
+       "SQL101",
+       "SQL Basics",
+       "NULL"
+      ],
+      [
+       "SQL201",
+       "Joins",
+       "SQL101"
+      ],
+      [
+       "SQL301",
+       "Window Functions",
+       "SQL201"
+      ],
+      [
+       "PLS201",
+       "PL/SQL Intro",
+       "SQL101"
+      ],
+      [
+       "PLS301",
+       "Bulk PL/SQL",
+       "PLS201"
+      ],
+      [
+       "PY101",
+       "Python Basics",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "course_id",
+     "depth",
+     "path"
+    ],
+    "rows": [
+     [
+      "PY101",
+      "1",
+      "PY101"
+     ],
+     [
+      "SQL101",
+      "1",
+      "SQL101"
+     ],
+     [
+      "PLS201",
+      "2",
+      "SQL101 > PLS201"
+     ],
+     [
+      "PLS301",
+      "3",
+      "SQL101 > PLS201 > PLS301"
+     ],
+     [
+      "SQL201",
+      "2",
+      "SQL101 > SQL201"
+     ],
+     [
+      "SQL301",
+      "3",
+      "SQL101 > SQL201 > SQL301"
+     ]
+    ]
+   },
+   "output_note": "SYS_CONNECT_BY_PATH puts the separator before the first value too, so SUBSTR(..., 4) drops the leading ' > '.",
+   "task": "Show every course with its depth and full path from its starting course, walking the tree with siblings sorted by course_id.",
+   "hint": "START WITH prereq_id IS NULL, CONNECT BY PRIOR course_id = prereq_id.",
+   "solution": "SELECT course_id,\n       LEVEL AS depth,\n       SUBSTR(SYS_CONNECT_BY_PATH(course_id, ' > '), 4) AS path\nFROM   courses\nSTART  WITH prereq_id IS NULL\nCONNECT BY PRIOR course_id = prereq_id\nORDER  SIBLINGS BY course_id;",
+   "simple": "Think of a family tree drawn from grandparent down to grandchild. For each person you write the whole line, like Grandpa > Dad > Me. The query starts from courses with no prerequisite and walks down, writing the path as it goes.",
+   "remember": "SYS_CONNECT_BY_PATH writes the breadcrumb trail.",
+   "why": "START WITH picks root courses, and CONNECT BY PRIOR course_id = prereq_id walks from a course to the courses that require it. SYS_CONNECT_BY_PATH concatenates every ancestor's value with the separator, starting with a leading separator. ORDER SIBLINGS BY sorts within each level without breaking the tree order.",
+   "tip": "I use SYS_CONNECT_BY_PATH for breadcrumb paths and ORDER SIBLINGS BY to keep the hierarchy readable.",
+   "steps": [
+    {
+     "say": "Step one. Start from courses that need nothing before them.",
+     "find": "START  WITH prereq_id IS NULL"
+    },
+    {
+     "say": "Step two. Walk down to the courses that need the previous one.",
+     "find": "CONNECT BY PRIOR course_id = prereq_id"
+    },
+    {
+     "say": "Step three. Write the whole path and depth, dropping the extra arrow at the start.",
+     "find": "LEVEL AS depth,",
+     "to": "SUBSTR(SYS_CONNECT_BY_PATH(course_id, ' > '), 4) AS path"
+    },
+    {
+     "say": "Finally, sort brothers and sisters by course id, keeping the tree shape.",
+     "find": "ORDER  SIBLINGS BY course_id;"
+    }
+   ],
+   "id": "f20261203-12"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Declaration error skips own handler",
+   "domain": "Logistics/Shipment hubs",
+   "title": "Where does a declaration error go?",
+   "scenario": "A shipment script declares a 3-character hub code but assigns BLR01 in the declaration. The developer expected the inner handler to catch it.",
+   "schema": "SHIP_LOG(msg VARCHAR2(30))   -- one row per checkpoint, empty before the run",
+   "data": [
+    {
+     "name": "SHIP_LOG",
+     "cols": [
+      "msg"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "msg"
+    ],
+    "rows": [
+     [
+      "start"
+     ],
+     [
+      "outer handler"
+     ]
+    ]
+   },
+   "output_note": "The VALUE_ERROR happens while the inner block is being declared, so its own EXCEPTION section is not active yet; the outer handler catches it and 'after inner' is skipped.",
+   "task": "Predict the rows in SHIP_LOG after this block runs, and explain which handler catches the error.",
+   "hint": "An exception raised in a block's DECLARE section is handled by the enclosing block.",
+   "solution": "BEGIN\n  INSERT INTO ship_log VALUES ('start');\n  DECLARE\n    v_hub VARCHAR2(3) := 'BLR01';   -- too long: ORA-06502\n  BEGIN\n    INSERT INTO ship_log VALUES ('inner body');\n  EXCEPTION\n    WHEN VALUE_ERROR THEN\n      INSERT INTO ship_log VALUES ('inner handler');\n  END;\n  INSERT INTO ship_log VALUES ('after inner');\nEXCEPTION\n  WHEN VALUE_ERROR THEN\n    INSERT INTO ship_log VALUES ('outer handler');\nEND;",
+   "simple": "Imagine a guard who only starts work once the shop opens. If something breaks while the shutters are still going up, that guard is not on duty yet. The guard of the whole mall handles it instead. Errors in DECLARE go to the outer block's guard.",
+   "remember": "DECLARE errors jump to the outer handler.",
+   "why": "A block's exception section only covers its executable part, not its declarations. The ORA-06502 from assigning 'BLR01' to VARCHAR2(3) propagates to the enclosing block, which skips 'after inner' and runs its VALUE_ERROR handler. The fix is to assign risky values inside BEGIN, where the inner handler can see them.",
+   "tip": "I avoid risky initial values in DECLARE because their errors skip the block's own handler.",
+   "steps": [
+    {
+     "say": "Step one. The outer block writes start.",
+     "find": "INSERT INTO ship_log VALUES ('start');"
+    },
+    {
+     "say": "Step two. Five letters into a three letter box fails while declaring, before the inner block begins.",
+     "find": "v_hub VARCHAR2(3) := 'BLR01';"
+    },
+    {
+     "say": "Step three. The inner handler is not active yet, so control jumps out of the inner block.",
+     "find": "WHEN VALUE_ERROR THEN",
+     "to": "INSERT INTO ship_log VALUES ('inner handler');"
+    },
+    {
+     "say": "Finally, the outer handler catches it and writes outer handler.",
+     "find": "INSERT INTO ship_log VALUES ('outer handler');"
+    }
+   ],
+   "id": "f20261203-13"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "VARRAY LIMIT check before EXTEND",
+   "domain": "Gaming/Esports squads",
+   "title": "Fill a four-player squad, bench the rest",
+   "scenario": "An esports app builds a squad of at most 4 players from draft picks. Extra picks go to the bench. The squad is held in a VARRAY(4).",
+   "schema": "SQUAD_PICKS(pick_no NUMBER, player VARCHAR2(20))\nTEAM_ROSTER(player VARCHAR2(20),\n            status VARCHAR2(6))   -- SQUAD or BENCH, empty before",
+   "data": [
+    {
+     "name": "SQUAD_PICKS",
+     "cols": [
+      "pick_no",
+      "player"
+     ],
+     "rows": [
+      [
+       "1",
+       "ShadowX"
+      ],
+      [
+       "2",
+       "Blaze"
+      ],
+      [
+       "3",
+       "Viper"
+      ],
+      [
+       "4",
+       "Nova"
+      ],
+      [
+       "5",
+       "Titan"
+      ],
+      [
+       "6",
+       "Echo"
+      ]
+     ]
+    },
+    {
+     "name": "TEAM_ROSTER",
+     "cols": [
+      "player",
+      "status"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "player",
+     "status"
+    ],
+    "rows": [
+     [
+      "Titan",
+      "BENCH"
+     ],
+     [
+      "Echo",
+      "BENCH"
+     ],
+     [
+      "ShadowX",
+      "SQUAD"
+     ],
+     [
+      "Blaze",
+      "SQUAD"
+     ],
+     [
+      "Viper",
+      "SQUAD"
+     ],
+     [
+      "Nova",
+      "SQUAD"
+     ]
+    ]
+   },
+   "output_note": "Rows shown in insert order: bench rows are written during the loop, squad rows after it. Without the LIMIT check, the 5th EXTEND raises ORA-06532.",
+   "task": "Write a block that puts the first 4 picks into a VARRAY(4) squad, inserts later picks as BENCH, then inserts the squad as SQUAD.",
+   "hint": "Compare COUNT with LIMIT before calling EXTEND.",
+   "solution": "DECLARE\n  TYPE t_squad IS VARRAY(4) OF VARCHAR2(20);\n  v_squad t_squad := t_squad();\nBEGIN\n  FOR r IN (SELECT player FROM squad_picks ORDER BY pick_no) LOOP\n    IF v_squad.COUNT = v_squad.LIMIT THEN\n      INSERT INTO team_roster VALUES (r.player, 'BENCH');\n    ELSE\n      v_squad.EXTEND;\n      v_squad(v_squad.COUNT) := r.player;\n    END IF;\n  END LOOP;\n  FOR i IN 1 .. v_squad.COUNT LOOP\n    INSERT INTO team_roster VALUES (v_squad(i), 'SQUAD');\n  END LOOP;\nEND;",
+   "simple": "Think of a car with four seats. Before letting someone in, you check if all seats are taken. If yes, they wait on the bench. The VARRAY is the car, and LIMIT is the number of seats.",
+   "remember": "Check COUNT against LIMIT before EXTEND.",
+   "why": "A VARRAY has a fixed maximum size; EXTEND beyond LIMIT raises ORA-06532 (SUBSCRIPT_OUTSIDE_LIMIT). COUNT is the current number of elements and LIMIT the maximum, so comparing them avoids the error. For nested tables and associative arrays LIMIT returns NULL.",
+   "tip": "With VARRAYs I always guard EXTEND with COUNT < LIMIT to avoid ORA-06532.",
+   "steps": [
+    {
+     "say": "Step one. Make an empty squad that can hold at most four players.",
+     "find": "TYPE t_squad IS VARRAY(4) OF VARCHAR2(20);",
+     "to": "v_squad t_squad := t_squad();"
+    },
+    {
+     "say": "Step two. For each pick, if the squad is full, send the player to the bench.",
+     "find": "IF v_squad.COUNT = v_squad.LIMIT THEN",
+     "to": "INSERT INTO team_roster VALUES (r.player, 'BENCH');"
+    },
+    {
+     "say": "Step three. Otherwise, add one seat and put the player in it.",
+     "find": "v_squad.EXTEND;",
+     "to": "v_squad(v_squad.COUNT) := r.player;"
+    },
+    {
+     "say": "Finally, save the four squad players.",
+     "find": "FOR i IN 1 .. v_squad.COUNT LOOP",
+     "to": "INSERT INTO team_roster VALUES (v_squad(i), 'SQUAD');"
+    }
+   ],
+   "id": "f20261203-14"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "CONTINUE WHEN skips loop rows",
+   "domain": "Cards/Reward points",
+   "title": "Reward points, skipping blocked cards",
+   "scenario": "A card team gives 2 reward points for every full 100 rupees spent. Blocked cards earn nothing. A batch writes points per card and a total.",
+   "schema": "CARD_SPENDS(card_no VARCHAR2(5),\n            status  VARCHAR2(8),   -- ACTIVE or BLOCKED\n            spend   NUMBER)        -- rupees this month\nREWARD_LOG(card_no VARCHAR2(5), points NUMBER)   -- empty before",
+   "data": [
+    {
+     "name": "CARD_SPENDS",
+     "cols": [
+      "card_no",
+      "status",
+      "spend"
+     ],
+     "rows": [
+      [
+       "C101",
+       "ACTIVE",
+       "2450"
+      ],
+      [
+       "C102",
+       "BLOCKED",
+       "9000"
+      ],
+      [
+       "C103",
+       "ACTIVE",
+       "99"
+      ],
+      [
+       "C104",
+       "ACTIVE",
+       "1000"
+      ]
+     ]
+    },
+    {
+     "name": "REWARD_LOG",
+     "cols": [
+      "card_no",
+      "points"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "card_no",
+     "points"
+    ],
+    "rows": [
+     [
+      "C101",
+      "48"
+     ],
+     [
+      "C103",
+      "0"
+     ],
+     [
+      "C104",
+      "20"
+     ],
+     [
+      "TOTAL",
+      "68"
+     ]
+    ]
+   },
+   "output_note": "C102 is skipped by CONTINUE WHEN. C103 spent 99, which is not a full 100, so FLOOR gives 0 points.",
+   "task": "Write a loop that skips BLOCKED cards with CONTINUE WHEN, logs FLOOR(spend/100)*2 points per card, then logs a TOTAL row.",
+   "hint": "CONTINUE WHEN jumps straight to the next loop iteration when its condition is true.",
+   "solution": "DECLARE\n  v_points NUMBER;\n  v_total  NUMBER := 0;\nBEGIN\n  FOR r IN (SELECT card_no, status, spend FROM card_spends ORDER BY card_no) LOOP\n    CONTINUE WHEN r.status = 'BLOCKED';\n    v_points := FLOOR(r.spend / 100) * 2;\n    v_total  := v_total + v_points;\n    INSERT INTO reward_log VALUES (r.card_no, v_points);\n  END LOOP;\n  INSERT INTO reward_log VALUES ('TOTAL', v_total);\nEND;",
+   "simple": "Imagine a teacher handing out stars in a queue. If a child is on a time-out, the teacher skips them and goes to the next child. CONTINUE WHEN is that skip. Everyone else gets 2 stars for every full 100 rupees.",
+   "remember": "CONTINUE WHEN = skip to the next turn.",
+   "why": "CONTINUE WHEN (Oracle 11g+) ends the current iteration and starts the next one when the condition is true, so blocked cards never reach the INSERT. FLOOR(spend/100) counts only full hundreds. The TOTAL row is written once, after the loop.",
+   "tip": "I use CONTINUE WHEN to skip rows early instead of wrapping the whole loop body in an IF.",
+   "steps": [
+    {
+     "say": "Step one. Go through cards one by one.",
+     "find": "FOR r IN (SELECT card_no, status, spend FROM card_spends ORDER BY card_no) LOOP"
+    },
+    {
+     "say": "Step two. If the card is blocked, skip straight to the next card.",
+     "find": "CONTINUE WHEN r.status = 'BLOCKED';"
+    },
+    {
+     "say": "Step three. Two points for every full hundred rupees, added to the total and logged.",
+     "find": "v_points := FLOOR(r.spend / 100) * 2;",
+     "to": "INSERT INTO reward_log VALUES (r.card_no, v_points);"
+    },
+    {
+     "say": "Finally, after the loop, write one total row.",
+     "find": "INSERT INTO reward_log VALUES ('TOTAL', v_total);"
+    }
+   ],
+   "id": "f20261203-15"
   }
  ],
  "lessons": [
@@ -19636,6 +21197,17 @@
    "example": "WITH visits AS (\n  SELECT 'Asha' AS name, 'Pune' AS city FROM dual UNION ALL\n  SELECT 'Asha', 'Pune'  FROM dual UNION ALL\n  SELECT 'Asha', 'Delhi' FROM dual\n)\nSELECT DISTINCT name, city\nFROM   visits;   -- 2 rows: Asha/Pune, Asha/Delhi",
    "gotcha": "DISTINCT on many columns often hides a bad join instead of fixing it.",
    "line": "DISTINCT de-duplicates on the full projection, so I select only the columns that define uniqueness."
+  },
+  {
+   "id": "fl20261203",
+   "concept": "Empty string is NULL in Oracle",
+   "why": "Code that checks col = '' silently matches nothing in Oracle, a classic migration bug.",
+   "simple": "Imagine a form where leaving a box blank and writing 'nothing' are treated the same. In Oracle, an empty text '' is not a real value; it is NULL, an empty box. And you can never say an empty box equals another empty box, so = '' never finds anything. You must ask IS NULL.",
+   "remember": "In Oracle, '' is NULL: use IS NULL.",
+   "explain": "Oracle stores a zero-length VARCHAR2 as NULL, so '' and NULL are the same thing. Any comparison with NULL, including col = '', returns UNKNOWN and filters the row out. LENGTH('') is NULL, not 0, and '' || 'A' returns 'A'. Other databases like PostgreSQL and SQL Server treat '' as a real value, so data migrated from them needs care.",
+   "example": "WITH t AS (\n  SELECT 'A1' AS id, ''  AS code FROM dual UNION ALL\n  SELECT 'A2',       'X'          FROM dual\n)\nSELECT id,\n       NVL(code, '<null>') AS code_shown,\n       CASE WHEN code = '' THEN 'equals' ELSE 'not equal' END AS eq_test,\n       CASE WHEN code IS NULL THEN 'is null' ELSE 'has value' END AS null_test\nFROM   t;",
+   "gotcha": "WHERE code = '' returns no rows even for blank codes; write WHERE code IS NULL.",
+   "line": "In Oracle an empty string is NULL, so I test blanks with IS NULL and remember LENGTH('') is NULL, not zero."
   }
  ]
 }

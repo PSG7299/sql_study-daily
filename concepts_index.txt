@@ -208,6 +208,21 @@ f20261202-5|A|sql|UNION ALL both sides then rank|Payments/UPI TECH:Who Has the M
 f20261202-6|A|plsql|FORALL failure keeps earlier rows|Education/Exam marks
 f20261202-7|A|plsql|Function returning SYS_REFCURSOR|Gaming/In-app purchases
 f20261202-8|A|sql|Recursive WITH quantity explosion|Retail/Gift hampers
+f20261203-1|E|sql|Strike rate with SUM ratio|Sports/Cricket ODI series TREND:India vs Sri Lanka ODI Series
+f20261203-2|E|sql|NVL2 to label rows|Streaming/Subscriptions
+f20261203-3|E|sql|LIKE with underscore wildcard|Airlines/Seat selection
+f20261203-4|M|sql|Compare row to group average|Food delivery/Restaurants
+f20261203-5|M|sql|Open-ended range with NVL end date|Telecom/Plan subscriptions
+f20261203-6|M|sql|Return rate via LEFT JOIN COUNT|E-commerce/Returns
+f20261203-7|M|sql|Clip range to a month with LEAST/GREATEST|HR/Leave management
+f20261203-8|M|sql|Readmission within 30 days with LEAD|Healthcare/Hospital admissions
+f20261203-9|A|sql|Relational division with COUNT DISTINCT|Retail banking/Cross-sell TECH:Supercloud Customer (customers buying every category)
+f20261203-10|A|sql|First breach date with ROW_NUMBER|Loans/Gold loan TREND:Gold Price Fall
+f20261203-11|A|sql|Centered moving average window|Electricity/Smart meters
+f20261203-12|A|sql|Prerequisite path with SYS_CONNECT_BY_PATH|Education/Course prerequisites
+f20261203-13|A|plsql|Declaration error skips own handler|Logistics/Shipment hubs
+f20261203-14|A|plsql|VARRAY LIMIT check before EXTEND|Gaming/Esports squads
+f20261203-15|A|plsql|CONTINUE WHEN skips loop rows|Cards/Reward points
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -237,3 +252,4 @@ fl20261129|lesson|NOT IN and NULLs
 fl20261130|lesson|LAG and LEAD default values
 fl20261201|lesson|WHERE versus HAVING
 fl20261202|lesson|DISTINCT applies to the whole row
+fl20261203|lesson|Empty string is NULL in Oracle
