@@ -223,6 +223,21 @@ f20261203-12|A|sql|Prerequisite path with SYS_CONNECT_BY_PATH|Education/Course p
 f20261203-13|A|plsql|Declaration error skips own handler|Logistics/Shipment hubs
 f20261203-14|A|plsql|VARRAY LIMIT check before EXTEND|Gaming/Esports squads
 f20261203-15|A|plsql|CONTINUE WHEN skips loop rows|Cards/Reward points
+f20261204-1|E|sql|AVG per group with ORDER BY alias|Automobiles/Car launch bookings TREND:December Car Launches
+f20261204-2|E|sql|Date minus date gives nights|Hotels/Guest stays
+f20261204-3|E|sql|IS NULL not = NULL|Real estate/Property listings
+f20261204-4|M|sql|Aggregate first then LAG|Treasury/Equity portfolio TREND:Sensex Losing Streak
+f20261204-5|M|sql|Last event per session with ROW_NUMBER|E-commerce/Cart abandonment
+f20261204-6|M|sql|PIVOT win, loss and tie counts|Sports/Pro Kabaddi
+f20261204-7|M|sql|Hours between DATEs with pending rows|Healthcare/Lab tests
+f20261204-8|M|sql|Conditional MAX(CASE) in HAVING|Logistics/Courier tracking
+f20261204-9|A|sql|Share of first orders meeting a condition|Food delivery/Scheduled orders TECH:Immediate Food Delivery II
+f20261204-10|A|sql|MATCH_RECOGNIZE V-shape dip|Telecom/Data usage
+f20261204-11|A|sql|Peak concurrency with +1/-1 events|Streaming/Live viewers
+f20261204-12|A|sql|PERCENTILE_CONT p90 per group|Education/Online exams
+f20261204-13|A|plsql|FOR UPDATE NOWAIT skips busy rows|Insurance/Claims
+f20261204-14|A|plsql|Insert a %ROWTYPE record|Gaming/Player moderation
+f20261204-15|A|plsql|Package variable keeps session state|HR/Payroll
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -253,3 +268,4 @@ fl20261130|lesson|LAG and LEAD default values
 fl20261201|lesson|WHERE versus HAVING
 fl20261202|lesson|DISTINCT applies to the whole row
 fl20261203|lesson|Empty string is NULL in Oracle
+fl20261204|lesson|Oracle DATE arithmetic in days

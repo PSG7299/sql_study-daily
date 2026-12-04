@@ -20964,6 +20964,1534 @@
     }
    ],
    "id": "f20261203-15"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "AVG per group with ORDER BY alias",
+   "domain": "Automobiles/Car launch bookings",
+   "title": "Longest waiting period per new car",
+   "scenario": "December brings a wave of new car launches in India. A dealer network logs every booking with the promised waiting period in weeks. Sales wants to see which model makes buyers wait longest.",
+   "schema": "CAR_BOOKINGS(booking_id VARCHAR2(5),\n             model      VARCHAR2(20),\n             city       VARCHAR2(20),\n             wait_weeks NUMBER)      -- promised waiting period",
+   "data": [
+    {
+     "name": "CAR_BOOKINGS",
+     "cols": [
+      "booking_id",
+      "model",
+      "city",
+      "wait_weeks"
+     ],
+     "rows": [
+      [
+       "B1",
+       "Volt X",
+       "Pune",
+       "6"
+      ],
+      [
+       "B2",
+       "Volt X",
+       "Mumbai",
+       "8"
+      ],
+      [
+       "B3",
+       "Terra GT",
+       "Delhi",
+       "4"
+      ],
+      [
+       "B4",
+       "Volt X",
+       "Delhi",
+       "7"
+      ],
+      [
+       "B5",
+       "Terra GT",
+       "Pune",
+       "5"
+      ],
+      [
+       "B6",
+       "City Zip",
+       "Chennai",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "model",
+     "bookings",
+     "avg_wait"
+    ],
+    "rows": [
+     [
+      "Volt X",
+      "3",
+      "7"
+     ],
+     [
+      "Terra GT",
+      "2",
+      "4.5"
+     ],
+     [
+      "City Zip",
+      "1",
+      "3"
+     ]
+    ]
+   },
+   "output_note": "Volt X waits are 6, 8 and 7, so the average is 7. Models and numbers are invented sample data.",
+   "task": "For each model, show the number of bookings and the average waiting weeks rounded to 1 decimal, longest wait first.",
+   "hint": "GROUP BY model, then ORDER BY the column alias.",
+   "solution": "SELECT model,\n       COUNT(*)                AS bookings,\n       ROUND(AVG(wait_weeks), 1) AS avg_wait\nFROM   car_bookings\nGROUP  BY model\nORDER  BY avg_wait DESC;",
+   "simple": "Think of a class where each child writes how many weeks they waited for a new bicycle. We put the slips into piles, one pile per bicycle type. For each pile we count the slips and find the average wait. Then we line the piles up from longest wait to shortest.",
+   "remember": "GROUP BY makes piles; ORDER BY can use the alias.",
+   "why": "GROUP BY model collapses the rows into one per model, and COUNT(*) and AVG compute per group. ORDER BY runs after SELECT, so it may refer to the alias avg_wait. WHERE and GROUP BY cannot use that alias because they run earlier.",
+   "tip": "ORDER BY is the only clause that can use a SELECT alias, because it is evaluated last.",
+   "steps": [
+    {
+     "say": "Step one. Put the bookings into one group per car model.",
+     "find": "GROUP  BY model"
+    },
+    {
+     "say": "Step two. Count the bookings and average the waiting weeks in each group.",
+     "find": "COUNT(*)",
+     "to": "ROUND(AVG(wait_weeks), 1) AS avg_wait"
+    },
+    {
+     "say": "Finally, sort by that average, longest wait first, using its alias.",
+     "find": "ORDER  BY avg_wait DESC;"
+    }
+   ],
+   "trend": {
+    "topic": "December Car Launches",
+    "hook": "New cars are launching this December. Which model makes buyers wait the longest?",
+    "hashtags": [
+     "carlaunch",
+     "newcars2026",
+     "evindia"
+    ]
+   },
+   "id": "f20261204-1"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Date minus date gives nights",
+   "domain": "Hotels/Guest stays",
+   "title": "Nights and bill for each stay",
+   "scenario": "A Goa hotel stores check-in and check-out dates for year-end stays. The front desk wants the number of nights and the room bill for each guest.",
+   "schema": "STAYS(stay_id        VARCHAR2(5),\n      guest          VARCHAR2(20),\n      check_in       DATE,\n      check_out      DATE,\n      rate_per_night NUMBER)   -- rupees",
+   "data": [
+    {
+     "name": "STAYS",
+     "cols": [
+      "stay_id",
+      "guest",
+      "check_in",
+      "check_out",
+      "rate_per_night"
+     ],
+     "rows": [
+      [
+       "S1",
+       "Anita",
+       "24-12-2026",
+       "27-12-2026",
+       "4500"
+      ],
+      [
+       "S2",
+       "Rahul",
+       "30-12-2026",
+       "02-01-2027",
+       "6000"
+      ],
+      [
+       "S3",
+       "Meera",
+       "25-12-2026",
+       "26-12-2026",
+       "8000"
+      ],
+      [
+       "S4",
+       "Kabir",
+       "20-12-2026",
+       "25-12-2026",
+       "3000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "stay_id",
+     "guest",
+     "nights",
+     "bill"
+    ],
+    "rows": [
+     [
+      "S2",
+      "Rahul",
+      "3",
+      "18000"
+     ],
+     [
+      "S4",
+      "Kabir",
+      "5",
+      "15000"
+     ],
+     [
+      "S1",
+      "Anita",
+      "3",
+      "13500"
+     ],
+     [
+      "S3",
+      "Meera",
+      "1",
+      "8000"
+     ]
+    ]
+   },
+   "output_note": "Rahul's stay crosses New Year and still counts 3 nights, because date subtraction handles month and year ends.",
+   "task": "Show each stay's number of nights and bill (nights x rate), highest bill first.",
+   "hint": "Subtracting one DATE from another gives the number of days.",
+   "solution": "SELECT stay_id, guest,\n       check_out - check_in                    AS nights,\n       (check_out - check_in) * rate_per_night AS bill\nFROM   stays\nORDER  BY bill DESC;",
+   "simple": "Imagine a wall calendar. To know how many nights you stayed, you count the days from arrival to leaving. Oracle does that counting for you when you subtract one date from another. Then we multiply the nights by the price of one night.",
+   "remember": "Date minus date = number of days.",
+   "why": "In Oracle, DATE minus DATE returns a NUMBER of days, including any fraction from the time part. It handles month and year boundaries automatically. Here times are midnight, so the result is a whole number of nights.",
+   "tip": "DATE minus DATE gives days as a number; multiply by 24 for hours.",
+   "steps": [
+    {
+     "say": "Step one. Subtract check in from check out to get the nights.",
+     "find": "check_out - check_in                    AS nights"
+    },
+    {
+     "say": "Step two. Multiply those nights by the nightly rate to get the bill.",
+     "find": "(check_out - check_in) * rate_per_night AS bill"
+    },
+    {
+     "say": "Finally, show the biggest bill first.",
+     "find": "ORDER  BY bill DESC;"
+    }
+   ],
+   "id": "f20261204-2"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "IS NULL not = NULL",
+   "domain": "Real estate/Property listings",
+   "title": "Listings with no agent assigned",
+   "scenario": "A property portal lists flats across Indian cities. Some new listings have not been given to an agent yet, so agent_id is empty. The ops team wants that list.",
+   "schema": "PROPERTIES(prop_id    VARCHAR2(5),\n           locality   VARCHAR2(20),\n           price_lakh NUMBER,\n           agent_id   VARCHAR2(5))   -- NULL = not assigned",
+   "data": [
+    {
+     "name": "PROPERTIES",
+     "cols": [
+      "prop_id",
+      "locality",
+      "price_lakh",
+      "agent_id"
+     ],
+     "rows": [
+      [
+       "P1",
+       "Whitefield",
+       "95",
+       "A7"
+      ],
+      [
+       "P2",
+       "Baner",
+       "120",
+       "NULL"
+      ],
+      [
+       "P3",
+       "Andheri",
+       "210",
+       "A3"
+      ],
+      [
+       "P4",
+       "Gachibowli",
+       "88",
+       "NULL"
+      ],
+      [
+       "P5",
+       "Salt Lake",
+       "70",
+       "A7"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "prop_id",
+     "locality",
+     "price_lakh"
+    ],
+    "rows": [
+     [
+      "P2",
+      "Baner",
+      "120"
+     ],
+     [
+      "P4",
+      "Gachibowli",
+      "88"
+     ]
+    ]
+   },
+   "output_note": "Writing WHERE agent_id = NULL would return no rows at all.",
+   "task": "List the properties that have no agent assigned, costliest first.",
+   "hint": "Empty values are found with IS NULL, never with = NULL.",
+   "solution": "SELECT prop_id, locality, price_lakh\nFROM   properties\nWHERE  agent_id IS NULL\nORDER  BY price_lakh DESC;",
+   "simple": "Think of a school register where some children have not been given a class teacher yet; that box is blank. A blank box is not equal to anything, not even to another blank. So we ask 'is this box blank?' instead of 'does it equal blank?'. That is what IS NULL does.",
+   "remember": "Blank boxes: ask IS NULL, never = NULL.",
+   "why": "NULL means unknown, so agent_id = NULL evaluates to UNKNOWN for every row and nothing is returned. IS NULL is the special test that returns TRUE for missing values. The same applies to IS NOT NULL for assigned rows.",
+   "tip": "Any comparison with NULL using = or <> is UNKNOWN, so I always use IS NULL or IS NOT NULL.",
+   "steps": [
+    {
+     "say": "Step one. Read the property listings.",
+     "find": "FROM   properties"
+    },
+    {
+     "say": "Step two. Keep only rows where the agent box is empty, using IS NULL.",
+     "find": "WHERE  agent_id IS NULL"
+    },
+    {
+     "say": "Finally, show the costliest flats first.",
+     "find": "ORDER  BY price_lakh DESC;"
+    }
+   ],
+   "id": "f20261204-3"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Aggregate first then LAG",
+   "domain": "Treasury/Equity portfolio",
+   "title": "Daily fall in the bank's portfolio",
+   "scenario": "The Sensex slipped for several sessions in a row this week. A bank's treasury holds a small equity book and wants the portfolio value each day and how much it changed from the previous day.",
+   "schema": "HOLDINGS(stock VARCHAR2(12),\n         qty   NUMBER)              -- shares held\nCLOSING_PRICES(price_date  DATE,\n               stock       VARCHAR2(12),\n               close_price NUMBER)   -- sample price in rupees",
+   "data": [
+    {
+     "name": "HOLDINGS",
+     "cols": [
+      "stock",
+      "qty"
+     ],
+     "rows": [
+      [
+       "ALPHABANK",
+       "100"
+      ],
+      [
+       "BETATECH",
+       "50"
+      ]
+     ]
+    },
+    {
+     "name": "CLOSING_PRICES",
+     "cols": [
+      "price_date",
+      "stock",
+      "close_price"
+     ],
+     "rows": [
+      [
+       "30-11-2026",
+       "ALPHABANK",
+       "820"
+      ],
+      [
+       "30-11-2026",
+       "BETATECH",
+       "1500"
+      ],
+      [
+       "01-12-2026",
+       "ALPHABANK",
+       "805"
+      ],
+      [
+       "01-12-2026",
+       "BETATECH",
+       "1490"
+      ],
+      [
+       "02-12-2026",
+       "ALPHABANK",
+       "811"
+      ],
+      [
+       "02-12-2026",
+       "BETATECH",
+       "1460"
+      ],
+      [
+       "02-12-2026",
+       "GAMMAPOWER",
+       "300"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "price_date",
+     "port_value",
+     "day_change"
+    ],
+    "rows": [
+     [
+      "30-11-2026",
+      "157000",
+      "NULL"
+     ],
+     [
+      "01-12-2026",
+      "155000",
+      "-2000"
+     ],
+     [
+      "02-12-2026",
+      "154100",
+      "-900"
+     ]
+    ]
+   },
+   "output_note": "GAMMAPOWER is not held, so the join drops it. On 02-12 ALPHABANK rose but BETATECH fell more. All prices are invented sample data, not real prices.",
+   "task": "For each date, return the total portfolio value (qty x close) and the change versus the previous date.",
+   "hint": "SUM per date in an inline view, then apply LAG in the outer query.",
+   "solution": "SELECT price_date, port_value,\n       port_value - LAG(port_value) OVER (ORDER BY price_date) AS day_change\nFROM  (SELECT p.price_date,\n              SUM(h.qty * p.close_price) AS port_value\n       FROM   holdings h\n       JOIN   closing_prices p ON p.stock = h.stock\n       GROUP  BY p.price_date)\nORDER  BY price_date;",
+   "simple": "Imagine a piggy bank with two kinds of coins whose value changes every day. First we add up what the whole piggy bank is worth each day. Then we look at yesterday's total and subtract it from today's. A minus number means the piggy bank lost value.",
+   "remember": "Total each day first, then LAG the totals.",
+   "why": "LAG must run on one row per date, so the SUM per date is done in an inline view first. The inner join keeps only stocks the bank actually holds. The first date has no previous row, so LAG returns NULL.",
+   "tip": "When a window function needs aggregated values, I aggregate in an inline view and apply the window outside.",
+   "steps": [
+    {
+     "say": "Step one. Join holdings to prices so only stocks we own are counted.",
+     "find": "JOIN   closing_prices p ON p.stock = h.stock"
+    },
+    {
+     "say": "Step two. Add up quantity times price for each date.",
+     "find": "SUM(h.qty * p.close_price) AS port_value",
+     "to": "GROUP  BY p.price_date)"
+    },
+    {
+     "say": "Finally, subtract the previous day's total using LAG.",
+     "find": "port_value - LAG(port_value) OVER (ORDER BY price_date) AS day_change"
+    }
+   ],
+   "trend": {
+    "topic": "Sensex Losing Streak",
+    "hook": "The Sensex fell for days in a row. How much did a bank's portfolio lose each day?",
+    "hashtags": [
+     "sensex",
+     "nifty",
+     "stockmarketindia"
+    ]
+   },
+   "id": "f20261204-4"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Last event per session with ROW_NUMBER",
+   "domain": "E-commerce/Cart abandonment",
+   "title": "Sessions that ended in the cart",
+   "scenario": "An online store tracks every click in a shopping session. A session is abandoned when its very last event is ADD_TO_CART. Marketing wants these sessions to send reminder offers.",
+   "schema": "CART_EVENTS(session_id VARCHAR2(5),\n            event_time DATE,\n            event_type VARCHAR2(15))  -- VIEW, ADD_TO_CART, CHECKOUT",
+   "data": [
+    {
+     "name": "CART_EVENTS",
+     "cols": [
+      "session_id",
+      "event_time",
+      "event_type"
+     ],
+     "rows": [
+      [
+       "S1",
+       "04-12-2026 10:00",
+       "VIEW"
+      ],
+      [
+       "S1",
+       "04-12-2026 10:02",
+       "ADD_TO_CART"
+      ],
+      [
+       "S1",
+       "04-12-2026 10:05",
+       "CHECKOUT"
+      ],
+      [
+       "S2",
+       "04-12-2026 11:00",
+       "VIEW"
+      ],
+      [
+       "S2",
+       "04-12-2026 11:03",
+       "ADD_TO_CART"
+      ],
+      [
+       "S3",
+       "04-12-2026 12:00",
+       "ADD_TO_CART"
+      ],
+      [
+       "S3",
+       "04-12-2026 12:04",
+       "CHECKOUT"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "session_id",
+     "last_event_time"
+    ],
+    "rows": [
+     [
+      "S2",
+      "04-12-2026 11:03"
+     ]
+    ]
+   },
+   "output_note": "S1 and S3 also have ADD_TO_CART rows, but their last event is CHECKOUT. Filtering event_type before ROW_NUMBER would wrongly return them too.",
+   "task": "Return sessions whose last event is ADD_TO_CART, with the time of that event.",
+   "hint": "Number events newest first per session, then filter rn = 1 and the event type outside.",
+   "solution": "SELECT session_id, event_time AS last_event_time\nFROM  (SELECT session_id, event_type, event_time,\n              ROW_NUMBER() OVER (PARTITION BY session_id\n                                 ORDER BY event_time DESC) AS rn\n       FROM   cart_events)\nWHERE  rn = 1\nAND    event_type = 'ADD_TO_CART'\nORDER  BY session_id;",
+   "simple": "Think of a queue at a shop counter where each person drops things in a basket. We want the people who left the queue with the basket still in hand, never paying. So for each person we look only at the very last thing they did. If that last thing was 'put in basket', they walked away.",
+   "remember": "Find the last row first, then check what it is.",
+   "why": "ROW_NUMBER ordered by event_time DESC gives 1 to each session's latest event. The event_type test must be applied after numbering; filtering it inside would make an older ADD_TO_CART look like the latest. The inline view is needed because window results cannot be filtered in the same WHERE.",
+   "tip": "For 'last status is X' I rank first and filter the type outside, so earlier X rows cannot sneak in.",
+   "steps": [
+    {
+     "say": "Step one. Number each session's events, newest event first.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY session_id",
+     "to": "ORDER BY event_time DESC) AS rn"
+    },
+    {
+     "say": "Step two. Keep only the last event of each session.",
+     "find": "WHERE  rn = 1"
+    },
+    {
+     "say": "Finally, keep it only if that last event was add to cart.",
+     "find": "AND    event_type = 'ADD_TO_CART'"
+    }
+   ],
+   "id": "f20261204-5"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "PIVOT win, loss and tie counts",
+   "domain": "Sports/Pro Kabaddi",
+   "title": "Kabaddi points table with PIVOT",
+   "scenario": "A kabaddi league stores one row per team per match with the result W, L or T. A win gives 5 points and a tie gives 3. Build the points table.",
+   "schema": "MATCH_RESULTS(match_id VARCHAR2(5),\n              team     VARCHAR2(20),\n              result   CHAR(1))   -- W, L or T",
+   "data": [
+    {
+     "name": "MATCH_RESULTS",
+     "cols": [
+      "match_id",
+      "team",
+      "result"
+     ],
+     "rows": [
+      [
+       "M1",
+       "Pune Rangers",
+       "W"
+      ],
+      [
+       "M1",
+       "Jaipur Lions",
+       "L"
+      ],
+      [
+       "M2",
+       "Jaipur Lions",
+       "T"
+      ],
+      [
+       "M2",
+       "Delhi Storm",
+       "T"
+      ],
+      [
+       "M3",
+       "Delhi Storm",
+       "W"
+      ],
+      [
+       "M3",
+       "Pune Rangers",
+       "L"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "team",
+     "w",
+     "l",
+     "t",
+     "points"
+    ],
+    "rows": [
+     [
+      "Delhi Storm",
+      "1",
+      "0",
+      "1",
+      "8"
+     ],
+     [
+      "Pune Rangers",
+      "1",
+      "1",
+      "0",
+      "5"
+     ],
+     [
+      "Jaipur Lions",
+      "0",
+      "1",
+      "1",
+      "3"
+     ]
+    ]
+   },
+   "output_note": "COUNT in PIVOT returns 0, not NULL, when a team has no rows for a result, so the points maths works.",
+   "task": "Show each team's wins, losses and ties as columns plus points, highest points first.",
+   "hint": "PIVOT COUNT(*) FOR result IN ('W','L','T'), then compute points from the new columns.",
+   "solution": "SELECT team, w, l, t, w * 5 + t * 3 AS points\nFROM  (SELECT team, result FROM match_results)\nPIVOT (COUNT(*) FOR result IN ('W' AS w, 'L' AS l, 'T' AS t))\nORDER  BY points DESC, team;",
+   "simple": "Think of a sports-day scoreboard with three boxes for each team: won, lost and tied. PIVOT takes the long list of results and drops a tally mark into the right box. Then we turn the boxes into points: five for each win and three for each tie.",
+   "remember": "PIVOT turns row values into column boxes.",
+   "why": "PIVOT groups by every column of the source not mentioned in the PIVOT clause, here just team. COUNT(*) for each IN value becomes a column, and COUNT returns 0 for missing combinations. The inline view limits the source columns so match_id does not become an extra grouping key.",
+   "tip": "I always feed PIVOT an inline view with only the needed columns, because every leftover column becomes a grouping key.",
+   "steps": [
+    {
+     "say": "Step one. Take only the team and result columns.",
+     "find": "FROM  (SELECT team, result FROM match_results)"
+    },
+    {
+     "say": "Step two. Pivot the results into win, loss and tie count columns.",
+     "find": "PIVOT (COUNT(*) FOR result IN ('W' AS w, 'L' AS l, 'T' AS t))"
+    },
+    {
+     "say": "Finally, compute points, five per win and three per tie, and sort.",
+     "find": "SELECT team, w, l, t, w * 5 + t * 3 AS points"
+    }
+   ],
+   "id": "f20261204-6"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Hours between DATEs with pending rows",
+   "domain": "Healthcare/Lab tests",
+   "title": "Lab report turnaround in hours",
+   "scenario": "A diagnostics lab records when a sample was collected and when the report was released. Pending tests have no report time yet. The lab head wants turnaround hours for all tests as of 04-12-2026 18:00.",
+   "schema": "LAB_TESTS(test_id     VARCHAR2(5),\n          sample_time DATE,\n          report_time DATE)   -- NULL = still pending",
+   "data": [
+    {
+     "name": "LAB_TESTS",
+     "cols": [
+      "test_id",
+      "sample_time",
+      "report_time"
+     ],
+     "rows": [
+      [
+       "T1",
+       "04-12-2026 08:00",
+       "04-12-2026 14:30"
+      ],
+      [
+       "T2",
+       "03-12-2026 20:00",
+       "04-12-2026 09:00"
+      ],
+      [
+       "T3",
+       "04-12-2026 10:00",
+       "NULL"
+      ],
+      [
+       "T4",
+       "04-12-2026 11:15",
+       "04-12-2026 13:00"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "test_id",
+     "hours",
+     "status"
+    ],
+    "rows": [
+     [
+      "T2",
+      "13",
+      "DONE"
+     ],
+     [
+      "T3",
+      "8",
+      "PENDING"
+     ],
+     [
+      "T1",
+      "6.5",
+      "DONE"
+     ],
+     [
+      "T4",
+      "1.8",
+      "DONE"
+     ]
+    ]
+   },
+   "output_note": "T3 has no report yet, so it is measured up to 18:00 (8 hours). Without NVL its hours would be NULL.",
+   "task": "Show each test's turnaround in hours (1 decimal) and DONE/PENDING; pending tests count up to 04-12-2026 18:00. Slowest first.",
+   "hint": "DATE minus DATE gives days; multiply by 24, and NVL the missing report time.",
+   "solution": "SELECT test_id,\n       ROUND((NVL(report_time, TO_DATE('04-12-2026 18:00', 'DD-MM-YYYY HH24:MI'))\n              - sample_time) * 24, 1) AS hours,\n       NVL2(report_time, 'DONE', 'PENDING') AS status\nFROM   lab_tests\nORDER  BY hours DESC;",
+   "simple": "Imagine a stopwatch that starts when the blood sample is taken and stops when the report is ready. If the report is not ready, we stop the watch at 6 pm today. Oracle gives the gap in days, so we multiply by 24 to get hours.",
+   "remember": "Days times 24 = hours.",
+   "why": "DATE subtraction returns days with a fractional part for the time, so multiplying by 24 gives hours. NVL replaces a missing report_time with the cut-off time, otherwise the arithmetic would yield NULL. NVL2 returns the second argument when the value is not null and the third when it is.",
+   "tip": "DATE differences are in days, so I multiply by 24 or 1440 and handle NULL end times with NVL.",
+   "steps": [
+    {
+     "say": "Step one. If the report is missing, use six pm today as the end time.",
+     "find": "NVL(report_time, TO_DATE('04-12-2026 18:00', 'DD-MM-YYYY HH24:MI'))"
+    },
+    {
+     "say": "Step two. Subtract the sample time and multiply by twenty four for hours.",
+     "find": "- sample_time) * 24, 1) AS hours"
+    },
+    {
+     "say": "Finally, label each test done or pending with NVL2.",
+     "find": "NVL2(report_time, 'DONE', 'PENDING') AS status"
+    }
+   ],
+   "id": "f20261204-7"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Conditional MAX(CASE) in HAVING",
+   "domain": "Logistics/Courier tracking",
+   "title": "Parcels still not delivered",
+   "scenario": "A courier company logs every scan of a parcel as it moves. Delivered parcels have a DELIVERED scan. Ops wants parcels with no DELIVERED scan and the time of their latest scan.",
+   "schema": "PARCEL_SCANS(parcel_id VARCHAR2(5),\n             scan_time DATE,\n             status    VARCHAR2(20))  -- PICKED, IN_HUB, OUT_FOR_DELIVERY, DELIVERED",
+   "data": [
+    {
+     "name": "PARCEL_SCANS",
+     "cols": [
+      "parcel_id",
+      "scan_time",
+      "status"
+     ],
+     "rows": [
+      [
+       "P1",
+       "01-12-2026 09:00",
+       "PICKED"
+      ],
+      [
+       "P1",
+       "01-12-2026 18:00",
+       "IN_HUB"
+      ],
+      [
+       "P1",
+       "02-12-2026 11:00",
+       "DELIVERED"
+      ],
+      [
+       "P2",
+       "02-12-2026 10:00",
+       "PICKED"
+      ],
+      [
+       "P2",
+       "02-12-2026 20:00",
+       "IN_HUB"
+      ],
+      [
+       "P3",
+       "01-12-2026 08:00",
+       "PICKED"
+      ],
+      [
+       "P3",
+       "03-12-2026 09:00",
+       "OUT_FOR_DELIVERY"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "parcel_id",
+     "last_scan"
+    ],
+    "rows": [
+     [
+      "P2",
+      "02-12-2026 20:00"
+     ],
+     [
+      "P3",
+      "03-12-2026 09:00"
+     ]
+    ]
+   },
+   "output_note": "WHERE status <> 'DELIVERED' would wrongly keep P1, because its earlier scans are not DELIVERED.",
+   "task": "Return parcels that never got a DELIVERED scan, with their latest scan time.",
+   "hint": "Group by parcel and use HAVING MAX(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) = 0.",
+   "solution": "SELECT parcel_id, MAX(scan_time) AS last_scan\nFROM   parcel_scans\nGROUP  BY parcel_id\nHAVING MAX(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) = 0\nORDER  BY parcel_id;",
+   "simple": "Think of a parcel's passport that gets a stamp at every stop. We want parcels whose passport has no 'delivered' stamp anywhere. For each parcel we look at all stamps together and check if even one says delivered. If none does, we list it with its latest stamp time.",
+   "remember": "MAX(CASE) asks: did any row in the group say yes?",
+   "why": "CASE turns each row into 1 for DELIVERED and 0 otherwise, and MAX over the group is 1 if any row matched. HAVING filters whole groups, unlike WHERE which removes single rows and would leave P1's other scans. MAX(scan_time) gives the latest scan in the same pass.",
+   "tip": "To test 'no row in the group has X' I use HAVING MAX(CASE WHEN X THEN 1 ELSE 0 END) = 0.",
+   "steps": [
+    {
+     "say": "Step one. Group all scans of the same parcel together.",
+     "find": "GROUP  BY parcel_id"
+    },
+    {
+     "say": "Step two. Keep parcels where not a single scan says delivered.",
+     "find": "HAVING MAX(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) = 0"
+    },
+    {
+     "say": "Finally, show each parcel's latest scan time.",
+     "find": "SELECT parcel_id, MAX(scan_time) AS last_scan"
+    }
+   ],
+   "id": "f20261204-8"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Share of first orders meeting a condition",
+   "domain": "Food delivery/Scheduled orders",
+   "title": "Percent of first orders delivered same day",
+   "scenario": "A food app lets customers order now or schedule for a later date. An order is immediate when order_date equals preferred_date. Growth wants the percentage of customers whose first order was immediate.",
+   "schema": "ORDERS(order_id       NUMBER,\n       customer_id    VARCHAR2(5),\n       order_date     DATE,\n       preferred_date DATE)   -- = order_date means immediate",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "customer_id",
+      "order_date",
+      "preferred_date"
+     ],
+     "rows": [
+      [
+       "101",
+       "C1",
+       "01-12-2026",
+       "01-12-2026"
+      ],
+      [
+       "102",
+       "C1",
+       "03-12-2026",
+       "05-12-2026"
+      ],
+      [
+       "103",
+       "C2",
+       "02-12-2026",
+       "04-12-2026"
+      ],
+      [
+       "104",
+       "C2",
+       "04-12-2026",
+       "04-12-2026"
+      ],
+      [
+       "105",
+       "C3",
+       "03-12-2026",
+       "06-12-2026"
+      ],
+      [
+       "106",
+       "C3",
+       "03-12-2026",
+       "03-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "immediate_pct"
+    ],
+    "rows": [
+     [
+      "33.33"
+     ]
+    ]
+   },
+   "output_note": "C3 placed two orders on 03-12; the tie is broken by order_id, so 105 (scheduled) is the first order. Only C1's first order was immediate: 1 of 3.",
+   "task": "Return the percentage (2 decimals) of customers whose first order was immediate. If a customer has two orders on the first day, the lower order_id counts.",
+   "hint": "ROW_NUMBER per customer by order_date, order_id; then SUM(CASE) / COUNT(*) over rn = 1.",
+   "solution": "SELECT ROUND(100 * SUM(CASE WHEN order_date = preferred_date THEN 1 ELSE 0 END)\n             / COUNT(*), 2) AS immediate_pct\nFROM  (SELECT customer_id, order_date, preferred_date,\n              ROW_NUMBER() OVER (PARTITION BY customer_id\n                                 ORDER BY order_date, order_id) AS rn\n       FROM   orders)\nWHERE  rn = 1;",
+   "simple": "Imagine asking every child in class about the very first ice cream they ever bought. Did they eat it right away, or save it for later? We pick only each child's first ice cream, count how many ate it right away, and turn that into a percentage of the class.",
+   "remember": "First row per customer, then SUM(CASE) over COUNT.",
+   "why": "ROW_NUMBER with order_date, order_id gives exactly one first order per customer even with same-day ties, which MIN(order_date) alone could not. SUM(CASE) counts immediate first orders and COUNT(*) counts customers. Multiplying by 100 before dividing keeps precision before ROUND.",
+   "tip": "For 'percent of users whose first X was Y' I pick the first row with ROW_NUMBER and a tie-breaker, then do SUM(CASE)/COUNT.",
+   "steps": [
+    {
+     "say": "Step one. Number each customer's orders, earliest first, using order id to break ties.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY customer_id",
+     "to": "ORDER BY order_date, order_id) AS rn"
+    },
+    {
+     "say": "Step two. Keep only each customer's first order.",
+     "find": "WHERE  rn = 1;"
+    },
+    {
+     "say": "Finally, count first orders that were immediate and divide by all customers.",
+     "find": "SELECT ROUND(100 * SUM(CASE WHEN order_date = preferred_date THEN 1 ELSE 0 END)",
+     "to": "/ COUNT(*), 2) AS immediate_pct"
+    }
+   ],
+   "tech": {
+    "pattern": "Immediate Food Delivery II",
+    "company": "DoorDash",
+    "source": "LeetCode",
+    "url": "https://leetcode.com/studyplan/top-sql-50/"
+   },
+   "id": "f20261204-9"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "MATCH_RECOGNIZE V-shape dip",
+   "domain": "Telecom/Data usage",
+   "title": "Find V-shaped dips in data usage",
+   "scenario": "A telecom analyst looks for subscribers whose daily data use fell at least two days in a row and then rose again. These V-shaped dips often follow a weak network patch.",
+   "schema": "DATA_USAGE(sub_id   VARCHAR2(5),\n           use_date DATE,\n           gb_used  NUMBER)   -- GB used that day",
+   "data": [
+    {
+     "name": "DATA_USAGE",
+     "cols": [
+      "sub_id",
+      "use_date",
+      "gb_used"
+     ],
+     "rows": [
+      [
+       "S1",
+       "01-12-2026",
+       "5.0"
+      ],
+      [
+       "S1",
+       "02-12-2026",
+       "4.2"
+      ],
+      [
+       "S1",
+       "03-12-2026",
+       "3.1"
+      ],
+      [
+       "S1",
+       "04-12-2026",
+       "3.8"
+      ],
+      [
+       "S2",
+       "01-12-2026",
+       "2.0"
+      ],
+      [
+       "S2",
+       "02-12-2026",
+       "1.5"
+      ],
+      [
+       "S2",
+       "03-12-2026",
+       "1.9"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "sub_id",
+     "start_date",
+     "bottom_date",
+     "end_date"
+    ],
+    "rows": [
+     [
+      "S1",
+      "01-12-2026",
+      "03-12-2026",
+      "04-12-2026"
+     ]
+    ]
+   },
+   "output_note": "S2 fell for only one day before rising, so DOWN{2,} does not match it.",
+   "task": "For each subscriber, return every dip of 2+ falling days followed by 1+ rising days: start date, lowest date and end date.",
+   "hint": "PATTERN (strt down{2,} up+) with DEFINE using PREV(gb_used).",
+   "solution": "SELECT *\nFROM   data_usage\nMATCH_RECOGNIZE (\n  PARTITION BY sub_id\n  ORDER BY use_date\n  MEASURES strt.use_date      AS start_date,\n           LAST(down.use_date) AS bottom_date,\n           LAST(up.use_date)   AS end_date\n  ONE ROW PER MATCH\n  AFTER MATCH SKIP TO LAST up\n  PATTERN (strt down{2,} up+)\n  DEFINE down AS gb_used < PREV(gb_used),\n         up   AS gb_used > PREV(gb_used)\n);",
+   "simple": "Imagine drawing a line of how much internet you used each day. We are looking for a letter V: the line goes down, down, and then back up. MATCH_RECOGNIZE reads the days in order like reading letters in a word and spots that V shape.",
+   "remember": "PATTERN reads rows like letters in a word.",
+   "why": "DEFINE labels each row by comparing it with PREV, the previous row in the partition. PATTERN strt down{2,} up+ requires at least two falls then one or more rises, greedily. MEASURES pick the start row, the last DOWN row as the bottom and the last UP row as the end, and SKIP TO LAST up lets a new V start at the peak.",
+   "tip": "MATCH_RECOGNIZE lets me find row sequences like V-shapes in one pass, using PREV in DEFINE and quantifiers in PATTERN.",
+   "steps": [
+    {
+     "say": "Step one. Read each subscriber's days in date order.",
+     "find": "PARTITION BY sub_id",
+     "to": "ORDER BY use_date"
+    },
+    {
+     "say": "Step two. A down day uses less than the day before, an up day uses more.",
+     "find": "DEFINE down AS gb_used < PREV(gb_used)",
+     "to": "up   AS gb_used > PREV(gb_used)"
+    },
+    {
+     "say": "Step three. Look for a start, at least two down days, then up days.",
+     "find": "PATTERN (strt down{2,} up+)"
+    },
+    {
+     "say": "Finally, report the start, the bottom and the end of each V.",
+     "find": "MEASURES strt.use_date      AS start_date",
+     "to": "LAST(up.use_date)   AS end_date"
+    }
+   ],
+   "id": "f20261204-10"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Peak concurrency with +1/-1 events",
+   "domain": "Streaming/Live viewers",
+   "title": "Peak concurrent viewers on a stream",
+   "scenario": "A streaming app logs each viewer's start and end time for a live show. The product team wants the highest number of people watching at the same moment, and when it first happened.",
+   "schema": "VIEW_SESSIONS(session_id VARCHAR2(5),\n              start_time DATE,\n              end_time   DATE)",
+   "data": [
+    {
+     "name": "VIEW_SESSIONS",
+     "cols": [
+      "session_id",
+      "start_time",
+      "end_time"
+     ],
+     "rows": [
+      [
+       "V1",
+       "04-12-2026 20:00",
+       "04-12-2026 20:45"
+      ],
+      [
+       "V2",
+       "04-12-2026 20:10",
+       "04-12-2026 20:30"
+      ],
+      [
+       "V3",
+       "04-12-2026 20:30",
+       "04-12-2026 21:00"
+      ],
+      [
+       "V4",
+       "04-12-2026 20:15",
+       "04-12-2026 20:40"
+      ],
+      [
+       "V5",
+       "04-12-2026 20:50",
+       "04-12-2026 21:10"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "peak_time",
+     "peak_viewers"
+    ],
+    "rows": [
+     [
+      "04-12-2026 20:15",
+      "3"
+     ]
+    ]
+   },
+   "output_note": "At 20:30 V2 leaves as V3 joins. Ordering by delta processes the -1 first, so it stays 3; processing +1 first would show a false 4.",
+   "task": "Return the peak number of simultaneous viewers and the earliest time it was reached. A viewer leaving at the same minute another joins does not overlap.",
+   "hint": "Turn starts into +1 and ends into -1, then running SUM ordered by time and delta.",
+   "solution": "WITH ev AS (\n  SELECT start_time AS t,  1 AS delta FROM view_sessions\n  UNION ALL\n  SELECT end_time,       -1          FROM view_sessions\n), run AS (\n  SELECT t, SUM(delta) OVER (ORDER BY t, delta\n                             ROWS UNBOUNDED PRECEDING) AS live\n  FROM   ev\n)\nSELECT t AS peak_time, live AS peak_viewers\nFROM   run\nORDER  BY live DESC, t\nFETCH FIRST 1 ROW ONLY;",
+   "simple": "Think of a guard at a cinema door with a clicker. Each time someone walks in he clicks plus one, and each time someone walks out he clicks minus one. The highest number the clicker ever shows is the most people inside together. If one leaves and one enters at the same second, he counts the leaver first.",
+   "remember": "Plus one in, minus one out, running SUM.",
+   "why": "UNION ALL turns each session into a +1 start event and a -1 end event. A running SUM ordered by time gives the live count after each event, and ordering by delta puts -1 before +1 at the same time. ROWS UNBOUNDED PRECEDING avoids the default RANGE frame lumping ties together.",
+   "tip": "For concurrency I convert intervals to +1/-1 events and take a running SUM, ordering ends before starts at ties.",
+   "steps": [
+    {
+     "say": "Step one. Turn every start into plus one and every end into minus one.",
+     "find": "SELECT start_time AS t,  1 AS delta FROM view_sessions",
+     "to": "SELECT end_time,       -1          FROM view_sessions"
+    },
+    {
+     "say": "Step two. Keep a running total in time order, leavers before joiners.",
+     "find": "SELECT t, SUM(delta) OVER (ORDER BY t, delta",
+     "to": "ROWS UNBOUNDED PRECEDING) AS live"
+    },
+    {
+     "say": "Finally, pick the highest total and the earliest time it happened.",
+     "find": "ORDER  BY live DESC, t",
+     "to": "FETCH FIRST 1 ROW ONLY;"
+    }
+   ],
+   "id": "f20261204-11"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "PERCENTILE_CONT p90 per group",
+   "domain": "Education/Online exams",
+   "title": "90th percentile exam time per course",
+   "scenario": "An ed-tech platform wants to set fair time limits for online tests. One slow student can distort the average, so the team wants the median and the 90th percentile time per course.",
+   "schema": "EXAM_ATTEMPTS(attempt_id NUMBER,\n              course     VARCHAR2(10),\n              minutes    NUMBER)   -- time taken",
+   "data": [
+    {
+     "name": "EXAM_ATTEMPTS",
+     "cols": [
+      "attempt_id",
+      "course",
+      "minutes"
+     ],
+     "rows": [
+      [
+       "1",
+       "SQL",
+       "20"
+      ],
+      [
+       "2",
+       "SQL",
+       "30"
+      ],
+      [
+       "3",
+       "SQL",
+       "40"
+      ],
+      [
+       "4",
+       "SQL",
+       "90"
+      ],
+      [
+       "5",
+       "Python",
+       "25"
+      ],
+      [
+       "6",
+       "Python",
+       "35"
+      ],
+      [
+       "7",
+       "Python",
+       "45"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "course",
+     "median_min",
+     "p90_min"
+    ],
+    "rows": [
+     [
+      "Python",
+      "35",
+      "43"
+     ],
+     [
+      "SQL",
+      "35",
+      "75"
+     ]
+    ]
+   },
+   "output_note": "For SQL, position 1 + 0.9 x 3 = 3.7, so p90 = 40 + 0.7 x (90 - 40) = 75. PERCENTILE_CONT interpolates between rows.",
+   "task": "For each course, return the median and the 90th percentile of minutes, using interpolation.",
+   "hint": "PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY minutes) with GROUP BY course.",
+   "solution": "SELECT course,\n       PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY minutes) AS median_min,\n       PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY minutes) AS p90_min\nFROM   exam_attempts\nGROUP  BY course\nORDER  BY course;",
+   "simple": "Line up all students by how long they took, fastest first. The median is the child standing in the middle. The 90th percentile is the spot where 90 out of 100 children are faster. If that spot falls between two children, we take a value part-way between their times.",
+   "remember": "PERCENTILE_CONT = position in the sorted line, with blending.",
+   "why": "PERCENTILE_CONT computes position 1 + p x (n - 1) in the ordered group and linearly interpolates between neighbouring rows. PERCENTILE_DISC would instead return an actual row value. Used with GROUP BY it is an aggregate; with OVER it becomes analytic.",
+   "tip": "PERCENTILE_CONT interpolates while PERCENTILE_DISC returns a real value; MEDIAN equals PERCENTILE_CONT(0.5).",
+   "steps": [
+    {
+     "say": "Step one. Group the attempts by course.",
+     "find": "GROUP  BY course"
+    },
+    {
+     "say": "Step two. Find the middle time, the median, for each course.",
+     "find": "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY minutes) AS median_min"
+    },
+    {
+     "say": "Finally, find the time that ninety percent of students beat, blending between rows.",
+     "find": "PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY minutes) AS p90_min"
+    }
+   ],
+   "id": "f20261204-12"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "FOR UPDATE NOWAIT skips busy rows",
+   "domain": "Insurance/Claims",
+   "title": "Approve claims, skip locked ones",
+   "scenario": "A nightly job auto-approves pending insurance claims. An adjuster is editing claim C2 in another session, so its row is locked. The job must not hang; it should log busy claims and continue.",
+   "schema": "CLAIMS(claim_id VARCHAR2(5),\n       amount   NUMBER,\n       status   VARCHAR2(10))   -- PENDING / APPROVED\nCLAIM_LOG(claim_id VARCHAR2(5),\n          msg      VARCHAR2(30))",
+   "data": [
+    {
+     "name": "CLAIMS",
+     "cols": [
+      "claim_id",
+      "amount",
+      "status"
+     ],
+     "rows": [
+      [
+       "C1",
+       "18000",
+       "PENDING"
+      ],
+      [
+       "C2",
+       "42000",
+       "PENDING"
+      ],
+      [
+       "C3",
+       "9000",
+       "APPROVED"
+      ],
+      [
+       "C4",
+       "25000",
+       "PENDING"
+      ]
+     ]
+    },
+    {
+     "name": "CLAIM_LOG",
+     "cols": [
+      "claim_id",
+      "msg"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "claim_id",
+     "amount",
+     "status"
+    ],
+    "rows": [
+     [
+      "C1",
+      "18000",
+      "APPROVED"
+     ],
+     [
+      "C2",
+      "42000",
+      "PENDING"
+     ],
+     [
+      "C3",
+      "9000",
+      "APPROVED"
+     ],
+     [
+      "C4",
+      "25000",
+      "APPROVED"
+     ]
+    ]
+   },
+   "output_note": "This is CLAIMS after the block. C2 raised ORA-00054, so CLAIM_LOG gets one row (C2, BUSY - retry later) and the loop moves on to C4.",
+   "task": "Write a block that locks each pending claim with NOWAIT, approves it, and logs ORA-00054 claims as busy without stopping.",
+   "hint": "PRAGMA EXCEPTION_INIT a named exception to -54 and handle it in an inner block.",
+   "solution": "DECLARE\n  e_busy   EXCEPTION;\n  PRAGMA EXCEPTION_INIT(e_busy, -54);\n  v_status claims.status%TYPE;\nBEGIN\n  FOR c IN (SELECT claim_id FROM claims\n            WHERE status = 'PENDING' ORDER BY claim_id) LOOP\n    BEGIN\n      SELECT status INTO v_status\n      FROM   claims\n      WHERE  claim_id = c.claim_id\n      FOR UPDATE NOWAIT;\n      UPDATE claims SET status = 'APPROVED' WHERE claim_id = c.claim_id;\n    EXCEPTION\n      WHEN e_busy THEN\n        INSERT INTO claim_log VALUES (c.claim_id, 'BUSY - retry later');\n    END;\n  END LOOP;\n  COMMIT;\nEND;\n/",
+   "simple": "Think of a library where someone is already reading one of the books you need. Instead of standing and waiting forever, you write 'busy, come back later' on a note and move to the next book. NOWAIT is that rule: if a row is already being used, Oracle tells you at once instead of making you wait.",
+   "remember": "NOWAIT: don't queue, get ORA-00054 and move on.",
+   "why": "FOR UPDATE NOWAIT tries to lock the row and raises ORA-00054 immediately if another session holds it, instead of blocking. PRAGMA EXCEPTION_INIT maps -54 to a named exception so it can be handled cleanly. The inner BEGIN-EXCEPTION block catches it per claim, so the loop continues with C4.",
+   "tip": "In batch jobs I lock with NOWAIT or SKIP LOCKED and map ORA-00054 with EXCEPTION_INIT so one busy row never hangs the run.",
+   "steps": [
+    {
+     "say": "Step one. Give error minus fifty four, resource busy, a friendly name.",
+     "find": "e_busy   EXCEPTION;",
+     "to": "PRAGMA EXCEPTION_INIT(e_busy, -54);"
+    },
+    {
+     "say": "Step two. Try to lock each pending claim without waiting.",
+     "find": "SELECT status INTO v_status",
+     "to": "FOR UPDATE NOWAIT;"
+    },
+    {
+     "say": "Step three. If the lock worked, approve the claim.",
+     "find": "UPDATE claims SET status = 'APPROVED' WHERE claim_id = c.claim_id;"
+    },
+    {
+     "say": "Finally, if the row is busy, log it and carry on with the next claim.",
+     "find": "WHEN e_busy THEN",
+     "to": "INSERT INTO claim_log VALUES (c.claim_id, 'BUSY - retry later');"
+    }
+   ],
+   "id": "f20261204-13"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Insert a %ROWTYPE record",
+   "domain": "Gaming/Player moderation",
+   "title": "Archive cheaters with a ROWTYPE record",
+   "scenario": "A mobile game bans players with 3 or more cheat flags. Their row is copied to an archive table with coins reset to zero, then removed from the live table. Both tables have the same columns.",
+   "schema": "PLAYERS(player_id   VARCHAR2(5),\n        name        VARCHAR2(20),\n        coins       NUMBER,\n        cheat_flags NUMBER)\nPLAYERS_ARCHIVE  -- same columns as PLAYERS",
+   "data": [
+    {
+     "name": "PLAYERS",
+     "cols": [
+      "player_id",
+      "name",
+      "coins",
+      "cheat_flags"
+     ],
+     "rows": [
+      [
+       "P1",
+       "Arjun",
+       "1200",
+       "0"
+      ],
+      [
+       "P2",
+       "Sneha",
+       "5000",
+       "3"
+      ],
+      [
+       "P3",
+       "Vikram",
+       "800",
+       "4"
+      ],
+      [
+       "P4",
+       "Divya",
+       "300",
+       "2"
+      ]
+     ]
+    },
+    {
+     "name": "PLAYERS_ARCHIVE",
+     "cols": [
+      "player_id",
+      "name",
+      "coins",
+      "cheat_flags"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "player_id",
+     "name",
+     "coins",
+     "cheat_flags"
+    ],
+    "rows": [
+     [
+      "P2",
+      "Sneha",
+      "0",
+      "3"
+     ],
+     [
+      "P3",
+      "Vikram",
+      "0",
+      "4"
+     ]
+    ]
+   },
+   "output_note": "This is PLAYERS_ARCHIVE after the block. PLAYERS keeps only P1 and P4; P4 has 2 flags, below the limit.",
+   "task": "Write a block that copies each player with 3+ flags into PLAYERS_ARCHIVE with coins set to 0, using a %ROWTYPE record, then deletes them from PLAYERS.",
+   "hint": "SELECT * INTO a players%ROWTYPE record, change one field, then INSERT ... VALUES record.",
+   "solution": "DECLARE\n  r players%ROWTYPE;\nBEGIN\n  FOR c IN (SELECT player_id FROM players WHERE cheat_flags >= 3) LOOP\n    SELECT * INTO r FROM players WHERE player_id = c.player_id;\n    r.coins := 0;\n    INSERT INTO players_archive VALUES r;\n    DELETE FROM players WHERE player_id = r.player_id;\n  END LOOP;\n  COMMIT;\nEND;\n/",
+   "simple": "Imagine photocopying a whole student report card in one go instead of copying each line by hand. A ROWTYPE record is that photocopy: it holds a full row. We rub out one box, the coins, write zero, and file the copy in the archive drawer. Then we remove the original.",
+   "remember": "%ROWTYPE = one variable that holds a whole row.",
+   "why": "players%ROWTYPE declares a record whose fields match the table's columns, so SELECT * INTO fills it in one statement. Fields can be changed individually, and INSERT INTO ... VALUES r inserts the whole record without listing columns. If PLAYERS gains a column, the record adapts, but the archive table must match.",
+   "tip": "I use %ROWTYPE records with INSERT ... VALUES rec and UPDATE ... SET ROW = rec to move whole rows without column lists.",
+   "steps": [
+    {
+     "say": "Step one. Declare a record shaped exactly like a players row.",
+     "find": "r players%ROWTYPE;"
+    },
+    {
+     "say": "Step two. For each cheater, load the whole row into the record.",
+     "find": "SELECT * INTO r FROM players WHERE player_id = c.player_id;"
+    },
+    {
+     "say": "Step three. Reset coins to zero and insert the whole record into the archive.",
+     "find": "r.coins := 0;",
+     "to": "INSERT INTO players_archive VALUES r;"
+    },
+    {
+     "say": "Finally, delete the original row from the live table.",
+     "find": "DELETE FROM players WHERE player_id = r.player_id;"
+    }
+   ],
+   "id": "f20261204-14"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Package variable keeps session state",
+   "domain": "HR/Payroll",
+   "title": "Package counter that never resets",
+   "scenario": "A payroll package counts how many employees it has paid using a package-level variable and logs that count. The developer runs it in two separate blocks in the same session and is surprised by the log.",
+   "schema": "EMPLOYEES(emp_id VARCHAR2(5),\n          name   VARCHAR2(20),\n          paid   CHAR(1))       -- Y / N\nPAY_LOG(emp_id VARCHAR2(5),\n        seq    NUMBER)",
+   "data": [
+    {
+     "name": "EMPLOYEES",
+     "cols": [
+      "emp_id",
+      "name",
+      "paid"
+     ],
+     "rows": [
+      [
+       "E1",
+       "Ravi",
+       "N"
+      ],
+      [
+       "E2",
+       "Priya",
+       "N"
+      ],
+      [
+       "E3",
+       "Imran",
+       "N"
+      ],
+      [
+       "E4",
+       "Lata",
+       "N"
+      ]
+     ]
+    },
+    {
+     "name": "PAY_LOG",
+     "cols": [
+      "emp_id",
+      "seq"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "seq"
+    ],
+    "rows": [
+     [
+      "E1",
+      "1"
+     ],
+     [
+      "E2",
+      "2"
+     ],
+     [
+      "E3",
+      "3"
+     ]
+    ]
+   },
+   "output_note": "This is PAY_LOG after both blocks. g_processed lives for the whole session, so the second block continues at 3 instead of restarting at 1. A new session or recompiling the package resets it.",
+   "task": "Both anonymous blocks run in the same session. What does PAY_LOG contain afterwards, and why?",
+   "hint": "Package variables are initialised once per session, not once per call.",
+   "solution": "CREATE OR REPLACE PACKAGE payroll_run AS\n  g_processed NUMBER := 0;\n  PROCEDURE pay(p_emp VARCHAR2);\nEND payroll_run;\n/\nCREATE OR REPLACE PACKAGE BODY payroll_run AS\n  PROCEDURE pay(p_emp VARCHAR2) IS\n  BEGIN\n    UPDATE employees SET paid = 'Y' WHERE emp_id = p_emp;\n    g_processed := g_processed + 1;\n    INSERT INTO pay_log VALUES (p_emp, g_processed);\n  END pay;\nEND payroll_run;\n/\nBEGIN\n  payroll_run.pay('E1');\n  payroll_run.pay('E2');\nEND;\n/\nBEGIN\n  payroll_run.pay('E3');\nEND;\n/",
+   "simple": "Think of a scoreboard in a classroom that the teacher only wipes clean at the start of the day. Every time someone is paid, the score goes up by one. Running a second block is like a second lesson on the same day: the board is not wiped, so counting carries on from where it stopped.",
+   "remember": "Package variables live as long as your session.",
+   "why": "A package specification variable is initialised when the package is first referenced in a session and keeps its value across calls and blocks. Only a new session, DBMS_SESSION.RESET_PACKAGE or recompiling the package (ORA-04068 on next call) resets it. Use local variables or reset explicitly when per-run counters are needed.",
+   "tip": "Package globals hold session state, which is great for caches but a trap for per-run counters in connection pools.",
+   "steps": [
+    {
+     "say": "Step one. The package declares a counter starting at zero.",
+     "find": "g_processed NUMBER := 0;"
+    },
+    {
+     "say": "Step two. Each pay call adds one and logs the counter.",
+     "find": "g_processed := g_processed + 1;",
+     "to": "INSERT INTO pay_log VALUES (p_emp, g_processed);"
+    },
+    {
+     "say": "Step three. The first block pays E one and E two, logging one and two.",
+     "find": "payroll_run.pay('E1');",
+     "to": "payroll_run.pay('E2');"
+    },
+    {
+     "say": "Finally, the second block logs three for E three, because the counter never reset.",
+     "find": "payroll_run.pay('E3');"
+    }
+   ],
+   "id": "f20261204-15"
   }
  ],
  "lessons": [
@@ -21208,6 +22736,17 @@
    "example": "WITH t AS (\n  SELECT 'A1' AS id, ''  AS code FROM dual UNION ALL\n  SELECT 'A2',       'X'          FROM dual\n)\nSELECT id,\n       NVL(code, '<null>') AS code_shown,\n       CASE WHEN code = '' THEN 'equals' ELSE 'not equal' END AS eq_test,\n       CASE WHEN code IS NULL THEN 'is null' ELSE 'has value' END AS null_test\nFROM   t;",
    "gotcha": "WHERE code = '' returns no rows even for blank codes; write WHERE code IS NULL.",
    "line": "In Oracle an empty string is NULL, so I test blanks with IS NULL and remember LENGTH('') is NULL, not zero."
+  },
+  {
+   "id": "fl20261204",
+   "concept": "Oracle DATE arithmetic in days",
+   "why": "Turnaround, tenure and overdue calculations all depend on knowing that DATE maths works in days.",
+   "simple": "Think of a calendar where each square is one day. In Oracle, when you subtract two dates you get how many squares apart they are. Half a square means half a day, which is 12 hours. Adding 1 to a date moves you one square forward.",
+   "remember": "Oracle DATE maths counts in days.",
+   "explain": "DATE minus DATE returns a NUMBER of days, with a fraction for the time part. DATE plus a number adds days, so + 1/24 adds an hour and + 1/1440 a minute. Multiply a difference by 24 for hours or 1440 for minutes. For months use ADD_MONTHS and MONTHS_BETWEEN, because months have different lengths.",
+   "example": "WITH t AS (\n  SELECT TO_DATE('04-12-2026 08:00', 'DD-MM-YYYY HH24:MI') AS s,\n         TO_DATE('05-12-2026 14:30', 'DD-MM-YYYY HH24:MI') AS e\n  FROM dual\n)\nSELECT e - s                AS days_between,\n       ROUND((e - s) * 24, 1) AS hours_between,\n       s + 1/24             AS one_hour_later\nFROM   t;",
+   "gotcha": "TIMESTAMP minus TIMESTAMP returns an INTERVAL, not a number, so multiplying by 24 fails.",
+   "line": "DATE differences come back in days, so I multiply by 24 for hours and use ADD_MONTHS for month maths."
   }
  ]
 }
