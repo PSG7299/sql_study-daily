@@ -238,6 +238,21 @@ f20261204-12|A|sql|PERCENTILE_CONT p90 per group|Education/Online exams
 f20261204-13|A|plsql|FOR UPDATE NOWAIT skips busy rows|Insurance/Claims
 f20261204-14|A|plsql|Insert a %ROWTYPE record|Gaming/Player moderation
 f20261204-15|A|plsql|Package variable keeps session state|HR/Payroll
+f20261205-1|E|sql|ROUND an AVG per group|Gadgets/Phone launch reviews TREND:Xiaomi 18 Pro Launch
+f20261205-2|E|sql|NULL in arithmetic with NVL|Ride-hailing/Fares
+f20261205-3|E|sql|Equals MAX subquery keeps ties|Fitness/Gym check-ins
+f20261205-4|M|sql|Old versus new rate with MAX(CASE)|Deposits/Fixed deposits TREND:RBI Policy Decision
+f20261205-5|M|sql|Percentage with AVG of CASE|Social media/Reels
+f20261205-6|M|sql|RANK on a computed ratio|Real estate/Flat listings
+f20261205-7|M|sql|Self-join to pair return trips|Airlines/Bookings
+f20261205-8|M|sql|Peak hours with TO_CHAR HH24|Automobiles/EV charging
+f20261205-9|A|sql|Two COUNT OVER filters together|Insurance/Home insurance TECH:Investments in 2016
+f20261205-10|A|sql|Item pairs bought together|Retail/Supermarket billing
+f20261205-11|A|sql|Recursive WITH lists missing numbers|Railways/Ticket counters
+f20261205-12|A|plsql|Join a collection with TABLE()|Agriculture/Mandi prices
+f20261205-13|A|plsql|Re-raise with RAISE in WHEN OTHERS|Payments/UPI refunds
+f20261205-14|A|plsql|DDL in EXECUTE IMMEDIATE commits|Events/Concert ticketing
+f20261205-15|A|plsql|Row trigger reading own table fails|Ed-tech/Course enrolments
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -269,3 +284,4 @@ fl20261201|lesson|WHERE versus HAVING
 fl20261202|lesson|DISTINCT applies to the whole row
 fl20261203|lesson|Empty string is NULL in Oracle
 fl20261204|lesson|Oracle DATE arithmetic in days
+fl20261205|lesson|DDL commits implicitly

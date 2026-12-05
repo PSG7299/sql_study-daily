@@ -22492,6 +22492,1542 @@
     }
    ],
    "id": "f20261204-15"
+  },
+  {
+   "id": "f20261205-1",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "ROUND an AVG per group",
+   "domain": "Gadgets/Phone launch reviews",
+   "title": "Average stars per phone variant",
+   "scenario": "A new flagship phone just went on sale in India. Buyers in different cities left star ratings for each storage variant. The product team wants one average rating per variant, rounded to one decimal.",
+   "schema": "PHONE_REVIEWS(review_id NUMBER,\n              variant   VARCHAR2(12),  -- RAM-storage\n              city      VARCHAR2(15),\n              stars     NUMBER)        -- 1 to 5",
+   "data": [
+    {
+     "name": "PHONE_REVIEWS",
+     "cols": [
+      "review_id",
+      "variant",
+      "city",
+      "stars"
+     ],
+     "rows": [
+      [
+       "1",
+       "12GB-256GB",
+       "Mumbai",
+       "5"
+      ],
+      [
+       "2",
+       "12GB-256GB",
+       "Pune",
+       "4"
+      ],
+      [
+       "3",
+       "16GB-512GB",
+       "Delhi",
+       "5"
+      ],
+      [
+       "4",
+       "12GB-256GB",
+       "Delhi",
+       "4"
+      ],
+      [
+       "5",
+       "16GB-512GB",
+       "Bengaluru",
+       "5"
+      ],
+      [
+       "6",
+       "16GB-512GB",
+       "Chennai",
+       "4"
+      ],
+      [
+       "7",
+       "8GB-128GB",
+       "Kolkata",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "variant",
+     "avg_stars",
+     "reviews"
+    ],
+    "rows": [
+     [
+      "16GB-512GB",
+      "4.7",
+      "3"
+     ],
+     [
+      "12GB-256GB",
+      "4.3",
+      "3"
+     ],
+     [
+      "8GB-128GB",
+      "3",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "All ratings are invented sample data.",
+   "task": "Show each variant with its average stars rounded to 1 decimal and the number of reviews, best rated first.",
+   "hint": "GROUP BY variant, then wrap AVG(stars) in ROUND(..., 1).",
+   "solution": "SELECT variant,\n       ROUND(AVG(stars), 1) AS avg_stars,\n       COUNT(*)             AS reviews\nFROM   phone_reviews\nGROUP  BY variant\nORDER  BY avg_stars DESC;",
+   "simple": "Think of a class test where you add everyone's marks and divide by the number of students. AVG does that for each phone variant. ROUND then cuts the long answer like 4.6666 down to 4.7 so it is easy to read. COUNT tells us how many people gave stars.",
+   "remember": "AVG finds the middle, ROUND makes it tidy.",
+   "why": "GROUP BY variant makes one group per variant, and AVG(stars) adds the stars and divides by the row count in each group. ROUND(x, 1) rounds half up to one decimal place. ORDER BY can use the column alias avg_stars because ORDER BY runs after SELECT.",
+   "tip": "I round only in the final SELECT, never before averaging, so the result stays accurate.",
+   "steps": [
+    {
+     "say": "Step one. Make one group for every phone variant.",
+     "find": "GROUP  BY variant"
+    },
+    {
+     "say": "Step two. Average the stars in each group and round to one decimal.",
+     "find": "ROUND(AVG(stars), 1) AS avg_stars"
+    },
+    {
+     "say": "Step three. Count how many reviews each variant got.",
+     "find": "COUNT(*)             AS reviews"
+    },
+    {
+     "say": "Finally, sort so the best rated variant comes first.",
+     "find": "ORDER  BY avg_stars DESC;"
+    }
+   ],
+   "trend": {
+    "topic": "Xiaomi 18 Pro Launch",
+    "hook": "New phone launch in India! Which variant do buyers love most? One GROUP BY tells us.",
+    "hashtags": [
+     "xiaomi18pro",
+     "phonelaunch",
+     "sql"
+    ]
+   }
+  },
+  {
+   "id": "f20261205-2",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "NULL in arithmetic with NVL",
+   "domain": "Ride-hailing/Fares",
+   "title": "Total paid when tip is missing",
+   "scenario": "A cab app stores the fare and an optional tip for each trip. Riders who gave no tip have NULL in the tip column. Finance wants the total each rider paid.",
+   "schema": "TRIPS(trip_id NUMBER,\n      rider   VARCHAR2(15),\n      fare    NUMBER,   -- rupees\n      tip     NUMBER)   -- NULL = no tip",
+   "data": [
+    {
+     "name": "TRIPS",
+     "cols": [
+      "trip_id",
+      "rider",
+      "fare",
+      "tip"
+     ],
+     "rows": [
+      [
+       "101",
+       "Asha",
+       "240",
+       "20"
+      ],
+      [
+       "102",
+       "Rohit",
+       "180",
+       "NULL"
+      ],
+      [
+       "103",
+       "Farhan",
+       "350",
+       "30"
+      ],
+      [
+       "104",
+       "Leela",
+       "120",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "trip_id",
+     "rider",
+     "fare",
+     "tip",
+     "total_paid"
+    ],
+    "rows": [
+     [
+      "101",
+      "Asha",
+      "240",
+      "20",
+      "260"
+     ],
+     [
+      "102",
+      "Rohit",
+      "180",
+      "NULL",
+      "180"
+     ],
+     [
+      "103",
+      "Farhan",
+      "350",
+      "30",
+      "380"
+     ],
+     [
+      "104",
+      "Leela",
+      "120",
+      "NULL",
+      "120"
+     ]
+    ]
+   },
+   "output_note": "Without NVL, trips 102 and 104 would show NULL as total_paid.",
+   "task": "Show trip_id, rider, fare, tip and total_paid (fare plus tip). Trips without a tip must still show a total.",
+   "hint": "Anything plus NULL is NULL, so turn NULL tips into 0 first.",
+   "solution": "SELECT trip_id, rider, fare, tip,\n       fare + NVL(tip, 0) AS total_paid\nFROM   trips\nORDER  BY trip_id;",
+   "simple": "Imagine adding money in your piggy bank but one note is blank, so you don't know its value. The whole total becomes 'unknown'. NVL says: if the tip is blank, treat it as zero. Now every trip gets a proper total.",
+   "remember": "Number plus NULL is NULL; NVL it to zero.",
+   "why": "In Oracle any arithmetic with NULL returns NULL, so fare + tip is NULL for trips 102 and 104. NVL(tip, 0) replaces NULL with 0 before the addition. COALESCE(tip, 0) works the same and is ANSI standard.",
+   "tip": "When adding optional columns I always wrap them in NVL or COALESCE so one NULL does not wipe out the total.",
+   "steps": [
+    {
+     "say": "Step one. Pick the trip details we want to show.",
+     "find": "SELECT trip_id, rider, fare, tip,"
+    },
+    {
+     "say": "Step two. Turn a missing tip into zero, then add it to the fare.",
+     "find": "fare + NVL(tip, 0) AS total_paid"
+    },
+    {
+     "say": "Finally, list the trips in order of trip id.",
+     "find": "ORDER  BY trip_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261205-3",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Equals MAX subquery keeps ties",
+   "domain": "Fitness/Gym check-ins",
+   "title": "Members with the most gym visits",
+   "scenario": "A gym chain counts how many times each member visited this month. The best visitors win a free protein shake. If two members tie for the top, both should win.",
+   "schema": "GYM_MEMBERS(member_id NUMBER,\n            name      VARCHAR2(15),\n            branch    VARCHAR2(15),\n            visits    NUMBER)   -- visits this month",
+   "data": [
+    {
+     "name": "GYM_MEMBERS",
+     "cols": [
+      "member_id",
+      "name",
+      "branch",
+      "visits"
+     ],
+     "rows": [
+      [
+       "1",
+       "Karan",
+       "Andheri",
+       "18"
+      ],
+      [
+       "2",
+       "Nisha",
+       "Powai",
+       "24"
+      ],
+      [
+       "3",
+       "Imran",
+       "Bandra",
+       "24"
+      ],
+      [
+       "4",
+       "Tara",
+       "Andheri",
+       "11"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "name",
+     "branch",
+     "visits"
+    ],
+    "rows": [
+     [
+      "Imran",
+      "Bandra",
+      "24"
+     ],
+     [
+      "Nisha",
+      "Powai",
+      "24"
+     ]
+    ]
+   },
+   "task": "Return the name, branch and visits of every member with the highest visit count.",
+   "hint": "Compare visits with (SELECT MAX(visits) FROM gym_members).",
+   "solution": "SELECT name, branch, visits\nFROM   gym_members\nWHERE  visits = (SELECT MAX(visits) FROM gym_members)\nORDER  BY name;",
+   "simple": "Think of a race where two runners cross the line together. First we find the best time, then we call up everyone who has that time. The inner query finds the highest visits, 24. The outer query picks every member with 24, so both winners get the shake.",
+   "remember": "Find the top value first, then everyone who matches it.",
+   "why": "The scalar subquery returns a single value, the maximum visits. The outer WHERE compares each row with that value, so all tied rows are returned. FETCH FIRST 1 ROW ONLY would wrongly return just one of the tied members.",
+   "tip": "For 'who has the highest' I use = (SELECT MAX ...) because it returns every tied row.",
+   "steps": [
+    {
+     "say": "Step one. The inner query finds the highest visit count.",
+     "find": "(SELECT MAX(visits) FROM gym_members)"
+    },
+    {
+     "say": "Step two. Keep every member whose visits equal that number.",
+     "find": "WHERE  visits = (SELECT MAX(visits) FROM gym_members)"
+    },
+    {
+     "say": "Finally, show their names in alphabetical order.",
+     "find": "ORDER  BY name;"
+    }
+   ]
+  },
+  {
+   "id": "f20261205-4",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Old versus new rate with MAX(CASE)",
+   "domain": "Deposits/Fixed deposits",
+   "title": "FD rate card before and after",
+   "scenario": "After the RBI policy meeting, a bank revised some fixed deposit rates from 05-12-2026. Tenors not revised keep their old rate. The branch needs one row per tenor showing old rate, new rate and change in basis points.",
+   "schema": "FD_RATES(tenor    VARCHAR2(3),  -- 1Y, 2Y ...\n         eff_date DATE,         -- rate valid from\n         rate     NUMBER)       -- % per year",
+   "data": [
+    {
+     "name": "FD_RATES",
+     "cols": [
+      "tenor",
+      "eff_date",
+      "rate"
+     ],
+     "rows": [
+      [
+       "1Y",
+       "01-10-2026",
+       "6.80"
+      ],
+      [
+       "2Y",
+       "01-10-2026",
+       "7.00"
+      ],
+      [
+       "3Y",
+       "01-10-2026",
+       "7.10"
+      ],
+      [
+       "5Y",
+       "01-10-2026",
+       "6.75"
+      ],
+      [
+       "1Y",
+       "05-12-2026",
+       "6.60"
+      ],
+      [
+       "2Y",
+       "05-12-2026",
+       "6.85"
+      ],
+      [
+       "5Y",
+       "05-12-2026",
+       "6.50"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "tenor",
+     "old_rate",
+     "new_rate",
+     "change_bps"
+    ],
+    "rows": [
+     [
+      "1Y",
+      "6.8",
+      "6.6",
+      "-20"
+     ],
+     [
+      "2Y",
+      "7",
+      "6.85",
+      "-15"
+     ],
+     [
+      "3Y",
+      "7.1",
+      "7.1",
+      "0"
+     ],
+     [
+      "5Y",
+      "6.75",
+      "6.5",
+      "-25"
+     ]
+    ]
+   },
+   "output_note": "All rates are invented sample data, not real bank rates.",
+   "task": "For each tenor show old_rate, new_rate and change_bps. If a tenor has no 05-12-2026 row, new_rate equals old_rate and change is 0.",
+   "hint": "Pivot old and new rates with MAX(CASE ...) per tenor, then NVL the missing new rate.",
+   "solution": "SELECT tenor, old_rate,\n       NVL(new_rate, old_rate) AS new_rate,\n       (NVL(new_rate, old_rate) - old_rate) * 100 AS change_bps\nFROM (\n  SELECT tenor,\n         MAX(CASE WHEN eff_date < DATE '2026-12-05' THEN rate END) AS old_rate,\n         MAX(CASE WHEN eff_date = DATE '2026-12-05' THEN rate END) AS new_rate\n  FROM   fd_rates\n  GROUP  BY tenor\n)\nORDER BY tenor;",
+   "simple": "Think of a shop price board where the shopkeeper puts new stickers on only some items. For each item we read the old sticker and the new sticker side by side. If there is no new sticker, the old price still holds. Then we see how much each price moved.",
+   "remember": "MAX(CASE) turns rows into side-by-side columns.",
+   "why": "Grouping by tenor with MAX(CASE WHEN condition THEN rate END) pivots the old and new rows into two columns, and CASE returns NULL for the other rows, which MAX ignores. 3Y has no new row, so new_rate is NULL and NVL falls back to old_rate. Multiplying the percentage difference by 100 gives basis points.",
+   "tip": "I pivot before/after values with conditional aggregation and handle 'no change' rows with NVL instead of an outer join.",
+   "steps": [
+    {
+     "say": "Step one. Group the rate card by tenor.",
+     "find": "GROUP  BY tenor"
+    },
+    {
+     "say": "Step two. Pull the old rate and the new rate into two columns.",
+     "find": "MAX(CASE WHEN eff_date < DATE '2026-12-05' THEN rate END) AS old_rate,",
+     "to": "AS new_rate"
+    },
+    {
+     "say": "Step three. If a tenor was not revised, keep the old rate.",
+     "find": "NVL(new_rate, old_rate) AS new_rate,"
+    },
+    {
+     "say": "Finally, work out the change in basis points.",
+     "find": "(NVL(new_rate, old_rate) - old_rate) * 100 AS change_bps"
+    }
+   ],
+   "trend": {
+    "topic": "RBI Policy Decision",
+    "hook": "RBI policy week! Did FD rates change? Let's compare old and new rates with one SQL query.",
+    "hashtags": [
+     "rbipolicy",
+     "fdrates",
+     "sql"
+    ]
+   }
+  },
+  {
+   "id": "f20261205-5",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Percentage with AVG of CASE",
+   "domain": "Social media/Reels",
+   "title": "Share of reels per creator",
+   "scenario": "A social media app wants to know how much each creator relies on reels. For every creator it needs the number of posts and the percentage of posts that are reels.",
+   "schema": "POSTS(post_id   NUMBER,\n      creator   VARCHAR2(15),\n      post_type VARCHAR2(6),   -- REEL or PHOTO\n      likes     NUMBER)",
+   "data": [
+    {
+     "name": "POSTS",
+     "cols": [
+      "post_id",
+      "creator",
+      "post_type",
+      "likes"
+     ],
+     "rows": [
+      [
+       "1",
+       "Riya",
+       "REEL",
+       "900"
+      ],
+      [
+       "2",
+       "Riya",
+       "PHOTO",
+       "300"
+      ],
+      [
+       "3",
+       "Riya",
+       "REEL",
+       "1200"
+      ],
+      [
+       "4",
+       "Kabir",
+       "PHOTO",
+       "150"
+      ],
+      [
+       "5",
+       "Kabir",
+       "PHOTO",
+       "220"
+      ],
+      [
+       "6",
+       "Meera",
+       "REEL",
+       "640"
+      ],
+      [
+       "7",
+       "Meera",
+       "PHOTO",
+       "410"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "creator",
+     "posts",
+     "reel_pct"
+    ],
+    "rows": [
+     [
+      "Riya",
+      "3",
+      "66.7"
+     ],
+     [
+      "Meera",
+      "2",
+      "50"
+     ],
+     [
+      "Kabir",
+      "2",
+      "0"
+     ]
+    ]
+   },
+   "task": "Show creator, posts and reel_pct (percent of posts that are reels, 1 decimal). Creators with no reels must show 0, highest share first.",
+   "hint": "AVG of CASE WHEN reel THEN 100 ELSE 0 END gives a percentage directly.",
+   "solution": "SELECT creator,\n       COUNT(*) AS posts,\n       ROUND(AVG(CASE WHEN post_type = 'REEL' THEN 100 ELSE 0 END), 1) AS reel_pct\nFROM   posts\nGROUP  BY creator\nORDER  BY reel_pct DESC;",
+   "simple": "Think of a teacher putting a 100 sticker for every reel and a 0 sticker for every photo. The average of the stickers is the reel percentage. Riya has 100, 0, 100, so her average is 66.7. If we forgot the 0 stickers, everyone would look like 100 percent reels.",
+   "remember": "AVG of 100s and 0s is a percentage.",
+   "why": "CASE turns each row into 100 or 0, and AVG divides their sum by the row count, which is the percentage. ELSE 0 is essential: without it photos become NULL, AVG ignores them, and every creator with at least one reel shows 100. Kabir has no reels, so his AVG is 0, not NULL.",
+   "tip": "For 'percent of rows that match' I use AVG(CASE WHEN ... THEN 100 ELSE 0 END), and I never drop the ELSE 0.",
+   "steps": [
+    {
+     "say": "Step one. Make one group per creator and count their posts.",
+     "find": "COUNT(*) AS posts,"
+    },
+    {
+     "say": "Step two. Score each reel as 100 and every other post as 0.",
+     "find": "CASE WHEN post_type = 'REEL' THEN 100 ELSE 0 END"
+    },
+    {
+     "say": "Step three. Average those scores and round to one decimal.",
+     "find": "ROUND(AVG(CASE WHEN post_type = 'REEL' THEN 100 ELSE 0 END), 1) AS reel_pct"
+    },
+    {
+     "say": "Finally, show the most reel-heavy creator first.",
+     "find": "ORDER  BY reel_pct DESC;"
+    }
+   ]
+  },
+  {
+   "id": "f20261205-6",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "RANK on a computed ratio",
+   "domain": "Real estate/Flat listings",
+   "title": "Cheapest flats per square foot",
+   "scenario": "A property site lists flats in Bengaluru with price in lakhs and area in square feet. Buyers want the best value flats in each locality, ranked by price per square foot. Equal rates should share a rank.",
+   "schema": "LISTINGS(listing_id VARCHAR2(4),\n         locality   VARCHAR2(15),\n         price_lakh NUMBER,   -- 1 lakh = 100000\n         area_sqft  NUMBER)",
+   "data": [
+    {
+     "name": "LISTINGS",
+     "cols": [
+      "listing_id",
+      "locality",
+      "price_lakh",
+      "area_sqft"
+     ],
+     "rows": [
+      [
+       "L1",
+       "Whitefield",
+       "90",
+       "1500"
+      ],
+      [
+       "L2",
+       "Whitefield",
+       "72",
+       "1200"
+      ],
+      [
+       "L3",
+       "Whitefield",
+       "110",
+       "1600"
+      ],
+      [
+       "L4",
+       "Indiranagar",
+       "200",
+       "1600"
+      ],
+      [
+       "L5",
+       "Indiranagar",
+       "150",
+       "1000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "locality",
+     "listing_id",
+     "rate_sqft",
+     "rnk"
+    ],
+    "rows": [
+     [
+      "Indiranagar",
+      "L4",
+      "12500",
+      "1"
+     ],
+     [
+      "Indiranagar",
+      "L5",
+      "15000",
+      "2"
+     ],
+     [
+      "Whitefield",
+      "L1",
+      "6000",
+      "1"
+     ],
+     [
+      "Whitefield",
+      "L2",
+      "6000",
+      "1"
+     ],
+     [
+      "Whitefield",
+      "L3",
+      "6875",
+      "3"
+     ]
+    ]
+   },
+   "task": "Show locality, listing_id, rate_sqft (rupees per sq ft, rounded) and rnk, the rank within the locality with the cheapest rate as 1.",
+   "hint": "Put the price-per-sq-ft expression inside ORDER BY of RANK() OVER (PARTITION BY locality ...).",
+   "solution": "SELECT locality, listing_id,\n       ROUND(price_lakh * 100000 / area_sqft) AS rate_sqft,\n       RANK() OVER (PARTITION BY locality\n                    ORDER BY price_lakh * 100000 / area_sqft) AS rnk\nFROM   listings\nORDER  BY locality, rnk, listing_id;",
+   "simple": "Think of comparing mango boxes by price per kilo, not by total price. A big box can be cheaper per kilo. We work out price per square foot for each flat and line them up in each area. Two flats with the same rate stand together at the same position.",
+   "remember": "Rank by the ratio, not the raw price.",
+   "why": "The window ORDER BY can be any expression, so we rank on price_lakh * 100000 / area_sqft without a subquery. PARTITION BY locality restarts the ranking for each locality. L1 and L2 both cost 6000 per sq ft, so RANK gives both 1 and the next flat gets 3.",
+   "tip": "I rank on the exact computed ratio and round only for display, so rounding never creates fake ties.",
+   "steps": [
+    {
+     "say": "Step one. Work out rupees per square foot for each flat.",
+     "find": "ROUND(price_lakh * 100000 / area_sqft) AS rate_sqft,"
+    },
+    {
+     "say": "Step two. Restart the ranking for every locality.",
+     "find": "RANK() OVER (PARTITION BY locality"
+    },
+    {
+     "say": "Step three. Rank cheapest rate first, so equal rates share a rank.",
+     "find": "ORDER BY price_lakh * 100000 / area_sqft) AS rnk"
+    },
+    {
+     "say": "Finally, list results by locality and rank.",
+     "find": "ORDER  BY locality, rnk, listing_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261205-7",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Self-join to pair return trips",
+   "domain": "Airlines/Bookings",
+   "title": "Find passengers who flew back",
+   "scenario": "An airline wants to see which passengers booked a return journey. A return trip is a later flight by the same passenger with the cities swapped.",
+   "schema": "BOOKINGS(pnr         VARCHAR2(6),\n         passenger   VARCHAR2(15),\n         from_city   VARCHAR2(3),\n         to_city     VARCHAR2(3),\n         travel_date DATE)",
+   "data": [
+    {
+     "name": "BOOKINGS",
+     "cols": [
+      "pnr",
+      "passenger",
+      "from_city",
+      "to_city",
+      "travel_date"
+     ],
+     "rows": [
+      [
+       "PN01",
+       "Anil",
+       "DEL",
+       "BOM",
+       "10-12-2026"
+      ],
+      [
+       "PN02",
+       "Pooja",
+       "BLR",
+       "GOI",
+       "20-12-2026"
+      ],
+      [
+       "PN03",
+       "Anil",
+       "BOM",
+       "DEL",
+       "14-12-2026"
+      ],
+      [
+       "PN04",
+       "Sameer",
+       "HYD",
+       "CCU",
+       "05-12-2026"
+      ],
+      [
+       "PN05",
+       "Pooja",
+       "GOI",
+       "HYD",
+       "23-12-2026"
+      ],
+      [
+       "PN06",
+       "Sameer",
+       "CCU",
+       "HYD",
+       "08-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "passenger",
+     "from_city",
+     "to_city",
+     "out_date",
+     "back_date"
+    ],
+    "rows": [
+     [
+      "Anil",
+      "DEL",
+      "BOM",
+      "10-12-2026",
+      "14-12-2026"
+     ],
+     [
+      "Sameer",
+      "HYD",
+      "CCU",
+      "05-12-2026",
+      "08-12-2026"
+     ]
+    ]
+   },
+   "task": "List passenger, from_city, to_city, out_date and back_date for every outbound flight that has a later return flight. Each round trip must appear only once.",
+   "hint": "Join BOOKINGS to itself on passenger, swapped cities and a later date.",
+   "solution": "SELECT o.passenger, o.from_city, o.to_city,\n       o.travel_date AS out_date, r.travel_date AS back_date\nFROM   bookings o\nJOIN   bookings r\n  ON   r.passenger   = o.passenger\n AND   r.from_city   = o.to_city\n AND   r.to_city     = o.from_city\n AND   r.travel_date > o.travel_date\nORDER  BY o.passenger;",
+   "simple": "Imagine two copies of the same ticket register on the table. From the first copy we take a trip from Delhi to Mumbai. In the second copy we look for the same person flying Mumbai to Delhi later. When both match, it's a round trip.",
+   "remember": "Self-join = the table meets a copy of itself.",
+   "why": "Aliases o and r let one table play two roles, outbound and return. The swapped-city condition matches the return leg, and r.travel_date > o.travel_date stops the return being matched as an outbound in reverse, so each pair appears once. Pooja's GOI to HYD is not BLR, so she has no return.",
+   "tip": "In a self-join I add a direction condition like a later date or a < b so each pair is not counted twice.",
+   "steps": [
+    {
+     "say": "Step one. Use the bookings table twice, once as outbound and once as return.",
+     "find": "FROM   bookings o",
+     "to": "JOIN   bookings r"
+    },
+    {
+     "say": "Step two. Match the same passenger flying the swapped cities.",
+     "find": "ON   r.passenger   = o.passenger",
+     "to": "AND   r.to_city     = o.from_city"
+    },
+    {
+     "say": "Step three. The return must be later, so each round trip shows once.",
+     "find": "AND   r.travel_date > o.travel_date"
+    },
+    {
+     "say": "Finally, show both dates side by side.",
+     "find": "o.travel_date AS out_date, r.travel_date AS back_date"
+    }
+   ]
+  },
+  {
+   "id": "f20261205-8",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Peak hours with TO_CHAR HH24",
+   "domain": "Automobiles/EV charging",
+   "title": "Peak versus off-peak charging energy",
+   "scenario": "An EV charging company in Pune charges more in the evening peak, 6 PM to 9:59 PM. For each station it wants the energy used in peak and off-peak sessions, based on start time.",
+   "schema": "CHARGE_SESSIONS(session_id NUMBER,\n                station    VARCHAR2(15),\n                start_time DATE,     -- date and time\n                kwh        NUMBER)",
+   "data": [
+    {
+     "name": "CHARGE_SESSIONS",
+     "cols": [
+      "session_id",
+      "station",
+      "start_time",
+      "kwh"
+     ],
+     "rows": [
+      [
+       "1",
+       "Hinjewadi",
+       "04-12-2026 18:05",
+       "22"
+      ],
+      [
+       "2",
+       "Hinjewadi",
+       "04-12-2026 21:45",
+       "15"
+      ],
+      [
+       "3",
+       "Hinjewadi",
+       "04-12-2026 22:10",
+       "10"
+      ],
+      [
+       "4",
+       "Baner",
+       "04-12-2026 09:30",
+       "30"
+      ],
+      [
+       "5",
+       "Baner",
+       "04-12-2026 19:20",
+       "25"
+      ],
+      [
+       "6",
+       "Baner",
+       "04-12-2026 17:59",
+       "12"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "station",
+     "peak_kwh",
+     "offpeak_kwh"
+    ],
+    "rows": [
+     [
+      "Baner",
+      "25",
+      "42"
+     ],
+     [
+      "Hinjewadi",
+      "37",
+      "10"
+     ]
+    ]
+   },
+   "task": "Show station, peak_kwh and offpeak_kwh. A session is peak if it starts between 18:00 and 21:59.",
+   "hint": "TO_CHAR(start_time, 'HH24') gives the hour as '00' to '23'.",
+   "solution": "SELECT station,\n       SUM(CASE WHEN TO_CHAR(start_time, 'HH24') BETWEEN '18' AND '21'\n                THEN kwh ELSE 0 END) AS peak_kwh,\n       SUM(CASE WHEN TO_CHAR(start_time, 'HH24') BETWEEN '18' AND '21'\n                THEN 0 ELSE kwh END) AS offpeak_kwh\nFROM   charge_sessions\nGROUP  BY station\nORDER  BY station;",
+   "simple": "Think of a railway clock that only shows the hour, like 18 or 21. Any session starting at hour 18, 19, 20 or 21 goes in the peak box, everything else in the off-peak box. 21:45 still shows hour 21, so it's peak. 22:10 shows 22, so it's off-peak.",
+   "remember": "HH24 keeps just the hour; compare hours, not times.",
+   "why": "TO_CHAR(start_time, 'HH24') extracts a two-digit hour string, so BETWEEN '18' AND '21' covers 18:00 to 21:59 and string comparison works because of the leading zero. Two CASE expressions inside SUM split the energy into peak and off-peak columns. Comparing with 21:00 instead would wrongly drop the 21:45 session.",
+   "tip": "For hour-of-day buckets I use TO_CHAR(dt,'HH24') or EXTRACT(HOUR FROM CAST(dt AS TIMESTAMP)) inside conditional SUMs.",
+   "steps": [
+    {
+     "say": "Step one. Take just the hour from each start time.",
+     "find": "TO_CHAR(start_time, 'HH24') BETWEEN '18' AND '21'"
+    },
+    {
+     "say": "Step two. Add the energy of peak sessions into the peak column.",
+     "find": "THEN kwh ELSE 0 END) AS peak_kwh,"
+    },
+    {
+     "say": "Step three. Everything else goes into the off-peak column.",
+     "find": "THEN 0 ELSE kwh END) AS offpeak_kwh"
+    },
+    {
+     "say": "Finally, one row per station.",
+     "find": "GROUP  BY station"
+    }
+   ]
+  },
+  {
+   "id": "f20261205-9",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Two COUNT OVER filters together",
+   "domain": "Insurance/Home insurance",
+   "title": "Premium total for unique-pincode policies",
+   "scenario": "An insurer wants next year's premium total for a special group of home policies. A policy counts only if its 2025 premium matches at least one other policy, and no other policy shares its pincode.",
+   "schema": "POLICIES(policy_id    VARCHAR2(4),\n         pincode      VARCHAR2(6),\n         premium_2025 NUMBER,\n         premium_2026 NUMBER)",
+   "data": [
+    {
+     "name": "POLICIES",
+     "cols": [
+      "policy_id",
+      "pincode",
+      "premium_2025",
+      "premium_2026"
+     ],
+     "rows": [
+      [
+       "P1",
+       "400001",
+       "12000",
+       "15000"
+      ],
+      [
+       "P2",
+       "560001",
+       "12000",
+       "9000"
+      ],
+      [
+       "P3",
+       "560001",
+       "8000",
+       "11000"
+      ],
+      [
+       "P4",
+       "110001",
+       "12000",
+       "14000"
+      ],
+      [
+       "P5",
+       "600001",
+       "8000",
+       "7000"
+      ],
+      [
+       "P6",
+       "700001",
+       "9500",
+       "20000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "total_2026"
+    ],
+    "rows": [
+     [
+      "36000"
+     ]
+    ]
+   },
+   "task": "Return total_2026: the sum of premium_2026 for policies whose premium_2025 is shared with another policy and whose pincode is unique.",
+   "hint": "Count rows per premium_2025 and per pincode with COUNT(*) OVER, then filter in an outer query.",
+   "solution": "SELECT SUM(premium_2026) AS total_2026\nFROM (\n  SELECT p.*,\n         COUNT(*) OVER (PARTITION BY premium_2025) AS same_premium,\n         COUNT(*) OVER (PARTITION BY pincode)      AS same_pin\n  FROM   policies p\n)\nWHERE  same_premium > 1\n  AND  same_pin = 1;",
+   "simple": "Think of a class where we pick kids who share a birthday with someone, but live on a street where no other classmate lives. For each kid we count birthday twins and street neighbours. Keep the kids with at least one twin and zero neighbours. Then add up their scores.",
+   "remember": "COUNT OVER counts friends without losing any rows.",
+   "why": "COUNT(*) OVER (PARTITION BY col) attaches the group size to every row, so two different groupings can be checked on the same row. Window functions cannot be used in WHERE, so the filter goes in an outer query. P2 and P3 share pincode 560001 and P6 has a unique 2025 premium, leaving P1, P4 and P5 = 36000.",
+   "tip": "When a row must pass checks on two different groupings, I compute both counts with window functions and filter outside.",
+   "steps": [
+    {
+     "say": "Step one. For every policy, count how many share its 2025 premium.",
+     "find": "COUNT(*) OVER (PARTITION BY premium_2025) AS same_premium,"
+    },
+    {
+     "say": "Step two. Also count how many share its pincode.",
+     "find": "COUNT(*) OVER (PARTITION BY pincode)      AS same_pin"
+    },
+    {
+     "say": "Step three. Keep shared premiums with a unique pincode.",
+     "find": "WHERE  same_premium > 1",
+     "to": "AND  same_pin = 1;"
+    },
+    {
+     "say": "Finally, add up next year's premium for those policies.",
+     "find": "SELECT SUM(premium_2026) AS total_2026"
+    }
+   ],
+   "tech": {
+    "pattern": "Investments in 2016",
+    "company": "Twitter",
+    "source": "LeetCode",
+    "url": "https://leetcode.com/studyplan/top-sql-50/"
+   }
+  },
+  {
+   "id": "f20261205-10",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Item pairs bought together",
+   "domain": "Retail/Supermarket billing",
+   "title": "Which items sell as a pair",
+   "scenario": "A supermarket wants to place items that are often bought together side by side. It needs every pair of items that appear on the same bill at least twice.",
+   "schema": "BILL_ITEMS(bill_id VARCHAR2(4),\n           item    VARCHAR2(10))   -- one row per item on a bill",
+   "data": [
+    {
+     "name": "BILL_ITEMS",
+     "cols": [
+      "bill_id",
+      "item"
+     ],
+     "rows": [
+      [
+       "B1",
+       "Bread"
+      ],
+      [
+       "B1",
+       "Milk"
+      ],
+      [
+       "B1",
+       "Eggs"
+      ],
+      [
+       "B2",
+       "Bread"
+      ],
+      [
+       "B2",
+       "Milk"
+      ],
+      [
+       "B3",
+       "Milk"
+      ],
+      [
+       "B3",
+       "Eggs"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "item_1",
+     "item_2",
+     "bills"
+    ],
+    "rows": [
+     [
+      "Bread",
+      "Milk",
+      "2"
+     ],
+     [
+      "Eggs",
+      "Milk",
+      "2"
+     ]
+    ]
+   },
+   "task": "Show item_1, item_2 and bills (how many bills contain both) for pairs found on 2 or more bills. Each pair once, most common first.",
+   "hint": "Self-join on bill_id with a.item < b.item, then GROUP BY the pair.",
+   "solution": "SELECT a.item AS item_1, b.item AS item_2, COUNT(*) AS bills\nFROM   bill_items a\nJOIN   bill_items b\n  ON   a.bill_id = b.bill_id\n AND   a.item < b.item\nGROUP  BY a.item, b.item\nHAVING COUNT(*) >= 2\nORDER  BY bills DESC, item_1, item_2;",
+   "simple": "Imagine each bill is a shopping bag. We tip out a bag and make every possible pair of items from it, like Bread with Milk. Then we count in how many bags each pair showed up. Pairs that show up in two or more bags are best friends to keep on the same shelf.",
+   "remember": "a.item < b.item makes each pair exactly once.",
+   "why": "Joining the table to itself on bill_id creates every combination of items on the same bill. The condition a.item < b.item removes self-pairs like Milk-Milk and keeps only one order of each pair, so Bread-Milk is not also counted as Milk-Bread. GROUP BY the pair with HAVING COUNT(*) >= 2 keeps frequent pairs.",
+   "tip": "For market-basket pairs I self-join on the basket key with a < b and then aggregate.",
+   "steps": [
+    {
+     "say": "Step one. Join the bill items to themselves on the same bill.",
+     "find": "FROM   bill_items a",
+     "to": "ON   a.bill_id = b.bill_id"
+    },
+    {
+     "say": "Step two. Keep each pair once, in alphabetical order.",
+     "find": "AND   a.item < b.item"
+    },
+    {
+     "say": "Step three. Count bills for each pair and keep pairs seen at least twice.",
+     "find": "GROUP  BY a.item, b.item",
+     "to": "HAVING COUNT(*) >= 2"
+    },
+    {
+     "say": "Finally, the most common pairs come first.",
+     "find": "ORDER  BY bills DESC, item_1, item_2;"
+    }
+   ]
+  },
+  {
+   "id": "f20261205-11",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Recursive WITH lists missing numbers",
+   "domain": "Railways/Ticket counters",
+   "title": "Find missing ticket numbers per counter",
+   "scenario": "Each railway booking counter issues tickets in a running number series. Auditors want every missing number between the lowest and highest ticket at each counter, because a gap could mean a lost or cancelled ticket.",
+   "schema": "TICKETS(counter   VARCHAR2(3),\n        ticket_no NUMBER)   -- running serial per counter",
+   "data": [
+    {
+     "name": "TICKETS",
+     "cols": [
+      "counter",
+      "ticket_no"
+     ],
+     "rows": [
+      [
+       "C1",
+       "101"
+      ],
+      [
+       "C1",
+       "102"
+      ],
+      [
+       "C1",
+       "105"
+      ],
+      [
+       "C1",
+       "106"
+      ],
+      [
+       "C2",
+       "201"
+      ],
+      [
+       "C2",
+       "203"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "counter",
+     "missing_no"
+    ],
+    "rows": [
+     [
+      "C1",
+      "103"
+     ],
+     [
+      "C1",
+      "104"
+     ],
+     [
+      "C2",
+      "202"
+     ]
+    ]
+   },
+   "task": "List counter and missing_no for every number missing between each counter's MIN and MAX ticket_no.",
+   "hint": "Generate every number from MIN to MAX per counter with recursive WITH, then keep numbers NOT EXISTS in TICKETS.",
+   "solution": "WITH bounds AS (\n  SELECT counter, MIN(ticket_no) AS lo, MAX(ticket_no) AS hi\n  FROM   tickets GROUP BY counter\n),\nnums (counter, n, hi) AS (\n  SELECT counter, lo, hi FROM bounds\n  UNION ALL\n  SELECT counter, n + 1, hi FROM nums WHERE n < hi\n)\nSELECT counter, n AS missing_no\nFROM   nums\nWHERE  NOT EXISTS (SELECT 1 FROM tickets t\n                   WHERE t.counter = nums.counter AND t.ticket_no = nums.n)\nORDER  BY counter, n;",
+   "simple": "Think of a school register where roll numbers should go 1, 2, 3 without skipping. We first write down every number that should be there, from smallest to largest. Then we tick off the ones we actually have. The numbers left without a tick are the missing ones.",
+   "remember": "Build the full list, then subtract what you have.",
+   "why": "The anchor member starts each counter at its MIN, and the recursive member adds 1 until it reaches the counter's MAX, producing a complete number series per counter. NOT EXISTS then removes numbers already present. Oracle needs the column list nums (counter, n, hi) for recursive subquery factoring.",
+   "tip": "To find gaps as individual values I generate the full series with recursive WITH or CONNECT BY LEVEL and anti-join the real data.",
+   "steps": [
+    {
+     "say": "Step one. Find the lowest and highest ticket at each counter.",
+     "find": "SELECT counter, MIN(ticket_no) AS lo, MAX(ticket_no) AS hi"
+    },
+    {
+     "say": "Step two. Start at the lowest number and keep adding one until the highest.",
+     "find": "SELECT counter, lo, hi FROM bounds",
+     "to": "SELECT counter, n + 1, hi FROM nums WHERE n < hi"
+    },
+    {
+     "say": "Step three. Keep only numbers that are not in the tickets table.",
+     "find": "WHERE  NOT EXISTS (SELECT 1 FROM tickets t",
+     "to": "WHERE t.counter = nums.counter AND t.ticket_no = nums.n)"
+    },
+    {
+     "say": "Finally, list the missing numbers counter by counter.",
+     "find": "ORDER  BY counter, n;"
+    }
+   ]
+  },
+  {
+   "id": "f20261205-12",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Join a collection with TABLE()",
+   "domain": "Agriculture/Mandi prices",
+   "title": "Average mandi price for chosen crops",
+   "scenario": "An agri-tech app shows farmers average wholesale prices. A PL/SQL block receives a list of crops the farmer follows and must print the average price per quintal for only those crops, using one SQL query.",
+   "schema": "CREATE TYPE crop_list AS TABLE OF VARCHAR2(20);  -- SQL-level type\n\nMANDI_PRICES(crop      VARCHAR2(20),\n             mandi     VARCHAR2(20),\n             price_qtl NUMBER)   -- rupees per quintal",
+   "data": [
+    {
+     "name": "MANDI_PRICES",
+     "cols": [
+      "crop",
+      "mandi",
+      "price_qtl"
+     ],
+     "rows": [
+      [
+       "Onion",
+       "Nashik",
+       "2400"
+      ],
+      [
+       "Onion",
+       "Lasalgaon",
+       "2600"
+      ],
+      [
+       "Tomato",
+       "Kolar",
+       "1800"
+      ],
+      [
+       "Tomato",
+       "Madanapalle",
+       "1500"
+      ],
+      [
+       "Potato",
+       "Agra",
+       "1200"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Onion: 2500"
+     ],
+     [
+      "Tomato: 1650"
+     ]
+    ]
+   },
+   "output_note": "Onion = (2400+2600)/2, Tomato = (1800+1500)/2. Potato is skipped because it is not in the list.",
+   "task": "Write a block that fills a crop_list with Onion and Tomato and prints 'crop: average' for each, joining the collection to MANDI_PRICES with TABLE().",
+   "hint": "A nested table of a SQL type can be used like a table: TABLE(v_crops) with column COLUMN_VALUE.",
+   "solution": "DECLARE\n  v_crops crop_list := crop_list('Onion', 'Tomato');\nBEGIN\n  FOR r IN (SELECT m.crop, ROUND(AVG(m.price_qtl)) AS avg_price\n            FROM   mandi_prices m\n            JOIN   TABLE(v_crops) c ON c.COLUMN_VALUE = m.crop\n            GROUP  BY m.crop\n            ORDER  BY m.crop) LOOP\n    DBMS_OUTPUT.PUT_LINE(r.crop || ': ' || r.avg_price);\n  END LOOP;\nEND;\n/",
+   "simple": "Think of a shopping list in your pocket with Onion and Tomato written on it. Instead of checking every price board one by one, you hold your list next to the price board and read only matching rows. TABLE() lets SQL read your pocket list like a small table. Then we average the prices for each crop.",
+   "remember": "TABLE(collection) turns a list into rows SQL can join.",
+   "why": "Because crop_list is a schema-level nested table type, the TABLE() operator lets SQL treat the variable as a row source whose single column is COLUMN_VALUE. Joining it to MANDI_PRICES filters in one set-based query instead of looping and querying per crop. Potato is not in the list, so it is not printed.",
+   "tip": "I pass lists into SQL with TABLE(collection) of a SQL type instead of building dynamic IN lists.",
+   "steps": [
+    {
+     "say": "Step one. Fill a list with the crops the farmer follows.",
+     "find": "v_crops crop_list := crop_list('Onion', 'Tomato');"
+    },
+    {
+     "say": "Step two. Join the list to the price table using TABLE.",
+     "find": "JOIN   TABLE(v_crops) c ON c.COLUMN_VALUE = m.crop"
+    },
+    {
+     "say": "Step three. Average the price per crop.",
+     "find": "FOR r IN (SELECT m.crop, ROUND(AVG(m.price_qtl)) AS avg_price"
+    },
+    {
+     "say": "Finally, print each crop with its average.",
+     "find": "DBMS_OUTPUT.PUT_LINE(r.crop || ': ' || r.avg_price);"
+    }
+   ]
+  },
+  {
+   "id": "f20261205-13",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Re-raise with RAISE in WHEN OTHERS",
+   "domain": "Payments/UPI refunds",
+   "title": "Log the error, then re-raise it",
+   "scenario": "A UPI refund procedure refunds only FAILED transactions. Its WHEN OTHERS handler logs errors, but an old version swallowed them, so the caller printed 'Refund done' even when nothing was refunded.",
+   "schema": "UPI_TXNS(txn_id VARCHAR2(4),\n         amount NUMBER,\n         status VARCHAR2(10))   -- SUCCESS, FAILED, REFUNDED",
+   "data": [
+    {
+     "name": "UPI_TXNS",
+     "cols": [
+      "txn_id",
+      "amount",
+      "status"
+     ],
+     "rows": [
+      [
+       "T1",
+       "500",
+       "FAILED"
+      ],
+      [
+       "T2",
+       "1200",
+       "SUCCESS"
+      ],
+      [
+       "T3",
+       "300",
+       "SUCCESS"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Logged T3: 100"
+     ],
+     [
+      "Caller saw: ORA-01403: no data found"
+     ]
+    ]
+   },
+   "output_note": "UPI_TXNS is unchanged. 'Refund done' is never printed because RAISE passes NO_DATA_FOUND to the caller.",
+   "task": "Write refund_upi so its handler prints the txn and SQLCODE and then re-raises. Show what the calling block prints for refund_upi('T3').",
+   "hint": "A bare RAISE; inside a handler re-raises the same exception to the caller.",
+   "solution": "CREATE OR REPLACE PROCEDURE refund_upi(p_txn VARCHAR2) IS\n  v_amt NUMBER;\nBEGIN\n  SELECT amount INTO v_amt FROM upi_txns\n  WHERE  txn_id = p_txn AND status = 'FAILED';\n  UPDATE upi_txns SET status = 'REFUNDED' WHERE txn_id = p_txn;\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('Logged ' || p_txn || ': ' || SQLCODE);\n    RAISE;\nEND;\n/\nBEGIN\n  refund_upi('T3');\n  DBMS_OUTPUT.PUT_LINE('Refund done');\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('Caller saw: ' || SQLERRM);\nEND;\n/",
+   "simple": "Think of a school helper who notices a broken window, writes it in the notebook, and then tells the principal. The old helper only wrote it down and stayed quiet, so the principal thought all was fine. RAISE is telling the principal. Now the caller knows the refund did not happen.",
+   "remember": "Log it, then RAISE it; never swallow errors.",
+   "why": "T3 is SUCCESS, so SELECT INTO finds no row and raises NO_DATA_FOUND, whose SQLCODE is 100. The handler prints the log line and the bare RAISE re-raises the same exception, so control jumps to the caller's handler and 'Refund done' is never printed. Without RAISE, WHEN OTHERS would hide the failure.",
+   "tip": "Every WHEN OTHERS I write either logs and re-raises or converts to a meaningful RAISE_APPLICATION_ERROR; it never ends silently.",
+   "steps": [
+    {
+     "say": "Step one. Look for a failed transaction to refund. T3 succeeded, so no row is found.",
+     "find": "SELECT amount INTO v_amt FROM upi_txns",
+     "to": "WHERE  txn_id = p_txn AND status = 'FAILED';"
+    },
+    {
+     "say": "Step two. The handler logs the transaction and the error code.",
+     "find": "DBMS_OUTPUT.PUT_LINE('Logged ' || p_txn || ': ' || SQLCODE);"
+    },
+    {
+     "say": "Step three. RAISE sends the same error up to the caller.",
+     "find": "RAISE;"
+    },
+    {
+     "say": "Finally, the caller skips 'Refund done' and prints the error.",
+     "find": "DBMS_OUTPUT.PUT_LINE('Caller saw: ' || SQLERRM);"
+    }
+   ]
+  },
+  {
+   "id": "f20261205-14",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "DDL in EXECUTE IMMEDIATE commits",
+   "domain": "Events/Concert ticketing",
+   "title": "Why ROLLBACK did not undo it",
+   "scenario": "A concert booking block adds seat holds and clears a staging table with TRUNCATE before a final ROLLBACK. The developer expected the ROLLBACK to undo both inserts, but one hold stayed.",
+   "schema": "SEAT_HOLDS(hold_id   NUMBER,\n           seat      VARCHAR2(4),\n           user_name VARCHAR2(15))\nHOLD_STAGE(hold_id NUMBER)   -- staging table",
+   "data": [
+    {
+     "name": "SEAT_HOLDS",
+     "cols": [
+      "hold_id",
+      "seat",
+      "user_name"
+     ],
+     "rows": [
+      [
+       "1",
+       "A1",
+       "Ishaan"
+      ],
+      [
+       "2",
+       "A2",
+       "Zoya"
+      ],
+      [
+       "3",
+       "A3",
+       "Manav"
+      ]
+     ]
+    },
+    {
+     "name": "HOLD_STAGE",
+     "cols": [
+      "hold_id"
+     ],
+     "rows": [
+      [
+       "11"
+      ],
+      [
+       "12"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "hold_id",
+     "seat",
+     "user_name"
+    ],
+    "rows": [
+     [
+      "1",
+      "A1",
+      "Ishaan"
+     ],
+     [
+      "2",
+      "A2",
+      "Zoya"
+     ],
+     [
+      "3",
+      "A3",
+      "Manav"
+     ],
+     [
+      "4",
+      "A4",
+      "Kiran"
+     ]
+    ]
+   },
+   "output_note": "This is SEAT_HOLDS after the block. Hold 4 was committed by the TRUNCATE; hold 5 was rolled back. HOLD_STAGE is empty.",
+   "task": "Predict the rows in SEAT_HOLDS after this block runs, and explain why one insert survives the ROLLBACK.",
+   "hint": "TRUNCATE is DDL, and DDL commits before and after it runs.",
+   "solution": "BEGIN\n  INSERT INTO seat_holds VALUES (4, 'A4', 'Kiran');\n  EXECUTE IMMEDIATE 'TRUNCATE TABLE hold_stage';\n  INSERT INTO seat_holds VALUES (5, 'A5', 'Neha');\n  ROLLBACK;\nEND;\n/",
+   "simple": "Imagine writing in pencil, then someone stamps the page with ink before you finish. Everything written before the stamp is now permanent. TRUNCATE is that ink stamp. Kiran's hold was written before it, so it stays. Neha's hold came after, so the eraser, ROLLBACK, removes it.",
+   "remember": "DDL commits; ROLLBACK cannot cross it.",
+   "why": "Oracle issues an implicit COMMIT before and after every DDL statement, including DDL run through EXECUTE IMMEDIATE. So the insert of hold 4 is committed when TRUNCATE runs, and ROLLBACK only undoes hold 5. HOLD_STAGE is also emptied permanently, because TRUNCATE cannot be rolled back.",
+   "tip": "I never mix DDL like TRUNCATE into a transaction I may roll back; I use DELETE or move the DDL to a separate step.",
+   "steps": [
+    {
+     "say": "Step one. Insert Kiran's hold. It is not committed yet.",
+     "find": "INSERT INTO seat_holds VALUES (4, 'A4', 'Kiran');"
+    },
+    {
+     "say": "Step two. TRUNCATE is DDL, so Oracle commits everything before it.",
+     "find": "EXECUTE IMMEDIATE 'TRUNCATE TABLE hold_stage';"
+    },
+    {
+     "say": "Step three. Insert Neha's hold in a new transaction.",
+     "find": "INSERT INTO seat_holds VALUES (5, 'A5', 'Neha');"
+    },
+    {
+     "say": "Finally, ROLLBACK removes only Neha's hold. Kiran's stays.",
+     "find": "ROLLBACK;"
+    }
+   ]
+  },
+  {
+   "id": "f20261205-15",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Row trigger reading own table fails",
+   "domain": "Ed-tech/Course enrolments",
+   "title": "Seat cap trigger hits mutating table",
+   "scenario": "An ed-tech platform caps each live course at 3 students. A developer wrote a row-level trigger that counts students in the new course when a student switches course. The first switch fails with an error.",
+   "schema": "ENROLMENTS(student_id VARCHAR2(3),\n           course_id  VARCHAR2(6))",
+   "data": [
+    {
+     "name": "ENROLMENTS",
+     "cols": [
+      "student_id",
+      "course_id"
+     ],
+     "rows": [
+      [
+       "S1",
+       "SQL101"
+      ],
+      [
+       "S2",
+       "SQL101"
+      ],
+      [
+       "S3",
+       "PY201"
+      ],
+      [
+       "S4",
+       "PY201"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "result"
+    ],
+    "rows": [
+     [
+      "ORA-04091: table ENROLMENTS is mutating, trigger/function may not see it"
+     ],
+     [
+      "ORA-06512: at \"TRG_COURSE_CAP\", line 4"
+     ],
+     [
+      "ORA-04088: error during execution of trigger 'TRG_COURSE_CAP'"
+     ]
+    ]
+   },
+   "output_note": "The UPDATE fails and is rolled back, so ENROLMENTS is unchanged: S4 is still in PY201.",
+   "task": "Predict the result of the UPDATE below and the state of ENROLMENTS afterwards.",
+   "hint": "A row-level trigger cannot query the table that its own statement is changing.",
+   "solution": "CREATE OR REPLACE TRIGGER trg_course_cap\nAFTER UPDATE OF course_id ON enrolments\nFOR EACH ROW\nDECLARE\n  v_cnt NUMBER;\nBEGIN\n  SELECT COUNT(*) INTO v_cnt FROM enrolments\n  WHERE  course_id = :NEW.course_id;\n  IF v_cnt > 3 THEN\n    RAISE_APPLICATION_ERROR(-20001, 'Course full');\n  END IF;\nEND;\n/\nUPDATE enrolments SET course_id = 'SQL101' WHERE student_id = 'S4';",
+   "simple": "Imagine counting kids in a classroom while one kid is still walking through the door. You can't get a correct count mid-move, so the teacher stops you. Oracle does the same: a row trigger may not count rows in the table that is being changed right now. The move is cancelled.",
+   "remember": "Row trigger + query on the same table = ORA-04091.",
+   "why": "During an UPDATE the ENROLMENTS table is mutating, and a FOR EACH ROW trigger that queries it raises ORA-04091 so it never sees a half-changed table. The error makes the whole UPDATE fail and roll back, so S4 stays in PY201. The fix is a compound trigger, a statement-level check, or enforcing the cap in the API.",
+   "tip": "If a row trigger needs data from its own table I use a compound trigger that collects rows and checks them in AFTER STATEMENT.",
+   "steps": [
+    {
+     "say": "Step one. Student S4 switches to SQL101, so the update fires the row trigger.",
+     "find": "UPDATE enrolments SET course_id = 'SQL101' WHERE student_id = 'S4';"
+    },
+    {
+     "say": "Step two. The trigger runs for each updated row of enrolments.",
+     "find": "AFTER UPDATE OF course_id ON enrolments",
+     "to": "FOR EACH ROW"
+    },
+    {
+     "say": "Step three. It tries to count rows in the very table being changed. Oracle raises a mutating table error.",
+     "find": "SELECT COUNT(*) INTO v_cnt FROM enrolments"
+    },
+    {
+     "say": "Finally, the cap check is never reached and the whole update rolls back.",
+     "find": "RAISE_APPLICATION_ERROR(-20001, 'Course full');"
+    }
+   ]
   }
  ],
  "lessons": [
@@ -22747,6 +24283,17 @@
    "example": "WITH t AS (\n  SELECT TO_DATE('04-12-2026 08:00', 'DD-MM-YYYY HH24:MI') AS s,\n         TO_DATE('05-12-2026 14:30', 'DD-MM-YYYY HH24:MI') AS e\n  FROM dual\n)\nSELECT e - s                AS days_between,\n       ROUND((e - s) * 24, 1) AS hours_between,\n       s + 1/24             AS one_hour_later\nFROM   t;",
    "gotcha": "TIMESTAMP minus TIMESTAMP returns an INTERVAL, not a number, so multiplying by 24 fails.",
    "line": "DATE differences come back in days, so I multiply by 24 for hours and use ADD_MONTHS for month maths."
+  },
+  {
+   "id": "fl20261205",
+   "concept": "DDL commits implicitly",
+   "why": "A stray TRUNCATE or CREATE inside a batch can silently commit half-done work and break your ROLLBACK plan.",
+   "simple": "Think of writing a letter in pencil. ROLLBACK is your eraser. But the moment you run a DDL command like CREATE or TRUNCATE, it is like a pen stroke across the page: everything written so far becomes permanent. The eraser only works on what you write after that.",
+   "remember": "DDL = automatic COMMIT before and after.",
+   "explain": "Oracle runs an implicit COMMIT before a DDL statement and another after it, whether it succeeds or not. This applies to CREATE, ALTER, DROP, TRUNCATE, GRANT and DDL inside EXECUTE IMMEDIATE. Any open DML in the session is committed and earlier savepoints are lost. To keep work undoable use DELETE instead of TRUNCATE, or run DDL in a separate step or autonomous transaction.",
+   "example": "WITH steps AS (\n  SELECT 1 AS step_no, 'INSERT row A' AS action, 'pending' AS state FROM dual UNION ALL\n  SELECT 2, 'TRUNCATE other_table', 'commits row A' FROM dual UNION ALL\n  SELECT 3, 'INSERT row B', 'pending' FROM dual UNION ALL\n  SELECT 4, 'ROLLBACK', 'undoes only row B' FROM dual\n)\nSELECT step_no, action, state\nFROM   steps\nORDER  BY step_no;",
+   "gotcha": "Even a DDL that fails, like CREATE TABLE on an existing name, still commits the earlier DML.",
+   "line": "I keep DDL out of transactional code because every DDL issues an implicit commit that ROLLBACK cannot undo."
   }
  ]
 }
