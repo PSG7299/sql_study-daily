@@ -7,13 +7,15 @@
 <p>Last updated: 5 December 2026</p>
 <p>Data Bytes Uploader is used only by the owner of the Data Bytes YouTube channel. It is not offered to other users.</p>
 <h2>What the tool accesses</h2>
-<p>With the channel owner's permission (Google OAuth), the tool uses the YouTube Data API to upload the channel's own videos, set their titles, descriptions, thumbnails, captions and playlists, and post a pinned comment on the channel's own videos.</p>
+<p>With the channel owner's permission (Google OAuth), the tool uses the YouTube Data API to upload the channel's own videos, set their titles, descriptions, thumbnails, captions and playlists, and post a comment on the channel's own videos. It also uses the YouTube Analytics API to read the channel's own performance reports (views, watch time, retention, traffic sources). Data Bytes Uploader uses YouTube API Services; by using it you agree to be bound by the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>.</p>
 <h2>What we store</h2>
-<p>Only the OAuth refresh token needed to upload, kept as an encrypted secret in the owner's private GitHub repository. No personal data of viewers or other users is collected, stored, sold or shared.</p>
+<p>Only the OAuth refresh token needed to upload, kept as an encrypted secret in the owner's private GitHub repository. Daily totals of the channel's own analytics (per-video views, watch time and similar aggregate numbers) are saved in the same private repository so the owner can improve future videos. These reports contain no personal data of viewers. No personal data of viewers or other users is collected, stored, sold or shared.</p>
+<h2>Keeping and deleting data</h2>
+<p>Stored analytics are refreshed every day and kept for at most 90 days. The owner can delete the stored token and analytics at any time by removing them from the repository, and they are deleted within 7 days if access is revoked.</p>
 <h2>Google API Services User Data Policy</h2>
 <p>Use of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. The tool also follows the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a> and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
 <h2>Revoking access</h2>
-<p>The owner can remove the tool's access at any time at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+<p>The owner can remove the tool's access at any time at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a> (Google security settings: <a href="https://security.google.com/settings/security/permissions">security.google.com/settings/security/permissions</a>).</p>
 <h2>Contact</h2>
 <p>prasadgojare.aws@gmail.com</p>
 </body></html>
