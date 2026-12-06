@@ -24028,6 +24028,1649 @@
      "find": "RAISE_APPLICATION_ERROR(-20001, 'Course full');"
     }
    ]
+  },
+  {
+   "id": "f20261206-1",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Discount percent from two columns",
+   "domain": "E-commerce/Year-end sale",
+   "title": "Year-end sale deals of 40 percent",
+   "scenario": "A shopping app is running its year-end sale. The deals page should only show items with at least 40 percent off the MRP.",
+   "schema": "SALE_ITEMS(item_id    VARCHAR2(3),\n           item_name  VARCHAR2(30),\n           mrp        NUMBER,   -- list price in rupees\n           sale_price NUMBER)   -- sale price in rupees",
+   "data": [
+    {
+     "name": "SALE_ITEMS",
+     "cols": [
+      "item_id",
+      "item_name",
+      "mrp",
+      "sale_price"
+     ],
+     "rows": [
+      [
+       "I1",
+       "Smartwatch",
+       "4999",
+       "2499"
+      ],
+      [
+       "I2",
+       "Earbuds",
+       "2999",
+       "1999"
+      ],
+      [
+       "I3",
+       "Air fryer",
+       "8999",
+       "5399"
+      ],
+      [
+       "I4",
+       "Hoodie",
+       "1999",
+       "1299"
+      ],
+      [
+       "I5",
+       "Power bank",
+       "1599",
+       "899"
+      ],
+      [
+       "I6",
+       "Blanket",
+       "3499",
+       "2299"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "item_id",
+     "item_name",
+     "discount_pct"
+    ],
+    "rows": [
+     [
+      "I1",
+      "Smartwatch",
+      "50"
+     ],
+     [
+      "I5",
+      "Power bank",
+      "43.8"
+     ],
+     [
+      "I3",
+      "Air fryer",
+      "40"
+     ]
+    ]
+   },
+   "output_note": "The air fryer is 40.004 percent off, so it just makes the cut.",
+   "task": "List items with a discount of at least 40 percent, showing discount_pct rounded to 1 decimal, biggest discount first.",
+   "hint": "Discount percent is (mrp - sale_price) * 100 / mrp.",
+   "solution": "SELECT item_id, item_name,\n       ROUND((mrp - sale_price) * 100 / mrp, 1) AS discount_pct\nFROM   sale_items\nWHERE  (mrp - sale_price) * 100 / mrp >= 40\nORDER  BY discount_pct DESC;",
+   "simple": "Think of a price tag that says 100 rupees but you pay 60. You saved 40 out of 100, that is 40 percent. The query does this sum for every item, keeps only the big savings, and puts the biggest first.",
+   "remember": "Discount % = saved amount / MRP x 100.",
+   "why": "The percentage is computed from two columns in the same row, so no GROUP BY is needed. The WHERE repeats the expression because a SELECT alias cannot be used in WHERE, but ORDER BY can use the alias. Filtering on the unrounded value avoids letting 39.96 sneak in as 40.0.",
+   "tip": "I filter on the raw expression and round only in the SELECT, so rounding never changes which rows qualify.",
+   "steps": [
+    {
+     "say": "Step one. For each item, work out how much was saved, times 100, divided by the MRP.",
+     "find": "ROUND((mrp - sale_price) * 100 / mrp, 1) AS discount_pct"
+    },
+    {
+     "say": "Step two. Keep only items where that saving is at least 40 percent.",
+     "find": "WHERE  (mrp - sale_price) * 100 / mrp >= 40"
+    },
+    {
+     "say": "Finally, sort so the biggest discount comes first.",
+     "find": "ORDER  BY discount_pct DESC;"
+    }
+   ],
+   "trend": {
+    "topic": "Year-End Sale",
+    "hook": "Year-end sale is live. Can SQL find the real 40 percent deals?",
+    "hashtags": [
+     "yearendsale",
+     "sale",
+     "onlineshopping"
+    ]
+   }
+  },
+  {
+   "id": "f20261206-2",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Duplicates with GROUP BY HAVING",
+   "domain": "Telecom/Recharges",
+   "title": "Find double recharges on one day",
+   "scenario": "A telecom app got complaints that some customers were charged twice for a recharge. Support wants every mobile number with more than one recharge on the same day.",
+   "schema": "RECHARGES(recharge_id   VARCHAR2(3),\n          mobile_no     VARCHAR2(10),\n          amount        NUMBER,  -- rupees\n          recharge_date DATE)",
+   "data": [
+    {
+     "name": "RECHARGES",
+     "cols": [
+      "recharge_id",
+      "mobile_no",
+      "amount",
+      "recharge_date"
+     ],
+     "rows": [
+      [
+       "R1",
+       "9845011111",
+       "299",
+       "01-12-2026"
+      ],
+      [
+       "R2",
+       "9845011111",
+       "299",
+       "01-12-2026"
+      ],
+      [
+       "R3",
+       "9845011111",
+       "299",
+       "02-12-2026"
+      ],
+      [
+       "R4",
+       "9900022222",
+       "199",
+       "01-12-2026"
+      ],
+      [
+       "R5",
+       "9900022222",
+       "199",
+       "03-12-2026"
+      ],
+      [
+       "R6",
+       "9700033333",
+       "479",
+       "02-12-2026"
+      ],
+      [
+       "R7",
+       "9700033333",
+       "479",
+       "02-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "mobile_no",
+     "recharge_date",
+     "recharges"
+    ],
+    "rows": [
+     [
+      "9700033333",
+      "02-12-2026",
+      "2"
+     ],
+     [
+      "9845011111",
+      "01-12-2026",
+      "2"
+     ]
+    ]
+   },
+   "task": "Show each mobile number and date with more than one recharge, with the count, ordered by mobile number.",
+   "hint": "Group by number and date, then filter the groups with HAVING.",
+   "solution": "SELECT mobile_no, recharge_date, COUNT(*) AS recharges\nFROM   recharges\nGROUP  BY mobile_no, recharge_date\nHAVING COUNT(*) > 1\nORDER  BY mobile_no;",
+   "simple": "Imagine sorting receipts into piles, one pile per phone number per day. Any pile with two or more receipts looks suspicious. GROUP BY makes the piles and HAVING keeps only the piles with more than one receipt.",
+   "remember": "GROUP BY makes piles, HAVING checks pile size.",
+   "why": "GROUP BY on mobile_no and recharge_date makes one group per number per day. HAVING filters after grouping, so it can test COUNT(*), which WHERE cannot. 9900022222 recharged twice but on different days, so it is not flagged.",
+   "tip": "To find duplicates I group by the business key and use HAVING COUNT(*) > 1.",
+   "steps": [
+    {
+     "say": "Step one. Make one group for each mobile number on each day.",
+     "find": "GROUP  BY mobile_no, recharge_date"
+    },
+    {
+     "say": "Step two. Keep only groups with more than one recharge.",
+     "find": "HAVING COUNT(*) > 1"
+    },
+    {
+     "say": "Finally, show the number, the date and how many recharges it had.",
+     "find": "SELECT mobile_no, recharge_date, COUNT(*) AS recharges"
+    }
+   ]
+  },
+  {
+   "id": "f20261206-3",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "First matching WHEN wins",
+   "domain": "Healthcare/Pharmacy stock",
+   "title": "Label pharmacy stock as out or low",
+   "scenario": "A pharmacy chain flags its medicine stock every morning. Zero units means OUT, under 20 units means LOW, anything else is OK.",
+   "schema": "MEDICINES(med_id   VARCHAR2(3),\n          med_name VARCHAR2(20),\n          qty      NUMBER)  -- units in stock",
+   "data": [
+    {
+     "name": "MEDICINES",
+     "cols": [
+      "med_id",
+      "med_name",
+      "qty"
+     ],
+     "rows": [
+      [
+       "M1",
+       "Paracetamol",
+       "120"
+      ],
+      [
+       "M2",
+       "Cetirizine",
+       "0"
+      ],
+      [
+       "M3",
+       "Amoxicillin",
+       "15"
+      ],
+      [
+       "M4",
+       "ORS",
+       "40"
+      ],
+      [
+       "M5",
+       "Insulin",
+       "5"
+      ],
+      [
+       "M6",
+       "Vitamin D",
+       "20"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "med_name",
+     "qty",
+     "stock_flag"
+    ],
+    "rows": [
+     [
+      "Cetirizine",
+      "0",
+      "OUT"
+     ],
+     [
+      "Insulin",
+      "5",
+      "LOW"
+     ],
+     [
+      "Amoxicillin",
+      "15",
+      "LOW"
+     ],
+     [
+      "Vitamin D",
+      "20",
+      "OK"
+     ],
+     [
+      "ORS",
+      "40",
+      "OK"
+     ],
+     [
+      "Paracetamol",
+      "120",
+      "OK"
+     ]
+    ]
+   },
+   "output_note": "If qty < 20 were checked first, Cetirizine with 0 units would wrongly show LOW.",
+   "task": "Show each medicine with a stock_flag of OUT, LOW or OK, lowest stock first.",
+   "hint": "CASE stops at the first WHEN that is true, so put the strictest check first.",
+   "solution": "SELECT med_name, qty,\n       CASE WHEN qty = 0  THEN 'OUT'\n            WHEN qty < 20 THEN 'LOW'\n            ELSE 'OK'\n       END AS stock_flag\nFROM   medicines\nORDER  BY qty;",
+   "simple": "Think of a school gate with checks one after another. The first guard who says stop decides what happens, the rest never look. CASE works the same way, top to bottom. Zero must be checked before under 20, because zero is also under 20.",
+   "remember": "CASE reads top to bottom and stops at the first yes.",
+   "why": "A searched CASE evaluates WHEN branches in order and returns the first true one. Since 0 also satisfies qty < 20, the qty = 0 branch must come first. Vitamin D at exactly 20 is not under 20, so it falls to ELSE.",
+   "tip": "In CASE I order conditions from the most specific to the most general.",
+   "steps": [
+    {
+     "say": "Step one. Check zero stock first and call it OUT.",
+     "find": "CASE WHEN qty = 0  THEN 'OUT'"
+    },
+    {
+     "say": "Step two. Only if that fails, check for under 20 and call it LOW.",
+     "find": "WHEN qty < 20 THEN 'LOW'"
+    },
+    {
+     "say": "Finally, everything else is OK, and we sort lowest stock first.",
+     "find": "ELSE 'OK'",
+     "to": "ORDER  BY qty;"
+    }
+   ]
+  },
+  {
+   "id": "f20261206-4",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Overall ratio from summed totals",
+   "domain": "Trading/IPO desk",
+   "title": "IPO subscription times with a total",
+   "scenario": "A broker's IPO desk tracks a busy December IPO. Each category has a share quota, and bids arrive over three days. Clients want the times subscribed per category and overall.",
+   "schema": "IPO_QUOTA(category       VARCHAR2(6),  -- QIB, NII, RETAIL\n          shares_offered NUMBER)\nIPO_BIDS(category   VARCHAR2(6),\n         bid_date   DATE,\n         shares_bid NUMBER)",
+   "data": [
+    {
+     "name": "IPO_QUOTA",
+     "cols": [
+      "category",
+      "shares_offered"
+     ],
+     "rows": [
+      [
+       "QIB",
+       "500000"
+      ],
+      [
+       "NII",
+       "150000"
+      ],
+      [
+       "RETAIL",
+       "350000"
+      ]
+     ]
+    },
+    {
+     "name": "IPO_BIDS",
+     "cols": [
+      "category",
+      "bid_date",
+      "shares_bid"
+     ],
+     "rows": [
+      [
+       "QIB",
+       "01-12-2026",
+       "200000"
+      ],
+      [
+       "QIB",
+       "03-12-2026",
+       "4800000"
+      ],
+      [
+       "NII",
+       "01-12-2026",
+       "60000"
+      ],
+      [
+       "NII",
+       "03-12-2026",
+       "540000"
+      ],
+      [
+       "RETAIL",
+       "01-12-2026",
+       "300000"
+      ],
+      [
+       "RETAIL",
+       "02-12-2026",
+       "400000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "category",
+     "times"
+    ],
+    "rows": [
+     [
+      "NII",
+      "4"
+     ],
+     [
+      "QIB",
+      "10"
+     ],
+     [
+      "RETAIL",
+      "2"
+     ],
+     [
+      "TOTAL",
+      "6.3"
+     ]
+    ]
+   },
+   "output_note": "Averaging 10, 4 and 2 would give 5.33, which is wrong. The total is 63 lakh bid shares over 10 lakh offered. All numbers are sample data.",
+   "task": "Show subscription times (bids divided by offered, 2 decimals) per category plus a TOTAL row for the whole issue.",
+   "hint": "The overall figure is total bids divided by total shares offered, not the average of the category ratios.",
+   "solution": "SELECT NVL(q.category, 'TOTAL') AS category,\n       ROUND(SUM(b.bid) / SUM(q.shares_offered), 2) AS times\nFROM   ipo_quota q\nJOIN  (SELECT category, SUM(shares_bid) AS bid\n       FROM   ipo_bids GROUP BY category) b\n  ON   b.category = q.category\nGROUP  BY ROLLUP(q.category)\nORDER  BY GROUPING(q.category), q.category;",
+   "simple": "Imagine three tiffin boxes: one hugely overfilled, one a bit overfilled, one just doubled. To know how full they are all together, you add up all the food and divide by all the space. You do not average the three fill levels. ROLLUP adds that all-together row at the end.",
+   "remember": "Total ratio = sum of tops / sum of bottoms.",
+   "why": "Bids are first summed per category in the inline view so each quota row joins once. ROLLUP adds a grand-total row where SUM(bid) / SUM(shares_offered) gives the issue-level figure, weighted by quota size. GROUPING(q.category) is 1 on that row, so it sorts last and NVL labels it TOTAL.",
+   "tip": "For an overall ratio I divide summed numerators by summed denominators, never average the ratios.",
+   "steps": [
+    {
+     "say": "Step one. Add up all bids for each category across the three days.",
+     "find": "JOIN  (SELECT category, SUM(shares_bid) AS bid",
+     "to": "FROM   ipo_bids GROUP BY category) b"
+    },
+    {
+     "say": "Step two. Divide total bids by shares offered to get times subscribed.",
+     "find": "ROUND(SUM(b.bid) / SUM(q.shares_offered), 2) AS times"
+    },
+    {
+     "say": "Step three. ROLLUP adds one extra row that sums everything for the whole issue.",
+     "find": "GROUP  BY ROLLUP(q.category)"
+    },
+    {
+     "say": "Finally, label that extra row TOTAL and sort it last.",
+     "find": "NVL(q.category, 'TOTAL') AS category",
+     "to": "ORDER  BY GROUPING(q.category), q.category;"
+    }
+   ],
+   "trend": {
+    "topic": "December IPO Rush",
+    "hook": "December is packed with IPOs. How do brokers count times subscribed?",
+    "hashtags": [
+     "ipo",
+     "ipoalert",
+     "stockmarketindia"
+    ]
+   }
+  },
+  {
+   "id": "f20261206-5",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "PERCENT_RANK within a group",
+   "domain": "Food delivery/Rider ratings",
+   "title": "Rider rating percentile per city",
+   "scenario": "A food delivery app shows riders where they stand in their city. A rider at 0 is the lowest rated, 1 is the highest. Equal ratings must share a position.",
+   "schema": "RIDERS(rider_id   VARCHAR2(3),\n       city       VARCHAR2(10),\n       avg_rating NUMBER(2,1))",
+   "data": [
+    {
+     "name": "RIDERS",
+     "cols": [
+      "rider_id",
+      "city",
+      "avg_rating"
+     ],
+     "rows": [
+      [
+       "R1",
+       "Pune",
+       "4.2"
+      ],
+      [
+       "R2",
+       "Pune",
+       "4.8"
+      ],
+      [
+       "R3",
+       "Pune",
+       "4.5"
+      ],
+      [
+       "R4",
+       "Pune",
+       "4.5"
+      ],
+      [
+       "R5",
+       "Delhi",
+       "4"
+      ],
+      [
+       "R6",
+       "Delhi",
+       "4.6"
+      ],
+      [
+       "R7",
+       "Delhi",
+       "4.9"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city",
+     "rider_id",
+     "avg_rating",
+     "pct_rank"
+    ],
+    "rows": [
+     [
+      "Delhi",
+      "R5",
+      "4",
+      "0"
+     ],
+     [
+      "Delhi",
+      "R6",
+      "4.6",
+      "0.5"
+     ],
+     [
+      "Delhi",
+      "R7",
+      "4.9",
+      "1"
+     ],
+     [
+      "Pune",
+      "R1",
+      "4.2",
+      "0"
+     ],
+     [
+      "Pune",
+      "R3",
+      "4.5",
+      "0.33"
+     ],
+     [
+      "Pune",
+      "R4",
+      "4.5",
+      "0.33"
+     ],
+     [
+      "Pune",
+      "R2",
+      "4.8",
+      "1"
+     ]
+    ]
+   },
+   "task": "Show each rider with pct_rank, their percentile within the city (lowest rating = 0), rounded to 2 decimals, ordered by city and pct_rank.",
+   "hint": "PERCENT_RANK = (rank - 1) / (rows in group - 1).",
+   "solution": "SELECT city, rider_id, avg_rating,\n       ROUND(PERCENT_RANK() OVER (PARTITION BY city\n                                  ORDER BY avg_rating), 2) AS pct_rank\nFROM   riders\nORDER  BY city, pct_rank, rider_id;",
+   "simple": "Think of kids standing in a line from shortest to tallest. The shortest stands at 0 and the tallest at 1, the rest in between. Two kids of the same height stand at the same spot. PERCENT_RANK gives each rider that spot inside their own city.",
+   "remember": "PERCENT_RANK: first is 0, last is 1, ties share.",
+   "why": "PERCENT_RANK computes (RANK - 1) / (N - 1) inside each partition, so the lowest row is always 0 and the highest is 1. R3 and R4 tie at rank 2, giving (2 - 1) / 3 = 0.33 each. Unlike CUME_DIST, it never starts above 0.",
+   "tip": "I use PERCENT_RANK when I need a 0-to-1 position and CUME_DIST when I need the share of rows at or below a value.",
+   "steps": [
+    {
+     "say": "Step one. Split riders by city so each city is ranked on its own.",
+     "find": "ROUND(PERCENT_RANK() OVER (PARTITION BY city"
+    },
+    {
+     "say": "Step two. Order by rating, so the lowest rating gets zero and the highest gets one.",
+     "find": "ORDER BY avg_rating), 2) AS pct_rank"
+    },
+    {
+     "say": "Finally, sort by city and position. Equal ratings share the same value.",
+     "find": "ORDER  BY city, pct_rank, rider_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261206-6",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Missing pairs with CROSS JOIN",
+   "domain": "Education/Coaching tests",
+   "title": "Which students missed which test",
+   "scenario": "A coaching centre in Kota runs three weekly tests. The teacher wants every student and test pair with no score recorded, to plan retests.",
+   "schema": "STUDENTS(student_id VARCHAR2(3), name VARCHAR2(20))\nTESTS(test_id VARCHAR2(3), subject VARCHAR2(15))\nSCORES(student_id VARCHAR2(3),\n       test_id    VARCHAR2(3),\n       marks      NUMBER)",
+   "data": [
+    {
+     "name": "STUDENTS",
+     "cols": [
+      "student_id",
+      "name"
+     ],
+     "rows": [
+      [
+       "S1",
+       "Aarav"
+      ],
+      [
+       "S2",
+       "Diya"
+      ],
+      [
+       "S3",
+       "Kabir"
+      ]
+     ]
+    },
+    {
+     "name": "TESTS",
+     "cols": [
+      "test_id",
+      "subject"
+     ],
+     "rows": [
+      [
+       "T1",
+       "Physics"
+      ],
+      [
+       "T2",
+       "Chemistry"
+      ],
+      [
+       "T3",
+       "Maths"
+      ]
+     ]
+    },
+    {
+     "name": "SCORES",
+     "cols": [
+      "student_id",
+      "test_id",
+      "marks"
+     ],
+     "rows": [
+      [
+       "S1",
+       "T1",
+       "78"
+      ],
+      [
+       "S1",
+       "T2",
+       "82"
+      ],
+      [
+       "S1",
+       "T3",
+       "90"
+      ],
+      [
+       "S2",
+       "T1",
+       "65"
+      ],
+      [
+       "S3",
+       "T2",
+       "71"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "name",
+     "test_id"
+    ],
+    "rows": [
+     [
+      "Diya",
+      "T2"
+     ],
+     [
+      "Diya",
+      "T3"
+     ],
+     [
+      "Kabir",
+      "T1"
+     ],
+     [
+      "Kabir",
+      "T3"
+     ]
+    ]
+   },
+   "task": "List every student and test with no row in SCORES, ordered by name and test.",
+   "hint": "First build every possible student-test pair, then remove pairs that have a score.",
+   "solution": "SELECT s.name, t.test_id\nFROM   students s\nCROSS  JOIN tests t\nWHERE  NOT EXISTS (SELECT 1 FROM scores x\n                   WHERE  x.student_id = s.student_id\n                   AND    x.test_id    = t.test_id)\nORDER  BY s.name, t.test_id;",
+   "simple": "Picture an attendance register with a box for every student and every test. First you draw all the boxes, then you tick the ones with marks. The empty boxes are the missed tests. CROSS JOIN draws the boxes, NOT EXISTS finds the empty ones.",
+   "remember": "CROSS JOIN draws every box, NOT EXISTS finds the empty ones.",
+   "why": "Missing rows cannot be found by querying SCORES alone, because absent data has no row. CROSS JOIN produces all 9 student-test combinations, and the correlated NOT EXISTS keeps only pairs without a match. NOT EXISTS is also safe if SCORES ever has NULL keys, unlike NOT IN.",
+   "tip": "To find what is missing I generate the full expected set with a CROSS JOIN and subtract what exists.",
+   "steps": [
+    {
+     "say": "Step one. Pair every student with every test. Three students times three tests makes nine pairs.",
+     "find": "FROM   students s",
+     "to": "CROSS  JOIN tests t"
+    },
+    {
+     "say": "Step two. For each pair, look for a matching score row.",
+     "find": "WHERE  NOT EXISTS (SELECT 1 FROM scores x",
+     "to": "AND    x.test_id    = t.test_id)"
+    },
+    {
+     "say": "Finally, only pairs with no score survive. Those are the retests.",
+     "find": "SELECT s.name, t.test_id"
+    }
+   ]
+  },
+  {
+   "id": "f20261206-7",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "WIDTH_BUCKET histogram overflow",
+   "domain": "Airlines/Flight delays",
+   "title": "Group flight delays into 15-minute buckets",
+   "scenario": "An airline ops team at Delhi airport groups departure delays into 15-minute buckets from 0 to 60 minutes. Anything an hour or more late should land in its own bucket.",
+   "schema": "FLIGHTS(flight_no VARCHAR2(6),\n        delay_min NUMBER)  -- minutes late",
+   "data": [
+    {
+     "name": "FLIGHTS",
+     "cols": [
+      "flight_no",
+      "delay_min"
+     ],
+     "rows": [
+      [
+       "6E201",
+       "5"
+      ],
+      [
+       "AI440",
+       "18"
+      ],
+      [
+       "UK811",
+       "29"
+      ],
+      [
+       "6E519",
+       "45"
+      ],
+      [
+       "SG102",
+       "60"
+      ],
+      [
+       "AI677",
+       "125"
+      ],
+      [
+       "6E333",
+       "0"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "bucket",
+     "flights"
+    ],
+    "rows": [
+     [
+      "1",
+      "2"
+     ],
+     [
+      "2",
+      "2"
+     ],
+     [
+      "4",
+      "1"
+     ],
+     [
+      "5",
+      "2"
+     ]
+    ]
+   },
+   "output_note": "Bucket 3 (30-44 minutes) has no flights, so it does not appear. SG102 at exactly 60 goes to overflow bucket 5.",
+   "task": "Count flights per bucket using 4 equal buckets between 0 and 60 minutes, ordered by bucket.",
+   "hint": "WIDTH_BUCKET returns n + 1 for values at or above the upper bound.",
+   "solution": "SELECT WIDTH_BUCKET(delay_min, 0, 60, 4) AS bucket,\n       COUNT(*) AS flights\nFROM   flights\nGROUP  BY WIDTH_BUCKET(delay_min, 0, 60, 4)\nORDER  BY bucket;",
+   "simple": "Imagine four boxes marked 0-14, 15-29, 30-44 and 45-59 minutes, plus a fifth box for very late flights. Each flight drops into one box. WIDTH_BUCKET tells you the box number, and COUNT tells you how many flights are in each box.",
+   "remember": "WIDTH_BUCKET: upper bound goes to the overflow bucket.",
+   "why": "WIDTH_BUCKET(x, 0, 60, 4) splits 0 to 60 into four 15-minute ranges, each including its lower edge and excluding its upper edge. Values below 0 get bucket 0 and values at or above 60 get bucket 5. GROUP BY must repeat the expression because the alias is not visible there.",
+   "tip": "For quick histograms I use WIDTH_BUCKET and remember the top edge spills into bucket n + 1.",
+   "steps": [
+    {
+     "say": "Step one. WIDTH_BUCKET splits zero to sixty into four boxes of fifteen minutes each.",
+     "find": "SELECT WIDTH_BUCKET(delay_min, 0, 60, 4) AS bucket,"
+    },
+    {
+     "say": "Step two. Anything sixty or more drops into an extra box, number five.",
+     "find": "GROUP  BY WIDTH_BUCKET(delay_min, 0, 60, 4)"
+    },
+    {
+     "say": "Finally, count flights in each box and sort by box number.",
+     "find": "COUNT(*) AS flights",
+     "to": "ORDER  BY bucket;"
+    }
+   ]
+  },
+  {
+   "id": "f20261206-8",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "REGEXP_SUBSTR capture group",
+   "domain": "Streaming/Watch history",
+   "title": "Views per season from episode codes",
+   "scenario": "A streaming app logs episode codes like CAMPUS-S02E05. The content team wants views per season, and one show has reached season 10.",
+   "schema": "WATCH_LOG(user_id      VARCHAR2(3),\n          episode_code VARCHAR2(20))  -- SHOW-SxxEyy",
+   "data": [
+    {
+     "name": "WATCH_LOG",
+     "cols": [
+      "user_id",
+      "episode_code"
+     ],
+     "rows": [
+      [
+       "U1",
+       "CAMPUS-S01E01"
+      ],
+      [
+       "U1",
+       "CAMPUS-S01E02"
+      ],
+      [
+       "U2",
+       "CAMPUS-S02E01"
+      ],
+      [
+       "U3",
+       "CAMPUS-S10E03"
+      ],
+      [
+       "U2",
+       "CAMPUS-S02E07"
+      ],
+      [
+       "U4",
+       "CAMPUS-S01E01"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "season",
+     "views"
+    ],
+    "rows": [
+     [
+      "1",
+      "3"
+     ],
+     [
+      "2",
+      "2"
+     ],
+     [
+      "10",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "TO_NUMBER makes season 10 sort after 2. As text, 10 would sort before 2.",
+   "task": "Extract the season number from episode_code and show total views per season, ordered by season number.",
+   "hint": "Capture the digits between S and E and pass the subexpression number as the 6th argument.",
+   "solution": "SELECT TO_NUMBER(REGEXP_SUBSTR(episode_code,\n                 'S(\\d+)E', 1, 1, NULL, 1)) AS season,\n       COUNT(*) AS views\nFROM   watch_log\nGROUP  BY TO_NUMBER(REGEXP_SUBSTR(episode_code,\n                 'S(\\d+)E', 1, 1, NULL, 1))\nORDER  BY season;",
+   "simple": "Think of a label like Season 2 Episode 5 written in short form. You only want the number after S. The pattern finds S, grabs the digits, and stops at E, however many digits there are. Then we count views for each season.",
+   "remember": "REGEXP_SUBSTR 6th argument = which bracket to return.",
+   "why": "The pattern 'S(\\d+)E' matches S, one or more digits, then E, and the last argument 1 returns only the first bracketed group. This works for S10 where a fixed SUBSTR position would break. TO_NUMBER makes grouping and sorting numeric.",
+   "tip": "When positions vary I use REGEXP_SUBSTR with a capture group instead of SUBSTR and INSTR.",
+   "steps": [
+    {
+     "say": "Step one. The pattern finds S, then the digits, then E. The brackets mark the part we keep.",
+     "find": "'S(\\d+)E', 1, 1, NULL, 1)) AS season,"
+    },
+    {
+     "say": "Step two. Turn that text into a number, so season ten sorts after season two.",
+     "find": "SELECT TO_NUMBER(REGEXP_SUBSTR(episode_code,"
+    },
+    {
+     "say": "Finally, count views for each season and sort them.",
+     "find": "COUNT(*) AS views",
+     "to": "ORDER  BY season;"
+    }
+   ]
+  },
+  {
+   "id": "f20261206-9",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Cancellation rate excluding banned users",
+   "domain": "Ride-hailing/Bike taxi",
+   "title": "Daily cancel rate without banned users",
+   "scenario": "A bike-taxi app in Bengaluru reports a daily cancellation rate. Trips where either the rider or the driver is banned must be ignored completely.",
+   "schema": "USERS(user_id VARCHAR2(3),\n      banned  CHAR(1))  -- Y or N, riders and drivers\nTRIPS(trip_id   VARCHAR2(3),\n      rider_id  VARCHAR2(3),\n      driver_id VARCHAR2(3),\n      status    VARCHAR2(20),  -- completed, cancelled_by_driver, cancelled_by_rider\n      trip_date DATE)",
+   "data": [
+    {
+     "name": "USERS",
+     "cols": [
+      "user_id",
+      "banned"
+     ],
+     "rows": [
+      [
+       "R1",
+       "N"
+      ],
+      [
+       "R2",
+       "Y"
+      ],
+      [
+       "R3",
+       "N"
+      ],
+      [
+       "D1",
+       "N"
+      ],
+      [
+       "D2",
+       "N"
+      ],
+      [
+       "D3",
+       "Y"
+      ]
+     ]
+    },
+    {
+     "name": "TRIPS",
+     "cols": [
+      "trip_id",
+      "rider_id",
+      "driver_id",
+      "status",
+      "trip_date"
+     ],
+     "rows": [
+      [
+       "T1",
+       "R1",
+       "D1",
+       "completed",
+       "01-12-2026"
+      ],
+      [
+       "T2",
+       "R2",
+       "D1",
+       "cancelled_by_driver",
+       "01-12-2026"
+      ],
+      [
+       "T3",
+       "R3",
+       "D2",
+       "cancelled_by_rider",
+       "01-12-2026"
+      ],
+      [
+       "T4",
+       "R1",
+       "D3",
+       "cancelled_by_driver",
+       "01-12-2026"
+      ],
+      [
+       "T5",
+       "R3",
+       "D1",
+       "completed",
+       "02-12-2026"
+      ],
+      [
+       "T6",
+       "R1",
+       "D2",
+       "cancelled_by_driver",
+       "02-12-2026"
+      ],
+      [
+       "T7",
+       "R3",
+       "D2",
+       "completed",
+       "02-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "trip_date",
+     "cancel_rate"
+    ],
+    "rows": [
+     [
+      "01-12-2026",
+      "0.5"
+     ],
+     [
+      "02-12-2026",
+      "0.33"
+     ]
+    ]
+   },
+   "output_note": "On 01-12 T2 (banned rider) and T4 (banned driver) are dropped, leaving 1 cancel out of 2 trips.",
+   "task": "For each day, show cancelled trips divided by all trips (2 decimals), counting only trips where both rider and driver are not banned.",
+   "hint": "Join USERS twice: once for the rider and once for the driver.",
+   "solution": "SELECT t.trip_date,\n       ROUND(SUM(CASE WHEN t.status LIKE 'cancelled%' THEN 1 ELSE 0 END)\n             / COUNT(*), 2) AS cancel_rate\nFROM   trips t\nJOIN   users r ON r.user_id = t.rider_id  AND r.banned = 'N'\nJOIN   users d ON d.user_id = t.driver_id AND d.banned = 'N'\nGROUP  BY t.trip_date\nORDER  BY t.trip_date;",
+   "simple": "Imagine a class test where cheaters' papers are thrown out before marking. Only the honest papers are counted. Here, any trip with a banned rider or banned driver is thrown out first. Then for each day we count cancelled trips out of the trips that are left.",
+   "remember": "Filter the bad rows first, then compute the rate.",
+   "why": "Joining USERS twice with an alias each checks both the rider and the driver, and the banned = N condition removes the trip from both numerator and denominator. SUM of CASE counts cancels while COUNT(*) counts all clean trips. LIKE cancelled% covers both cancel statuses.",
+   "tip": "When a rate must exclude rows I filter them in the join so they leave both the numerator and the denominator.",
+   "steps": [
+    {
+     "say": "Step one. Join users for the rider and keep only riders who are not banned.",
+     "find": "JOIN   users r ON r.user_id = t.rider_id  AND r.banned = 'N'"
+    },
+    {
+     "say": "Step two. Join users again for the driver, also not banned.",
+     "find": "JOIN   users d ON d.user_id = t.driver_id AND d.banned = 'N'"
+    },
+    {
+     "say": "Step three. Count cancelled trips and divide by all clean trips.",
+     "find": "ROUND(SUM(CASE WHEN t.status LIKE 'cancelled%' THEN 1 ELSE 0 END)",
+     "to": "/ COUNT(*), 2) AS cancel_rate"
+    },
+    {
+     "say": "Finally, do this once per day.",
+     "find": "GROUP  BY t.trip_date"
+    }
+   ],
+   "tech": {
+    "pattern": "Trips and Users cancellation rate",
+    "company": "Uber",
+    "source": "LeetCode",
+    "url": "https://leetcode.com/studyplan/top-sql-50/"
+   }
+  },
+  {
+   "id": "f20261206-10",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Islands with a one-day grace gap",
+   "domain": "Ed-tech/Learning streaks",
+   "title": "Learning streaks with one free miss",
+   "scenario": "A language-learning app keeps a streak alive if the learner misses at most one day in between. Product wants every streak with its start, end and length in days.",
+   "schema": "LOGINS(user_id    VARCHAR2(3),\n       login_date DATE)  -- one row per active day",
+   "data": [
+    {
+     "name": "LOGINS",
+     "cols": [
+      "user_id",
+      "login_date"
+     ],
+     "rows": [
+      [
+       "U1",
+       "01-12-2026"
+      ],
+      [
+       "U1",
+       "02-12-2026"
+      ],
+      [
+       "U1",
+       "04-12-2026"
+      ],
+      [
+       "U1",
+       "05-12-2026"
+      ],
+      [
+       "U1",
+       "09-12-2026"
+      ],
+      [
+       "U2",
+       "03-12-2026"
+      ],
+      [
+       "U2",
+       "06-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "start_date",
+     "end_date",
+     "span_days"
+    ],
+    "rows": [
+     [
+      "U1",
+      "01-12-2026",
+      "05-12-2026",
+      "5"
+     ],
+     [
+      "U1",
+      "09-12-2026",
+      "09-12-2026",
+      "1"
+     ],
+     [
+      "U2",
+      "03-12-2026",
+      "03-12-2026",
+      "1"
+     ],
+     [
+      "U2",
+      "06-12-2026",
+      "06-12-2026",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "U1 missed 03-12 but the gap is 2 days, so the streak continues. U2 missed two days, so the streak breaks.",
+   "task": "Show each streak per user: start_date, end_date and span_days, where a gap of up to 2 days between logins keeps the streak going.",
+   "hint": "Flag a new streak when the gap from the previous login is more than 2, then running-SUM the flags.",
+   "solution": "WITH g AS (\n  SELECT user_id, login_date,\n         CASE WHEN login_date - LAG(login_date) OVER\n                   (PARTITION BY user_id ORDER BY login_date) <= 2\n              THEN 0 ELSE 1 END AS new_streak\n  FROM   logins\n), s AS (\n  SELECT user_id, login_date,\n         SUM(new_streak) OVER (PARTITION BY user_id\n                               ORDER BY login_date) AS streak_id\n  FROM   g\n)\nSELECT user_id, MIN(login_date) AS start_date,\n       MAX(login_date) AS end_date,\n       MAX(login_date) - MIN(login_date) + 1 AS span_days\nFROM   s\nGROUP  BY user_id, streak_id\nORDER  BY user_id, start_date;",
+   "simple": "Think of a chain of paper clips, one clip per day you study. Missing one day is allowed, like a small gap you can still bridge. A bigger gap breaks the chain and you start a new one. The query marks every break, numbers the chains, and measures each one.",
+   "remember": "Flag the breaks, running-SUM the flags, group by the sum.",
+   "why": "The classic date minus ROW_NUMBER trick only works for gaps of exactly 1 day. With a tolerance, LAG measures the gap and the CASE flags a break when it exceeds 2 days, with the first row (LAG NULL) also flagged. A running SUM of flags gives a streak id to group by.",
+   "tip": "For islands with a tolerance I flag breaks with LAG and build group ids with a running SUM.",
+   "steps": [
+    {
+     "say": "Step one. Compare each login with the previous one. A gap over two days starts a new streak.",
+     "find": "CASE WHEN login_date - LAG(login_date) OVER",
+     "to": "THEN 0 ELSE 1 END AS new_streak"
+    },
+    {
+     "say": "Step two. Add up the break flags as we go. That running total is the streak number.",
+     "find": "SUM(new_streak) OVER (PARTITION BY user_id",
+     "to": "ORDER BY login_date) AS streak_id"
+    },
+    {
+     "say": "Finally, group by streak number and take the first day, last day and length.",
+     "find": "SELECT user_id, MIN(login_date) AS start_date,",
+     "to": "GROUP  BY user_id, streak_id"
+    }
+   ]
+  },
+  {
+   "id": "f20261206-11",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "MERGE update only changed rows",
+   "domain": "Retail/Price list",
+   "title": "MERGE skips unchanged and NULL prices",
+   "scenario": "A supermarket chain loads a daily price feed into its price list. To keep audit dates honest, a row should be updated only when its price actually changed.",
+   "schema": "PRICE_LIST(sku        VARCHAR2(4),\n           price      NUMBER,\n           updated_on DATE)\nPRICE_FEED(sku   VARCHAR2(4),\n           price NUMBER)",
+   "data": [
+    {
+     "name": "PRICE_LIST",
+     "cols": [
+      "sku",
+      "price",
+      "updated_on"
+     ],
+     "rows": [
+      [
+       "SKU1",
+       "99",
+       "01-12-2026"
+      ],
+      [
+       "SKU2",
+       "45",
+       "01-12-2026"
+      ],
+      [
+       "SKU3",
+       "250",
+       "02-12-2026"
+      ],
+      [
+       "SKU4",
+       "NULL",
+       "02-12-2026"
+      ]
+     ]
+    },
+    {
+     "name": "PRICE_FEED",
+     "cols": [
+      "sku",
+      "price"
+     ],
+     "rows": [
+      [
+       "SKU1",
+       "99"
+      ],
+      [
+       "SKU2",
+       "49"
+      ],
+      [
+       "SKU4",
+       "120"
+      ],
+      [
+       "SKU5",
+       "60"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "sku",
+     "price",
+     "updated_on"
+    ],
+    "rows": [
+     [
+      "SKU1",
+      "99",
+      "01-12-2026"
+     ],
+     [
+      "SKU2",
+      "49",
+      "06-12-2026"
+     ],
+     [
+      "SKU3",
+      "250",
+      "02-12-2026"
+     ],
+     [
+      "SKU4",
+      "NULL",
+      "02-12-2026"
+     ],
+     [
+      "SKU5",
+      "60",
+      "06-12-2026"
+     ]
+    ]
+   },
+   "output_note": "PRICE_LIST after the MERGE. SKU4 is not updated because NULL <> 120 is unknown, not true. Use WHERE DECODE(p.price, f.price, 0, 1) = 1 to catch it.",
+   "task": "Predict PRICE_LIST after this MERGE runs.",
+   "hint": "The WHERE on WHEN MATCHED is checked per row, and any comparison with NULL is not true.",
+   "solution": "MERGE INTO price_list p\nUSING price_feed f\nON (p.sku = f.sku)\nWHEN MATCHED THEN\n  UPDATE SET p.price = f.price,\n             p.updated_on = DATE '2026-12-06'\n  WHERE  p.price <> f.price\nWHEN NOT MATCHED THEN\n  INSERT (sku, price, updated_on)\n  VALUES (f.sku, f.price, DATE '2026-12-06');",
+   "simple": "Imagine a shopkeeper with a new price chart. He only rewrites a price tag if the new price is different, and adds tags for new items. But one tag is blank. He cannot tell if blank is different from 120, so he skips it. That blank tag is the NULL trap.",
+   "remember": "NULL <> value is never true, so MERGE skips it.",
+   "why": "WHEN MATCHED ... WHERE filters matched rows, so SKU1 with the same price is left alone and keeps its old date. SKU4 has a NULL price, and NULL <> 120 evaluates to unknown, so the update is silently skipped. SKU5 has no match and is inserted, while SKU3 is untouched because it is not in the feed.",
+   "tip": "In a change-only MERGE I compare with DECODE or an explicit IS NULL check so NULLs count as changes.",
+   "steps": [
+    {
+     "say": "Step one. Match each feed row to the price list by SKU.",
+     "find": "MERGE INTO price_list p",
+     "to": "ON (p.sku = f.sku)"
+    },
+    {
+     "say": "Step two. For matches, update only when the price is different. SKU one is the same, so it is skipped.",
+     "find": "UPDATE SET p.price = f.price,",
+     "to": "WHERE  p.price <> f.price"
+    },
+    {
+     "say": "Step three. SKU four has a blank price. Blank compared to 120 is unknown, so it is skipped too.",
+     "find": "WHERE  p.price <> f.price"
+    },
+    {
+     "say": "Finally, SKU five is new, so it gets inserted with today's date.",
+     "find": "WHEN NOT MATCHED THEN",
+     "to": "VALUES (f.sku, f.price, DATE '2026-12-06');"
+    }
+   ]
+  },
+  {
+   "id": "f20261206-12",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "SEARCH DEPTH FIRST in recursive WITH",
+   "domain": "HR/Org chart",
+   "title": "Org chart in depth-first order",
+   "scenario": "HR wants the org chart printed like a tree: each manager followed by their whole team before moving to the next manager. Teammates should be in name order.",
+   "schema": "EMPLOYEES(emp_id     NUMBER,\n          name       VARCHAR2(20),\n          manager_id NUMBER)  -- NULL for the CEO",
+   "data": [
+    {
+     "name": "EMPLOYEES",
+     "cols": [
+      "emp_id",
+      "name",
+      "manager_id"
+     ],
+     "rows": [
+      [
+       "1",
+       "Meera",
+       "NULL"
+      ],
+      [
+       "2",
+       "Arjun",
+       "1"
+      ],
+      [
+       "3",
+       "Zoya",
+       "1"
+      ],
+      [
+       "4",
+       "Bhavna",
+       "2"
+      ],
+      [
+       "5",
+       "Kiran",
+       "3"
+      ],
+      [
+       "6",
+       "Dev",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "name",
+     "lvl"
+    ],
+    "rows": [
+     [
+      "Meera",
+      "1"
+     ],
+     [
+      "Arjun",
+      "2"
+     ],
+     [
+      "Bhavna",
+      "3"
+     ],
+     [
+      "Dev",
+      "3"
+     ],
+     [
+      "Zoya",
+      "2"
+     ],
+     [
+      "Kiran",
+      "3"
+     ]
+    ]
+   },
+   "output_note": "Without SEARCH DEPTH FIRST, recursive WITH returns rows level by level (breadth first): Meera, Arjun, Zoya, then the level 3 rows.",
+   "task": "Using recursive WITH, list every employee with their level, ordered depth first with siblings sorted by name.",
+   "hint": "Add SEARCH DEPTH FIRST BY name SET ord after the recursive WITH and order by ord.",
+   "solution": "WITH org (emp_id, name, lvl) AS (\n  SELECT emp_id, name, 1\n  FROM   employees WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.emp_id, e.name, o.lvl + 1\n  FROM   employees e\n  JOIN   org o ON e.manager_id = o.emp_id\n)\nSEARCH DEPTH FIRST BY name SET ord\nSELECT name, lvl\nFROM   org\nORDER  BY ord;",
+   "simple": "Think of reading a family tree. You start with grandma, then go down to her first child and all of that child's kids, before moving to the next child. That is depth first. The SEARCH clause tells Oracle to number rows in exactly that order.",
+   "remember": "SEARCH DEPTH FIRST = finish a branch before the next.",
+   "why": "The anchor picks the CEO and the recursive part adds each level by joining employees to the rows already found. By default rows come out breadth first, level by level. SEARCH DEPTH FIRST BY name SET ord assigns an ordering column that walks each branch fully, with siblings sorted by name.",
+   "tip": "In recursive WITH I use SEARCH DEPTH FIRST to get tree order, like ORDER SIBLINGS BY in CONNECT BY.",
+   "steps": [
+    {
+     "say": "Step one. Start with the boss who has no manager. She is level one.",
+     "find": "SELECT emp_id, name, 1",
+     "to": "FROM   employees WHERE manager_id IS NULL"
+    },
+    {
+     "say": "Step two. Repeatedly add people whose manager is already found, one level deeper.",
+     "find": "SELECT e.emp_id, e.name, o.lvl + 1",
+     "to": "JOIN   org o ON e.manager_id = o.emp_id"
+    },
+    {
+     "say": "Step three. Number the rows depth first, finishing each branch, with teammates in name order.",
+     "find": "SEARCH DEPTH FIRST BY name SET ord"
+    },
+    {
+     "say": "Finally, sort by that number to print the tree.",
+     "find": "ORDER  BY ord;"
+    }
+   ]
+  },
+  {
+   "id": "f20261206-13",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "VALUE_ERROR from a short VARCHAR2",
+   "domain": "Loans/Loan classification",
+   "title": "Loan status that does not fit",
+   "scenario": "A batch job classifies loans by days past due: over 90 is NPA, over 0 is OVERDUE, else STANDARD. It works for bad loans but crashes on a healthy one.",
+   "schema": "LOAN_ACCOUNTS(loan_id       VARCHAR2(4),\n              days_past_due NUMBER,\n              status        VARCHAR2(10))",
+   "data": [
+    {
+     "name": "LOAN_ACCOUNTS",
+     "cols": [
+      "loan_id",
+      "days_past_due",
+      "status"
+     ],
+     "rows": [
+      [
+       "L101",
+       "120",
+       "NPA"
+      ],
+      [
+       "L102",
+       "0",
+       "NULL"
+      ],
+      [
+       "L103",
+       "45",
+       "OVERDUE"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "result"
+    ],
+    "rows": [
+     [
+      "ORA-06502: PL/SQL: numeric or value error: character string buffer too small"
+     ],
+     [
+      "ORA-06512: at line 7"
+     ]
+    ]
+   },
+   "output_note": "The UPDATE never runs, so L102 still has status NULL.",
+   "task": "Predict what happens when this block runs for loan L102.",
+   "hint": "Count the letters in 'STANDARD' and compare with the variable size.",
+   "solution": "DECLARE\n  v_dpd    NUMBER;\n  v_status VARCHAR2(7);\nBEGIN\n  SELECT days_past_due INTO v_dpd\n  FROM   loan_accounts WHERE loan_id = 'L102';\n  v_status := CASE WHEN v_dpd > 90 THEN 'NPA'\n                   WHEN v_dpd > 0  THEN 'OVERDUE'\n                   ELSE 'STANDARD' END;\n  UPDATE loan_accounts SET status = v_status\n  WHERE  loan_id = 'L102';\nEND;\n/",
+   "simple": "Imagine writing a word on a name sticker that only fits 7 letters. NPA and OVERDUE fit, but STANDARD has 8 letters and falls off the edge. Oracle refuses and stops the job instead of cutting the word short.",
+   "remember": "Too long for VARCHAR2(n)? ORA-06502, never silent cut.",
+   "why": "v_status is VARCHAR2(7) and 'STANDARD' has 8 characters, so the assignment raises ORA-06502 VALUE_ERROR. PL/SQL never truncates strings silently, and since there is no handler the block stops before the UPDATE. Declaring v_status loan_accounts.status%TYPE avoids the size mismatch.",
+   "tip": "I declare variables with %TYPE so their size always matches the column they feed.",
+   "steps": [
+    {
+     "say": "Step one. The status variable can hold only seven characters.",
+     "find": "v_status VARCHAR2(7);"
+    },
+    {
+     "say": "Step two. Loan L102 has zero days past due, so the CASE picks STANDARD.",
+     "find": "v_status := CASE WHEN v_dpd > 90 THEN 'NPA'",
+     "to": "ELSE 'STANDARD' END;"
+    },
+    {
+     "say": "Step three. STANDARD has eight letters. It does not fit, so Oracle raises a value error.",
+     "find": "ELSE 'STANDARD' END;"
+    },
+    {
+     "say": "Finally, there is no handler, so the update never runs and the status stays empty.",
+     "find": "UPDATE loan_accounts SET status = v_status"
+    }
+   ]
+  },
+  {
+   "id": "f20261206-14",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Bind variable cannot be a table name",
+   "domain": "Logistics/Parcel hubs",
+   "title": "Dynamic count with a bound table name",
+   "scenario": "A courier company keeps one parcel table per hub. A developer wrote a generic block that counts delayed parcels, passing the table name as a bind variable.",
+   "schema": "PARCELS_BLR(parcel_id VARCHAR2(4),\n            status    VARCHAR2(10))  -- BOOKED, DELAYED, DELIVERED",
+   "data": [
+    {
+     "name": "PARCELS_BLR",
+     "cols": [
+      "parcel_id",
+      "status"
+     ],
+     "rows": [
+      [
+       "P1",
+       "DELAYED"
+      ],
+      [
+       "P2",
+       "DELIVERED"
+      ],
+      [
+       "P3",
+       "DELAYED"
+      ],
+      [
+       "P4",
+       "BOOKED"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "result"
+    ],
+    "rows": [
+     [
+      "ORA-00903: invalid table name"
+     ],
+     [
+      "ORA-06512: at line 4"
+     ]
+    ]
+   },
+   "output_note": "Nothing is printed. With the table name concatenated in, the block would print Delayed: 2.",
+   "task": "Predict the result of this block.",
+   "hint": "Binds can stand in for values only, never for table or column names.",
+   "solution": "DECLARE\n  v_cnt NUMBER;\nBEGIN\n  EXECUTE IMMEDIATE\n    'SELECT COUNT(*) FROM :tab WHERE status = :st'\n    INTO v_cnt USING 'PARCELS_BLR', 'DELAYED';\n  DBMS_OUTPUT.PUT_LINE('Delayed: ' || v_cnt);\nEND;\n/",
+   "simple": "Think of a form with blanks. You can fill in the amount or the name of a person, but you cannot fill in which form it is. Oracle reads the table name before it fills any blanks, so a blank in the table spot makes the whole statement wrong.",
+   "remember": "Binds replace values, never table or column names.",
+   "why": "Oracle must parse the statement and resolve the table before binding values, so :tab is not a valid identifier and parsing fails with ORA-00903. :st is fine because it is a value. The fix is to concatenate a validated name, for example DBMS_ASSERT.SQL_OBJECT_NAME(p_table), and keep binding the status.",
+   "tip": "For dynamic identifiers I concatenate a name checked with DBMS_ASSERT and still bind every value.",
+   "steps": [
+    {
+     "say": "Step one. The statement uses a bind for the table name and another for the status.",
+     "find": "'SELECT COUNT(*) FROM :tab WHERE status = :st'"
+    },
+    {
+     "say": "Step two. Oracle must know the table before binding values. A bind cannot be a table name.",
+     "find": "INTO v_cnt USING 'PARCELS_BLR', 'DELAYED';"
+    },
+    {
+     "say": "Finally, parsing fails with invalid table name, so this line never prints.",
+     "find": "DBMS_OUTPUT.PUT_LINE('Delayed: ' || v_cnt);"
+    }
+   ]
+  },
+  {
+   "id": "f20261206-15",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Aggregate SELECT INTO never NO_DATA_FOUND",
+   "domain": "Hotels/Guest bookings",
+   "title": "New guest handler that never fires",
+   "scenario": "A hotel front desk app greets returning guests with their last stay date. For a new guest it should print New guest. Guest G9 has never stayed.",
+   "schema": "BOOKINGS(booking_id    VARCHAR2(3),\n         guest_id      VARCHAR2(3),\n         checkout_date DATE)",
+   "data": [
+    {
+     "name": "BOOKINGS",
+     "cols": [
+      "booking_id",
+      "guest_id",
+      "checkout_date"
+     ],
+     "rows": [
+      [
+       "B1",
+       "G1",
+       "02-11-2026"
+      ],
+      [
+       "B2",
+       "G1",
+       "28-11-2026"
+      ],
+      [
+       "B3",
+       "G2",
+       "01-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Last stay: none"
+     ]
+    ]
+   },
+   "output_note": "MAX over zero rows returns one row with NULL, so the NO_DATA_FOUND handler never runs.",
+   "task": "Predict the output of this block for guest G9.",
+   "hint": "An aggregate without GROUP BY always returns exactly one row.",
+   "solution": "DECLARE\n  v_last DATE;\nBEGIN\n  SELECT MAX(checkout_date) INTO v_last\n  FROM   bookings WHERE guest_id = 'G9';\n  DBMS_OUTPUT.PUT_LINE('Last stay: ' ||\n    NVL(TO_CHAR(v_last, 'DD-MM-YYYY'), 'none'));\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN\n    DBMS_OUTPUT.PUT_LINE('New guest');\nEND;\n/",
+   "simple": "Imagine asking a librarian for the latest book you borrowed when you never borrowed any. She still hands you a slip, it is just blank. MAX works like that: it always gives back one answer, even if that answer is empty. So the new guest message never shows.",
+   "remember": "MAX, COUNT, SUM without GROUP BY always return one row.",
+   "why": "SELECT MAX(...) INTO with no GROUP BY returns exactly one row even when no rows match, with MAX as NULL. NO_DATA_FOUND is raised only when SELECT INTO gets zero rows, so the handler is dead code. To detect new guests, test v_last IS NULL or use COUNT(*).",
+   "tip": "With aggregate SELECT INTO I check for NULL instead of relying on NO_DATA_FOUND.",
+   "steps": [
+    {
+     "say": "Step one. Ask for the latest checkout date of guest G9, who has no bookings.",
+     "find": "SELECT MAX(checkout_date) INTO v_last",
+     "to": "FROM   bookings WHERE guest_id = 'G9';"
+    },
+    {
+     "say": "Step two. MAX still returns one row, with an empty value. No error is raised.",
+     "find": "DBMS_OUTPUT.PUT_LINE('Last stay: ' ||",
+     "to": "NVL(TO_CHAR(v_last, 'DD-MM-YYYY'), 'none'));"
+    },
+    {
+     "say": "Finally, the new guest handler never runs, because no data found never happened.",
+     "find": "WHEN NO_DATA_FOUND THEN",
+     "to": "DBMS_OUTPUT.PUT_LINE('New guest');"
+    }
+   ]
   }
  ],
  "lessons": [
@@ -24294,6 +25937,17 @@
    "example": "WITH steps AS (\n  SELECT 1 AS step_no, 'INSERT row A' AS action, 'pending' AS state FROM dual UNION ALL\n  SELECT 2, 'TRUNCATE other_table', 'commits row A' FROM dual UNION ALL\n  SELECT 3, 'INSERT row B', 'pending' FROM dual UNION ALL\n  SELECT 4, 'ROLLBACK', 'undoes only row B' FROM dual\n)\nSELECT step_no, action, state\nFROM   steps\nORDER  BY step_no;",
    "gotcha": "Even a DDL that fails, like CREATE TABLE on an existing name, still commits the earlier DML.",
    "line": "I keep DDL out of transactional code because every DDL issues an implicit commit that ROLLBACK cannot undo."
+  },
+  {
+   "id": "fl20261206",
+   "concept": "NULL ordering in ORDER BY",
+   "why": "Top-N reports can silently put blank values first and push real data off the list.",
+   "simple": "Think of a race result sheet where some runners did not finish and have no time. Oracle treats a blank as bigger than any number. So in a normal low-to-high sort blanks go to the bottom, but in a high-to-low sort they jump to the top. NULLS FIRST or NULLS LAST lets you decide.",
+   "remember": "NULL sorts as the biggest value: last in ASC, first in DESC.",
+   "explain": "By default Oracle sorts NULL as higher than any non-NULL value. So ORDER BY col ASC puts NULLs last and ORDER BY col DESC puts them first. You can override this with NULLS FIRST or NULLS LAST on each ORDER BY item, including inside window functions like RANK() OVER (ORDER BY col DESC NULLS LAST). This matters for top-N queries with FETCH FIRST, where NULL rows can take the top spots.",
+   "example": "WITH scores AS (\n  SELECT 'Asha' AS player, 72 AS runs FROM dual UNION ALL\n  SELECT 'Ravi', NULL FROM dual UNION ALL\n  SELECT 'Neha', 95 FROM dual\n)\nSELECT player, runs\nFROM   scores\nORDER  BY runs DESC NULLS LAST;",
+   "gotcha": "ORDER BY runs DESC FETCH FIRST 1 ROW ONLY returns the NULL row, not the top scorer, unless you add NULLS LAST.",
+   "line": "In any DESC top-N query I add NULLS LAST, because Oracle sorts NULL as the highest value."
   }
  ]
 }

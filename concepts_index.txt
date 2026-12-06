@@ -253,6 +253,21 @@ f20261205-12|A|plsql|Join a collection with TABLE()|Agriculture/Mandi prices
 f20261205-13|A|plsql|Re-raise with RAISE in WHEN OTHERS|Payments/UPI refunds
 f20261205-14|A|plsql|DDL in EXECUTE IMMEDIATE commits|Events/Concert ticketing
 f20261205-15|A|plsql|Row trigger reading own table fails|Ed-tech/Course enrolments
+f20261206-1|E|sql|Discount percent from two columns|E-commerce/Year-end sale TREND:Year-End Sale
+f20261206-2|E|sql|Duplicates with GROUP BY HAVING|Telecom/Recharges
+f20261206-3|E|sql|First matching WHEN wins|Healthcare/Pharmacy stock
+f20261206-4|M|sql|Overall ratio from summed totals|Trading/IPO desk TREND:December IPO Rush
+f20261206-5|M|sql|PERCENT_RANK within a group|Food delivery/Rider ratings
+f20261206-6|M|sql|Missing pairs with CROSS JOIN|Education/Coaching tests
+f20261206-7|M|sql|WIDTH_BUCKET histogram overflow|Airlines/Flight delays
+f20261206-8|M|sql|REGEXP_SUBSTR capture group|Streaming/Watch history
+f20261206-9|A|sql|Cancellation rate excluding banned users|Ride-hailing/Bike taxi TECH:Trips and Users cancellation rate
+f20261206-10|A|sql|Islands with a one-day grace gap|Ed-tech/Learning streaks
+f20261206-11|A|sql|MERGE update only changed rows|Retail/Price list
+f20261206-12|A|sql|SEARCH DEPTH FIRST in recursive WITH|HR/Org chart
+f20261206-13|A|plsql|VALUE_ERROR from a short VARCHAR2|Loans/Loan classification
+f20261206-14|A|plsql|Bind variable cannot be a table name|Logistics/Parcel hubs
+f20261206-15|A|plsql|Aggregate SELECT INTO never NO_DATA_FOUND|Hotels/Guest bookings
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -285,3 +300,4 @@ fl20261202|lesson|DISTINCT applies to the whole row
 fl20261203|lesson|Empty string is NULL in Oracle
 fl20261204|lesson|Oracle DATE arithmetic in days
 fl20261205|lesson|DDL commits implicitly
+fl20261206|lesson|NULL ordering in ORDER BY
