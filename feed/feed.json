@@ -25671,6 +25671,1582 @@
      "to": "DBMS_OUTPUT.PUT_LINE('New guest');"
     }
    ]
+  },
+  {
+   "id": "f20261207-1",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "GROUP BY a SUBSTR prefix",
+   "domain": "Gadgets/Phone pre-bookings",
+   "title": "Pre-bookings per city from booking code",
+   "scenario": "A new Motorola Signature 27 phone opens pre-bookings in India. Each booking ID starts with a three-letter city code, like MUM-101. Marketing wants pre-bookings per city.",
+   "schema": "PREBOOKINGS(booking_id VARCHAR2(10),  -- city code + number, e.g. MUM-101\n            variant    VARCHAR2(5),   -- 12GB or 16GB\n            token_amt  NUMBER)        -- token paid in rupees",
+   "data": [
+    {
+     "name": "PREBOOKINGS",
+     "cols": [
+      "booking_id",
+      "variant",
+      "token_amt"
+     ],
+     "rows": [
+      [
+       "MUM-101",
+       "12GB",
+       "2000"
+      ],
+      [
+       "DEL-102",
+       "16GB",
+       "2000"
+      ],
+      [
+       "MUM-103",
+       "16GB",
+       "2000"
+      ],
+      [
+       "BLR-104",
+       "12GB",
+       "2000"
+      ],
+      [
+       "DEL-105",
+       "12GB",
+       "2000"
+      ],
+      [
+       "MUM-106",
+       "12GB",
+       "2000"
+      ],
+      [
+       "BLR-107",
+       "16GB",
+       "2000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city_code",
+     "bookings"
+    ],
+    "rows": [
+     [
+      "MUM",
+      "3"
+     ],
+     [
+      "BLR",
+      "2"
+     ],
+     [
+      "DEL",
+      "2"
+     ]
+    ]
+   },
+   "output_note": "All numbers are invented sample data.",
+   "task": "Show the city code (first 3 letters of booking_id) and the number of pre-bookings, highest count first, then by city code.",
+   "hint": "Use SUBSTR(booking_id, 1, 3) in both SELECT and GROUP BY.",
+   "solution": "SELECT SUBSTR(booking_id, 1, 3) AS city_code,\n       COUNT(*) AS bookings\nFROM   prebookings\nGROUP  BY SUBSTR(booking_id, 1, 3)\nORDER  BY bookings DESC, city_code;",
+   "simple": "Think of school roll numbers like 7A-12 and 7B-05. To count kids per class, you only look at the first part. SUBSTR cuts out the first three letters of each booking ID. Then GROUP BY puts the same city codes in one pile and COUNT counts each pile.",
+   "remember": "GROUP BY can use an expression, not just a column.",
+   "why": "SUBSTR(booking_id, 1, 3) returns three characters starting at position 1. In Oracle 19c a SELECT alias cannot be used in GROUP BY, so the expression is repeated. ORDER BY runs last, so it can use the alias bookings.",
+   "tip": "When codes are packed into one column, I group by SUBSTR and suggest a separate city column for the long term.",
+   "steps": [
+    {
+     "say": "Step one. Cut the first three letters from each booking ID, like MUM or DEL.",
+     "find": "SELECT SUBSTR(booking_id, 1, 3) AS city_code,"
+    },
+    {
+     "say": "Step two. Group by the same expression and count the bookings in each city.",
+     "find": "COUNT(*) AS bookings",
+     "to": "GROUP  BY SUBSTR(booking_id, 1, 3)"
+    },
+    {
+     "say": "Finally, sort the biggest city first, and break ties by city code.",
+     "find": "ORDER  BY bookings DESC, city_code;"
+    }
+   ],
+   "trend": {
+    "topic": "Motorola Signature 27 Launch",
+    "hook": "Motorola Signature 27 pre-bookings are open. Which city booked the most? Let's count with SQL.",
+    "hashtags": [
+     "motorolasignature27",
+     "motorola",
+     "smartphone",
+     "sql"
+    ]
+   }
+  },
+  {
+   "id": "f20261207-2",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Column alias not allowed in WHERE",
+   "domain": "Streaming/Music",
+   "title": "Songs with over 500 listening minutes",
+   "scenario": "A music app in Pune shows a list of hit songs. A song is a hit when total listening minutes (plays times average seconds, divided by 60) is more than 500.",
+   "schema": "SONG_PLAYS(song_id  VARCHAR2(3),\n           title    VARCHAR2(30),\n           plays    NUMBER,   -- times played this week\n           avg_secs NUMBER)   -- average seconds listened per play",
+   "data": [
+    {
+     "name": "SONG_PLAYS",
+     "cols": [
+      "song_id",
+      "title",
+      "plays",
+      "avg_secs"
+     ],
+     "rows": [
+      [
+       "S1",
+       "Monsoon Drive",
+       "120",
+       "200"
+      ],
+      [
+       "S2",
+       "Chai Break",
+       "300",
+       "180"
+      ],
+      [
+       "S3",
+       "Night Bus",
+       "150",
+       "240"
+      ],
+      [
+       "S4",
+       "Rain Song",
+       "100",
+       "300"
+      ],
+      [
+       "S5",
+       "Lofi Study",
+       "50",
+       "150"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "title",
+     "minutes"
+    ],
+    "rows": [
+     [
+      "Chai Break",
+      "900"
+     ],
+     [
+      "Night Bus",
+      "600"
+     ]
+    ]
+   },
+   "output_note": "Rain Song has exactly 500 minutes, so it is not more than 500.",
+   "task": "Show title and minutes for songs with more than 500 listening minutes, highest first.",
+   "hint": "WHERE runs before SELECT, so repeat the calculation instead of using the alias.",
+   "solution": "SELECT title,\n       plays * avg_secs / 60 AS minutes\nFROM   song_plays\nWHERE  plays * avg_secs / 60 > 500\nORDER  BY minutes DESC;",
+   "simple": "Imagine giving a nickname to a friend only after the class photo is taken. Before the photo, nobody knows the nickname. In SQL, WHERE runs before SELECT gives the name minutes. So WHERE must use the full calculation, while ORDER BY, which runs last, can use the nickname.",
+   "remember": "WHERE runs before SELECT, so no aliases there.",
+   "why": "Oracle evaluates FROM, then WHERE, then GROUP BY, then SELECT, then ORDER BY. A column alias is created in SELECT, so WHERE minutes > 500 raises ORA-00904 invalid identifier. ORDER BY runs after SELECT and can use the alias.",
+   "tip": "If I need the alias in WHERE, I wrap the query in an inline view and filter outside.",
+   "steps": [
+    {
+     "say": "Step one. Work out listening minutes for each song: plays times seconds, divided by sixty.",
+     "find": "plays * avg_secs / 60 AS minutes"
+    },
+    {
+     "say": "Step two. In WHERE, repeat the full calculation. The alias does not exist yet.",
+     "find": "WHERE  plays * avg_secs / 60 > 500"
+    },
+    {
+     "say": "Finally, ORDER BY runs last, so it can use the alias minutes.",
+     "find": "ORDER  BY minutes DESC;"
+    }
+   ]
+  },
+  {
+   "id": "f20261207-3",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "MINUS for missing entries",
+   "domain": "Sports/City marathon",
+   "title": "Runners who have not collected bibs",
+   "scenario": "A Hyderabad city marathon gives each runner a bib number at the expo. Organisers want to call runners who registered but have not picked up their bib yet. Kunal went to the counter twice.",
+   "schema": "REGISTRATIONS(runner_id   VARCHAR2(3),\n              runner_name VARCHAR2(20))\nBIB_PICKUPS(runner_id VARCHAR2(3),\n            picked_on DATE)",
+   "data": [
+    {
+     "name": "REGISTRATIONS",
+     "cols": [
+      "runner_id",
+      "runner_name"
+     ],
+     "rows": [
+      [
+       "R1",
+       "Aarav"
+      ],
+      [
+       "R2",
+       "Diya"
+      ],
+      [
+       "R3",
+       "Kunal"
+      ],
+      [
+       "R4",
+       "Ishita"
+      ],
+      [
+       "R5",
+       "Varun"
+      ]
+     ]
+    },
+    {
+     "name": "BIB_PICKUPS",
+     "cols": [
+      "runner_id",
+      "picked_on"
+     ],
+     "rows": [
+      [
+       "R1",
+       "05-12-2026"
+      ],
+      [
+       "R3",
+       "05-12-2026"
+      ],
+      [
+       "R3",
+       "06-12-2026"
+      ],
+      [
+       "R5",
+       "06-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "runner_id"
+    ],
+    "rows": [
+     [
+      "R2"
+     ],
+     [
+      "R4"
+     ]
+    ]
+   },
+   "output_note": "MINUS also removes duplicates, so R3 appearing twice in BIB_PICKUPS does not matter.",
+   "task": "List the runner_id of every registered runner who has no row in BIB_PICKUPS.",
+   "hint": "Take all registered IDs and subtract the IDs that picked up a bib.",
+   "solution": "SELECT runner_id FROM registrations\nMINUS\nSELECT runner_id FROM bib_pickups\nORDER  BY runner_id;",
+   "simple": "Think of a class list and a list of kids who handed in homework. Cross out every name on the homework list from the class list. The names left are the ones to chase. MINUS does exactly this crossing out with two lists of IDs.",
+   "remember": "MINUS = first list, crossed out by the second.",
+   "why": "MINUS returns distinct rows from the first query that do not appear in the second. Both queries must have the same number of columns with matching types. ORDER BY goes once, at the end of the whole set query.",
+   "tip": "I use MINUS for quick reconciliation checks, and NOT EXISTS when I need extra columns from the first table.",
+   "steps": [
+    {
+     "say": "Step one. Take every runner ID from the registration list.",
+     "find": "SELECT runner_id FROM registrations"
+    },
+    {
+     "say": "Step two. MINUS crosses out every ID that picked up a bib.",
+     "find": "MINUS",
+     "to": "SELECT runner_id FROM bib_pickups"
+    },
+    {
+     "say": "Finally, sort what is left. R2 and R4 still need their bibs.",
+     "find": "ORDER  BY runner_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261207-4",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Peak value from a scalar subquery",
+   "domain": "Forex/Travel forex cards",
+   "title": "Forex card savings versus week peak",
+   "scenario": "The rupee has been getting stronger, and families are loading forex cards for New Year trips. A bank's forex desk wants to show each customer how much they saved versus the week's highest USD/INR rate.",
+   "schema": "USDINR_RATES(rate_date DATE,\n             rate      NUMBER)   -- rupees per US dollar\nCARD_LOADS(load_id   VARCHAR2(3),\n           customer  VARCHAR2(20),\n           load_date DATE,\n           usd_amt   NUMBER)",
+   "data": [
+    {
+     "name": "USDINR_RATES",
+     "cols": [
+      "rate_date",
+      "rate"
+     ],
+     "rows": [
+      [
+       "01-12-2026",
+       "92.60"
+      ],
+      [
+       "02-12-2026",
+       "92.31"
+      ],
+      [
+       "03-12-2026",
+       "92.05"
+      ],
+      [
+       "04-12-2026",
+       "92.18"
+      ],
+      [
+       "05-12-2026",
+       "92.40"
+      ]
+     ]
+    },
+    {
+     "name": "CARD_LOADS",
+     "cols": [
+      "load_id",
+      "customer",
+      "load_date",
+      "usd_amt"
+     ],
+     "rows": [
+      [
+       "L1",
+       "Ananya",
+       "02-12-2026",
+       "1000"
+      ],
+      [
+       "L2",
+       "Rohit",
+       "03-12-2026",
+       "1500"
+      ],
+      [
+       "L3",
+       "Meera",
+       "04-12-2026",
+       "800"
+      ],
+      [
+       "L4",
+       "Kabir",
+       "05-12-2026",
+       "500"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "customer",
+     "inr_paid",
+     "saving"
+    ],
+    "rows": [
+     [
+      "Rohit",
+      "138075",
+      "825"
+     ],
+     [
+      "Meera",
+      "73744",
+      "336"
+     ],
+     [
+      "Ananya",
+      "92310",
+      "290"
+     ],
+     [
+      "Kabir",
+      "46200",
+      "100"
+     ]
+    ]
+   },
+   "output_note": "The peak 92.60 is on 01-12-2026, a day with no card loads. MAX(r.rate) OVER () would see only joined rows and give 92.40. All rates are invented sample data.",
+   "task": "For each card load, show customer, INR paid (usd_amt times that day's rate) and saving = usd_amt times (highest rate in USDINR_RATES minus that day's rate). Largest saving first.",
+   "hint": "Get the peak from the whole rate table with a scalar subquery, not from the joined rows.",
+   "solution": "SELECT l.customer,\n       l.usd_amt * r.rate AS inr_paid,\n       l.usd_amt * ((SELECT MAX(rate) FROM usdinr_rates)\n                    - r.rate) AS saving\nFROM   card_loads l\nJOIN   usdinr_rates r ON r.rate_date = l.load_date\nORDER  BY saving DESC;",
+   "simple": "Imagine buying mangoes on different days and comparing your price with the most expensive day of the week. You must check the whole week's price board, not just the days you went shopping. The small inner SELECT reads the whole rate board and finds the highest price. Then each customer's saving is the gap times the dollars they bought.",
+   "remember": "Scalar subquery = one value from the whole table.",
+   "why": "A scalar subquery in the SELECT list returns one value and is evaluated against the full USDINR_RATES table. A window MAX() OVER () works only on rows left after the join, so a peak day with no loads would be missed. Oracle caches the uncorrelated subquery result, so it is cheap.",
+   "tip": "I check whether a reference value should come from the joined rows or the whole table before choosing a window function.",
+   "steps": [
+    {
+     "say": "Step one. Join each card load to that day's dollar rate and work out rupees paid.",
+     "find": "l.usd_amt * r.rate AS inr_paid,",
+     "to": "JOIN   usdinr_rates r ON r.rate_date = l.load_date"
+    },
+    {
+     "say": "Step two. The inner select finds the highest rate in the whole table, ninety two point six.",
+     "find": "(SELECT MAX(rate) FROM usdinr_rates)"
+    },
+    {
+     "say": "Step three. Saving is the dollars times the gap between the peak and the customer's rate.",
+     "find": "l.usd_amt * ((SELECT MAX(rate) FROM usdinr_rates)",
+     "to": "- r.rate) AS saving"
+    },
+    {
+     "say": "Finally, sort with the biggest saving on top. Rohit saved the most.",
+     "find": "ORDER  BY saving DESC;"
+    }
+   ],
+   "trend": {
+    "topic": "Rupee vs Dollar",
+    "hook": "The rupee is back near 92 per dollar. How much do forex card buyers save? SQL knows.",
+    "hashtags": [
+     "rupee",
+     "usdinr",
+     "forex",
+     "sql"
+    ]
+   }
+  },
+  {
+   "id": "f20261207-5",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "NTH_VALUE needs a full frame",
+   "domain": "Gaming/In-app purchases",
+   "title": "First and second purchase per player",
+   "scenario": "A mobile game studio in Bengaluru checks how quickly players make a second in-app purchase. They need each player's first and second purchase dates on one row. P2 has bought only once.",
+   "schema": "PURCHASES(player_id     VARCHAR2(3),\n          purchase_date DATE,\n          amount        NUMBER)   -- rupees",
+   "data": [
+    {
+     "name": "PURCHASES",
+     "cols": [
+      "player_id",
+      "purchase_date",
+      "amount"
+     ],
+     "rows": [
+      [
+       "P1",
+       "02-11-2026",
+       "99"
+      ],
+      [
+       "P1",
+       "09-11-2026",
+       "199"
+      ],
+      [
+       "P1",
+       "20-11-2026",
+       "49"
+      ],
+      [
+       "P2",
+       "05-11-2026",
+       "499"
+      ],
+      [
+       "P3",
+       "11-11-2026",
+       "149"
+      ],
+      [
+       "P3",
+       "01-12-2026",
+       "99"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player_id",
+     "first_buy",
+     "second_buy"
+    ],
+    "rows": [
+     [
+      "P1",
+      "02-11-2026",
+      "09-11-2026"
+     ],
+     [
+      "P2",
+      "05-11-2026",
+      "NULL"
+     ],
+     [
+      "P3",
+      "11-11-2026",
+      "01-12-2026"
+     ]
+    ]
+   },
+   "output_note": "P2 has no second purchase, so NTH_VALUE returns NULL.",
+   "task": "Show one row per player with first_buy and second_buy dates, using window functions. Order by player_id.",
+   "hint": "Without a full ROWS frame, the first row of each player cannot see the second row.",
+   "solution": "SELECT DISTINCT player_id,\n       FIRST_VALUE(purchase_date) OVER (PARTITION BY player_id\n         ORDER BY purchase_date\n         ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS first_buy,\n       NTH_VALUE(purchase_date, 2) OVER (PARTITION BY player_id\n         ORDER BY purchase_date\n         ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS second_buy\nFROM   purchases\nORDER  BY player_id;",
+   "simple": "Imagine kids standing in a queue, and each kid is asked who is second in line. If a kid can only see the people in front of them, the first kid cannot answer. Opening the frame lets every kid see the whole queue. NTH_VALUE then picks the second date, and DISTINCT keeps one row per player.",
+   "remember": "NTH_VALUE + ORDER BY? Open the frame to UNBOUNDED FOLLOWING.",
+   "why": "With ORDER BY, the default frame is RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, so on the first row NTH_VALUE(..., 2) is NULL. ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING makes every row see the whole partition. DISTINCT then collapses the identical rows per player.",
+   "tip": "Whenever I use LAST_VALUE or NTH_VALUE, I write the frame explicitly.",
+   "steps": [
+    {
+     "say": "Step one. FIRST_VALUE gives each player's earliest purchase date.",
+     "find": "FIRST_VALUE(purchase_date) OVER (PARTITION BY player_id"
+    },
+    {
+     "say": "Step two. NTH_VALUE with two picks the second purchase date.",
+     "find": "NTH_VALUE(purchase_date, 2) OVER (PARTITION BY player_id"
+    },
+    {
+     "say": "Step three. The frame covers the whole partition, so even the first row sees the second.",
+     "find": "ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS second_buy"
+    },
+    {
+     "say": "Finally, DISTINCT keeps one row per player. P2 gets an empty second date.",
+     "find": "SELECT DISTINCT player_id,"
+    }
+   ]
+  },
+  {
+   "id": "f20261207-6",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Average gap between orders with LAG",
+   "domain": "Quick commerce/Grocery orders",
+   "title": "Average days between grocery orders",
+   "scenario": "A 10-minute grocery app in Chennai wants to know how often each customer reorders. C3 placed two orders on the same day, and C2 has ordered only once.",
+   "schema": "GROCERY_ORDERS(order_id    VARCHAR2(3),\n               customer_id VARCHAR2(3),\n               order_date  DATE)   -- no time part",
+   "data": [
+    {
+     "name": "GROCERY_ORDERS",
+     "cols": [
+      "order_id",
+      "customer_id",
+      "order_date"
+     ],
+     "rows": [
+      [
+       "G1",
+       "C1",
+       "01-12-2026"
+      ],
+      [
+       "G2",
+       "C1",
+       "03-12-2026"
+      ],
+      [
+       "G3",
+       "C1",
+       "07-12-2026"
+      ],
+      [
+       "G4",
+       "C2",
+       "02-12-2026"
+      ],
+      [
+       "G5",
+       "C3",
+       "01-12-2026"
+      ],
+      [
+       "G6",
+       "C3",
+       "02-12-2026"
+      ],
+      [
+       "G7",
+       "C3",
+       "02-12-2026"
+      ],
+      [
+       "G8",
+       "C3",
+       "06-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "customer_id",
+     "avg_gap_days"
+    ],
+    "rows": [
+     [
+      "C1",
+      "3"
+     ],
+     [
+      "C2",
+      "NULL"
+     ],
+     [
+      "C3",
+      "1.7"
+     ]
+    ]
+   },
+   "output_note": "C3's gaps are 1, 0 and 4 days, so the average is 1.7. C2 has no gap at all, so AVG returns NULL.",
+   "task": "For each customer, show the average number of days between consecutive orders, rounded to 1 decimal.",
+   "hint": "Use LAG to get the previous order date, subtract, then AVG in an outer query.",
+   "solution": "SELECT customer_id,\n       ROUND(AVG(order_date - prev_date), 1) AS avg_gap_days\nFROM  (SELECT customer_id, order_date,\n              LAG(order_date) OVER (PARTITION BY customer_id\n                                    ORDER BY order_date) AS prev_date\n       FROM   grocery_orders)\nGROUP  BY customer_id\nORDER  BY customer_id;",
+   "simple": "Think of marking a calendar every time your family buys milk. To know how often you buy it, you count the days between each mark and take the average. LAG looks at the previous mark for the same customer. Then the outer query averages the gaps.",
+   "remember": "Gap = date minus LAG(date). Average the gaps outside.",
+   "why": "LAG(order_date) per customer returns the previous order date, NULL for the first order. Oracle DATE minus DATE gives days, and AVG ignores the NULL from the first row. A window function cannot be nested inside AVG directly, so the inline view is needed.",
+   "tip": "I compute row-level gaps in an inline view first, then aggregate them in the outer query.",
+   "steps": [
+    {
+     "say": "Step one. For every order, LAG fetches the same customer's previous order date.",
+     "find": "LAG(order_date) OVER (PARTITION BY customer_id",
+     "to": "ORDER BY order_date) AS prev_date"
+    },
+    {
+     "say": "Step two. Subtract the dates to get the gap in days, then average them.",
+     "find": "ROUND(AVG(order_date - prev_date), 1) AS avg_gap_days"
+    },
+    {
+     "say": "Finally, group by customer. A customer with only one order gets an empty average.",
+     "find": "GROUP  BY customer_id"
+    }
+   ]
+  },
+  {
+   "id": "f20261207-7",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "EXISTS avoids join fan-out",
+   "domain": "E-commerce/Split shipments",
+   "title": "Shipped order value without double counting",
+   "scenario": "An online store in Jaipur splits big orders into several parcels. Finance wants the value of shipped orders per customer. A plain JOIN to SHIPMENTS counted Arjun's order three times.",
+   "schema": "ORDERS(order_id VARCHAR2(3),\n       customer VARCHAR2(20),\n       amount   NUMBER)   -- order value in rupees\nSHIPMENTS(shipment_id VARCHAR2(3),\n          order_id    VARCHAR2(3),   -- one order can have many parcels\n          shipped_on  DATE)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "customer",
+      "amount"
+     ],
+     "rows": [
+      [
+       "O1",
+       "Priya",
+       "1200"
+      ],
+      [
+       "O2",
+       "Priya",
+       "800"
+      ],
+      [
+       "O3",
+       "Arjun",
+       "1500"
+      ],
+      [
+       "O4",
+       "Arjun",
+       "600"
+      ],
+      [
+       "O5",
+       "Sneha",
+       "999"
+      ]
+     ]
+    },
+    {
+     "name": "SHIPMENTS",
+     "cols": [
+      "shipment_id",
+      "order_id",
+      "shipped_on"
+     ],
+     "rows": [
+      [
+       "SH1",
+       "O1",
+       "02-12-2026"
+      ],
+      [
+       "SH2",
+       "O1",
+       "04-12-2026"
+      ],
+      [
+       "SH3",
+       "O2",
+       "03-12-2026"
+      ],
+      [
+       "SH4",
+       "O3",
+       "02-12-2026"
+      ],
+      [
+       "SH5",
+       "O3",
+       "03-12-2026"
+      ],
+      [
+       "SH6",
+       "O3",
+       "05-12-2026"
+      ],
+      [
+       "SH7",
+       "O5",
+       "06-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "customer",
+     "shipped_value"
+    ],
+    "rows": [
+     [
+      "Arjun",
+      "1500"
+     ],
+     [
+      "Priya",
+      "2000"
+     ],
+     [
+      "Sneha",
+      "999"
+     ]
+    ]
+   },
+   "output_note": "A JOIN would give Arjun 4500 and Priya 3200. O4 has no shipment, so it is left out.",
+   "task": "Show each customer's total order amount, counting only orders that have at least one shipment, with every order counted once.",
+   "hint": "Check for shipments with EXISTS so ORDERS rows are never multiplied.",
+   "solution": "SELECT o.customer,\n       SUM(o.amount) AS shipped_value\nFROM   orders o\nWHERE  EXISTS (SELECT 1 FROM shipments s\n               WHERE  s.order_id = o.order_id)\nGROUP  BY o.customer\nORDER  BY o.customer;",
+   "simple": "Imagine counting pocket money from envelopes. If one envelope has three stickers on it and you count the money once per sticker, you get three times too much. EXISTS just asks: does this order have at least one parcel, yes or no? So each order's amount is added only once.",
+   "remember": "Need yes or no from a child table? Use EXISTS, not JOIN.",
+   "why": "Joining a parent to a one-to-many child repeats the parent row per child, so SUM(o.amount) is inflated. EXISTS is a semi-join: it keeps each ORDERS row once if any match exists. It also stops scanning after the first matching shipment.",
+   "tip": "Before summing after a join, I check whether the join can multiply rows.",
+   "steps": [
+    {
+     "say": "Step one. Start from orders, so each order is one row.",
+     "find": "FROM   orders o"
+    },
+    {
+     "say": "Step two. EXISTS only asks if the order has any parcel. Three parcels still means one row.",
+     "find": "WHERE  EXISTS (SELECT 1 FROM shipments s",
+     "to": "WHERE  s.order_id = o.order_id)"
+    },
+    {
+     "say": "Finally, add up the amounts per customer. Arjun gets fifteen hundred, not forty five hundred.",
+     "find": "SUM(o.amount) AS shipped_value",
+     "to": "GROUP  BY o.customer"
+    }
+   ]
+  },
+  {
+   "id": "f20261207-8",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Time-of-day check with TO_CHAR HH24:MI",
+   "domain": "HR/Attendance",
+   "title": "Count late check-ins after 9:30",
+   "scenario": "An office in Noida marks an employee late when they check in after 9:30 in the morning. Exactly 9:30 is on time. HR wants late days per employee, including people who were never late.",
+   "schema": "ATTENDANCE(emp_id   VARCHAR2(3),\n           check_in DATE)   -- date and time of badge swipe",
+   "data": [
+    {
+     "name": "ATTENDANCE",
+     "cols": [
+      "emp_id",
+      "check_in"
+     ],
+     "rows": [
+      [
+       "E1",
+       "01-12-2026 09:10"
+      ],
+      [
+       "E1",
+       "02-12-2026 09:45"
+      ],
+      [
+       "E1",
+       "03-12-2026 09:30"
+      ],
+      [
+       "E2",
+       "01-12-2026 10:05"
+      ],
+      [
+       "E2",
+       "02-12-2026 09:31"
+      ],
+      [
+       "E3",
+       "01-12-2026 08:55"
+      ],
+      [
+       "E3",
+       "02-12-2026 09:20"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "late_days"
+    ],
+    "rows": [
+     [
+      "E1",
+      "1"
+     ],
+     [
+      "E2",
+      "2"
+     ],
+     [
+      "E3",
+      "0"
+     ]
+    ]
+   },
+   "output_note": "E1 at 09:30 is not late. E3 was never late and still shows 0.",
+   "task": "For each employee, count the days they checked in after 09:30. Show 0 for employees who were never late.",
+   "hint": "TO_CHAR(check_in, 'HH24:MI') gives a zero-padded time string that compares correctly.",
+   "solution": "SELECT emp_id,\n       SUM(CASE WHEN TO_CHAR(check_in, 'HH24:MI') > '09:30'\n                THEN 1 ELSE 0 END) AS late_days\nFROM   attendance\nGROUP  BY emp_id\nORDER  BY emp_id;",
+   "simple": "Think of a school gate that closes at 9:30. The guard only looks at the clock, not the date. TO_CHAR reads just the clock time from each swipe, like 09:45. If it is later than 09:30, we add one late mark, otherwise zero, and then total the marks per person.",
+   "remember": "HH24:MI strings compare like times because they are zero-padded.",
+   "why": "TO_CHAR(check_in, 'HH24:MI') strips the date and returns a fixed-width string such as '09:05', so string comparison matches time order. SUM over CASE with ELSE 0 keeps employees with no late days at 0. Using '>' makes exactly 09:30 on time.",
+   "tip": "For time-of-day rules I compare TO_CHAR with HH24, never HH, because HH is a 12-hour clock.",
+   "steps": [
+    {
+     "say": "Step one. Read only the clock time from each swipe, like nine forty five.",
+     "find": "SUM(CASE WHEN TO_CHAR(check_in, 'HH24:MI') > '09:30'"
+    },
+    {
+     "say": "Step two. Later than nine thirty adds one. On time adds zero.",
+     "find": "THEN 1 ELSE 0 END) AS late_days"
+    },
+    {
+     "say": "Finally, total per employee. E3 was never late and still shows zero.",
+     "find": "GROUP  BY emp_id"
+    }
+   ]
+  },
+  {
+   "id": "f20261207-9",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Pair UP events with LEAD for uptime",
+   "domain": "Core banking/ATM network",
+   "title": "ATM uptime hours from status logs",
+   "scenario": "A bank's ATM monitoring system logs a row each time an ATM goes UP or DOWN. Operations wants total UP hours per ATM. A2 came back UP at 20:00 and has no closing event yet.",
+   "schema": "ATM_STATUS_LOG(atm_id     VARCHAR2(3),\n               status     VARCHAR2(4),   -- UP or DOWN\n               event_time DATE)",
+   "data": [
+    {
+     "name": "ATM_STATUS_LOG",
+     "cols": [
+      "atm_id",
+      "status",
+      "event_time"
+     ],
+     "rows": [
+      [
+       "A1",
+       "UP",
+       "05-12-2026 00:00"
+      ],
+      [
+       "A1",
+       "DOWN",
+       "05-12-2026 06:30"
+      ],
+      [
+       "A1",
+       "UP",
+       "05-12-2026 08:00"
+      ],
+      [
+       "A1",
+       "DOWN",
+       "06-12-2026 00:00"
+      ],
+      [
+       "A2",
+       "UP",
+       "05-12-2026 00:00"
+      ],
+      [
+       "A2",
+       "DOWN",
+       "05-12-2026 12:30"
+      ],
+      [
+       "A2",
+       "UP",
+       "05-12-2026 20:00"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "atm_id",
+     "up_hours"
+    ],
+    "rows": [
+     [
+      "A1",
+      "22.5"
+     ],
+     [
+      "A2",
+      "12.5"
+     ]
+    ]
+   },
+   "output_note": "A1: 6.5 + 16 hours. A2's last UP period has no end time yet, so it is not counted.",
+   "task": "For each ATM, total the hours between every UP event and the next event, rounded to 1 decimal. Ignore an UP with no next event.",
+   "hint": "LEAD(event_time) gives when each status period ended.",
+   "solution": "SELECT atm_id,\n       ROUND(SUM(next_time - event_time) * 24, 1) AS up_hours\nFROM  (SELECT atm_id, status, event_time,\n              LEAD(event_time) OVER (PARTITION BY atm_id\n                                     ORDER BY event_time) AS next_time\n       FROM   atm_status_log)\nWHERE  status = 'UP'\nAND    next_time IS NOT NULL\nGROUP  BY atm_id\nORDER  BY atm_id;",
+   "simple": "Imagine a light switch diary: on at 8, off at 2. To know how long the light was on, you match each on with the next entry. LEAD peeks at the next entry for the same ATM. We keep only the UP rows, subtract times, and add up the hours.",
+   "remember": "Start time plus LEAD(end time) = one period.",
+   "why": "LEAD(event_time) per ATM pairs each event with the next one, turning point events into intervals. Filtering status = 'UP' after the window runs keeps only uptime intervals. DATE minus DATE is in days, so multiplying by 24 gives hours, and next_time IS NOT NULL drops open periods.",
+   "tip": "For on/off logs I turn events into intervals with LEAD, then filter and sum.",
+   "steps": [
+    {
+     "say": "Step one. For every event, LEAD finds the time of the next event on the same ATM.",
+     "find": "LEAD(event_time) OVER (PARTITION BY atm_id",
+     "to": "ORDER BY event_time) AS next_time"
+    },
+    {
+     "say": "Step two. Keep only UP periods that have an end time.",
+     "find": "WHERE  status = 'UP'",
+     "to": "AND    next_time IS NOT NULL"
+    },
+    {
+     "say": "Step three. Subtract the times, times twenty four for hours, and add them up.",
+     "find": "ROUND(SUM(next_time - event_time) * 24, 1) AS up_hours"
+    },
+    {
+     "say": "Finally, one row per ATM. A1 was up twenty two and a half hours.",
+     "find": "GROUP  BY atm_id"
+    }
+   ],
+   "tech": {
+    "pattern": "Server Utilization Time",
+    "company": "Amazon",
+    "source": "DataLemur",
+    "url": "https://datalemur.com/questions"
+   }
+  },
+  {
+   "id": "f20261207-10",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Status runs with two ROW_NUMBERs",
+   "domain": "Logistics/Truck tracking",
+   "title": "Moving and stopped stretches per truck",
+   "scenario": "A logistics company near Nagpur gets a GPS ping from each truck every 10 minutes with MOVING or STOPPED. Dispatch wants each unbroken stretch of the same status with its start, end and ping count.",
+   "schema": "TRUCK_PINGS(truck_id  VARCHAR2(3),\n            ping_time DATE,\n            status    VARCHAR2(7))   -- MOVING or STOPPED",
+   "data": [
+    {
+     "name": "TRUCK_PINGS",
+     "cols": [
+      "truck_id",
+      "ping_time",
+      "status"
+     ],
+     "rows": [
+      [
+       "T1",
+       "05-12-2026 10:00",
+       "MOVING"
+      ],
+      [
+       "T1",
+       "05-12-2026 10:10",
+       "MOVING"
+      ],
+      [
+       "T1",
+       "05-12-2026 10:20",
+       "STOPPED"
+      ],
+      [
+       "T1",
+       "05-12-2026 10:30",
+       "STOPPED"
+      ],
+      [
+       "T1",
+       "05-12-2026 10:40",
+       "STOPPED"
+      ],
+      [
+       "T1",
+       "05-12-2026 10:50",
+       "MOVING"
+      ],
+      [
+       "T2",
+       "05-12-2026 10:00",
+       "STOPPED"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "truck_id",
+     "status",
+     "run_start",
+     "run_end",
+     "pings"
+    ],
+    "rows": [
+     [
+      "T1",
+      "MOVING",
+      "05-12-2026 10:00",
+      "05-12-2026 10:10",
+      "2"
+     ],
+     [
+      "T1",
+      "STOPPED",
+      "05-12-2026 10:20",
+      "05-12-2026 10:40",
+      "3"
+     ],
+     [
+      "T1",
+      "MOVING",
+      "05-12-2026 10:50",
+      "05-12-2026 10:50",
+      "1"
+     ],
+     [
+      "T2",
+      "STOPPED",
+      "05-12-2026 10:00",
+      "05-12-2026 10:00",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "T1 moves, stops, then moves again, so MOVING appears as two separate runs.",
+   "task": "Return truck_id, status, run_start, run_end and pings for every unbroken run of the same status, ordered by truck and start time.",
+   "hint": "Overall row number minus row number within the status stays constant inside a run.",
+   "solution": "SELECT truck_id, status,\n       MIN(ping_time) AS run_start,\n       MAX(ping_time) AS run_end,\n       COUNT(*)       AS pings\nFROM  (SELECT truck_id, ping_time, status,\n              ROW_NUMBER() OVER (PARTITION BY truck_id ORDER BY ping_time)\n            - ROW_NUMBER() OVER (PARTITION BY truck_id, status\n                                 ORDER BY ping_time) AS grp\n       FROM   truck_pings)\nGROUP  BY truck_id, status, grp\nORDER  BY truck_id, run_start;",
+   "simple": "Imagine a bead necklace with red and blue beads. You want each group of same-coloured beads that sit side by side. Number all beads 1, 2, 3, and also number only the red beads and only the blue beads. Inside one group, the two numbers go up together, so their difference stays the same and becomes a group label.",
+   "remember": "Two ROW_NUMBERs, subtract, group: islands of the same value.",
+   "why": "The first ROW_NUMBER counts all pings per truck; the second counts pings per truck and status. Within a consecutive run both increase by 1, so the difference is constant, and it changes when the status is interrupted. Grouping by status and that difference gives each run.",
+   "tip": "For consecutive same-value runs without date gaps, I use the tabibitosan trick with two ROW_NUMBERs.",
+   "steps": [
+    {
+     "say": "Step one. Number every ping of the truck in time order.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY truck_id ORDER BY ping_time)"
+    },
+    {
+     "say": "Step two. Subtract a second number counted only within the same status. The difference labels each run.",
+     "find": "- ROW_NUMBER() OVER (PARTITION BY truck_id, status",
+     "to": "ORDER BY ping_time) AS grp"
+    },
+    {
+     "say": "Step three. Group by truck, status and label to get start, end and ping count.",
+     "find": "MIN(ping_time) AS run_start,",
+     "to": "GROUP  BY truck_id, status, grp"
+    },
+    {
+     "say": "Finally, sort by truck and start time. The second moving stretch is its own run.",
+     "find": "ORDER  BY truck_id, run_start;"
+    }
+   ]
+  },
+  {
+   "id": "f20261207-11",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Cohort retention by months since signup",
+   "domain": "Fitness/Workout app",
+   "title": "Monthly signup cohorts and retention",
+   "scenario": "A fitness app in Kochi groups users by signup month. The growth team wants, for each cohort, how many users worked out one month later and two months later. U4 never worked out.",
+   "schema": "APP_USERS(user_id     VARCHAR2(3),\n          signup_date DATE)\nWORKOUTS(user_id      VARCHAR2(3),\n         workout_date DATE)",
+   "data": [
+    {
+     "name": "APP_USERS",
+     "cols": [
+      "user_id",
+      "signup_date"
+     ],
+     "rows": [
+      [
+       "U1",
+       "05-09-2026"
+      ],
+      [
+       "U2",
+       "20-09-2026"
+      ],
+      [
+       "U3",
+       "03-10-2026"
+      ],
+      [
+       "U4",
+       "15-10-2026"
+      ],
+      [
+       "U5",
+       "28-10-2026"
+      ]
+     ]
+    },
+    {
+     "name": "WORKOUTS",
+     "cols": [
+      "user_id",
+      "workout_date"
+     ],
+     "rows": [
+      [
+       "U1",
+       "10-10-2026"
+      ],
+      [
+       "U1",
+       "02-11-2026"
+      ],
+      [
+       "U2",
+       "30-09-2026"
+      ],
+      [
+       "U2",
+       "05-11-2026"
+      ],
+      [
+       "U3",
+       "01-11-2026"
+      ],
+      [
+       "U3",
+       "15-11-2026"
+      ],
+      [
+       "U5",
+       "10-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "cohort",
+     "users",
+     "month1",
+     "month2"
+    ],
+    "rows": [
+     [
+      "2026-09",
+      "2",
+      "1",
+      "2"
+     ],
+     [
+      "2026-10",
+      "3",
+      "1",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "U3 worked out twice in November but is counted once. U2's September workout is month 0, so it is not counted.",
+   "task": "For each signup month (YYYY-MM) show users, month1 (distinct users with a workout in the next calendar month) and month2 (two months after).",
+   "hint": "Truncate both dates to the month and use MONTHS_BETWEEN to get 0, 1 or 2.",
+   "solution": "SELECT TO_CHAR(u.signup_month, 'YYYY-MM') AS cohort,\n       COUNT(DISTINCT u.user_id) AS users,\n       COUNT(DISTINCT CASE WHEN MONTHS_BETWEEN(TRUNC(w.workout_date, 'MM'),\n                                u.signup_month) = 1 THEN u.user_id END) AS month1,\n       COUNT(DISTINCT CASE WHEN MONTHS_BETWEEN(TRUNC(w.workout_date, 'MM'),\n                                u.signup_month) = 2 THEN u.user_id END) AS month2\nFROM  (SELECT user_id, TRUNC(signup_date, 'MM') AS signup_month\n       FROM   app_users) u\nLEFT JOIN workouts w ON w.user_id = u.user_id\nGROUP  BY u.signup_month\nORDER  BY u.signup_month;",
+   "simple": "Think of a dance class where new kids join each month. The teacher wants to know how many September joiners still came in October and in November. We put each kid in their joining-month group, then check which later month each visit falls in. COUNT DISTINCT makes sure a kid who came many times is counted once.",
+   "remember": "Cohort = signup month. Retention = distinct users in month N.",
+   "why": "TRUNC(date, 'MM') maps both dates to the first of the month, so MONTHS_BETWEEN returns whole numbers 0, 1, 2. COUNT(DISTINCT CASE ... END) counts each user once per bucket, and the CASE returns NULL for other months, which COUNT ignores. The LEFT JOIN keeps users with no workouts in the cohort size.",
+   "tip": "I build cohorts with TRUNC to month and conditional COUNT DISTINCT, keeping a LEFT JOIN so the denominator is complete.",
+   "steps": [
+    {
+     "say": "Step one. Put every user into a group by their signup month.",
+     "find": "FROM  (SELECT user_id, TRUNC(signup_date, 'MM') AS signup_month"
+    },
+    {
+     "say": "Step two. Left join workouts, so users who never worked out still count in the group size.",
+     "find": "LEFT JOIN workouts w ON w.user_id = u.user_id"
+    },
+    {
+     "say": "Step three. Months between gives one or two. Count each user only once per bucket.",
+     "find": "COUNT(DISTINCT CASE WHEN MONTHS_BETWEEN(TRUNC(w.workout_date, 'MM'),",
+     "to": "u.signup_month) = 2 THEN u.user_id END) AS month2"
+    },
+    {
+     "say": "Finally, one row per signup month, oldest first.",
+     "find": "GROUP  BY u.signup_month",
+     "to": "ORDER  BY u.signup_month;"
+    }
+   ]
+  },
+  {
+   "id": "f20261207-12",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Dynamic UPDATE with RETURNING INTO",
+   "domain": "Cards/Credit limits",
+   "title": "Read the new limit from dynamic SQL",
+   "scenario": "A card team raises credit limits by 10 percent using a generic dynamic SQL routine. After the update, the block must print the new limit without running a second SELECT.",
+   "schema": "CARD_LIMITS(card_id      VARCHAR2(3),\n            credit_limit NUMBER)   -- rupees",
+   "data": [
+    {
+     "name": "CARD_LIMITS",
+     "cols": [
+      "card_id",
+      "credit_limit"
+     ],
+     "rows": [
+      [
+       "C1",
+       "50000"
+      ],
+      [
+       "C2",
+       "120000"
+      ],
+      [
+       "C3",
+       "80000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "C2 new limit: 132000, rows: 1"
+     ]
+    ]
+   },
+   "output_note": "CARD_LIMITS now has C2 = 132000. :id is filled by USING and :new_lim is filled into v_new by RETURNING INTO.",
+   "task": "Predict the output of this block.",
+   "hint": "In dynamic SQL, input binds go in USING and the RETURNING bind goes in RETURNING INTO.",
+   "solution": "DECLARE\n  v_new NUMBER;\nBEGIN\n  EXECUTE IMMEDIATE\n    'UPDATE card_limits SET credit_limit = credit_limit * 1.1\n      WHERE card_id = :id RETURNING credit_limit INTO :new_lim'\n    USING 'C2' RETURNING INTO v_new;\n  DBMS_OUTPUT.PUT_LINE('C2 new limit: ' || v_new ||\n                       ', rows: ' || SQL%ROWCOUNT);\nEND;\n/",
+   "simple": "Imagine handing a form to a clerk who updates your passbook and hands back a slip with the new balance. You do not need to ask again. RETURNING INTO is that slip: the UPDATE gives back the new limit straight away. USING passes the card number in, and RETURNING INTO catches the new value coming out.",
+   "remember": "USING sends values in, RETURNING INTO catches values out.",
+   "why": "Binds in a dynamic statement are matched by position: :id comes from USING and the RETURNING clause bind is filled through the RETURNING INTO clause. This avoids a second round trip to read the updated value. SQL%ROWCOUNT is also set after EXECUTE IMMEDIATE, here to 1.",
+   "tip": "With dynamic DML I use RETURNING INTO instead of re-selecting the row, which also avoids race conditions.",
+   "steps": [
+    {
+     "say": "Step one. A dynamic update raises the limit by ten percent for the card in the bind.",
+     "find": "'UPDATE card_limits SET credit_limit = credit_limit * 1.1",
+     "to": "WHERE card_id = :id RETURNING credit_limit INTO :new_lim'"
+    },
+    {
+     "say": "Step two. USING sends C2 in. RETURNING INTO catches the new limit into v new.",
+     "find": "USING 'C2' RETURNING INTO v_new;"
+    },
+    {
+     "say": "Finally, print it. The new limit is one lakh thirty two thousand, and one row changed.",
+     "find": "DBMS_OUTPUT.PUT_LINE('C2 new limit: ' || v_new ||",
+     "to": "', rows: ' || SQL%ROWCOUNT);"
+    }
+   ]
+  },
+  {
+   "id": "f20261207-13",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "User exception escaping its block",
+   "domain": "Airlines/Overbooking",
+   "title": "Overbooking exception outside its block",
+   "scenario": "An airline check-in check raises an overbooking exception when seats sold exceed capacity. The exception is declared in an inner block, but the handler is in the outer block. Flight AI202 has 182 seats sold for 180 seats.",
+   "schema": "FLIGHTS(flight_no  VARCHAR2(6),\n        capacity   NUMBER,\n        seats_sold NUMBER)",
+   "data": [
+    {
+     "name": "FLIGHTS",
+     "cols": [
+      "flight_no",
+      "capacity",
+      "seats_sold"
+     ],
+     "rows": [
+      [
+       "AI202",
+       "180",
+       "182"
+      ],
+      [
+       "6E512",
+       "186",
+       "170"
+      ],
+      [
+       "UK811",
+       "158",
+       "158"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Error: 1 User-Defined Exception"
+     ]
+    ]
+   },
+   "output_note": "The outer block cannot name e_overbooked, so only WHEN OTHERS catches it. A user-defined exception has SQLCODE +1. Boarding opens is never printed.",
+   "task": "Predict the output of this block.",
+   "hint": "An exception can travel out of the block where it was declared, but its name cannot.",
+   "solution": "DECLARE\n  v_cap  NUMBER;\n  v_sold NUMBER;\nBEGIN\n  SELECT capacity, seats_sold INTO v_cap, v_sold\n  FROM   flights WHERE flight_no = 'AI202';\n  DECLARE\n    e_overbooked EXCEPTION;\n  BEGIN\n    IF v_sold > v_cap THEN\n      RAISE e_overbooked;\n    END IF;\n    DBMS_OUTPUT.PUT_LINE('Seats OK');\n  END;\n  DBMS_OUTPUT.PUT_LINE('Boarding opens');\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('Error: ' || SQLCODE || ' ' || SQLERRM);\nEND;\n/",
+   "simple": "Imagine a kid in one classroom shouts a secret code word for help. The teacher in the hallway does not know that code word, but hears someone shouting. She still helps, she just cannot say which code it was. The outer block hears the error with WHEN OTHERS but cannot name e_overbooked.",
+   "remember": "Exceptions travel outward; their names stay inside their block.",
+   "why": "e_overbooked is scoped to the inner block, which has no handler, so the exception propagates to the outer block. The outer block cannot reference the name, so only WHEN OTHERS can catch it. For user-defined exceptions SQLCODE returns 1 and SQLERRM returns 'User-Defined Exception'.",
+   "tip": "I declare shared exceptions in a package spec so every caller can handle them by name.",
+   "steps": [
+    {
+     "say": "Step one. Read capacity and seats sold for AI202. One eighty two sold, one eighty seats.",
+     "find": "SELECT capacity, seats_sold INTO v_cap, v_sold"
+    },
+    {
+     "say": "Step two. The inner block raises its own overbooked exception. It has no handler.",
+     "find": "e_overbooked EXCEPTION;",
+     "to": "RAISE e_overbooked;"
+    },
+    {
+     "say": "Step three. The error jumps out, skipping both Seats OK and Boarding opens.",
+     "find": "DBMS_OUTPUT.PUT_LINE('Seats OK');",
+     "to": "DBMS_OUTPUT.PUT_LINE('Boarding opens');"
+    },
+    {
+     "say": "Finally, only WHEN OTHERS can catch it. SQLCODE is one, a user defined exception.",
+     "find": "WHEN OTHERS THEN",
+     "to": "DBMS_OUTPUT.PUT_LINE('Error: ' || SQLCODE || ' ' || SQLERRM);"
+    }
+   ]
+  },
+  {
+   "id": "f20261207-14",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "COMMIT inside FOR UPDATE cursor loop",
+   "domain": "Real estate/Society maintenance",
+   "title": "Commit breaks the locking cursor",
+   "scenario": "A housing society app in Thane marks unpaid maintenance flats as REMINDED. The developer locks the rows with FOR UPDATE and commits after every flat to be safe.",
+   "schema": "MAINTENANCE_DUES(flat_no VARCHAR2(5),\n                 due_amt NUMBER,\n                 status  VARCHAR2(8))   -- DUE, PAID, REMINDED",
+   "data": [
+    {
+     "name": "MAINTENANCE_DUES",
+     "cols": [
+      "flat_no",
+      "due_amt",
+      "status"
+     ],
+     "rows": [
+      [
+       "A-101",
+       "3500",
+       "DUE"
+      ],
+      [
+       "A-102",
+       "3500",
+       "PAID"
+      ],
+      [
+       "A-103",
+       "4200",
+       "DUE"
+      ],
+      [
+       "A-104",
+       "3500",
+       "DUE"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "flat_no",
+     "due_amt",
+     "status"
+    ],
+    "rows": [
+     [
+      "A-101",
+      "3500",
+      "REMINDED"
+     ],
+     [
+      "A-102",
+      "3500",
+      "PAID"
+     ],
+     [
+      "A-103",
+      "4200",
+      "DUE"
+     ],
+     [
+      "A-104",
+      "3500",
+      "DUE"
+     ]
+    ]
+   },
+   "output_note": "It prints Reminded A-101, then the second FETCH fails with ORA-01002: fetch out of sequence. The COMMIT released the locks and closed the FOR UPDATE cursor, but A-101 stays committed.",
+   "task": "Predict the table after this block runs, and what happens.",
+   "hint": "COMMIT releases all row locks, and a FOR UPDATE cursor cannot be fetched after that.",
+   "solution": "DECLARE\n  CURSOR c_due IS\n    SELECT flat_no FROM maintenance_dues\n    WHERE  status = 'DUE' ORDER BY flat_no\n    FOR UPDATE;\n  v_flat maintenance_dues.flat_no%TYPE;\nBEGIN\n  OPEN c_due;\n  LOOP\n    FETCH c_due INTO v_flat;\n    EXIT WHEN c_due%NOTFOUND;\n    UPDATE maintenance_dues SET status = 'REMINDED'\n    WHERE  flat_no = v_flat;\n    COMMIT;\n    DBMS_OUTPUT.PUT_LINE('Reminded ' || v_flat);\n  END LOOP;\n  CLOSE c_due;\nEND;\n/",
+   "simple": "Imagine borrowing three library books with one ticket that holds them all for you. After returning the first book, you hand the ticket back too. Now you cannot take the next book, because the hold is gone. COMMIT is handing back the ticket: it frees all the locks, so the next FETCH fails.",
+   "remember": "FOR UPDATE cursor + COMMIT in the loop = ORA-01002.",
+   "why": "SELECT ... FOR UPDATE locks all result rows when the cursor opens, and COMMIT releases every lock. After the commit, the next FETCH from that cursor raises ORA-01002 fetch out of sequence. Work committed before the error stays, so the batch ends half done.",
+   "tip": "I commit once after a FOR UPDATE loop, or process in batches with BULK COLLECT and reopen the cursor per batch.",
+   "steps": [
+    {
+     "say": "Step one. The cursor locks every flat with status DUE when it opens.",
+     "find": "SELECT flat_no FROM maintenance_dues",
+     "to": "FOR UPDATE;"
+    },
+    {
+     "say": "Step two. The first flat, A one oh one, is updated to reminded.",
+     "find": "FETCH c_due INTO v_flat;",
+     "to": "WHERE  flat_no = v_flat;"
+    },
+    {
+     "say": "Step three. COMMIT saves it, but also releases all the locks held by the cursor.",
+     "find": "COMMIT;"
+    },
+    {
+     "say": "Finally, the next fetch fails with fetch out of sequence. Only A one oh one changed.",
+     "find": "FETCH c_due INTO v_flat;"
+    }
+   ]
+  },
+  {
+   "id": "f20261207-15",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "UPDATE OF column trigger firing",
+   "domain": "Healthcare/Doctor fees",
+   "title": "Fee audit trigger fires for unchanged fee",
+   "scenario": "A hospital in Lucknow audits every change to a doctor's consultation fee with a trigger. Three updates run: a room change, a fee set to itself, and a real fee raise.",
+   "schema": "DOCTORS(doc_id      VARCHAR2(3),\n        doc_name    VARCHAR2(20),\n        consult_fee NUMBER,   -- rupees\n        room_no     NUMBER)\nFEE_AUDIT(doc_id  VARCHAR2(3),\n          old_fee NUMBER,\n          new_fee NUMBER)",
+   "data": [
+    {
+     "name": "DOCTORS",
+     "cols": [
+      "doc_id",
+      "doc_name",
+      "consult_fee",
+      "room_no"
+     ],
+     "rows": [
+      [
+       "D1",
+       "Dr. Rao",
+       "600",
+       "4"
+      ],
+      [
+       "D2",
+       "Dr. Iyer",
+       "700",
+       "7"
+      ],
+      [
+       "D3",
+       "Dr. Khan",
+       "800",
+       "9"
+      ]
+     ]
+    },
+    {
+     "name": "FEE_AUDIT",
+     "cols": [
+      "doc_id",
+      "old_fee",
+      "new_fee"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "doc_id",
+     "old_fee",
+     "new_fee"
+    ],
+    "rows": [
+     [
+      "D2",
+      "700",
+      "700"
+     ],
+     [
+      "D3",
+      "800",
+      "900"
+     ]
+    ]
+   },
+   "output_note": "FEE_AUDIT after all three updates. The room_no update does not fire the trigger. Setting consult_fee to itself still fires it, because the column is in the SET list.",
+   "task": "After the trigger is created and the three UPDATE statements run, what rows are in FEE_AUDIT?",
+   "hint": "UPDATE OF col fires when the column appears in the SET clause, whether or not the value changes.",
+   "solution": "CREATE OR REPLACE TRIGGER trg_fee_audit\nAFTER UPDATE OF consult_fee ON doctors\nFOR EACH ROW\nBEGIN\n  INSERT INTO fee_audit (doc_id, old_fee, new_fee)\n  VALUES (:OLD.doc_id, :OLD.consult_fee, :NEW.consult_fee);\nEND;\n/\nUPDATE doctors SET room_no = 12 WHERE doc_id = 'D1';\nUPDATE doctors SET consult_fee = consult_fee WHERE doc_id = 'D2';\nUPDATE doctors SET consult_fee = 900 WHERE doc_id = 'D3';",
+   "simple": "Imagine a bell that rings whenever someone touches the price tag on a shelf. Moving the shelf does not ring it. But picking up the tag and putting back the same price still rings it. UPDATE OF consult_fee works the same way: it watches whether the column is touched, not whether the value changed.",
+   "remember": "UPDATE OF watches the SET list, not the value.",
+   "why": "An UPDATE OF column trigger fires when that column is named in the UPDATE statement's SET clause, regardless of whether the new value differs. The room_no update does not name consult_fee, so it does not fire. To audit only real changes, add WHEN (OLD.consult_fee <> NEW.consult_fee), handling NULLs.",
+   "tip": "For audit triggers I add a WHEN clause comparing :OLD and :NEW, so no-op updates are not logged.",
+   "steps": [
+    {
+     "say": "Step one. The trigger watches only updates that name consult fee.",
+     "find": "AFTER UPDATE OF consult_fee ON doctors"
+    },
+    {
+     "say": "Step two. The room number update does not name the fee, so nothing is logged.",
+     "find": "UPDATE doctors SET room_no = 12 WHERE doc_id = 'D1';"
+    },
+    {
+     "say": "Step three. Setting the fee to itself still names the column, so D2 is logged.",
+     "find": "UPDATE doctors SET consult_fee = consult_fee WHERE doc_id = 'D2';"
+    },
+    {
+     "say": "Finally, the real raise for D3 is logged too. The audit table has two rows.",
+     "find": "UPDATE doctors SET consult_fee = 900 WHERE doc_id = 'D3';"
+    }
+   ]
   }
  ],
  "lessons": [
@@ -25948,6 +27524,17 @@
    "example": "WITH scores AS (\n  SELECT 'Asha' AS player, 72 AS runs FROM dual UNION ALL\n  SELECT 'Ravi', NULL FROM dual UNION ALL\n  SELECT 'Neha', 95 FROM dual\n)\nSELECT player, runs\nFROM   scores\nORDER  BY runs DESC NULLS LAST;",
    "gotcha": "ORDER BY runs DESC FETCH FIRST 1 ROW ONLY returns the NULL row, not the top scorer, unless you add NULLS LAST.",
    "line": "In any DESC top-N query I add NULLS LAST, because Oracle sorts NULL as the highest value."
+  },
+  {
+   "id": "fl20261207",
+   "concept": "Row-level versus statement-level triggers",
+   "why": "Interviewers ask this to check you know how often a trigger runs and when :OLD and :NEW exist.",
+   "simple": "Think of a school bus. A statement trigger is the driver saying hello once when the bus leaves. A row trigger is the conductor checking every single child's ticket. If no child gets on, the driver still says hello, but the conductor checks nobody.",
+   "remember": "Statement trigger: once per statement. Row trigger: once per row.",
+   "explain": "A statement-level trigger fires once per DML statement, even if zero rows are affected. A row-level trigger (FOR EACH ROW) fires once for every affected row and can read :OLD and :NEW. Row triggers cannot query or change the table being modified (ORA-04091 mutating table), while statement triggers can. A compound trigger combines both timing points in one object.",
+   "example": "WITH upd AS (\n  SELECT 'D1' AS doc_id, 600 AS old_fee, 650 AS new_fee FROM dual UNION ALL\n  SELECT 'D2', 700, 770 FROM dual\n)\nSELECT 'statement trigger' AS trigger_type, 1 AS times_fired FROM dual\nUNION ALL\nSELECT 'row trigger', COUNT(*) FROM upd;",
+   "gotcha": "An UPDATE that changes zero rows still fires a statement-level trigger, but never a row-level one.",
+   "line": "I use statement triggers for once-per-batch work like logging, and row triggers when I need :OLD and :NEW values."
   }
  ]
 }

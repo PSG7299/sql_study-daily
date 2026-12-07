@@ -268,6 +268,21 @@ f20261206-12|A|sql|SEARCH DEPTH FIRST in recursive WITH|HR/Org chart
 f20261206-13|A|plsql|VALUE_ERROR from a short VARCHAR2|Loans/Loan classification
 f20261206-14|A|plsql|Bind variable cannot be a table name|Logistics/Parcel hubs
 f20261206-15|A|plsql|Aggregate SELECT INTO never NO_DATA_FOUND|Hotels/Guest bookings
+f20261207-1|E|sql|GROUP BY a SUBSTR prefix|Gadgets/Phone pre-bookings TREND:Motorola Signature 27 Launch
+f20261207-2|E|sql|Column alias not allowed in WHERE|Streaming/Music
+f20261207-3|E|sql|MINUS for missing entries|Sports/City marathon
+f20261207-4|M|sql|Peak value from a scalar subquery|Forex/Travel forex cards TREND:Rupee vs Dollar
+f20261207-5|M|sql|NTH_VALUE needs a full frame|Gaming/In-app purchases
+f20261207-6|M|sql|Average gap between orders with LAG|Quick commerce/Grocery orders
+f20261207-7|M|sql|EXISTS avoids join fan-out|E-commerce/Split shipments
+f20261207-8|M|sql|Time-of-day check with TO_CHAR HH24:MI|HR/Attendance
+f20261207-9|A|sql|Pair UP events with LEAD for uptime|Core banking/ATM network TECH:Server Utilization Time
+f20261207-10|A|sql|Status runs with two ROW_NUMBERs|Logistics/Truck tracking
+f20261207-11|A|sql|Cohort retention by months since signup|Fitness/Workout app
+f20261207-12|A|plsql|Dynamic UPDATE with RETURNING INTO|Cards/Credit limits
+f20261207-13|A|plsql|User exception escaping its block|Airlines/Overbooking
+f20261207-14|A|plsql|COMMIT inside FOR UPDATE cursor loop|Real estate/Society maintenance
+f20261207-15|A|plsql|UPDATE OF column trigger firing|Healthcare/Doctor fees
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -301,3 +316,4 @@ fl20261203|lesson|Empty string is NULL in Oracle
 fl20261204|lesson|Oracle DATE arithmetic in days
 fl20261205|lesson|DDL commits implicitly
 fl20261206|lesson|NULL ordering in ORDER BY
+fl20261207|lesson|Row-level versus statement-level triggers
