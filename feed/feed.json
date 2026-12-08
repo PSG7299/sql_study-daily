@@ -27247,6 +27247,1555 @@
      "find": "UPDATE doctors SET consult_fee = 900 WHERE doc_id = 'D3';"
     }
    ]
+  },
+  {
+   "id": "f20261208-1",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Repeat CASE in GROUP BY",
+   "domain": "Travel/Winter holidays",
+   "title": "Hills or beach this winter?",
+   "scenario": "A travel app is busy with December holiday bookings. The team wants to know if more people are heading to the hills or to the beach. Manali, Shimla and Gulmarg count as Hills; every other place is Beach.",
+   "schema": "HOLIDAY_BOOKINGS(booking_id  VARCHAR2(3),\n                 destination VARCHAR2(20),\n                 travellers  NUMBER)   -- people in the booking",
+   "data": [
+    {
+     "name": "HOLIDAY_BOOKINGS",
+     "cols": [
+      "booking_id",
+      "destination",
+      "travellers"
+     ],
+     "rows": [
+      [
+       "B1",
+       "Manali",
+       "2"
+      ],
+      [
+       "B2",
+       "Goa",
+       "4"
+      ],
+      [
+       "B3",
+       "Shimla",
+       "3"
+      ],
+      [
+       "B4",
+       "Goa",
+       "2"
+      ],
+      [
+       "B5",
+       "Gulmarg",
+       "2"
+      ],
+      [
+       "B6",
+       "Gokarna",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "trip_type",
+     "travellers"
+    ],
+    "rows": [
+     [
+      "Beach",
+      "9"
+     ],
+     [
+      "Hills",
+      "7"
+     ]
+    ]
+   },
+   "output_note": "Sample numbers only. Goa and Gokarna fall into Beach because of the ELSE.",
+   "task": "Show total travellers per trip type (Hills or Beach), biggest first.",
+   "hint": "Oracle 19c does not allow a column alias in GROUP BY, so repeat the CASE.",
+   "solution": "SELECT CASE WHEN destination IN ('Manali', 'Shimla', 'Gulmarg')\n            THEN 'Hills' ELSE 'Beach' END AS trip_type,\n       SUM(travellers) AS travellers\nFROM   holiday_bookings\nGROUP  BY CASE WHEN destination IN ('Manali', 'Shimla', 'Gulmarg')\n               THEN 'Hills' ELSE 'Beach' END\nORDER  BY travellers DESC;",
+   "simple": "Think of sorting holiday postcards into two boxes: mountains and beaches. CASE looks at each booking and writes Hills or Beach on it. GROUP BY puts the same labels together, and SUM adds the people in each box.",
+   "remember": "Group by a label? Repeat the whole CASE in GROUP BY.",
+   "why": "CASE turns each destination into a trip_type label, and GROUP BY must use the same expression because SELECT aliases are not visible in GROUP BY in Oracle 19c. ORDER BY runs last, so it can use the alias travellers.",
+   "tip": "When I group by a derived label, I repeat the CASE in GROUP BY or wrap it in an inline view.",
+   "steps": [
+    {
+     "say": "Step one. CASE labels each booking as Hills or Beach.",
+     "find": "SELECT CASE WHEN destination IN ('Manali', 'Shimla', 'Gulmarg')",
+     "to": "THEN 'Hills' ELSE 'Beach' END AS trip_type,"
+    },
+    {
+     "say": "Step two. Group by the same CASE again, because an alias is not allowed here.",
+     "find": "GROUP  BY CASE WHEN destination IN ('Manali', 'Shimla', 'Gulmarg')",
+     "to": "THEN 'Hills' ELSE 'Beach' END"
+    },
+    {
+     "say": "Finally, add travellers per group and sort. Beach wins with nine.",
+     "find": "SUM(travellers) AS travellers",
+     "to": "ORDER  BY travellers DESC;"
+    }
+   ],
+   "trend": {
+    "topic": "Winter Holiday Travel",
+    "hook": "Everyone is booking winter trips. Hills or beach? Let SQL decide.",
+    "hashtags": [
+     "wintertravel",
+     "travelindia",
+     "decemberholidays"
+    ]
+   }
+  },
+  {
+   "id": "f20261208-2",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "LIKE ESCAPE for a literal %",
+   "domain": "Retail/Supermarket offers",
+   "title": "Find offers with a percent sign",
+   "scenario": "A supermarket chain stores offer tags as text. Marketing wants only the percentage offers, the ones whose tag contains a real % sign.",
+   "schema": "STORE_OFFERS(offer_id  VARCHAR2(3),\n             offer_tag VARCHAR2(20))",
+   "data": [
+    {
+     "name": "STORE_OFFERS",
+     "cols": [
+      "offer_id",
+      "offer_tag"
+     ],
+     "rows": [
+      [
+       "O1",
+       "50%OFF"
+      ],
+      [
+       "O2",
+       "FLAT50"
+      ],
+      [
+       "O3",
+       "20%OFF"
+      ],
+      [
+       "O4",
+       "B1G1"
+      ],
+      [
+       "O5",
+       "SAVE50"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "offer_id",
+     "offer_tag"
+    ],
+    "rows": [
+     [
+      "O1",
+      "50%OFF"
+     ],
+     [
+      "O3",
+      "20%OFF"
+     ]
+    ]
+   },
+   "output_note": "LIKE '%50%' would wrongly also return FLAT50 and SAVE50.",
+   "task": "List offers whose tag contains the % character itself.",
+   "hint": "Use ESCAPE so that one % means the character, not 'anything'.",
+   "solution": "SELECT offer_id, offer_tag\nFROM   store_offers\nWHERE  offer_tag LIKE '%\\%%' ESCAPE '\\'\nORDER  BY offer_id;",
+   "simple": "In LIKE, % is a joker card that matches anything. But here we want the real % sign. The backslash says: the next % is a normal character, not a joker. So only tags with an actual % are returned.",
+   "remember": "ESCAPE turns a LIKE joker into a plain character.",
+   "why": "In LIKE, % matches any string and _ matches one character. ESCAPE '\\' makes \\% match a literal percent sign, while the outer % wildcards still match anything around it.",
+   "tip": "To search for % or _ inside text I use LIKE with an ESCAPE character.",
+   "steps": [
+    {
+     "say": "Step one. Read every offer tag from the table.",
+     "find": "SELECT offer_id, offer_tag"
+    },
+    {
+     "say": "Step two. The outer percent signs mean anything. The backslash percent means a real percent sign.",
+     "find": "WHERE  offer_tag LIKE '%\\%%' ESCAPE '\\'"
+    },
+    {
+     "say": "Finally, only fifty percent off and twenty percent off come back.",
+     "find": "ORDER  BY offer_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261208-3",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "CEIL for whole boxes",
+   "domain": "Logistics/Warehouse dispatch",
+   "title": "How many boxes per order?",
+   "scenario": "A warehouse in Bhiwandi packs items into boxes of a fixed size. A half-full box still counts as one box, so packers need the number of boxes rounded up.",
+   "schema": "DISPATCH_ORDERS(order_id VARCHAR2(3),\n                item     VARCHAR2(20),\n                qty      NUMBER,   -- units ordered\n                box_size NUMBER)   -- units per box",
+   "data": [
+    {
+     "name": "DISPATCH_ORDERS",
+     "cols": [
+      "order_id",
+      "item",
+      "qty",
+      "box_size"
+     ],
+     "rows": [
+      [
+       "D1",
+       "Soap",
+       "50",
+       "24"
+      ],
+      [
+       "D2",
+       "Rice bag",
+       "10",
+       "5"
+      ],
+      [
+       "D3",
+       "Oil can",
+       "13",
+       "12"
+      ],
+      [
+       "D4",
+       "Biscuits",
+       "48",
+       "24"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "item",
+     "qty",
+     "boxes"
+    ],
+    "rows": [
+     [
+      "D1",
+      "Soap",
+      "50",
+      "3"
+     ],
+     [
+      "D2",
+      "Rice bag",
+      "10",
+      "2"
+     ],
+     [
+      "D3",
+      "Oil can",
+      "13",
+      "2"
+     ],
+     [
+      "D4",
+      "Biscuits",
+      "48",
+      "2"
+     ]
+    ]
+   },
+   "output_note": "ROUND(50/24) would give 2 boxes and leave 2 soaps behind.",
+   "task": "Show each order with the number of boxes needed (always round up).",
+   "hint": "CEIL rounds up to the next whole number.",
+   "solution": "SELECT order_id, item, qty,\n       CEIL(qty / box_size) AS boxes\nFROM   dispatch_orders\nORDER  BY order_id;",
+   "simple": "If 50 kids go on a trip and each van holds 24, you need 3 vans, even if the last van is almost empty. CEIL does this: it always rounds up. ROUND could round down and leave kids behind.",
+   "remember": "Leftovers need a box too: use CEIL.",
+   "why": "qty / box_size gives a decimal like 2.08. CEIL returns the smallest integer greater than or equal to it, so any remainder adds one box. ROUND or TRUNC can round down and under-count.",
+   "tip": "For packing, pages or batches I use CEIL, not ROUND.",
+   "steps": [
+    {
+     "say": "Step one. Divide units by box size to get boxes as a decimal.",
+     "find": "CEIL(qty / box_size) AS boxes"
+    },
+    {
+     "say": "Step two. CEIL rounds up, so fifty soaps need three boxes.",
+     "find": "CEIL(qty / box_size) AS boxes"
+    },
+    {
+     "say": "Finally, list every order in order id order.",
+     "find": "ORDER  BY order_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261208-4",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Worst day with LAG then ROW_NUMBER",
+   "domain": "Treasury/Bullion desk",
+   "title": "Each metal's worst day",
+   "scenario": "Silver is in the news after a sharp fall. A bank's bullion desk wants each metal's worst daily % change from its own price table. All prices are invented sample data.",
+   "schema": "METAL_PRICES(metal       VARCHAR2(10),\n             price_date  DATE,\n             close_price NUMBER)   -- sample closing price",
+   "data": [
+    {
+     "name": "METAL_PRICES",
+     "cols": [
+      "metal",
+      "price_date",
+      "close_price"
+     ],
+     "rows": [
+      [
+       "SILVER",
+       "01-12-2026",
+       "180000"
+      ],
+      [
+       "SILVER",
+       "02-12-2026",
+       "176400"
+      ],
+      [
+       "SILVER",
+       "03-12-2026",
+       "178200"
+      ],
+      [
+       "SILVER",
+       "04-12-2026",
+       "168500"
+      ],
+      [
+       "GOLD",
+       "01-12-2026",
+       "130000"
+      ],
+      [
+       "GOLD",
+       "02-12-2026",
+       "128700"
+      ],
+      [
+       "GOLD",
+       "03-12-2026",
+       "129100"
+      ],
+      [
+       "GOLD",
+       "04-12-2026",
+       "126500"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "metal",
+     "price_date",
+     "pct_change"
+    ],
+    "rows": [
+     [
+      "GOLD",
+      "04-12-2026",
+      "-2.01"
+     ],
+     [
+      "SILVER",
+      "04-12-2026",
+      "-5.44"
+     ]
+    ]
+   },
+   "output_note": "The first day has no previous close, so its change is NULL; ascending order puts NULLs last, so it is never picked.",
+   "task": "For each metal, show the date with the biggest % fall versus the previous day, rounded to 2 decimals.",
+   "hint": "Compute the previous close with LAG first, then rank the % change in an outer query.",
+   "solution": "SELECT metal, price_date, pct_change\nFROM  (SELECT metal, price_date,\n              ROUND((close_price - prev_close) / prev_close * 100, 2) AS pct_change,\n              ROW_NUMBER() OVER (PARTITION BY metal\n                                 ORDER BY (close_price - prev_close) / prev_close) AS rn\n       FROM  (SELECT metal, price_date, close_price,\n                     LAG(close_price) OVER (PARTITION BY metal\n                                            ORDER BY price_date) AS prev_close\n              FROM   metal_prices))\nWHERE  rn = 1\nORDER  BY metal;",
+   "simple": "Think of a daily height chart for two plants. To see the biggest drop, you compare each day with the day before. LAG peeks at yesterday's price. Then ROW_NUMBER lines up the changes from worst to best, and we keep the first one per metal.",
+   "remember": "LAG for yesterday, ROW_NUMBER for the worst.",
+   "why": "A window function cannot be nested inside another window function, so LAG goes in an inner query and ROW_NUMBER in the outer one. Ordering by the change ascending puts the biggest fall first, and Oracle sorts NULLs last in ascending order, so the first day is skipped.",
+   "tip": "When I need a ranking on top of LAG, I layer inline views instead of nesting window functions.",
+   "steps": [
+    {
+     "say": "Step one. LAG fetches the previous day's close for the same metal.",
+     "find": "LAG(close_price) OVER (PARTITION BY metal",
+     "to": "ORDER BY price_date) AS prev_close"
+    },
+    {
+     "say": "Step two. Work out the percentage change from yesterday.",
+     "find": "ROUND((close_price - prev_close) / prev_close * 100, 2) AS pct_change,"
+    },
+    {
+     "say": "Step three. ROW_NUMBER puts the biggest fall first for each metal.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY metal",
+     "to": "ORDER BY (close_price - prev_close) / prev_close) AS rn"
+    },
+    {
+     "say": "Finally, keep row one. Silver's worst day was the fourth, down about five and a half percent.",
+     "find": "WHERE  rn = 1"
+    }
+   ],
+   "trend": {
+    "topic": "Silver Price Crash",
+    "hook": "Silver just crashed. Can your SQL find each metal's worst day?",
+    "hashtags": [
+     "silverprice",
+     "goldprice",
+     "mcx"
+    ]
+   }
+  },
+  {
+   "id": "f20261208-5",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Points table from home and away rows",
+   "domain": "Sports/Hockey league",
+   "title": "Build the hockey points table",
+   "scenario": "A city hockey league stores one row per match with home and away goals. A win gives 3 points, a draw 1. Every team can appear in either column.",
+   "schema": "HOCKEY_MATCHES(match_id   VARCHAR2(3),\n               home_team  VARCHAR2(20),\n               away_team  VARCHAR2(20),\n               home_goals NUMBER,\n               away_goals NUMBER)",
+   "data": [
+    {
+     "name": "HOCKEY_MATCHES",
+     "cols": [
+      "match_id",
+      "home_team",
+      "away_team",
+      "home_goals",
+      "away_goals"
+     ],
+     "rows": [
+      [
+       "M1",
+       "Ranchi Rhinos",
+       "Delhi Hawks",
+       "3",
+       "1"
+      ],
+      [
+       "M2",
+       "Delhi Hawks",
+       "Punjab Tigers",
+       "2",
+       "2"
+      ],
+      [
+       "M3",
+       "Punjab Tigers",
+       "Ranchi Rhinos",
+       "1",
+       "0"
+      ],
+      [
+       "M4",
+       "Odisha Stars",
+       "Delhi Hawks",
+       "0",
+       "4"
+      ],
+      [
+       "M5",
+       "Ranchi Rhinos",
+       "Odisha Stars",
+       "2",
+       "1"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "team",
+     "points",
+     "goal_diff"
+    ],
+    "rows": [
+     [
+      "Ranchi Rhinos",
+      "6",
+      "2"
+     ],
+     [
+      "Delhi Hawks",
+      "4",
+      "2"
+     ],
+     [
+      "Punjab Tigers",
+      "4",
+      "1"
+     ],
+     [
+      "Odisha Stars",
+      "0",
+      "-5"
+     ]
+    ]
+   },
+   "output_note": "Delhi and Punjab both have 4 points; goal difference breaks the tie.",
+   "task": "Show points and goal difference per team, sorted by points then goal difference.",
+   "hint": "UNION ALL the home view and the away view so each team gets one row per match.",
+   "solution": "WITH results AS (\n  SELECT home_team AS team, home_goals AS gf, away_goals AS ga FROM hockey_matches\n  UNION ALL\n  SELECT away_team, away_goals, home_goals FROM hockey_matches\n)\nSELECT team,\n       SUM(CASE WHEN gf > ga THEN 3 WHEN gf = ga THEN 1 ELSE 0 END) AS points,\n       SUM(gf - ga) AS goal_diff\nFROM   results\nGROUP  BY team\nORDER  BY points DESC, goal_diff DESC;",
+   "simple": "Each match is like one photo with two teams in it. To score each team, we cut the photo in half so every team gets its own piece. UNION ALL stacks the home halves and away halves. Then we add up points for each team.",
+   "remember": "Two-sided rows? UNION ALL both sides, then GROUP BY.",
+   "why": "Each match row holds two teams, so a plain GROUP BY home_team misses away games. UNION ALL turns each match into two team-level rows with goals for and against swapped. Then CASE converts each result into points before SUM.",
+   "tip": "For data with a team in two columns I normalise with UNION ALL before aggregating.",
+   "steps": [
+    {
+     "say": "Step one. Take every match from the home team's side.",
+     "find": "SELECT home_team AS team, home_goals AS gf, away_goals AS ga FROM hockey_matches"
+    },
+    {
+     "say": "Step two. Add the same matches from the away team's side, goals swapped.",
+     "find": "UNION ALL",
+     "to": "SELECT away_team, away_goals, home_goals FROM hockey_matches"
+    },
+    {
+     "say": "Step three. Three points for a win, one for a draw, and sum goal difference.",
+     "find": "SUM(CASE WHEN gf > ga THEN 3 WHEN gf = ga THEN 1 ELSE 0 END) AS points,",
+     "to": "SUM(gf - ga) AS goal_diff"
+    },
+    {
+     "say": "Finally, sort by points, then goal difference. Ranchi Rhinos top the table.",
+     "find": "ORDER  BY points DESC, goal_diff DESC;"
+    }
+   ]
+  },
+  {
+   "id": "f20261208-6",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "All rows match with COUNT = COUNT(CASE)",
+   "domain": "Healthcare/Hospital discharge",
+   "title": "Patients with every test normal",
+   "scenario": "A hospital can discharge a patient only when every lab test is NORMAL. A test with NULL status is still pending and must block discharge.",
+   "schema": "LAB_RESULTS(patient_id VARCHAR2(3),\n            test_name  VARCHAR2(20),\n            status     VARCHAR2(10))   -- NORMAL, HIGH, LOW or NULL = pending",
+   "data": [
+    {
+     "name": "LAB_RESULTS",
+     "cols": [
+      "patient_id",
+      "test_name",
+      "status"
+     ],
+     "rows": [
+      [
+       "P1",
+       "CBC",
+       "NORMAL"
+      ],
+      [
+       "P1",
+       "Sugar",
+       "NORMAL"
+      ],
+      [
+       "P2",
+       "CBC",
+       "NORMAL"
+      ],
+      [
+       "P2",
+       "Sugar",
+       "HIGH"
+      ],
+      [
+       "P3",
+       "CBC",
+       "NORMAL"
+      ],
+      [
+       "P3",
+       "Thyroid",
+       "NULL"
+      ],
+      [
+       "P4",
+       "ECG",
+       "NORMAL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "patient_id"
+    ],
+    "rows": [
+     [
+      "P1"
+     ],
+     [
+      "P4"
+     ]
+    ]
+   },
+   "output_note": "A NOT EXISTS (status <> 'NORMAL') check would wrongly pass P3, because NULL <> 'NORMAL' is not true.",
+   "task": "List patients whose tests are all NORMAL, with no pending results.",
+   "hint": "Compare the count of all tests with the count of NORMAL tests.",
+   "solution": "SELECT patient_id\nFROM   lab_results\nGROUP  BY patient_id\nHAVING COUNT(*) = COUNT(CASE WHEN status = 'NORMAL' THEN 1 END)\nORDER  BY patient_id;",
+   "simple": "Think of a school report card where every subject must say Pass. We count all subjects, then count only the Pass ones. If both numbers match, the child passed everything. A blank subject is not a Pass, so it stops the match.",
+   "remember": "All good? Total count equals good count.",
+   "why": "COUNT(*) counts every test row, while COUNT(CASE ...) counts only rows where status = 'NORMAL'. A NULL status makes the CASE return NULL, which COUNT ignores, so pending tests make the counts differ.",
+   "tip": "For 'every row must satisfy X' I compare COUNT(*) with a conditional COUNT, which also handles NULLs safely.",
+   "steps": [
+    {
+     "say": "Step one. Group all lab tests by patient.",
+     "find": "GROUP  BY patient_id"
+    },
+    {
+     "say": "Step two. Count all tests, and count only the normal ones. Pending tests are not normal.",
+     "find": "HAVING COUNT(*) = COUNT(CASE WHEN status = 'NORMAL' THEN 1 END)"
+    },
+    {
+     "say": "Finally, only P1 and P4 have every test normal.",
+     "find": "ORDER  BY patient_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261208-7",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Shift weekend dates with TO_CHAR DY",
+   "domain": "Payments/NACH debits",
+   "title": "Move weekend EMI debits to Monday",
+   "scenario": "A bank presents NACH auto-debits on the due date. If the due date is a Saturday or Sunday, the debit moves to the next Monday.",
+   "schema": "NACH_MANDATES(mandate_id VARCHAR2(3),\n              customer   VARCHAR2(20),\n              due_date   DATE)",
+   "data": [
+    {
+     "name": "NACH_MANDATES",
+     "cols": [
+      "mandate_id",
+      "customer",
+      "due_date"
+     ],
+     "rows": [
+      [
+       "N1",
+       "Aditi",
+       "05-12-2026"
+      ],
+      [
+       "N2",
+       "Farhan",
+       "06-12-2026"
+      ],
+      [
+       "N3",
+       "Gopal",
+       "10-12-2026"
+      ],
+      [
+       "N4",
+       "Lata",
+       "12-12-2026"
+      ],
+      [
+       "N5",
+       "Varun",
+       "15-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "mandate_id",
+     "due_date",
+     "debit_date"
+    ],
+    "rows": [
+     [
+      "N1",
+      "05-12-2026",
+      "07-12-2026"
+     ],
+     [
+      "N2",
+      "06-12-2026",
+      "07-12-2026"
+     ],
+     [
+      "N3",
+      "10-12-2026",
+      "10-12-2026"
+     ],
+     [
+      "N4",
+      "12-12-2026",
+      "14-12-2026"
+     ],
+     [
+      "N5",
+      "15-12-2026",
+      "15-12-2026"
+     ]
+    ]
+   },
+   "output_note": "5 and 12 December 2026 are Saturdays, 6 December is a Sunday.",
+   "task": "Show each mandate with its actual debit date: Saturday plus 2 days, Sunday plus 1 day, else the due date.",
+   "hint": "TO_CHAR(date, 'DY') gives the day name; fix the language so SAT and SUN always match.",
+   "solution": "SELECT mandate_id, due_date,\n       due_date + CASE TO_CHAR(due_date, 'DY', 'NLS_DATE_LANGUAGE=ENGLISH')\n                    WHEN 'SAT' THEN 2\n                    WHEN 'SUN' THEN 1\n                    ELSE 0\n                  END AS debit_date\nFROM   nach_mandates\nORDER  BY mandate_id;",
+   "simple": "If your piggy bank collection day falls on a holiday, you collect on Monday instead. TO_CHAR tells us the day name. CASE adds 2 days for Saturday, 1 for Sunday, and nothing for weekdays.",
+   "remember": "Weekend due date? Add days until Monday.",
+   "why": "TO_CHAR(due_date, 'DY') returns an abbreviated day name that depends on NLS_DATE_LANGUAGE, so passing 'NLS_DATE_LANGUAGE=ENGLISH' makes 'SAT' and 'SUN' reliable on any session. Adding a number to a DATE adds days.",
+   "tip": "I always pin NLS_DATE_LANGUAGE when comparing day names so code works on every server.",
+   "steps": [
+    {
+     "say": "Step one. Get the day name in English for each due date.",
+     "find": "due_date + CASE TO_CHAR(due_date, 'DY', 'NLS_DATE_LANGUAGE=ENGLISH')"
+    },
+    {
+     "say": "Step two. Saturday adds two days, Sunday adds one, weekdays add zero.",
+     "find": "WHEN 'SAT' THEN 2",
+     "to": "ELSE 0"
+    },
+    {
+     "say": "Finally, both weekend mandates move to Monday the seventh.",
+     "find": "END AS debit_date"
+    }
+   ]
+  },
+  {
+   "id": "f20261208-8",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "COUNT(DISTINCT CASE) per group",
+   "domain": "E-commerce/Coupons",
+   "title": "How many shoppers used a coupon?",
+   "scenario": "An online store tracks coupon usage per city. Some shoppers used a coupon on more than one order, but each shopper should be counted once.",
+   "schema": "SHOP_ORDERS(order_id    VARCHAR2(3),\n            city        VARCHAR2(20),\n            customer_id VARCHAR2(3),\n            coupon_code VARCHAR2(10))   -- NULL = no coupon",
+   "data": [
+    {
+     "name": "SHOP_ORDERS",
+     "cols": [
+      "order_id",
+      "city",
+      "customer_id",
+      "coupon_code"
+     ],
+     "rows": [
+      [
+       "O1",
+       "Pune",
+       "C1",
+       "SAVE10"
+      ],
+      [
+       "O2",
+       "Pune",
+       "C1",
+       "SAVE10"
+      ],
+      [
+       "O3",
+       "Pune",
+       "C2",
+       "NULL"
+      ],
+      [
+       "O4",
+       "Pune",
+       "C3",
+       "NEW50"
+      ],
+      [
+       "O5",
+       "Jaipur",
+       "C4",
+       "NULL"
+      ],
+      [
+       "O6",
+       "Jaipur",
+       "C4",
+       "FEST20"
+      ],
+      [
+       "O7",
+       "Jaipur",
+       "C5",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city",
+     "orders",
+     "customers",
+     "coupon_customers"
+    ],
+    "rows": [
+     [
+      "Jaipur",
+      "3",
+      "2",
+      "1"
+     ],
+     [
+      "Pune",
+      "4",
+      "3",
+      "2"
+     ]
+    ]
+   },
+   "output_note": "COUNT(coupon_code) would give 3 for Pune because C1 used a coupon twice.",
+   "task": "Per city, show total orders, distinct customers, and distinct customers who used a coupon at least once.",
+   "hint": "Put the condition inside COUNT(DISTINCT CASE ... THEN customer_id END).",
+   "solution": "SELECT city,\n       COUNT(*) AS orders,\n       COUNT(DISTINCT customer_id) AS customers,\n       COUNT(DISTINCT CASE WHEN coupon_code IS NOT NULL\n                           THEN customer_id END) AS coupon_customers\nFROM   shop_orders\nGROUP  BY city\nORDER  BY city;",
+   "simple": "Imagine counting kids who bought ice cream at a fair. Riya bought two, but she is still one kid. CASE keeps only the names of coupon users, and COUNT DISTINCT counts each name once.",
+   "remember": "Count people, not purchases: COUNT DISTINCT with CASE.",
+   "why": "CASE returns customer_id only for coupon orders and NULL otherwise, and COUNT ignores NULLs. DISTINCT then removes repeat orders by the same customer, so the result counts unique coupon users in one pass.",
+   "tip": "For 'unique users who did X' I use COUNT(DISTINCT CASE WHEN X THEN user_id END).",
+   "steps": [
+    {
+     "say": "Step one. Count all orders and all unique customers per city.",
+     "find": "COUNT(*) AS orders,",
+     "to": "COUNT(DISTINCT customer_id) AS customers,"
+    },
+    {
+     "say": "Step two. CASE keeps the customer only when a coupon was used. DISTINCT counts each once.",
+     "find": "COUNT(DISTINCT CASE WHEN coupon_code IS NOT NULL",
+     "to": "THEN customer_id END) AS coupon_customers"
+    },
+    {
+     "say": "Finally, Pune has two coupon users, not three.",
+     "find": "GROUP  BY city"
+    }
+   ]
+  },
+  {
+   "id": "f20261208-9",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Last row within budget by running total",
+   "domain": "Loans/Disbursal queue",
+   "title": "Last loan that fits today's budget",
+   "scenario": "Each branch disburses approved loans strictly in queue order until its daily budget runs out. Nobody can jump the queue, even if a later loan is small.",
+   "schema": "LOAN_QUEUE(app_id   VARCHAR2(4),\n           branch   VARCHAR2(20),\n           amount   NUMBER,   -- rupees\n           queue_no NUMBER)\nBRANCH_BUDGET(branch       VARCHAR2(20),\n              daily_budget NUMBER)",
+   "data": [
+    {
+     "name": "LOAN_QUEUE",
+     "cols": [
+      "app_id",
+      "branch",
+      "amount",
+      "queue_no"
+     ],
+     "rows": [
+      [
+       "A101",
+       "Pune",
+       "300000",
+       "1"
+      ],
+      [
+       "A102",
+       "Pune",
+       "250000",
+       "2"
+      ],
+      [
+       "A103",
+       "Pune",
+       "400000",
+       "3"
+      ],
+      [
+       "A104",
+       "Pune",
+       "100000",
+       "4"
+      ],
+      [
+       "A201",
+       "Nagpur",
+       "500000",
+       "1"
+      ],
+      [
+       "A202",
+       "Nagpur",
+       "450000",
+       "2"
+      ],
+      [
+       "A203",
+       "Nagpur",
+       "50000",
+       "3"
+      ]
+     ]
+    },
+    {
+     "name": "BRANCH_BUDGET",
+     "cols": [
+      "branch",
+      "daily_budget"
+     ],
+     "rows": [
+      [
+       "Pune",
+       "1000000"
+      ],
+      [
+       "Nagpur",
+       "600000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "branch",
+     "app_id",
+     "running_total"
+    ],
+    "rows": [
+     [
+      "Nagpur",
+      "A201",
+      "500000"
+     ],
+     [
+      "Pune",
+      "A103",
+      "950000"
+     ]
+    ]
+   },
+   "output_note": "In Nagpur, A203 is small but stays unpaid because A202 ahead of it does not fit.",
+   "task": "For each branch, show the last application that can be fully paid today and the running total at that point.",
+   "hint": "Running SUM by queue_no, keep rows within budget, then take the highest running total per branch.",
+   "solution": "SELECT branch, app_id, running_total\nFROM  (SELECT q.branch, q.app_id, q.running_total,\n              ROW_NUMBER() OVER (PARTITION BY q.branch\n                                 ORDER BY q.running_total DESC) AS rn\n       FROM  (SELECT branch, app_id,\n                     SUM(amount) OVER (PARTITION BY branch\n                                       ORDER BY queue_no) AS running_total\n              FROM   loan_queue) q\n       JOIN   branch_budget b ON b.branch = q.branch\n       WHERE  q.running_total <= b.daily_budget)\nWHERE  rn = 1\nORDER  BY branch;",
+   "simple": "Think of a lift that holds 1000 kg and people enter in line. We keep a running total of weight as each person steps in. The last person before the total goes over the limit is the answer. Nobody behind can skip ahead.",
+   "remember": "Running total stops at the limit; the last row under it wins.",
+   "why": "SUM() OVER (PARTITION BY branch ORDER BY queue_no) builds a cumulative total in queue order. Because the running total only grows, filtering running_total <= budget keeps exactly the queue prefix that fits, and ROW_NUMBER by running_total DESC picks its last row.",
+   "tip": "For 'last one that fits' problems I filter on a running total and take the max, which respects order without loops.",
+   "steps": [
+    {
+     "say": "Step one. Build a running total of loan amounts in queue order for each branch.",
+     "find": "SUM(amount) OVER (PARTITION BY branch",
+     "to": "ORDER BY queue_no) AS running_total"
+    },
+    {
+     "say": "Step two. Join the branch budget and keep only rows still within it.",
+     "find": "JOIN   branch_budget b ON b.branch = q.branch",
+     "to": "WHERE  q.running_total <= b.daily_budget)"
+    },
+    {
+     "say": "Step three. Rank the remaining rows, biggest running total first.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY q.branch",
+     "to": "ORDER BY q.running_total DESC) AS rn"
+    },
+    {
+     "say": "Finally, row one per branch. Pune stops at A103, Nagpur at A201.",
+     "find": "WHERE  rn = 1"
+    }
+   ],
+   "tech": {
+    "pattern": "Last Person to Fit in the Bus",
+    "company": "Wayfair",
+    "source": "LeetCode",
+    "url": "https://leetcode.com/studyplan/top-sql-50/"
+   }
+  },
+  {
+   "id": "f20261208-10",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Expand stays into nights with recursive WITH",
+   "domain": "Hotels/Room occupancy",
+   "title": "Rooms occupied each night",
+   "scenario": "A Udaipur hotel stores each booking as a check-in and check-out date. The manager wants rooms occupied per night. The check-out day itself is not a night stayed.",
+   "schema": "HOTEL_STAYS(booking_id VARCHAR2(3),\n            room_no    NUMBER,\n            check_in   DATE,\n            check_out  DATE)",
+   "data": [
+    {
+     "name": "HOTEL_STAYS",
+     "cols": [
+      "booking_id",
+      "room_no",
+      "check_in",
+      "check_out"
+     ],
+     "rows": [
+      [
+       "H1",
+       "101",
+       "20-12-2026",
+       "23-12-2026"
+      ],
+      [
+       "H2",
+       "102",
+       "21-12-2026",
+       "23-12-2026"
+      ],
+      [
+       "H3",
+       "103",
+       "22-12-2026",
+       "24-12-2026"
+      ],
+      [
+       "H4",
+       "104",
+       "20-12-2026",
+       "21-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "night",
+     "rooms_occupied"
+    ],
+    "rows": [
+     [
+      "20-12-2026",
+      "2"
+     ],
+     [
+      "21-12-2026",
+      "2"
+     ],
+     [
+      "22-12-2026",
+      "3"
+     ],
+     [
+      "23-12-2026",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "H1 covers the nights of 20, 21 and 22 December; it checks out on the 23rd.",
+   "task": "Show each night with the number of rooms occupied.",
+   "hint": "Recursive WITH can add one row per night until night + 1 reaches check_out.",
+   "solution": "WITH nights (booking_id, night, check_out) AS (\n  SELECT booking_id, check_in, check_out FROM hotel_stays\n  UNION ALL\n  SELECT booking_id, night + 1, check_out\n  FROM   nights\n  WHERE  night + 1 < check_out\n)\nSELECT night, COUNT(*) AS rooms_occupied\nFROM   nights\nGROUP  BY night\nORDER  BY night;",
+   "simple": "Imagine a sticker chart where each guest gets one sticker for every night they sleep. Recursive WITH keeps adding the next night until the leaving day. Then we count stickers on each night.",
+   "remember": "Recursive WITH: anchor row, then add a day until done.",
+   "why": "The anchor member emits the check-in night, and the recursive member adds one day while night + 1 < check_out, so the check-out day is excluded. Grouping the expanded rows by night counts concurrent stays without a calendar table.",
+   "tip": "To turn date ranges into daily rows I use recursive WITH, and I am careful whether the end date is inclusive.",
+   "steps": [
+    {
+     "say": "Step one. Start with the check-in night of every booking.",
+     "find": "SELECT booking_id, check_in, check_out FROM hotel_stays"
+    },
+    {
+     "say": "Step two. Keep adding the next night while it is before check-out.",
+     "find": "SELECT booking_id, night + 1, check_out",
+     "to": "WHERE  night + 1 < check_out"
+    },
+    {
+     "say": "Finally, count rooms per night. The twenty second is the busiest with three.",
+     "find": "SELECT night, COUNT(*) AS rooms_occupied",
+     "to": "GROUP  BY night"
+    }
+   ]
+  },
+  {
+   "id": "f20261208-11",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "PIVOT with two aggregates",
+   "domain": "Electricity/Billing",
+   "title": "Units and bill count side by side",
+   "scenario": "An electricity board wants one row per consumer with October and November side by side. K2 got a correction bill in October, and some consumers have no bill in a month.",
+   "schema": "POWER_BILLS(consumer_id VARCHAR2(3),\n            bill_month  VARCHAR2(3),   -- OCT or NOV\n            units       NUMBER)",
+   "data": [
+    {
+     "name": "POWER_BILLS",
+     "cols": [
+      "consumer_id",
+      "bill_month",
+      "units"
+     ],
+     "rows": [
+      [
+       "K1",
+       "OCT",
+       "120"
+      ],
+      [
+       "K1",
+       "NOV",
+       "150"
+      ],
+      [
+       "K2",
+       "OCT",
+       "90"
+      ],
+      [
+       "K2",
+       "OCT",
+       "30"
+      ],
+      [
+       "K3",
+       "NOV",
+       "200"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "CONSUMER_ID",
+     "OCT_UNITS",
+     "OCT_BILLS",
+     "NOV_UNITS",
+     "NOV_BILLS"
+    ],
+    "rows": [
+     [
+      "K1",
+      "120",
+      "1",
+      "150",
+      "1"
+     ],
+     [
+      "K2",
+      "120",
+      "2",
+      "NULL",
+      "0"
+     ],
+     [
+      "K3",
+      "NULL",
+      "0",
+      "200",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "Column names join the IN alias and the aggregate alias, like OCT_UNITS. A missing month gives NULL for SUM but 0 for COUNT.",
+   "task": "Using PIVOT, show units and number of bills for OCT and NOV per consumer.",
+   "hint": "PIVOT accepts several aggregates, each with an alias that becomes a column suffix.",
+   "solution": "SELECT *\nFROM  (SELECT consumer_id, bill_month, units FROM power_bills)\nPIVOT (SUM(units) AS units, COUNT(*) AS bills\n       FOR bill_month IN ('OCT' AS oct, 'NOV' AS nov))\nORDER  BY consumer_id;",
+   "simple": "Think of a class chart with one row per student and a column for each month. PIVOT turns month rows into month columns. Here each month gets two boxes: total units and how many bills. An empty month shows blank units but zero bills.",
+   "remember": "Many aggregates in PIVOT = month_alias plus aggregate_alias columns.",
+   "why": "PIVOT groups by all columns not mentioned in the aggregate or FOR clause, here consumer_id. With multiple aggregates, Oracle names each column IN-alias_aggregate-alias. COUNT over no rows returns 0 while SUM returns NULL.",
+   "tip": "I give every PIVOT aggregate an alias so the output columns get clear names like OCT_UNITS.",
+   "steps": [
+    {
+     "say": "Step one. Feed only the needed columns into PIVOT.",
+     "find": "FROM  (SELECT consumer_id, bill_month, units FROM power_bills)"
+    },
+    {
+     "say": "Step two. Two aggregates: total units and number of bills.",
+     "find": "PIVOT (SUM(units) AS units, COUNT(*) AS bills"
+    },
+    {
+     "say": "Step three. Each month becomes columns, like OCT underscore UNITS.",
+     "find": "FOR bill_month IN ('OCT' AS oct, 'NOV' AS nov))"
+    },
+    {
+     "say": "Finally, K2 shows two October bills and zero for November.",
+     "find": "ORDER  BY consumer_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261208-12",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "BULK COLLECT with no rows raises nothing",
+   "domain": "Food delivery/Rider payouts",
+   "title": "Why the no-payouts message never prints",
+   "scenario": "A food delivery app pays pending rider payouts city by city. For Indore, every rider is already paid, so the developer expected the NO_DATA_FOUND message.",
+   "schema": "RIDER_PAYOUTS(rider_id VARCHAR2(3),\n              city     VARCHAR2(20),\n              status   VARCHAR2(10))   -- PAID or PENDING",
+   "data": [
+    {
+     "name": "RIDER_PAYOUTS",
+     "cols": [
+      "rider_id",
+      "city",
+      "status"
+     ],
+     "rows": [
+      [
+       "R1",
+       "Indore",
+       "PAID"
+      ],
+      [
+       "R2",
+       "Indore",
+       "PAID"
+      ],
+      [
+       "R3",
+       "Bhopal",
+       "PENDING"
+      ],
+      [
+       "R4",
+       "Bhopal",
+       "PENDING"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Pending: 0"
+     ]
+    ]
+   },
+   "output_note": "BULK COLLECT into zero rows just leaves an empty collection; the loop 1..0 never runs and the table is unchanged.",
+   "task": "Predict what this block prints for Indore.",
+   "hint": "SELECT ... BULK COLLECT INTO never raises NO_DATA_FOUND.",
+   "solution": "DECLARE\n  TYPE t_ids IS TABLE OF rider_payouts.rider_id%TYPE;\n  l_ids t_ids;\nBEGIN\n  SELECT rider_id BULK COLLECT INTO l_ids\n  FROM   rider_payouts\n  WHERE  city = 'Indore' AND status = 'PENDING';\n  DBMS_OUTPUT.PUT_LINE('Pending: ' || l_ids.COUNT);\n  FOR i IN 1 .. l_ids.COUNT LOOP\n    UPDATE rider_payouts SET status = 'PAID'\n    WHERE  rider_id = l_ids(i);\n  END LOOP;\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN\n    DBMS_OUTPUT.PUT_LINE('No pending payouts');\nEND;\n/",
+   "simple": "Imagine sending a basket to collect apples from a tree with no apples. The basket comes back empty, but nobody shouts an error. BULK COLLECT is that basket. So the count is zero, the loop does nothing, and the error message never prints.",
+   "remember": "BULK COLLECT empty? Check COUNT, not NO_DATA_FOUND.",
+   "why": "Single-row SELECT INTO raises NO_DATA_FOUND on zero rows, but SELECT BULK COLLECT INTO simply returns an empty, initialised collection. l_ids.COUNT is 0, so FOR i IN 1 .. 0 executes zero times and the handler is dead code.",
+   "tip": "After BULK COLLECT I test collection.COUNT = 0 instead of expecting NO_DATA_FOUND.",
+   "steps": [
+    {
+     "say": "Step one. Fetch pending Indore riders into a collection. There are none.",
+     "find": "SELECT rider_id BULK COLLECT INTO l_ids",
+     "to": "WHERE  city = 'Indore' AND status = 'PENDING';"
+    },
+    {
+     "say": "Step two. No error is raised. The count is zero, so it prints Pending zero.",
+     "find": "DBMS_OUTPUT.PUT_LINE('Pending: ' || l_ids.COUNT);"
+    },
+    {
+     "say": "Step three. The loop from one to zero runs no times.",
+     "find": "FOR i IN 1 .. l_ids.COUNT LOOP"
+    },
+    {
+     "say": "Finally, the no data found handler never fires.",
+     "find": "WHEN NO_DATA_FOUND THEN",
+     "to": "DBMS_OUTPUT.PUT_LINE('No pending payouts');"
+    }
+   ]
+  },
+  {
+   "id": "f20261208-13",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Error inside a handler escapes the block",
+   "domain": "Gaming/Player wallet",
+   "title": "Exception raised inside an exception handler",
+   "scenario": "A mobile game gives new players welcome coins from a config table. Someone added a second WELCOME row by mistake. Player P9 is new and has no wallet row.",
+   "schema": "PLAYER_WALLET(player_id VARCHAR2(3),\n              coins     NUMBER)\nGAME_CONFIG(config_key   VARCHAR2(10),\n            config_value NUMBER)",
+   "data": [
+    {
+     "name": "PLAYER_WALLET",
+     "cols": [
+      "player_id",
+      "coins"
+     ],
+     "rows": [
+      [
+       "P1",
+       "500"
+      ],
+      [
+       "P2",
+       "1200"
+      ]
+     ]
+    },
+    {
+     "name": "GAME_CONFIG",
+     "cols": [
+      "config_key",
+      "config_value"
+     ],
+     "rows": [
+      [
+       "WELCOME",
+       "100"
+      ],
+      [
+       "WELCOME",
+       "150"
+      ],
+      [
+       "DAILY",
+       "20"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Outer: too many config rows"
+     ]
+    ]
+   },
+   "output_note": "The inner WHEN OTHERS does not catch an error raised inside its sibling handler, so the Coins line is never printed.",
+   "task": "Predict the output of this block for player P9.",
+   "hint": "Handlers protect the block's body, not the other handlers of the same block.",
+   "solution": "DECLARE\n  l_coins NUMBER;\nBEGIN\n  BEGIN\n    SELECT coins INTO l_coins\n    FROM   player_wallet WHERE player_id = 'P9';\n  EXCEPTION\n    WHEN NO_DATA_FOUND THEN\n      SELECT config_value INTO l_coins\n      FROM   game_config WHERE config_key = 'WELCOME';\n    WHEN OTHERS THEN\n      l_coins := 0;\n  END;\n  DBMS_OUTPUT.PUT_LINE('Coins: ' || l_coins);\nEXCEPTION\n  WHEN TOO_MANY_ROWS THEN\n    DBMS_OUTPUT.PUT_LINE('Outer: too many config rows');\nEND;\n/",
+   "simple": "Imagine a goalkeeper who catches a ball, then fumbles it while throwing it back. The defender beside him can't help, only the next line of players can. An error inside a handler jumps out to the outer block. Here the outer block catches it.",
+   "remember": "An error in a handler goes to the outer block.",
+   "why": "NO_DATA_FOUND for P9 enters the inner handler, whose SELECT INTO finds two WELCOME rows and raises TOO_MANY_ROWS. Exceptions raised inside a handler propagate immediately to the enclosing block; sibling handlers like WHEN OTHERS of the same block are skipped. The outer TOO_MANY_ROWS handler then runs.",
+   "tip": "I keep exception handlers simple, or wrap risky handler code in its own nested BEGIN block.",
+   "steps": [
+    {
+     "say": "Step one. P9 has no wallet, so no data found is raised.",
+     "find": "SELECT coins INTO l_coins",
+     "to": "FROM   player_wallet WHERE player_id = 'P9';"
+    },
+    {
+     "say": "Step two. The handler reads the welcome coins, but finds two rows. Too many rows.",
+     "find": "WHEN NO_DATA_FOUND THEN",
+     "to": "FROM   game_config WHERE config_key = 'WELCOME';"
+    },
+    {
+     "say": "Step three. The inner when others is skipped. The error jumps out of the inner block.",
+     "find": "WHEN OTHERS THEN",
+     "to": "l_coins := 0;"
+    },
+    {
+     "say": "Finally, the outer handler catches it and prints too many config rows.",
+     "find": "WHEN TOO_MANY_ROWS THEN",
+     "to": "DBMS_OUTPUT.PUT_LINE('Outer: too many config rows');"
+    }
+   ]
+  },
+  {
+   "id": "f20261208-14",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Repeated placeholder needs repeated USING",
+   "domain": "Deposits/Recurring deposits",
+   "title": "Same bind used twice in dynamic SQL",
+   "scenario": "A bank flags recurring deposit accounts with missed instalments, by home or service branch. A colleague's version passed only two USING values and failed with ORA-01008: not all variables bound.",
+   "schema": "RD_ACCOUNTS(account_no         VARCHAR2(6),\n            home_branch        VARCHAR2(20),\n            service_branch     VARCHAR2(20),\n            missed_instalments NUMBER)",
+   "data": [
+    {
+     "name": "RD_ACCOUNTS",
+     "cols": [
+      "account_no",
+      "home_branch",
+      "service_branch",
+      "missed_instalments"
+     ],
+     "rows": [
+      [
+       "RD101",
+       "Kochi",
+       "Kochi",
+       "3"
+      ],
+      [
+       "RD102",
+       "Kochi",
+       "Thrissur",
+       "1"
+      ],
+      [
+       "RD103",
+       "Thrissur",
+       "Kochi",
+       "2"
+      ],
+      [
+       "RD104",
+       "Thrissur",
+       "Thrissur",
+       "4"
+      ],
+      [
+       "RD105",
+       "Kochi",
+       "Kochi",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "RD101"
+     ],
+     [
+      "RD103"
+     ],
+     [
+      "RD105"
+     ]
+    ]
+   },
+   "output_note": "In dynamic SQL, binds match by position: :b appears twice, so three USING values are needed.",
+   "task": "Write a block that bulk-fetches Kochi accounts (home or service branch) with 2+ missed instalments using one dynamic SQL string, and prints them.",
+   "hint": "EXECUTE IMMEDIATE ... BULK COLLECT INTO ... USING needs one value per placeholder occurrence.",
+   "solution": "DECLARE\n  TYPE t_acc IS TABLE OF rd_accounts.account_no%TYPE;\n  l_accs   t_acc;\n  l_branch VARCHAR2(20) := 'Kochi';\n  l_sql    VARCHAR2(300);\nBEGIN\n  l_sql := 'SELECT account_no FROM rd_accounts'\n        || ' WHERE (home_branch = :b OR service_branch = :b)'\n        || ' AND missed_instalments >= :m ORDER BY account_no';\n  EXECUTE IMMEDIATE l_sql BULK COLLECT INTO l_accs\n    USING l_branch, l_branch, 2;\n  FOR i IN 1 .. l_accs.COUNT LOOP\n    DBMS_OUTPUT.PUT_LINE(l_accs(i));\n  END LOOP;\nEND;\n/",
+   "simple": "Think of a form with three blank boxes. Even if two boxes have the same label, you must fill both. Dynamic SQL works the same way: it fills blanks by position, not by name. So we pass Kochi twice and then 2.",
+   "remember": "Dynamic SQL binds by position: repeat the value.",
+   "why": "For a dynamic SQL statement (not a PL/SQL block), EXECUTE IMMEDIATE binds placeholders by position, so each occurrence of :b needs its own USING value. BULK COLLECT INTO loads all matching rows into the nested table in one round trip.",
+   "tip": "With EXECUTE IMMEDIATE I count placeholder occurrences, not names, when writing USING.",
+   "steps": [
+    {
+     "say": "Step one. Build the query. The branch placeholder appears twice.",
+     "find": "|| ' WHERE (home_branch = :b OR service_branch = :b)'"
+    },
+    {
+     "say": "Step two. Run it once and bulk collect all rows into the collection.",
+     "find": "EXECUTE IMMEDIATE l_sql BULK COLLECT INTO l_accs"
+    },
+    {
+     "say": "Step three. Pass Kochi twice and then two, one value per placeholder.",
+     "find": "USING l_branch, l_branch, 2;"
+    },
+    {
+     "say": "Finally, print each account. RD101, RD103 and RD105.",
+     "find": "DBMS_OUTPUT.PUT_LINE(l_accs(i));"
+    }
+   ]
+  },
+  {
+   "id": "f20261208-15",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Improved every time with LAG and HAVING",
+   "domain": "Ed-tech/Mock tests",
+   "title": "Students who improved in every test",
+   "scenario": "An ed-tech app awards a badge to students whose score went up in every mock test. A same score is not an improvement, and a student with only one test cannot earn it.",
+   "schema": "MOCK_SCORES(student VARCHAR2(20),\n            test_no NUMBER,\n            score   NUMBER)",
+   "data": [
+    {
+     "name": "MOCK_SCORES",
+     "cols": [
+      "student",
+      "test_no",
+      "score"
+     ],
+     "rows": [
+      [
+       "Asha",
+       "1",
+       "60"
+      ],
+      [
+       "Asha",
+       "2",
+       "68"
+      ],
+      [
+       "Asha",
+       "3",
+       "75"
+      ],
+      [
+       "Rohan",
+       "1",
+       "70"
+      ],
+      [
+       "Rohan",
+       "2",
+       "70"
+      ],
+      [
+       "Rohan",
+       "3",
+       "80"
+      ],
+      [
+       "Imran",
+       "1",
+       "55"
+      ],
+      [
+       "Imran",
+       "2",
+       "65"
+      ],
+      [
+       "Imran",
+       "3",
+       "62"
+      ],
+      [
+       "Neha",
+       "1",
+       "80"
+      ],
+      [
+       "Divya",
+       "1",
+       "40"
+      ],
+      [
+       "Divya",
+       "2",
+       "52"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "student"
+    ],
+    "rows": [
+     [
+      "Asha"
+     ],
+     [
+      "Divya"
+     ]
+    ]
+   },
+   "output_note": "Rohan's equal score and Imran's drop disqualify them; Neha has only one test.",
+   "task": "List students whose score was strictly higher than their previous test every time, with at least two tests.",
+   "hint": "Count the rows where score <= LAG(score); it must be zero.",
+   "solution": "SELECT student\nFROM  (SELECT student, score,\n              LAG(score) OVER (PARTITION BY student\n                               ORDER BY test_no) AS prev_score\n       FROM   mock_scores)\nGROUP  BY student\nHAVING COUNT(*) >= 2\nAND    SUM(CASE WHEN score <= prev_score THEN 1 ELSE 0 END) = 0\nORDER  BY student;",
+   "simple": "Think of climbing stairs: every step must go higher. LAG looks at the student's previous score. We count any step that did not go up. If that count is zero and there are at least two tests, the student gets the badge.",
+   "remember": "Zero bad steps plus enough steps = always improving.",
+   "why": "LAG(score) per student gives the previous test score, NULL for the first test, so the CASE treats the first row as fine. SUM of 'not improved' flags must be 0, and COUNT(*) >= 2 removes students with a single test.",
+   "tip": "For 'every row satisfies X' over ordered data, I flag violations with LAG and require their sum to be zero.",
+   "steps": [
+    {
+     "say": "Step one. LAG gets each student's previous test score.",
+     "find": "LAG(score) OVER (PARTITION BY student",
+     "to": "ORDER BY test_no) AS prev_score"
+    },
+    {
+     "say": "Step two. Group by student and require at least two tests.",
+     "find": "GROUP  BY student",
+     "to": "HAVING COUNT(*) >= 2"
+    },
+    {
+     "say": "Step three. Count tests that did not go up. That count must be zero.",
+     "find": "AND    SUM(CASE WHEN score <= prev_score THEN 1 ELSE 0 END) = 0"
+    },
+    {
+     "say": "Finally, only Asha and Divya improved every single time.",
+     "find": "ORDER  BY student;"
+    }
+   ]
   }
  ],
  "lessons": [
@@ -27535,6 +29084,17 @@
    "example": "WITH upd AS (\n  SELECT 'D1' AS doc_id, 600 AS old_fee, 650 AS new_fee FROM dual UNION ALL\n  SELECT 'D2', 700, 770 FROM dual\n)\nSELECT 'statement trigger' AS trigger_type, 1 AS times_fired FROM dual\nUNION ALL\nSELECT 'row trigger', COUNT(*) FROM upd;",
    "gotcha": "An UPDATE that changes zero rows still fires a statement-level trigger, but never a row-level one.",
    "line": "I use statement triggers for once-per-batch work like logging, and row triggers when I need :OLD and :NEW values."
+  },
+  {
+   "id": "fl20261208",
+   "concept": "CHAR versus VARCHAR2 padding",
+   "why": "Interviewers ask this to see if you know why a CHAR column can break comparisons and LENGTH checks.",
+   "simple": "Think of a parking lot where every slot is 5 boxes wide, even for a small scooter. CHAR is like that: it fills unused space with blanks. VARCHAR2 is a flexible slot that is only as wide as the vehicle. So the same word can have different lengths.",
+   "remember": "CHAR pads with spaces; VARCHAR2 keeps exact length.",
+   "explain": "CHAR(n) is fixed length and right-pads values with spaces up to n, while VARCHAR2(n) stores only the characters given. When CHAR is compared with a literal or another CHAR, Oracle uses blank-padded comparison, so 'AB   ' equals 'AB'. When CHAR is compared with a VARCHAR2 variable or column, nonpadded comparison is used and they may not match. LENGTH of a CHAR(5) value is always 5.",
+   "example": "WITH t AS (\n  SELECT CAST('AB' AS CHAR(5))     AS c,\n         CAST('AB' AS VARCHAR2(5)) AS v\n  FROM dual\n)\nSELECT LENGTH(c) AS char_len,\n       LENGTH(v) AS varchar_len,\n       CASE WHEN c = 'AB' THEN 'equal' ELSE 'different' END AS char_vs_literal\nFROM t;",
+   "gotcha": "Comparing a CHAR column to a VARCHAR2 bind variable can silently return no rows because of the trailing spaces.",
+   "line": "I use VARCHAR2 for codes and names, and if a legacy CHAR column exists I watch out for padded comparisons with VARCHAR2 binds."
   }
  ]
 }

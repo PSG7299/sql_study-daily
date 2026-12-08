@@ -283,6 +283,21 @@ f20261207-12|A|plsql|Dynamic UPDATE with RETURNING INTO|Cards/Credit limits
 f20261207-13|A|plsql|User exception escaping its block|Airlines/Overbooking
 f20261207-14|A|plsql|COMMIT inside FOR UPDATE cursor loop|Real estate/Society maintenance
 f20261207-15|A|plsql|UPDATE OF column trigger firing|Healthcare/Doctor fees
+f20261208-1|E|sql|Repeat CASE in GROUP BY|Travel/Winter holidays TREND:Winter Holiday Travel
+f20261208-2|E|sql|LIKE ESCAPE for a literal %|Retail/Supermarket offers
+f20261208-3|E|sql|CEIL for whole boxes|Logistics/Warehouse dispatch
+f20261208-4|M|sql|Worst day with LAG then ROW_NUMBER|Treasury/Bullion desk TREND:Silver Price Crash
+f20261208-5|M|sql|Points table from home and away rows|Sports/Hockey league
+f20261208-6|M|sql|All rows match with COUNT = COUNT(CASE)|Healthcare/Hospital discharge
+f20261208-7|M|sql|Shift weekend dates with TO_CHAR DY|Payments/NACH debits
+f20261208-8|M|sql|COUNT(DISTINCT CASE) per group|E-commerce/Coupons
+f20261208-9|A|sql|Last row within budget by running total|Loans/Disbursal queue TECH:Last Person to Fit in the Bus
+f20261208-10|A|sql|Expand stays into nights with recursive WITH|Hotels/Room occupancy
+f20261208-11|A|sql|PIVOT with two aggregates|Electricity/Billing
+f20261208-12|A|plsql|BULK COLLECT with no rows raises nothing|Food delivery/Rider payouts
+f20261208-13|A|plsql|Error inside a handler escapes the block|Gaming/Player wallet
+f20261208-14|A|plsql|Repeated placeholder needs repeated USING|Deposits/Recurring deposits
+f20261208-15|A|sql|Improved every time with LAG and HAVING|Ed-tech/Mock tests
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -317,3 +332,4 @@ fl20261204|lesson|Oracle DATE arithmetic in days
 fl20261205|lesson|DDL commits implicitly
 fl20261206|lesson|NULL ordering in ORDER BY
 fl20261207|lesson|Row-level versus statement-level triggers
+fl20261208|lesson|CHAR versus VARCHAR2 padding
