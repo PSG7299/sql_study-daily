@@ -1,4 +1,4 @@
-# Daily question rules (read by the 06:17 IST scheduled task)
+# Daily question rules (read by the 06:17 IST Gemini workflow, .github/workflows/gemini-day.yml)
 
 Learner: Oracle PL/SQL developer, 5+ years (data migration, reconciliation, utPLSQL, payroll packages),
 switching jobs (banking/finance and product companies) in India. NO hands-on performance-tuning experience; confidence is
