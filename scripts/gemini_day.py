@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEY = os.environ.get('GEMINI_API_KEY', '')
-MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash']
+MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-4-hydrogen']   # fast model first: 5 small calls in parallel
 IST = dt.datetime.utcnow() + dt.timedelta(hours=5, minutes=30)
 TODAY = IST.strftime('%Y%m%d')
 BLOCK = ('movie', 'film', 'box office', 'trailer', 'actor', 'actress', 'cinema', 'bigg boss', 'lottery', 'result',
@@ -51,7 +51,7 @@ def ask(prompt, search=False):
                 f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={KEY}',
                 data=body, headers={'Content-Type': 'application/json'})
             try:
-                d = json.load(urllib.request.urlopen(req, timeout=900))
+                d = json.load(urllib.request.urlopen(req, timeout=240))
                 text = ''.join(p.get('text', '') for p in d['candidates'][0]['content']['parts'])
                 m = re.search(r'\{.*\}', text, re.S)
                 log(f'{model}: {len(text)} chars')
@@ -150,19 +150,20 @@ def verify_sql(q):
 
 
 # ---------------------------------------------------------------- the day
-PARTS = [
-    ('3 questions with "lvl":"E" (kind sql), 2 with "lvl":"M" (kind sql); one of the M is the TRENDING (non-movie) '
-     'question built on one of TODAY\'S TRENDS below. Also 1 lesson (id fl{d}) in "lessons".', True),
-    ('3 questions with "lvl":"M" (kind sql) and 2 with "lvl":"A" (kind sql); one of them is the MARKETS trending '
-     'question built on one of TODAY\'S MARKET NEWS below.', False),
-    ('5 questions with "lvl":"A": 3 with "kind":"plsql" and 2 with "kind":"sql"; one of the sql ones is the '
-     'tech-interview question with "tech".', False),
+PARTS = [   # 5 small parts, asked in parallel (fast); 15 questions + 1 lesson in total
+    ('3 questions with "lvl":"E" (kind sql), each a different basic concept, non-banking domains. '
+     'Also 1 lesson (id fl{d}) in "lessons".', True),
+    ('3 questions with "lvl":"M" (kind sql); one is the TRENDING (non-movie) question built on one of TODAY\'S TRENDS.', False),
+    ('2 questions with "lvl":"M" (kind sql) and 1 with "lvl":"A" (kind sql) that is the MARKETS trending question built '
+     'on one of TODAY\'S MARKET NEWS.', False),
+    ('3 questions with "lvl":"A" and "kind":"plsql" (bulk binds, collections, triggers, exceptions, dynamic SQL...).', False),
+    ('3 questions with "lvl":"A" (kind sql); one is the tech-interview question with "tech".', False),
 ]
 
 def prompt(part, general, markets, done):
     rules = open(os.path.join(ROOT, 'RULES.md')).read()
     idx = open(os.path.join(ROOT, 'concepts_index.txt')).read().split('\n')
-    concepts = sorted({(l.split('|')[2] if l.split('|')[1] == 'lesson' else l.split('|')[3]) for l in idx if l.count('|') >= 2})
+    concepts = [(l.split('|')[2] if l.split('|')[1] == 'lesson' else l.split('|')[3]) for l in idx if l.count('|') >= 2][-150:]
     recent_trends = [l for l in idx[-120:] if 'TREND' in l]
     feed = json.load(open(os.path.join(ROOT, 'feed', 'feed.json')))
     ex = [q for q in feed['questions'] if q.get('kind') == 'sql' and q.get('steps')][-1]
@@ -177,7 +178,7 @@ def prompt(part, general, markets, done):
             f"Recent trend topics (do not repeat): {recent_trends[-10:]}\n"
             f"Concepts already used (never repeat the same concept + twist): {concepts}\n"
             f"Already written today: {done}\n"
-            "STYLE EXAMPLES:\n" + json.dumps([ex, ex_pl], ensure_ascii=False)[:14000] +
+            "STYLE EXAMPLE:\n" + json.dumps(ex_pl if 'plsql' in part else ex, ensure_ascii=False)[:7000] +
             '\n\nReturn ONE JSON object {"questions": [...], "lessons": [...]} and nothing else.')
 
 def main():
@@ -189,13 +190,18 @@ def main():
     general, markets = trends()
     log('trends:', general[:6], markets[:4])
     kept, lessons, done = [], [], []
-    for part, want_lesson in PARTS:
-        for attempt in range(2):
-            data, model = ask(prompt(part, general, markets, done))
-            if not data:
-                continue
+    from concurrent.futures import ThreadPoolExecutor
+    t0 = time.time()
+    def one(part):
+        return ask(prompt(part[0], general, markets, []))
+    todo = list(PARTS)
+    for rnd in range(2):                       # second round only for parts that returned nothing usable
+        with ThreadPoolExecutor(len(todo)) as ex:
+            results = list(ex.map(one, todo))
+        again = []
+        for (part, want_lesson), (data, model) in zip(todo, results):
             got = 0
-            for q in data.get('questions', []) or []:
+            for q in (data or {}).get('questions', []) or []:
                 if not isinstance(q, dict) or q.get('concept') in done:
                     continue
                 err = verify_sql(q) if q.get('kind') == 'sql' else None
@@ -204,10 +210,14 @@ def main():
                 q.pop('duckdb_sql', None)
                 kept.append(q); done.append(q.get('concept')); got += 1
                 log(f"  keep ({model}) {q.get('lvl')} {q.get('kind')} {q.get('title')}")
-            if want_lesson and not lessons:
+            if want_lesson and not lessons and data:
                 lessons = [l for l in data.get('lessons', []) if isinstance(l, dict)][:1]
-            if got >= 4:
-                break
+            if got == 0:
+                again.append((part, want_lesson))
+        log(f'round {rnd + 1}: {len(kept)} kept after {time.time() - t0:.0f}s')
+        todo = again
+        if not todo:
+            break
     for i, q in enumerate(kept, 1):
         q['id'] = f'f{TODAY}-{i}'
     for l in lessons:
