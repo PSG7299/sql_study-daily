@@ -298,6 +298,21 @@ f20261208-12|A|plsql|BULK COLLECT with no rows raises nothing|Food delivery/Ride
 f20261208-13|A|plsql|Error inside a handler escapes the block|Gaming/Player wallet
 f20261208-14|A|plsql|Repeated placeholder needs repeated USING|Deposits/Recurring deposits
 f20261208-15|A|sql|Improved every time with LAG and HAVING|Ed-tech/Mock tests
+f20261211-1|E|sql|Top 3 totals with FETCH FIRST|Streaming/Video trends TREND:YouTube Trending 2026
+f20261211-2|E|sql|LOWER for case-insensitive search|Food delivery/Restaurant search
+f20261211-3|E|sql|FLOOR and MOD for hours|Railways/Train journeys
+f20261211-4|M|sql|Daily high-low range with TRUNC|Treasury/Bullion desk TREND:Gold Price Fed Meet
+f20261211-5|M|sql|Idle days with LEFT JOIN and MAX|Telecom/Prepaid churn
+f20261211-6|M|sql|Self-join to compare with manager|HR/Payroll
+f20261211-7|M|sql|Default frame doubles tied dates|Events/Concert ticketing
+f20261211-8|M|sql|Back-to-back check with two LAGs|Sports/Football league
+f20261211-9|A|sql|Group average versus overall average|Deposits/Branch performance TECH:Department vs Company Salary
+f20261211-10|A|sql|Lowest running balance with MIN|Food delivery/Wallet
+f20261211-11|A|sql|Rank change across terms with FULL JOIN|Education/School exams
+f20261211-12|A|sql|Bin packing trucks with recursive WITH|Logistics/Truck loading
+f20261211-13|A|plsql|%ROWCOUNT stops after N fetches|Healthcare/Appointments
+f20261211-14|A|plsql|SQL%ROWCOUNT after MERGE|Streaming/Watchlists
+f20261211-15|A|plsql|Sequence values not rolled back|E-commerce/Invoices
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -333,3 +348,4 @@ fl20261205|lesson|DDL commits implicitly
 fl20261206|lesson|NULL ordering in ORDER BY
 fl20261207|lesson|Row-level versus statement-level triggers
 fl20261208|lesson|CHAR versus VARCHAR2 padding
+fl20261211|lesson|TRUNCATE versus DELETE

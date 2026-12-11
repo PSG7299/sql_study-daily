@@ -28796,6 +28796,1609 @@
      "find": "ORDER  BY student;"
     }
    ]
+  },
+  {
+   "id": "f20261211-1",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Top 3 totals with FETCH FIRST",
+   "domain": "Streaming/Video trends",
+   "title": "Top three trending video topics",
+   "scenario": "Year-end lists say football's World Cup beat IPL on India's video trends. A streaming analyst has a small table of video views by topic. All numbers are invented sample data.",
+   "schema": "VIDEO_VIEWS(video_id   NUMBER,\n            topic      VARCHAR2(30),\n            views_lakh NUMBER)   -- views in lakh, sample data",
+   "data": [
+    {
+     "name": "VIDEO_VIEWS",
+     "cols": [
+      "video_id",
+      "topic",
+      "views_lakh"
+     ],
+     "rows": [
+      [
+       "1",
+       "FIFA World Cup",
+       "120"
+      ],
+      [
+       "2",
+       "IPL",
+       "95"
+      ],
+      [
+       "3",
+       "FIFA World Cup",
+       "80"
+      ],
+      [
+       "4",
+       "Chess Olympiad",
+       "40"
+      ],
+      [
+       "5",
+       "IPL",
+       "70"
+      ],
+      [
+       "6",
+       "AI Tools",
+       "60"
+      ],
+      [
+       "7",
+       "Chess Olympiad",
+       "15"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "topic",
+     "total_views"
+    ],
+    "rows": [
+     [
+      "FIFA World Cup",
+      "200"
+     ],
+     [
+      "IPL",
+      "165"
+     ],
+     [
+      "AI Tools",
+      "60"
+     ]
+    ]
+   },
+   "output_note": "Chess Olympiad has two videos but only 55 lakh in total, so AI Tools with one video still makes the top 3.",
+   "task": "Show the 3 topics with the highest total views, biggest first.",
+   "hint": "Add up views per topic, sort by the total, then keep only 3 rows.",
+   "solution": "SELECT topic, SUM(views_lakh) AS total_views\nFROM   video_views\nGROUP  BY topic\nORDER  BY total_views DESC\nFETCH  FIRST 3 ROWS ONLY;",
+   "simple": "Think of a class collecting points for each house team. First you add up every house's points. Then you line them up from most to least. Finally you only call out the first three. SUM adds, ORDER BY lines up, FETCH FIRST stops after three.",
+   "remember": "Group, sum, sort, then FETCH FIRST n.",
+   "why": "FETCH FIRST is applied after GROUP BY and ORDER BY, so it limits the final sorted groups, not the raw rows. Using ROWNUM in the same query would cut rows before sorting and give a wrong top 3.",
+   "tip": "For top-N in Oracle 12c and later I use ORDER BY with FETCH FIRST instead of ROWNUM tricks.",
+   "steps": [
+    {
+     "say": "Step one. Group the rows by topic and add up the views.",
+     "find": "SELECT topic, SUM(views_lakh) AS total_views",
+     "to": "GROUP  BY topic"
+    },
+    {
+     "say": "Step two. Sort the totals from biggest to smallest.",
+     "find": "ORDER  BY total_views DESC"
+    },
+    {
+     "say": "Finally, keep just three rows. The World Cup tops the list with two hundred lakh views.",
+     "find": "FETCH  FIRST 3 ROWS ONLY;"
+    }
+   ],
+   "trend": {
+    "topic": "YouTube Trending 2026",
+    "hook": "The World Cup beat IPL on India's trending list this year. Can SQL find the top three?",
+    "hashtags": [
+     "youtubetrending",
+     "fifaworldcup",
+     "ipl"
+    ]
+   }
+  },
+  {
+   "id": "f20261211-2",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "LOWER for case-insensitive search",
+   "domain": "Food delivery/Restaurant search",
+   "title": "Find every biryani restaurant",
+   "scenario": "A food delivery app stores restaurant names exactly as owners typed them. Some are in capitals, some in mixed case. The search box must still find all biryani places.",
+   "schema": "RESTAURANTS(rest_id   NUMBER,\n            rest_name VARCHAR2(40),   -- typed by the owner\n            city      VARCHAR2(20))",
+   "data": [
+    {
+     "name": "RESTAURANTS",
+     "cols": [
+      "rest_id",
+      "rest_name",
+      "city"
+     ],
+     "rows": [
+      [
+       "1",
+       "Biryani House",
+       "Hyderabad"
+      ],
+      [
+       "2",
+       "BIRYANI BLUES",
+       "Delhi"
+      ],
+      [
+       "3",
+       "Dosa Corner",
+       "Chennai"
+      ],
+      [
+       "4",
+       "Royal biryani",
+       "Lucknow"
+      ],
+      [
+       "5",
+       "Pizza Point",
+       "Pune"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "rest_id",
+     "rest_name",
+     "city"
+    ],
+    "rows": [
+     [
+      "1",
+      "Biryani House",
+      "Hyderabad"
+     ],
+     [
+      "2",
+      "BIRYANI BLUES",
+      "Delhi"
+     ],
+     [
+      "4",
+      "Royal biryani",
+      "Lucknow"
+     ]
+    ]
+   },
+   "output_note": "A plain LIKE '%biryani%' would return only rest_id 4, because Oracle string comparison is case-sensitive.",
+   "task": "List all restaurants whose name contains the word biryani in any case, ordered by rest_id.",
+   "hint": "Convert the name to one case before using LIKE.",
+   "solution": "SELECT rest_id, rest_name, city\nFROM   restaurants\nWHERE  LOWER(rest_name) LIKE '%biryani%'\nORDER  BY rest_id;",
+   "simple": "Imagine sorting name cards where some are written in CAPITALS and some in small letters. To compare them fairly, you first rewrite every name in small letters. LOWER does that rewriting. Then LIKE looks for the word anywhere in the name.",
+   "remember": "LOWER both sides, then LIKE matches any case.",
+   "why": "Oracle compares VARCHAR2 values case-sensitively by default, so 'BIRYANI' and 'biryani' are different strings. Wrapping the column in LOWER and using a lowercase pattern makes the match case-insensitive.",
+   "tip": "On a big table I would back LOWER(column) searches with a function-based index.",
+   "steps": [
+    {
+     "say": "Step one. LOWER turns every restaurant name into small letters.",
+     "find": "WHERE  LOWER(rest_name) LIKE '%biryani%'"
+    },
+    {
+     "say": "Step two. LIKE with percent signs finds biryani anywhere in the name.",
+     "find": "LIKE '%biryani%'"
+    },
+    {
+     "say": "Finally, sort by id. Three restaurants match, even the one in capitals.",
+     "find": "ORDER  BY rest_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261211-3",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "FLOOR and MOD for hours",
+   "domain": "Railways/Train journeys",
+   "title": "Journey time in hours and minutes",
+   "scenario": "A railway app stores each train's journey time in minutes. The trip page should show it as hours and minutes, like 15 h 50 m.",
+   "schema": "TRAIN_TRIPS(train_no     VARCHAR2(10),\n            from_stn     VARCHAR2(5),\n            to_stn       VARCHAR2(5),\n            duration_min NUMBER)   -- total journey minutes",
+   "data": [
+    {
+     "name": "TRAIN_TRIPS",
+     "cols": [
+      "train_no",
+      "from_stn",
+      "to_stn",
+      "duration_min"
+     ],
+     "rows": [
+      [
+       "12951",
+       "MMCT",
+       "NDLS",
+       "950"
+      ],
+      [
+       "12627",
+       "SBC",
+       "NDLS",
+       "2040"
+      ],
+      [
+       "12001",
+       "NDLS",
+       "BPL",
+       "470"
+      ],
+      [
+       "12259",
+       "SDAH",
+       "NDLS",
+       "1035"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "train_no",
+     "hrs",
+     "mins"
+    ],
+    "rows": [
+     [
+      "12627",
+      "34",
+      "0"
+     ],
+     [
+      "12259",
+      "17",
+      "15"
+     ],
+     [
+      "12951",
+      "15",
+      "50"
+     ],
+     [
+      "12001",
+      "7",
+      "50"
+     ]
+    ]
+   },
+   "task": "Show each train's journey as whole hours and leftover minutes, longest journey first.",
+   "hint": "Divide by 60 and round down for hours; the remainder is the minutes.",
+   "solution": "SELECT train_no,\n       FLOOR(duration_min / 60) AS hrs,\n       MOD(duration_min, 60)    AS mins\nFROM   train_trips\nORDER  BY duration_min DESC;",
+   "simple": "Think of sharing 950 sweets into boxes of 60. FLOOR counts how many full boxes you can fill. MOD counts the sweets left over. Full boxes are hours, leftovers are minutes.",
+   "remember": "FLOOR gives full hours, MOD gives leftover minutes.",
+   "why": "duration_min / 60 returns a decimal like 15.83, so FLOOR drops the fraction to get whole hours. MOD(n, 60) returns the remainder after dividing by 60, which is the minutes part.",
+   "tip": "I use FLOOR instead of ROUND for hours, because ROUND would turn 15.83 into 16 hours.",
+   "steps": [
+    {
+     "say": "Step one. Divide minutes by sixty and round down with FLOOR to get full hours.",
+     "find": "FLOOR(duration_min / 60) AS hrs"
+    },
+    {
+     "say": "Step two. MOD keeps the minutes left over after the full hours.",
+     "find": "MOD(duration_min, 60)    AS mins"
+    },
+    {
+     "say": "Finally, sort longest first. The Bengaluru train takes thirty four hours.",
+     "find": "ORDER  BY duration_min DESC;"
+    }
+   ]
+  },
+  {
+   "id": "f20261211-4",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Daily high-low range with TRUNC",
+   "domain": "Treasury/Bullion desk",
+   "title": "Gold's widest swing days",
+   "scenario": "Gold prices are swinging ahead of the US Fed meeting. A bank's bullion desk logs intraday gold quotes and wants the volatile days. All prices are invented sample data.",
+   "schema": "GOLD_TICKS(tick_time DATE,     -- date and time of quote\n           price     NUMBER)   -- sample price per 10 g",
+   "data": [
+    {
+     "name": "GOLD_TICKS",
+     "cols": [
+      "tick_time",
+      "price"
+     ],
+     "rows": [
+      [
+       "07-12-2026 10:00",
+       "129500"
+      ],
+      [
+       "07-12-2026 15:30",
+       "128900"
+      ],
+      [
+       "07-12-2026 13:00",
+       "130100"
+      ],
+      [
+       "08-12-2026 10:00",
+       "130200"
+      ],
+      [
+       "08-12-2026 16:00",
+       "130500"
+      ],
+      [
+       "09-12-2026 10:00",
+       "130800"
+      ],
+      [
+       "09-12-2026 14:00",
+       "129200"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "trade_day",
+     "day_high",
+     "day_low",
+     "day_range"
+    ],
+    "rows": [
+     [
+      "09-12-2026",
+      "130800",
+      "129200",
+      "1600"
+     ],
+     [
+      "07-12-2026",
+      "130100",
+      "128900",
+      "1200"
+     ]
+    ]
+   },
+   "output_note": "08-12-2026 moved only 300, so HAVING removes it. Quotes are not stored in time order, which does not matter for MAX and MIN.",
+   "task": "For each day, show the high, low and range (high minus low). Keep only days with a range of at least 1000, widest first.",
+   "hint": "Group by the date without its time part, and filter the range with HAVING.",
+   "solution": "SELECT TRUNC(tick_time)        AS trade_day,\n       MAX(price)              AS day_high,\n       MIN(price)              AS day_low,\n       MAX(price) - MIN(price) AS day_range\nFROM   gold_ticks\nGROUP  BY TRUNC(tick_time)\nHAVING MAX(price) - MIN(price) >= 1000\nORDER  BY day_range DESC;",
+   "simple": "Think of a swing in a park. Each day you note the highest and lowest point it reached. The gap between them shows how wildly it swung. TRUNC puts all of one day's notes together, MAX and MIN find the top and bottom, and HAVING keeps only the wild days.",
+   "remember": "TRUNC the date, then MAX minus MIN is the swing.",
+   "why": "A DATE column holds a time part, so grouping by tick_time would make every quote its own group; TRUNC(tick_time) groups by calendar day. The range filter uses aggregates, so it must go in HAVING, not WHERE.",
+   "tip": "When grouping DATE values by day, I always TRUNC them, otherwise the hidden time part splits the groups.",
+   "steps": [
+    {
+     "say": "Step one. TRUNC removes the time so all quotes from one day form one group.",
+     "find": "GROUP  BY TRUNC(tick_time)"
+    },
+    {
+     "say": "Step two. MAX and MIN find each day's high and low, and their difference is the range.",
+     "find": "MAX(price)              AS day_high,",
+     "to": "MAX(price) - MIN(price) AS day_range"
+    },
+    {
+     "say": "Step three. HAVING keeps only days that swung by at least one thousand.",
+     "find": "HAVING MAX(price) - MIN(price) >= 1000"
+    },
+    {
+     "say": "Finally, widest first. The ninth swung by sixteen hundred, the seventh by twelve hundred.",
+     "find": "ORDER  BY day_range DESC;"
+    }
+   ],
+   "trend": {
+    "topic": "Gold Price Fed Meet",
+    "hook": "Gold is swinging ahead of the Fed meet. Which day had the widest range?",
+    "hashtags": [
+     "goldprice",
+     "goldrate",
+     "mcx"
+    ]
+   }
+  },
+  {
+   "id": "f20261211-5",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Idle days with LEFT JOIN and MAX",
+   "domain": "Telecom/Prepaid churn",
+   "title": "Prepaid users who stopped recharging",
+   "scenario": "A telecom company calls a prepaid user at risk if they have not recharged for over 30 days. Some new users have never recharged at all. The retention team wants both lists.",
+   "schema": "SUBSCRIBERS(sub_id NUMBER,\n            name   VARCHAR2(30),\n            city   VARCHAR2(20))\nRECHARGES(sub_id        NUMBER,\n          recharge_date DATE)",
+   "data": [
+    {
+     "name": "SUBSCRIBERS",
+     "cols": [
+      "sub_id",
+      "name",
+      "city"
+     ],
+     "rows": [
+      [
+       "101",
+       "Anil",
+       "Pune"
+      ],
+      [
+       "102",
+       "Bhavna",
+       "Jaipur"
+      ],
+      [
+       "103",
+       "Chetan",
+       "Kochi"
+      ],
+      [
+       "104",
+       "Divya",
+       "Indore"
+      ]
+     ]
+    },
+    {
+     "name": "RECHARGES",
+     "cols": [
+      "sub_id",
+      "recharge_date"
+     ],
+     "rows": [
+      [
+       "101",
+       "15-10-2026"
+      ],
+      [
+       "101",
+       "20-11-2026"
+      ],
+      [
+       "102",
+       "01-11-2026"
+      ],
+      [
+       "102",
+       "05-11-2026"
+      ],
+      [
+       "103",
+       "09-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "sub_id",
+     "name",
+     "days_idle"
+    ],
+    "rows": [
+     [
+      "102",
+      "Bhavna",
+      "35"
+     ],
+     [
+      "104",
+      "Divya",
+      "NULL"
+     ]
+    ]
+   },
+   "output_note": "Divya has no recharge rows, so MAX is NULL; without the IS NULL check she would silently disappear.",
+   "task": "As of 10-12-2026, list subscribers whose last recharge was more than 30 days ago, plus those who never recharged, with the idle days.",
+   "hint": "LEFT JOIN keeps users with no recharges; test MAX(recharge_date) IS NULL separately.",
+   "solution": "SELECT s.sub_id, s.name,\n       DATE '2026-12-10' - MAX(r.recharge_date) AS days_idle\nFROM   subscribers s\nLEFT   JOIN recharges r ON r.sub_id = s.sub_id\nGROUP  BY s.sub_id, s.name\nHAVING MAX(r.recharge_date) IS NULL\n    OR DATE '2026-12-10' - MAX(r.recharge_date) > 30\nORDER  BY s.sub_id;",
+   "simple": "Think of a library register showing when each member last borrowed a book. You check today's date minus the last visit. A member who never came has a blank, and blanks must be checked separately. LEFT JOIN keeps those blank members, MAX finds the last visit.",
+   "remember": "Never-active users hide as NULL; check IS NULL too.",
+   "why": "An inner join would drop subscribers with no recharges. With a LEFT JOIN their MAX(recharge_date) is NULL, and NULL > 30 is unknown, so an explicit IS NULL condition is needed in HAVING. DATE minus DATE gives days in Oracle.",
+   "tip": "For churn reports I always ask how never-active customers should be treated, because NULL logic decides it.",
+   "steps": [
+    {
+     "say": "Step one. LEFT JOIN keeps every subscriber, even with no recharges.",
+     "find": "LEFT   JOIN recharges r ON r.sub_id = s.sub_id"
+    },
+    {
+     "say": "Step two. Today minus the latest recharge date gives the idle days.",
+     "find": "DATE '2026-12-10' - MAX(r.recharge_date) AS days_idle"
+    },
+    {
+     "say": "Step three. Keep users who never recharged, or who were idle for over thirty days.",
+     "find": "HAVING MAX(r.recharge_date) IS NULL",
+     "to": "OR DATE '2026-12-10' - MAX(r.recharge_date) > 30"
+    },
+    {
+     "say": "Finally, Bhavna is idle for thirty five days, and Divya never recharged.",
+     "find": "ORDER  BY s.sub_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261211-6",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Self-join to compare with manager",
+   "domain": "HR/Payroll",
+   "title": "Employees paid more than their boss",
+   "scenario": "During appraisal season, HR wants to spot employees whose monthly salary is higher than their own manager's. Managers are stored in the same employees table.",
+   "schema": "EMPLOYEES(emp_id     NUMBER,\n          name       VARCHAR2(30),\n          salary     NUMBER,   -- monthly, in rupees\n          manager_id NUMBER)   -- emp_id of the manager, NULL for top",
+   "data": [
+    {
+     "name": "EMPLOYEES",
+     "cols": [
+      "emp_id",
+      "name",
+      "salary",
+      "manager_id"
+     ],
+     "rows": [
+      [
+       "1",
+       "Ramesh",
+       "150000",
+       "NULL"
+      ],
+      [
+       "2",
+       "Sneha",
+       "160000",
+       "1"
+      ],
+      [
+       "3",
+       "Kiran",
+       "90000",
+       "1"
+      ],
+      [
+       "4",
+       "Pooja",
+       "95000",
+       "2"
+      ],
+      [
+       "5",
+       "Arjun",
+       "175000",
+       "2"
+      ],
+      [
+       "6",
+       "Meera",
+       "120000",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "name",
+     "salary",
+     "manager",
+     "manager_salary"
+    ],
+    "rows": [
+     [
+      "Sneha",
+      "160000",
+      "Ramesh",
+      "150000"
+     ],
+     [
+      "Arjun",
+      "175000",
+      "Sneha",
+      "160000"
+     ],
+     [
+      "Meera",
+      "120000",
+      "Kiran",
+      "90000"
+     ]
+    ]
+   },
+   "output_note": "Ramesh has no manager, so the inner join drops him, which is what we want here.",
+   "task": "Show each employee who earns more than their manager, with the manager's name and salary, ordered by emp_id.",
+   "hint": "Join EMPLOYEES to itself: one copy for the employee, one for the manager.",
+   "solution": "SELECT e.name, e.salary,\n       m.name   AS manager,\n       m.salary AS manager_salary\nFROM   employees e\nJOIN   employees m ON m.emp_id = e.manager_id\nWHERE  e.salary > m.salary\nORDER  BY e.emp_id;",
+   "simple": "Imagine a class photo list where each child's row says who their team captain is. To compare a child with their captain, you hold two copies of the same list side by side. A self-join is exactly that: the same table used twice with different nicknames.",
+   "remember": "Same table, two aliases: e for employee, m for manager.",
+   "why": "The manager is another row in the same table, so the table is joined to itself using manager_id = emp_id. Aliases e and m keep the two roles apart, and the WHERE compares salaries across the joined pair.",
+   "tip": "Whenever a table points to itself through a parent id, I reach for a self-join with clear aliases.",
+   "steps": [
+    {
+     "say": "Step one. Join the employees table to itself, matching each person to their manager.",
+     "find": "FROM   employees e",
+     "to": "JOIN   employees m ON m.emp_id = e.manager_id"
+    },
+    {
+     "say": "Step two. Keep rows where the employee earns more than the manager.",
+     "find": "WHERE  e.salary > m.salary"
+    },
+    {
+     "say": "Finally, Sneha, Arjun and Meera all out-earn their managers.",
+     "find": "SELECT e.name, e.salary,"
+    }
+   ]
+  },
+  {
+   "id": "f20261211-7",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Default frame doubles tied dates",
+   "domain": "Events/Concert ticketing",
+   "title": "Running ticket total with same-day sales",
+   "scenario": "A concert ticketing site tracks daily ticket sales batches. Two batches were sold on the same day. The running total on the dashboard looks wrong for that day.",
+   "schema": "TICKET_SALES(sale_id   NUMBER,\n             sale_date DATE,\n             tickets   NUMBER)",
+   "data": [
+    {
+     "name": "TICKET_SALES",
+     "cols": [
+      "sale_id",
+      "sale_date",
+      "tickets"
+     ],
+     "rows": [
+      [
+       "1",
+       "01-12-2026",
+       "100"
+      ],
+      [
+       "2",
+       "02-12-2026",
+       "150"
+      ],
+      [
+       "3",
+       "02-12-2026",
+       "50"
+      ],
+      [
+       "4",
+       "03-12-2026",
+       "200"
+      ],
+      [
+       "5",
+       "04-12-2026",
+       "80"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "sale_id",
+     "sale_date",
+     "tickets",
+     "range_total",
+     "rows_total"
+    ],
+    "rows": [
+     [
+      "1",
+      "01-12-2026",
+      "100",
+      "100",
+      "100"
+     ],
+     [
+      "2",
+      "02-12-2026",
+      "150",
+      "300",
+      "250"
+     ],
+     [
+      "3",
+      "02-12-2026",
+      "50",
+      "300",
+      "300"
+     ],
+     [
+      "4",
+      "03-12-2026",
+      "200",
+      "500",
+      "500"
+     ],
+     [
+      "5",
+      "04-12-2026",
+      "80",
+      "580",
+      "580"
+     ]
+    ]
+   },
+   "output_note": "With only ORDER BY, the frame is RANGE, so both 02-12 rows include each other and show 300.",
+   "task": "Show the running total two ways: the default frame by sale_date, and a true row-by-row total using sale_id as a tie-breaker.",
+   "hint": "Add ROWS UNBOUNDED PRECEDING and a unique tie-breaker to the ORDER BY.",
+   "solution": "SELECT sale_id, sale_date, tickets,\n       SUM(tickets) OVER (ORDER BY sale_date) AS range_total,\n       SUM(tickets) OVER (ORDER BY sale_date, sale_id\n                          ROWS UNBOUNDED PRECEDING) AS rows_total\nFROM   ticket_sales\nORDER  BY sale_date, sale_id;",
+   "simple": "Think of a race where two runners cross the line at the same time. The judge gives them the same finishing time. The default running total does the same: rows with the same date are treated as one and get the same total. ROWS counts them one by one instead.",
+   "remember": "Only ORDER BY means RANGE: ties share one total.",
+   "why": "When OVER has ORDER BY but no frame, Oracle uses RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, which includes all peer rows with the same sort value. ROWS UNBOUNDED PRECEDING with a unique tie-breaker adds exactly one row at a time.",
+   "tip": "For running balances I always write the frame as ROWS and add a unique column to the ORDER BY.",
+   "steps": [
+    {
+     "say": "Step one. The default frame groups rows with the same date, so both December second rows show three hundred.",
+     "find": "SUM(tickets) OVER (ORDER BY sale_date) AS range_total"
+    },
+    {
+     "say": "Step two. ROWS with sale_id as tie-breaker adds one row at a time.",
+     "find": "SUM(tickets) OVER (ORDER BY sale_date, sale_id",
+     "to": "ROWS UNBOUNDED PRECEDING) AS rows_total"
+    },
+    {
+     "say": "Finally, the true running total shows two fifty, then three hundred.",
+     "find": "ORDER  BY sale_date, sale_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261211-8",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Back-to-back check with two LAGs",
+   "domain": "Sports/Football league",
+   "title": "Scored in back-to-back matches",
+   "scenario": "A city football league wants to praise players who scored in two matches in a row. A player who skipped a match in between does not count. Players are fictional.",
+   "schema": "PLAYER_GOALS(player   VARCHAR2(20),\n             match_no NUMBER,    -- 1, 2, 3 ... only matches played\n             goals    NUMBER)",
+   "data": [
+    {
+     "name": "PLAYER_GOALS",
+     "cols": [
+      "player",
+      "match_no",
+      "goals"
+     ],
+     "rows": [
+      [
+       "Arjun",
+       "1",
+       "1"
+      ],
+      [
+       "Arjun",
+       "2",
+       "2"
+      ],
+      [
+       "Arjun",
+       "3",
+       "0"
+      ],
+      [
+       "Arjun",
+       "4",
+       "1"
+      ],
+      [
+       "Rahul",
+       "1",
+       "0"
+      ],
+      [
+       "Rahul",
+       "2",
+       "1"
+      ],
+      [
+       "Rahul",
+       "3",
+       "1"
+      ],
+      [
+       "Vikram",
+       "2",
+       "1"
+      ],
+      [
+       "Vikram",
+       "4",
+       "1"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player",
+     "match_no"
+    ],
+    "rows": [
+     [
+      "Arjun",
+      "2"
+     ],
+     [
+      "Rahul",
+      "3"
+     ]
+    ]
+   },
+   "output_note": "Vikram scored in matches 2 and 4, but he did not play match 3, so they are not back-to-back.",
+   "task": "Show each player and match number where they scored, and also scored in the immediately previous match number.",
+   "hint": "Use LAG twice: once for previous goals, once for the previous match number.",
+   "solution": "SELECT player, match_no\nFROM  (SELECT player, match_no, goals,\n              LAG(goals)    OVER (PARTITION BY player ORDER BY match_no) AS prev_goals,\n              LAG(match_no) OVER (PARTITION BY player ORDER BY match_no) AS prev_match\n       FROM   player_goals)\nWHERE  goals > 0\nAND    prev_goals > 0\nAND    prev_match = match_no - 1\nORDER  BY player, match_no;",
+   "simple": "Think of a sticker chart where you get a star each day you finish homework. To find two stars in a row, you look at today and the box just before. But if a day is missing from your chart, the boxes are not really next to each other. LAG peeks at the previous box and its day number.",
+   "remember": "LAG the value and the key; check both.",
+   "why": "LAG returns the previous row in the partition, not necessarily the previous match, so comparing prev_match to match_no - 1 checks the rows are truly consecutive. Window functions cannot be used in WHERE, so they are computed in an inline view first.",
+   "tip": "When I use LAG for 'consecutive' logic, I also check the gap in the ordering key, not just the previous value.",
+   "steps": [
+    {
+     "say": "Step one. LAG brings the previous goals and previous match number for the same player.",
+     "find": "LAG(goals)    OVER (PARTITION BY player ORDER BY match_no) AS prev_goals,",
+     "to": "AS prev_match"
+    },
+    {
+     "say": "Step two. Keep rows where the player scored now and last time.",
+     "find": "WHERE  goals > 0",
+     "to": "AND    prev_goals > 0"
+    },
+    {
+     "say": "Step three. Make sure the previous match really was the one just before.",
+     "find": "AND    prev_match = match_no - 1"
+    },
+    {
+     "say": "Finally, Arjun and Rahul qualify. Vikram skipped a match, so he does not.",
+     "find": "ORDER  BY player, match_no;"
+    }
+   ]
+  },
+  {
+   "id": "f20261211-9",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Group average versus overall average",
+   "domain": "Deposits/Branch performance",
+   "title": "Branch deposit size versus bank average",
+   "scenario": "A bank compares each branch's average deposit ticket size with the whole bank's average for the same month. The result labels each branch higher, lower or same.",
+   "schema": "DEPOSITS(dep_id   NUMBER,\n         branch   VARCHAR2(20),\n         dep_date DATE,\n         amount   NUMBER)   -- rupees",
+   "data": [
+    {
+     "name": "DEPOSITS",
+     "cols": [
+      "dep_id",
+      "branch",
+      "dep_date",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "Pune",
+       "05-11-2026",
+       "40000"
+      ],
+      [
+       "2",
+       "Pune",
+       "18-11-2026",
+       "60000"
+      ],
+      [
+       "3",
+       "Nagpur",
+       "10-11-2026",
+       "30000"
+      ],
+      [
+       "4",
+       "Nagpur",
+       "25-11-2026",
+       "50000"
+      ],
+      [
+       "5",
+       "Pune",
+       "02-12-2026",
+       "36000"
+      ],
+      [
+       "6",
+       "Nagpur",
+       "03-12-2026",
+       "20000"
+      ],
+      [
+       "7",
+       "Nagpur",
+       "08-12-2026",
+       "40000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "mon",
+     "branch",
+     "branch_avg",
+     "bank_avg",
+     "comparison"
+    ],
+    "rows": [
+     [
+      "2026-11",
+      "Nagpur",
+      "40000",
+      "45000",
+      "lower"
+     ],
+     [
+      "2026-11",
+      "Pune",
+      "50000",
+      "45000",
+      "higher"
+     ],
+     [
+      "2026-12",
+      "Nagpur",
+      "30000",
+      "32000",
+      "lower"
+     ],
+     [
+      "2026-12",
+      "Pune",
+      "36000",
+      "32000",
+      "higher"
+     ]
+    ]
+   },
+   "output_note": "December's bank average is 96000 / 3 = 32000, not the average of the two branch averages (33000), because Nagpur has more deposits.",
+   "task": "For each month and branch, show the branch's average deposit, the bank-wide average for that month, and a label higher, lower or same.",
+   "hint": "Build one CTE per level of averaging and join them on the month.",
+   "solution": "WITH b AS (\n  SELECT TO_CHAR(dep_date, 'YYYY-MM') AS mon, branch, AVG(amount) AS branch_avg\n  FROM   deposits\n  GROUP  BY TO_CHAR(dep_date, 'YYYY-MM'), branch\n), k AS (\n  SELECT TO_CHAR(dep_date, 'YYYY-MM') AS mon, AVG(amount) AS bank_avg\n  FROM   deposits\n  GROUP  BY TO_CHAR(dep_date, 'YYYY-MM')\n)\nSELECT b.mon, b.branch, b.branch_avg, k.bank_avg,\n       CASE WHEN b.branch_avg > k.bank_avg THEN 'higher'\n            WHEN b.branch_avg < k.bank_avg THEN 'lower'\n            ELSE 'same' END AS comparison\nFROM   b JOIN k ON k.mon = b.mon\nORDER  BY b.mon, b.branch;",
+   "simple": "Think of comparing your class's average marks with the whole school's average. The school average must use every student's marks, not just the average of each class. So we work out two averages separately and then put them side by side. CASE then writes higher, lower or same.",
+   "remember": "Overall average from raw rows, never from group averages.",
+   "why": "Averaging the branch averages would weight a branch with two deposits the same as one with ten, so the bank average must be computed from the raw rows in its own CTE. Joining the two CTEs on month lines each branch up with the right bank-wide figure.",
+   "tip": "I always clarify whether 'overall average' means a row-weighted average or an average of group averages, because they differ.",
+   "steps": [
+    {
+     "say": "Step one. CTE b works out each branch's average deposit per month.",
+     "find": "WITH b AS (",
+     "to": "GROUP  BY TO_CHAR(dep_date, 'YYYY-MM'), branch"
+    },
+    {
+     "say": "Step two. CTE k works out the whole bank's average from every deposit in the month.",
+     "find": "), k AS (",
+     "to": "GROUP  BY TO_CHAR(dep_date, 'YYYY-MM')"
+    },
+    {
+     "say": "Step three. Join on month and label each branch higher, lower or same.",
+     "find": "CASE WHEN b.branch_avg > k.bank_avg THEN 'higher'",
+     "to": "FROM   b JOIN k ON k.mon = b.mon"
+    },
+    {
+     "say": "Finally, Pune beats the bank average in both months, and Nagpur is below it.",
+     "find": "ORDER  BY b.mon, b.branch;"
+    }
+   ],
+   "tech": {
+    "pattern": "Department vs Company Salary",
+    "company": "FAANG",
+    "source": "DataLemur",
+    "url": "https://datalemur.com/questions"
+   }
+  },
+  {
+   "id": "f20261211-10",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Lowest running balance with MIN",
+   "domain": "Food delivery/Wallet",
+   "title": "Did the wallet ever go negative?",
+   "scenario": "A food delivery app lets users pay from an in-app wallet. A bug may have allowed orders beyond the balance. Finance wants each user's lowest balance ever, not just today's.",
+   "schema": "WALLET_TXNS(user_id  NUMBER,\n            txn_time DATE,\n            amount   NUMBER)   -- + top-up, - order payment",
+   "data": [
+    {
+     "name": "WALLET_TXNS",
+     "cols": [
+      "user_id",
+      "txn_time",
+      "amount"
+     ],
+     "rows": [
+      [
+       "11",
+       "01-12-2026 09:00",
+       "500"
+      ],
+      [
+       "11",
+       "02-12-2026 13:00",
+       "-350"
+      ],
+      [
+       "11",
+       "03-12-2026 20:00",
+       "-250"
+      ],
+      [
+       "11",
+       "04-12-2026 10:00",
+       "300"
+      ],
+      [
+       "12",
+       "01-12-2026 11:00",
+       "200"
+      ],
+      [
+       "12",
+       "02-12-2026 19:00",
+       "-150"
+      ],
+      [
+       "12",
+       "05-12-2026 12:00",
+       "-40"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "lowest_balance",
+     "went_negative"
+    ],
+    "rows": [
+     [
+      "11",
+      "-100",
+      "Y"
+     ],
+     [
+      "12",
+      "10",
+      "N"
+     ]
+    ]
+   },
+   "output_note": "User 11 ends at 200, which looks fine, but the balance dipped to -100 after the 03-12 order.",
+   "task": "Starting from zero, show each user's lowest running wallet balance and Y or N for whether it ever went below zero.",
+   "hint": "Compute the running balance with a window SUM first, then take MIN per user.",
+   "solution": "SELECT user_id,\n       MIN(balance) AS lowest_balance,\n       CASE WHEN MIN(balance) < 0 THEN 'Y' ELSE 'N' END AS went_negative\nFROM  (SELECT user_id,\n              SUM(amount) OVER (PARTITION BY user_id ORDER BY txn_time\n                                ROWS UNBOUNDED PRECEDING) AS balance\n       FROM   wallet_txns)\nGROUP  BY user_id\nORDER  BY user_id;",
+   "simple": "Think of a piggy bank. You note how much is inside after every coin you add or take out. At the end, you look back at all your notes for the smallest number. A running SUM writes those notes, and MIN finds the smallest one.",
+   "remember": "Running SUM writes the passbook; MIN finds the dip.",
+   "why": "The window SUM gives the balance after every transaction, while a plain GROUP BY SUM only gives the final balance and hides intermediate dips. Aggregating MIN over the windowed values in an outer query finds the lowest point.",
+   "tip": "To check a limit was never breached, I test every intermediate running balance, not just the closing figure.",
+   "steps": [
+    {
+     "say": "Step one. A running SUM gives the wallet balance after every transaction.",
+     "find": "SUM(amount) OVER (PARTITION BY user_id ORDER BY txn_time",
+     "to": "ROWS UNBOUNDED PRECEDING) AS balance"
+    },
+    {
+     "say": "Step two. MIN picks the lowest balance each user ever had.",
+     "find": "MIN(balance) AS lowest_balance,"
+    },
+    {
+     "say": "Step three. If that lowest point is below zero, mark Y.",
+     "find": "CASE WHEN MIN(balance) < 0 THEN 'Y' ELSE 'N' END AS went_negative"
+    },
+    {
+     "say": "Finally, user eleven dipped to minus one hundred, even though today's balance looks fine.",
+     "find": "ORDER  BY user_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261211-11",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Rank change across terms with FULL JOIN",
+   "domain": "Education/School exams",
+   "title": "Who climbed the class rank?",
+   "scenario": "A school ranks students in two terms. Some students missed one term, and one joined late. The principal wants rank movement for everyone, including those in only one term.",
+   "schema": "EXAM_SCORES(student VARCHAR2(20),\n            term    VARCHAR2(5),   -- 'T1' or 'T2'\n            marks   NUMBER)",
+   "data": [
+    {
+     "name": "EXAM_SCORES",
+     "cols": [
+      "student",
+      "term",
+      "marks"
+     ],
+     "rows": [
+      [
+       "Asha",
+       "T1",
+       "88"
+      ],
+      [
+       "Bilal",
+       "T1",
+       "92"
+      ],
+      [
+       "Charu",
+       "T1",
+       "75"
+      ],
+      [
+       "Asha",
+       "T2",
+       "95"
+      ],
+      [
+       "Bilal",
+       "T2",
+       "90"
+      ],
+      [
+       "Dev",
+       "T2",
+       "80"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "student_name",
+     "t1_rank",
+     "t2_rank",
+     "rank_change"
+    ],
+    "rows": [
+     [
+      "Asha",
+      "2",
+      "1",
+      "1"
+     ],
+     [
+      "Bilal",
+      "1",
+      "2",
+      "-1"
+     ],
+     [
+      "Charu",
+      "3",
+      "NULL",
+      "NULL"
+     ],
+     [
+      "Dev",
+      "NULL",
+      "3",
+      "NULL"
+     ]
+    ]
+   },
+   "output_note": "Positive rank_change means the student moved up. Charu missed T2 and Dev joined in T2, so their change is NULL.",
+   "task": "Rank students by marks within each term, then show both ranks and the change (T1 rank minus T2 rank) for every student who appears in either term.",
+   "hint": "Rank once with PARTITION BY term, then FULL OUTER JOIN the T1 and T2 rows.",
+   "solution": "WITH r AS (\n  SELECT student, term,\n         RANK() OVER (PARTITION BY term ORDER BY marks DESC) AS rnk\n  FROM   exam_scores\n)\nSELECT COALESCE(a.student, b.student) AS student_name,\n       a.rnk AS t1_rank,\n       b.rnk AS t2_rank,\n       a.rnk - b.rnk AS rank_change\nFROM  (SELECT student, rnk FROM r WHERE term = 'T1') a\nFULL  OUTER JOIN\n      (SELECT student, rnk FROM r WHERE term = 'T2') b\nON     b.student = a.student\nORDER  BY student_name;",
+   "simple": "Think of two race results pinned on a notice board, one for each term. You want to see how each child moved. Some ran only one race, but they must still appear. A FULL OUTER JOIN keeps names from both lists, and COALESCE picks whichever name is there.",
+   "remember": "FULL JOIN keeps both sides; COALESCE picks the key.",
+   "why": "RANK is computed per term before filtering, so each term's rank is independent. A FULL OUTER JOIN keeps students present in only one term with NULLs on the other side, and COALESCE(a.student, b.student) gives a non-null name for every row.",
+   "tip": "When comparing two snapshots where rows can appear or disappear, I use a FULL OUTER JOIN with COALESCE on the key.",
+   "steps": [
+    {
+     "say": "Step one. Rank students by marks separately inside each term.",
+     "find": "RANK() OVER (PARTITION BY term ORDER BY marks DESC) AS rnk"
+    },
+    {
+     "say": "Step two. Full outer join term one and term two, so nobody is lost.",
+     "find": "FROM  (SELECT student, rnk FROM r WHERE term = 'T1') a",
+     "to": "ON     b.student = a.student"
+    },
+    {
+     "say": "Step three. COALESCE picks the name, and subtracting ranks shows the movement.",
+     "find": "SELECT COALESCE(a.student, b.student) AS student_name,",
+     "to": "a.rnk - b.rnk AS rank_change"
+    },
+    {
+     "say": "Finally, Asha climbed one place, Bilal dropped one, and Charu and Dev show blanks.",
+     "find": "ORDER  BY student_name;"
+    }
+   ]
+  },
+  {
+   "id": "f20261211-12",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Bin packing trucks with recursive WITH",
+   "domain": "Logistics/Truck loading",
+   "title": "Load parcels into trucks in order",
+   "scenario": "A warehouse loads parcels onto trucks in parcel_id order. Each truck carries at most 1000 kg. When the next parcel will not fit, a new truck starts.",
+   "schema": "PARCELS(parcel_id NUMBER,    -- loading order\n        weight_kg NUMBER)",
+   "data": [
+    {
+     "name": "PARCELS",
+     "cols": [
+      "parcel_id",
+      "weight_kg"
+     ],
+     "rows": [
+      [
+       "1",
+       "400"
+      ],
+      [
+       "2",
+       "350"
+      ],
+      [
+       "3",
+       "300"
+      ],
+      [
+       "4",
+       "600"
+      ],
+      [
+       "5",
+       "200"
+      ],
+      [
+       "6",
+       "500"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "truck_no",
+     "parcels",
+     "total_kg"
+    ],
+    "rows": [
+     [
+      "1",
+      "1,2",
+      "750"
+     ],
+     [
+      "2",
+      "3,4",
+      "900"
+     ],
+     [
+      "3",
+      "5,6",
+      "700"
+     ]
+    ]
+   },
+   "output_note": "Parcel 3 would take truck 1 to 1050 kg, so truck 2 starts with it; parcel 5 would take truck 2 to 1100 kg, so truck 3 starts.",
+   "task": "Assign each parcel to a truck (capacity 1000 kg, fill in order), and show each truck's parcel list and total weight.",
+   "hint": "Carry the current truck number and load from row to row with recursive WITH.",
+   "solution": "WITH p AS (\n  SELECT parcel_id, weight_kg,\n         ROW_NUMBER() OVER (ORDER BY parcel_id) AS rn\n  FROM   parcels\n), t (rn, parcel_id, weight_kg, truck_no, load_kg) AS (\n  SELECT rn, parcel_id, weight_kg, 1, weight_kg\n  FROM   p WHERE rn = 1\n  UNION ALL\n  SELECT p.rn, p.parcel_id, p.weight_kg,\n         CASE WHEN t.load_kg + p.weight_kg > 1000 THEN t.truck_no + 1 ELSE t.truck_no END,\n         CASE WHEN t.load_kg + p.weight_kg > 1000 THEN p.weight_kg ELSE t.load_kg + p.weight_kg END\n  FROM   t JOIN p ON p.rn = t.rn + 1\n)\nSELECT truck_no,\n       LISTAGG(parcel_id, ',') WITHIN GROUP (ORDER BY parcel_id) AS parcels,\n       SUM(weight_kg) AS total_kg\nFROM   t\nGROUP  BY truck_no\nORDER  BY truck_no;",
+   "simple": "Think of packing a school bag that can hold only so many books. You put books in one by one. When the next book will not fit, you start a new bag. Recursive WITH does this step by step, remembering which bag you are on and how full it is.",
+   "remember": "Recursive WITH carries state from one row to the next.",
+   "why": "Whether a parcel starts a new truck depends on the load after all earlier decisions, so a plain window SUM cannot express the reset. Recursive WITH processes rows in rn order and carries truck_no and load_kg forward, resetting the load when capacity would be exceeded.",
+   "tip": "When each row's result depends on a reset decided by earlier rows, I use recursive WITH or MATCH_RECOGNIZE instead of window sums.",
+   "steps": [
+    {
+     "say": "Step one. Number the parcels in loading order.",
+     "find": "ROW_NUMBER() OVER (ORDER BY parcel_id) AS rn"
+    },
+    {
+     "say": "Step two. The first parcel goes into truck one.",
+     "find": "SELECT rn, parcel_id, weight_kg, 1, weight_kg"
+    },
+    {
+     "say": "Step three. For each next parcel, if it overflows a thousand kilos, start a new truck and reset the load.",
+     "find": "CASE WHEN t.load_kg + p.weight_kg > 1000 THEN t.truck_no + 1 ELSE t.truck_no END",
+     "to": "FROM   t JOIN p ON p.rn = t.rn + 1"
+    },
+    {
+     "say": "Finally, group by truck. Three trucks carry seven fifty, nine hundred and seven hundred kilos.",
+     "find": "LISTAGG(parcel_id, ',') WITHIN GROUP (ORDER BY parcel_id) AS parcels,",
+     "to": "GROUP  BY truck_no"
+    }
+   ]
+  },
+  {
+   "id": "f20261211-13",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "%ROWCOUNT stops after N fetches",
+   "domain": "Healthcare/Appointments",
+   "title": "Remind only the first three patients",
+   "scenario": "A clinic sends SMS reminders to the next three pending appointments each morning. A PL/SQL block uses an explicit cursor and %ROWCOUNT to stop after three. What gets logged and printed?",
+   "schema": "APPOINTMENTS(appt_id   NUMBER,\n             patient   VARCHAR2(20),\n             slot_time DATE,\n             status    VARCHAR2(10))   -- PENDING / DONE\nREMINDER_LOG(appt_id NUMBER,\n             msg     VARCHAR2(60))",
+   "data": [
+    {
+     "name": "APPOINTMENTS",
+     "cols": [
+      "appt_id",
+      "patient",
+      "slot_time",
+      "status"
+     ],
+     "rows": [
+      [
+       "1",
+       "Ravi",
+       "10-12-2026 09:00",
+       "PENDING"
+      ],
+      [
+       "2",
+       "Sita",
+       "10-12-2026 09:30",
+       "DONE"
+      ],
+      [
+       "3",
+       "Imran",
+       "10-12-2026 10:00",
+       "PENDING"
+      ],
+      [
+       "4",
+       "Neha",
+       "10-12-2026 10:30",
+       "PENDING"
+      ],
+      [
+       "5",
+       "Gopal",
+       "10-12-2026 11:00",
+       "PENDING"
+      ],
+      [
+       "6",
+       "Lata",
+       "10-12-2026 11:30",
+       "PENDING"
+      ]
+     ]
+    },
+    {
+     "name": "REMINDER_LOG",
+     "cols": [
+      "appt_id",
+      "msg"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "appt_id",
+     "msg"
+    ],
+    "rows": [
+     [
+      "1",
+      "Reminder sent to Ravi"
+     ],
+     [
+      "3",
+      "Reminder sent to Imran"
+     ],
+     [
+      "4",
+      "Reminder sent to Neha"
+     ]
+    ]
+   },
+   "output_note": "REMINDER_LOG after the block. DBMS_OUTPUT prints 'Rows fetched: 4', because the 4th fetch (Gopal) raised %ROWCOUNT to 4 before the EXIT check.",
+   "task": "Trace the block: which rows land in REMINDER_LOG, and what does DBMS_OUTPUT print?",
+   "hint": "%ROWCOUNT goes up on every successful FETCH, before the EXIT WHEN test.",
+   "solution": "DECLARE\n  CURSOR c IS\n    SELECT appt_id, patient\n    FROM   appointments\n    WHERE  status = 'PENDING'\n    ORDER  BY slot_time;\n  r c%ROWTYPE;\nBEGIN\n  OPEN c;\n  LOOP\n    FETCH c INTO r;\n    EXIT WHEN c%NOTFOUND OR c%ROWCOUNT > 3;\n    INSERT INTO reminder_log (appt_id, msg)\n    VALUES (r.appt_id, 'Reminder sent to ' || r.patient);\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE('Rows fetched: ' || c%ROWCOUNT);\n  CLOSE c;\n  COMMIT;\nEND;",
+   "simple": "Think of a queue at a ticket counter where the clerk counts people as they step up. The rule is: serve three, then close. The fourth person steps up, the count becomes four, and only then the clerk says sorry. %ROWCOUNT is that counter.",
+   "remember": "%ROWCOUNT counts fetches so far, including the one that stops you.",
+   "why": "An explicit cursor's %ROWCOUNT increases with each successful FETCH, so after the fourth fetch it is 4 and the EXIT fires before the INSERT. %ROWCOUNT must be read before CLOSE; after closing, referencing it raises INVALID_CURSOR.",
+   "tip": "For a fixed batch size I prefer BULK COLLECT LIMIT, but if I use %ROWCOUNT I remember it counts the extra fetch.",
+   "steps": [
+    {
+     "say": "Step one. The cursor picks only pending appointments in slot order.",
+     "find": "WHERE  status = 'PENDING'",
+     "to": "ORDER  BY slot_time;"
+    },
+    {
+     "say": "Step two. Each fetch raises the row count. On the fourth fetch it becomes four, so the loop exits.",
+     "find": "FETCH c INTO r;",
+     "to": "EXIT WHEN c%NOTFOUND OR c%ROWCOUNT > 3;"
+    },
+    {
+     "say": "Step three. Only Ravi, Imran and Neha get a reminder row.",
+     "find": "INSERT INTO reminder_log (appt_id, msg)"
+    },
+    {
+     "say": "Finally, the message prints rows fetched four, not three.",
+     "find": "DBMS_OUTPUT.PUT_LINE('Rows fetched: ' || c%ROWCOUNT);"
+    }
+   ]
+  },
+  {
+   "id": "f20261211-14",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "SQL%ROWCOUNT after MERGE",
+   "domain": "Streaming/Watchlists",
+   "title": "How many watchlist rows did MERGE touch?",
+   "scenario": "A streaming app syncs users' watchlists from a staging table every night with MERGE. Unchanged rows should not be updated. The job logs how many rows MERGE changed.",
+   "schema": "WATCHLIST(user_id  NUMBER,\n          show_id  VARCHAR2(10),\n          added_on DATE)\nWATCHLIST_STAGE(same columns as WATCHLIST)\nSYNC_LOG(run_date    DATE,\n         rows_merged NUMBER)",
+   "data": [
+    {
+     "name": "WATCHLIST",
+     "cols": [
+      "user_id",
+      "show_id",
+      "added_on"
+     ],
+     "rows": [
+      [
+       "1",
+       "S10",
+       "01-12-2026"
+      ],
+      [
+       "1",
+       "S11",
+       "02-12-2026"
+      ],
+      [
+       "2",
+       "S10",
+       "03-12-2026"
+      ]
+     ]
+    },
+    {
+     "name": "WATCHLIST_STAGE",
+     "cols": [
+      "user_id",
+      "show_id",
+      "added_on"
+     ],
+     "rows": [
+      [
+       "1",
+       "S10",
+       "01-12-2026"
+      ],
+      [
+       "1",
+       "S11",
+       "05-12-2026"
+      ],
+      [
+       "2",
+       "S12",
+       "06-12-2026"
+      ],
+      [
+       "3",
+       "S10",
+       "07-12-2026"
+      ]
+     ]
+    },
+    {
+     "name": "SYNC_LOG",
+     "cols": [
+      "run_date",
+      "rows_merged"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "run_date",
+     "rows_merged"
+    ],
+    "rows": [
+     [
+      "10-12-2026",
+      "3"
+     ]
+    ]
+   },
+   "output_note": "SYNC_LOG after the block: 1 update (user 1, S11) + 2 inserts = 3. User 1's S10 row matched but the WHERE skipped it, so it is not counted.",
+   "task": "Trace the block: what value is written to SYNC_LOG?",
+   "hint": "SQL%ROWCOUNT after MERGE counts rows updated plus rows inserted.",
+   "solution": "DECLARE\n  v_rows NUMBER;\nBEGIN\n  MERGE INTO watchlist w\n  USING watchlist_stage s\n  ON (w.user_id = s.user_id AND w.show_id = s.show_id)\n  WHEN MATCHED THEN\n    UPDATE SET w.added_on = s.added_on\n    WHERE  w.added_on <> s.added_on\n  WHEN NOT MATCHED THEN\n    INSERT (user_id, show_id, added_on)\n    VALUES (s.user_id, s.show_id, s.added_on);\n  v_rows := SQL%ROWCOUNT;\n  INSERT INTO sync_log (run_date, rows_merged)\n  VALUES (DATE '2026-12-10', v_rows);\n  COMMIT;\nEND;",
+   "simple": "Think of updating a class register from a new list. Names already there with the same details are left alone. Changed details get corrected, and new names get added. SQL%ROWCOUNT counts the corrections plus the additions, not the untouched names.",
+   "remember": "MERGE rowcount = updated rows + inserted rows.",
+   "why": "SQL%ROWCOUNT after MERGE returns the total rows affected by both branches, and rows excluded by the WHEN MATCHED ... WHERE clause are not counted. It is saved into a variable right away, because the next DML statement resets it.",
+   "tip": "Oracle does not split MERGE counts by branch, so if I need separate insert and update counts I track them another way, for example with a flag column.",
+   "steps": [
+    {
+     "say": "Step one. MERGE matches staging rows to the watchlist by user and show.",
+     "find": "MERGE INTO watchlist w",
+     "to": "ON (w.user_id = s.user_id AND w.show_id = s.show_id)"
+    },
+    {
+     "say": "Step two. Matched rows update only if the date changed, so one row is skipped.",
+     "find": "UPDATE SET w.added_on = s.added_on",
+     "to": "WHERE  w.added_on <> s.added_on"
+    },
+    {
+     "say": "Step three. New pairs are inserted, two of them.",
+     "find": "WHEN NOT MATCHED THEN",
+     "to": "VALUES (s.user_id, s.show_id, s.added_on);"
+    },
+    {
+     "say": "Finally, save the row count straight away. One update plus two inserts gives three.",
+     "find": "v_rows := SQL%ROWCOUNT;"
+    }
+   ]
+  },
+  {
+   "id": "f20261211-15",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Sequence values not rolled back",
+   "domain": "E-commerce/Invoices",
+   "title": "Why invoice numbers have gaps",
+   "scenario": "An online store numbers invoices from a sequence. Auditors spotted gaps in invoice numbers. A test block inserts invoices, rolls back, then inserts again. Which invoice number survives?",
+   "schema": "INVOICES(invoice_no NUMBER,   -- from inv_seq\n         order_id   NUMBER,\n         amount     NUMBER)\n-- CREATE SEQUENCE inv_seq START WITH 1001 INCREMENT BY 1 NOCACHE;",
+   "data": [
+    {
+     "name": "INVOICES",
+     "cols": [
+      "invoice_no",
+      "order_id",
+      "amount"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "invoice_no",
+     "order_id",
+     "amount"
+    ],
+    "rows": [
+     [
+      "1003",
+      "503",
+      "450"
+     ]
+    ]
+   },
+   "output_note": "INVOICES after the block. Numbers 1001 and 1002 were used by the rolled-back inserts and are gone for good.",
+   "task": "Trace the block on a fresh inv_seq that starts at 1001: what does INVOICES contain afterwards?",
+   "hint": "ROLLBACK undoes the rows, but not the sequence.",
+   "solution": "BEGIN\n  INSERT INTO invoices (invoice_no, order_id, amount)\n  VALUES (inv_seq.NEXTVAL, 501, 1200);\n  INSERT INTO invoices (invoice_no, order_id, amount)\n  VALUES (inv_seq.NEXTVAL, 502, 800);\n  ROLLBACK;\n  INSERT INTO invoices (invoice_no, order_id, amount)\n  VALUES (inv_seq.NEXTVAL, 503, 450);\n  COMMIT;\nEND;",
+   "simple": "Think of a token machine at a bank. You press the button and get token 1001, then 1002. If you walk away, the machine does not take the tokens back. The next person still gets 1003. A sequence works the same way, and ROLLBACK cannot rewind it.",
+   "remember": "ROLLBACK undoes rows, never sequence numbers.",
+   "why": "Sequence increments happen outside the transaction so that many sessions can get numbers without waiting on each other, which means ROLLBACK does not return used values. Gaps also appear from cached values lost on instance restart, so sequences guarantee uniqueness, not gap-free numbering.",
+   "tip": "If the business needs gap-free invoice numbers, I use a locked counter table instead of a sequence, and accept the serialization cost.",
+   "steps": [
+    {
+     "say": "Step one. The first two inserts take numbers one thousand one and one thousand two.",
+     "find": "VALUES (inv_seq.NEXTVAL, 501, 1200);",
+     "to": "VALUES (inv_seq.NEXTVAL, 502, 800);"
+    },
+    {
+     "say": "Step two. ROLLBACK removes both rows, but the sequence does not go back.",
+     "find": "ROLLBACK;"
+    },
+    {
+     "say": "Finally, the next insert gets one thousand three, and that is the only invoice saved.",
+     "find": "VALUES (inv_seq.NEXTVAL, 503, 450);",
+     "to": "COMMIT;"
+    }
+   ]
   }
  ],
  "lessons": [
@@ -29095,6 +30698,17 @@
    "example": "WITH t AS (\n  SELECT CAST('AB' AS CHAR(5))     AS c,\n         CAST('AB' AS VARCHAR2(5)) AS v\n  FROM dual\n)\nSELECT LENGTH(c) AS char_len,\n       LENGTH(v) AS varchar_len,\n       CASE WHEN c = 'AB' THEN 'equal' ELSE 'different' END AS char_vs_literal\nFROM t;",
    "gotcha": "Comparing a CHAR column to a VARCHAR2 bind variable can silently return no rows because of the trailing spaces.",
    "line": "I use VARCHAR2 for codes and names, and if a legacy CHAR column exists I watch out for padded comparisons with VARCHAR2 binds."
+  },
+  {
+   "id": "fl20261211",
+   "concept": "TRUNCATE versus DELETE",
+   "why": "Interviewers ask this to check you know which one can be rolled back, fires triggers and resets space.",
+   "simple": "Think of a notebook. DELETE is erasing lines one by one with an eraser; you can still change your mind before you finish. TRUNCATE is tearing out all the pages at once; it is fast, but the pages are gone. Both leave the notebook cover, which is the table.",
+   "remember": "DELETE erases rows; TRUNCATE tears out every page.",
+   "explain": "DELETE is DML: it removes rows one by one, can use a WHERE clause, generates undo, fires DELETE triggers and can be rolled back. TRUNCATE is DDL: it removes all rows by resetting the table's high-water mark, generates very little undo, does not fire DML triggers and commits implicitly, so it cannot be rolled back. TRUNCATE fails with ORA-02266 if an enabled foreign key from another table references it. Both keep the table structure, indexes and grants.",
+   "example": "WITH demo AS (\n  SELECT 'DELETE' AS cmd, 'DML' AS kind, 'Yes' AS rollback_ok, 'Yes' AS where_ok FROM dual\n  UNION ALL\n  SELECT 'TRUNCATE', 'DDL', 'No', 'No' FROM dual\n)\nSELECT cmd, kind, rollback_ok, where_ok\nFROM   demo;",
+   "gotcha": "TRUNCATE commits first, so any pending changes in your transaction are committed too, not just the truncate.",
+   "line": "I use DELETE when I need a WHERE clause or rollback, and TRUNCATE for clearing staging tables fast in migration jobs."
   }
  ]
 }
