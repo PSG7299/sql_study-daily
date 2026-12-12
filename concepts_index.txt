@@ -313,6 +313,21 @@ f20261211-12|A|sql|Bin packing trucks with recursive WITH|Logistics/Truck loadin
 f20261211-13|A|plsql|%ROWCOUNT stops after N fetches|Healthcare/Appointments
 f20261211-14|A|plsql|SQL%ROWCOUNT after MERGE|Streaming/Watchlists
 f20261211-15|A|plsql|Sequence values not rolled back|E-commerce/Invoices
+f20261212-1|E|sql|Filter then GROUP BY round|Sports/Badminton TREND:Odisha Masters Badminton
+f20261212-2|E|sql|NOT BETWEEN for out-of-range values|Healthcare/Vaccine storage
+f20261212-3|E|sql|Concatenation operator with NULL|Automobiles/Car service
+f20261212-4|M|sql|Up and down day count with LAG|Treasury/Equity desk TREND:Sensex Nifty Weekly Gain
+f20261212-5|M|sql|LAG with a default value|Utilities/Water meters
+f20261212-6|M|sql|Month-to-date with TRUNC MM|Cards/Credit card spends
+f20261212-7|M|sql|Most frequent item per group with RANK|Quick commerce/Grocery orders
+f20261212-8|M|sql|GREATEST to floor at zero|Real estate/Rent collection
+f20261212-9|A|sql|Two-way pairs with LEAST/GREATEST|Payments/UPI P2P TECH:Unique Money Transfer Relationships
+f20261212-10|A|sql|Two-leg routes with layover window|Airlines/Connecting flights
+f20261212-11|A|sql|MATCH_RECOGNIZE three faster in a row|Fitness/Running app
+f20261212-12|A|plsql|NOT of a NULL condition goes to ELSE|Telecom/Data top-ups
+f20261212-13|A|plsql|OUT parameter lost on exception|Gaming/Tournament prizes
+f20261212-14|A|plsql|Loop to COUNT after DELETE fails|Events/Wedding guest list
+f20261212-15|A|sql|Exact 7-day lookback with RANGE frame|Agriculture/Mandi prices
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -349,3 +364,4 @@ fl20261206|lesson|NULL ordering in ORDER BY
 fl20261207|lesson|Row-level versus statement-level triggers
 fl20261208|lesson|CHAR versus VARCHAR2 padding
 fl20261211|lesson|TRUNCATE versus DELETE
+fl20261212|lesson|PRIMARY KEY versus UNIQUE constraint

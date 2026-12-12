@@ -30399,6 +30399,1480 @@
      "to": "COMMIT;"
     }
    ]
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Filter then GROUP BY round",
+   "domain": "Sports/Badminton",
+   "title": "Which round had most three-setters?",
+   "scenario": "A badminton tournament in Odisha is in full swing. The stats team wants to know how many matches in each round went to a deciding third game.",
+   "schema": "MATCHES(match_id   NUMBER,\n        round_name VARCHAR2(5),   -- R16, QF, SF\n        winner     VARCHAR2(30),\n        loser      VARCHAR2(30),\n        games      NUMBER)        -- 2 or 3 games played",
+   "data": [
+    {
+     "name": "MATCHES",
+     "cols": [
+      "match_id",
+      "round_name",
+      "winner",
+      "loser",
+      "games"
+     ],
+     "rows": [
+      [
+       "1",
+       "R16",
+       "Arjun",
+       "Kiran",
+       "2"
+      ],
+      [
+       "2",
+       "R16",
+       "Meera",
+       "Sana",
+       "3"
+      ],
+      [
+       "3",
+       "R16",
+       "Dev",
+       "Rohan",
+       "3"
+      ],
+      [
+       "4",
+       "QF",
+       "Arjun",
+       "Meera",
+       "3"
+      ],
+      [
+       "5",
+       "QF",
+       "Dev",
+       "Tarun",
+       "2"
+      ],
+      [
+       "6",
+       "SF",
+       "Arjun",
+       "Dev",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "round_name",
+     "three_game_matches"
+    ],
+    "rows": [
+     [
+      "R16",
+      "2"
+     ],
+     [
+      "QF",
+      "1"
+     ],
+     [
+      "SF",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "All players and scores are invented sample data.",
+   "task": "For each round, count the matches that went to three games. Show the busiest round first, then by round name.",
+   "hint": "Keep only the three-game rows with WHERE before you group.",
+   "solution": "SELECT round_name,\n       COUNT(*) AS three_game_matches\nFROM   matches\nWHERE  games = 3\nGROUP  BY round_name\nORDER  BY three_game_matches DESC, round_name;",
+   "simple": "Imagine a coach with a stack of score sheets. First she pulls out only the sheets where the match went to three games. Then she sorts them into piles by round and counts each pile. WHERE picks the sheets, GROUP BY makes the piles, COUNT counts them.",
+   "remember": "WHERE picks rows first, GROUP BY piles them after.",
+   "why": "WHERE is applied before grouping, so only three-game matches reach COUNT(*). ORDER BY can use the column alias because it runs after SELECT, and the second sort key breaks the tie between QF and SF.",
+   "tip": "I filter rows in WHERE before grouping so the database aggregates fewer rows; HAVING is only for conditions on the aggregate.",
+   "steps": [
+    {
+     "say": "Step one. WHERE keeps only matches that went to three games.",
+     "find": "WHERE  games = 3"
+    },
+    {
+     "say": "Step two. GROUP BY puts those matches into one pile per round, and COUNT counts each pile.",
+     "find": "COUNT(*) AS three_game_matches",
+     "to": "GROUP  BY round_name"
+    },
+    {
+     "say": "Finally, the busiest round comes first, and ties are sorted by round name.",
+     "find": "ORDER  BY three_game_matches DESC, round_name;"
+    }
+   ],
+   "trend": {
+    "topic": "Odisha Masters Badminton",
+    "hook": "Odisha Masters had nail-biting three-game matches. Can SQL find the round with the most?",
+    "hashtags": [
+     "odishamasters",
+     "badminton",
+     "bwf"
+    ]
+   },
+   "id": "f20261212-1"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "NOT BETWEEN for out-of-range values",
+   "domain": "Healthcare/Vaccine storage",
+   "title": "Find unsafe vaccine fridge readings",
+   "scenario": "A clinic stores vaccines in fridges that must stay between 2 and 8 degrees Celsius. Sensors log a reading every four hours. The nurse wants only the unsafe readings.",
+   "schema": "FRIDGE_READINGS(fridge_id VARCHAR2(5),\n                read_time DATE,\n                temp_c    NUMBER(4,1))   -- safe range 2.0 to 8.0",
+   "data": [
+    {
+     "name": "FRIDGE_READINGS",
+     "cols": [
+      "fridge_id",
+      "read_time",
+      "temp_c"
+     ],
+     "rows": [
+      [
+       "F1",
+       "10-12-2026 09:00",
+       "4.5"
+      ],
+      [
+       "F1",
+       "10-12-2026 13:00",
+       "8.0"
+      ],
+      [
+       "F1",
+       "10-12-2026 17:00",
+       "9.2"
+      ],
+      [
+       "F2",
+       "10-12-2026 09:00",
+       "1.5"
+      ],
+      [
+       "F2",
+       "10-12-2026 13:00",
+       "2.0"
+      ],
+      [
+       "F2",
+       "10-12-2026 17:00",
+       "6.1"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "fridge_id",
+     "read_time",
+     "temp_c"
+    ],
+    "rows": [
+     [
+      "F1",
+      "10-12-2026 17:00",
+      "9.2"
+     ],
+     [
+      "F2",
+      "10-12-2026 09:00",
+      "1.5"
+     ]
+    ]
+   },
+   "output_note": "8.0 and 2.0 are safe because BETWEEN includes both ends, so NOT BETWEEN leaves them out.",
+   "task": "List every reading outside the safe range of 2 to 8 degrees, ordered by fridge and time.",
+   "hint": "NOT BETWEEN 2 AND 8 means below 2 or above 8.",
+   "solution": "SELECT fridge_id, read_time, temp_c\nFROM   fridge_readings\nWHERE  temp_c NOT BETWEEN 2 AND 8\nORDER  BY fridge_id, read_time;",
+   "simple": "Think of a height bar at a fun park: you may ride if you are between two marks. NOT BETWEEN finds everyone who is too short or too tall. Standing exactly on a mark still counts as inside, so those readings are safe.",
+   "remember": "NOT BETWEEN = outside the fence; the fence posts are inside.",
+   "why": "BETWEEN a AND b is inclusive, so NOT BETWEEN a AND b is the same as value < a OR value > b. A NULL temperature would match neither BETWEEN nor NOT BETWEEN, so missing readings need a separate IS NULL check.",
+   "tip": "I remember NOT BETWEEN excludes the boundaries and skips NULLs, so I add OR temp_c IS NULL when missing readings also matter.",
+   "steps": [
+    {
+     "say": "Step one. We read every fridge reading.",
+     "find": "FROM   fridge_readings"
+    },
+    {
+     "say": "Step two. NOT BETWEEN two and eight keeps only readings below two or above eight. Exactly two or eight is safe.",
+     "find": "WHERE  temp_c NOT BETWEEN 2 AND 8"
+    },
+    {
+     "say": "Finally, we sort by fridge and time, so the nurse sees F1 at five pm and F2 at nine am.",
+     "find": "ORDER  BY fridge_id, read_time;"
+    }
+   ],
+   "id": "f20261212-2"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Concatenation operator with NULL",
+   "domain": "Automobiles/Car service",
+   "title": "Build job card labels with ||",
+   "scenario": "A car service centre prints a label for each job card with the owner's name and car number. Some owners gave only a first name.",
+   "schema": "SERVICE_JOBS(job_id     NUMBER,\n             first_name VARCHAR2(30),\n             last_name  VARCHAR2(30),   -- may be NULL\n             vehicle_no VARCHAR2(12))",
+   "data": [
+    {
+     "name": "SERVICE_JOBS",
+     "cols": [
+      "job_id",
+      "first_name",
+      "last_name",
+      "vehicle_no"
+     ],
+     "rows": [
+      [
+       "101",
+       "Anita",
+       "Rao",
+       "KA01MX4521"
+      ],
+      [
+       "102",
+       "Ravi",
+       "NULL",
+       "MH12AB1234"
+      ],
+      [
+       "103",
+       "Farhan",
+       "Shaikh",
+       "TS09EF7788"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "job_id",
+     "label"
+    ],
+    "rows": [
+     [
+      "101",
+      "Anita Rao / KA01MX4521"
+     ],
+     [
+      "102",
+      "Ravi  / MH12AB1234"
+     ],
+     [
+      "103",
+      "Farhan Shaikh / TS09EF7788"
+     ]
+    ]
+   },
+   "output_note": "In Oracle, || treats NULL as an empty string, so Ravi's label still prints, with two spaces before the slash.",
+   "task": "Build a label 'first last / vehicle' for every job card, ordered by job_id.",
+   "hint": "Glue the pieces together with || and literal spaces.",
+   "solution": "SELECT job_id,\n       first_name || ' ' || last_name || ' / ' || vehicle_no AS label\nFROM   service_jobs\nORDER  BY job_id;",
+   "simple": "Think of making a name badge from letter stickers. You stick the first name, a space, the last name, a slash, and the car number. If a sticker is missing, Oracle just skips it and keeps going. The || sign is the glue between stickers.",
+   "remember": "|| glues text; in Oracle, NULL just disappears.",
+   "why": "The || operator concatenates strings, and Oracle treats NULL as an empty string here, unlike the ANSI standard where the whole result becomes NULL. That is why Ravi's label keeps its double space; TRIM or NVL2 can tidy it.",
+   "tip": "I mention that Oracle's || ignores NULL while PostgreSQL returns NULL, which matters when migrating queries between databases.",
+   "steps": [
+    {
+     "say": "Step one. We glue first name, a space and last name with double pipes.",
+     "find": "first_name || ' ' || last_name"
+    },
+    {
+     "say": "Step two. Then a slash and the car number, named label.",
+     "find": "' / ' || vehicle_no AS label"
+    },
+    {
+     "say": "Finally, Ravi has no last name. Oracle treats it as empty, so his label still prints.",
+     "find": "FROM   service_jobs"
+    }
+   ],
+   "id": "f20261212-3"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Up and down day count with LAG",
+   "domain": "Treasury/Equity desk",
+   "title": "Count up days for each index",
+   "scenario": "A bank's equity desk tracks Nifty and Sensex closes during a strong week. The desk head wants, for each index, how many days closed higher and how many closed lower than the day before.",
+   "schema": "INDEX_CLOSE(trade_date DATE,\n            index_name VARCHAR2(10),   -- NIFTY, SENSEX\n            close_pts  NUMBER)          -- sample points, not real",
+   "data": [
+    {
+     "name": "INDEX_CLOSE",
+     "cols": [
+      "trade_date",
+      "index_name",
+      "close_pts"
+     ],
+     "rows": [
+      [
+       "08-12-2026",
+       "NIFTY",
+       "26100"
+      ],
+      [
+       "09-12-2026",
+       "NIFTY",
+       "26250"
+      ],
+      [
+       "10-12-2026",
+       "NIFTY",
+       "26180"
+      ],
+      [
+       "11-12-2026",
+       "NIFTY",
+       "26300"
+      ],
+      [
+       "09-12-2026",
+       "SENSEX",
+       "85350"
+      ],
+      [
+       "10-12-2026",
+       "SENSEX",
+       "85300"
+      ],
+      [
+       "11-12-2026",
+       "SENSEX",
+       "85700"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "index_name",
+     "up_days",
+     "down_days"
+    ],
+    "rows": [
+     [
+      "NIFTY",
+      "2",
+      "1"
+     ],
+     [
+      "SENSEX",
+      "1",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "The first day of each index has no previous close, so LAG is NULL and it counts as neither up nor down. All values are invented sample data.",
+   "task": "For each index, count the days that closed above and below the previous day's close.",
+   "hint": "Get the previous close with LAG in an inner query, then SUM CASE flags outside.",
+   "solution": "SELECT index_name,\n       SUM(CASE WHEN close_pts > prev_close THEN 1 ELSE 0 END) AS up_days,\n       SUM(CASE WHEN close_pts < prev_close THEN 1 ELSE 0 END) AS down_days\nFROM  (SELECT index_name, close_pts,\n              LAG(close_pts) OVER (PARTITION BY index_name\n                                   ORDER BY trade_date) AS prev_close\n       FROM   index_close)\nGROUP  BY index_name\nORDER  BY index_name;",
+   "simple": "Think of a height chart on a door, marked every day. To say if you grew, you compare today's mark with yesterday's. On the very first day there is no yesterday, so it is not up or down. LAG fetches yesterday's mark, and SUM counts the up and down days.",
+   "remember": "LAG first, then count the ups and downs.",
+   "why": "Window functions cannot be nested inside aggregates, so LAG is computed in an inline view and SUM(CASE) aggregates it outside. PARTITION BY index_name stops Sensex being compared with Nifty, and the NULL prev_close on the first row fails both comparisons.",
+   "tip": "I compute LAG in a subquery and aggregate outside, because Oracle does not allow a window function inside SUM.",
+   "steps": [
+    {
+     "say": "Step one. LAG brings the previous day's close next to each row, separately for each index.",
+     "find": "LAG(close_pts) OVER (PARTITION BY index_name",
+     "to": "ORDER BY trade_date) AS prev_close"
+    },
+    {
+     "say": "Step two. A higher close counts as an up day, a lower close as a down day.",
+     "find": "SUM(CASE WHEN close_pts > prev_close",
+     "to": "SUM(CASE WHEN close_pts < prev_close"
+    },
+    {
+     "say": "Finally, group by index. Nifty had two up days and one down day.",
+     "find": "GROUP  BY index_name"
+    }
+   ],
+   "trend": {
+    "topic": "Sensex Nifty Weekly Gain",
+    "hook": "Sensex and Nifty had a busy week. How many days did they actually close higher?",
+    "hashtags": [
+     "sensex",
+     "nifty",
+     "stockmarket"
+    ]
+   },
+   "id": "f20261212-4"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "LAG with a default value",
+   "domain": "Utilities/Water meters",
+   "title": "Monthly water use from meter readings",
+   "scenario": "A city water board reads each meter at month end. Usage is this reading minus the last one. For the first reading, the last value is the meter's opening reading at installation.",
+   "schema": "METERS(meter_id   VARCHAR2(5),\n       opening_kl NUMBER)        -- reading at installation\nWATER_READINGS(meter_id   VARCHAR2(5),\n               read_date  DATE,\n               reading_kl NUMBER)  -- kilolitres",
+   "data": [
+    {
+     "name": "METERS",
+     "cols": [
+      "meter_id",
+      "opening_kl"
+     ],
+     "rows": [
+      [
+       "M1",
+       "1200"
+      ],
+      [
+       "M2",
+       "560"
+      ]
+     ]
+    },
+    {
+     "name": "WATER_READINGS",
+     "cols": [
+      "meter_id",
+      "read_date",
+      "reading_kl"
+     ],
+     "rows": [
+      [
+       "M1",
+       "31-10-2026",
+       "1218"
+      ],
+      [
+       "M1",
+       "30-11-2026",
+       "1240"
+      ],
+      [
+       "M2",
+       "31-10-2026",
+       "575"
+      ],
+      [
+       "M2",
+       "30-11-2026",
+       "581"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "meter_id",
+     "read_date",
+     "used_kl"
+    ],
+    "rows": [
+     [
+      "M1",
+      "31-10-2026",
+      "18"
+     ],
+     [
+      "M1",
+      "30-11-2026",
+      "22"
+     ],
+     [
+      "M2",
+      "31-10-2026",
+      "15"
+     ],
+     [
+      "M2",
+      "30-11-2026",
+      "6"
+     ]
+    ]
+   },
+   "output_note": "Without the third LAG argument, the October rows would show NULL usage.",
+   "task": "Show each reading with the kilolitres used since the previous reading, using the opening reading for a meter's first row.",
+   "hint": "LAG takes a third argument: the value to use when there is no previous row.",
+   "solution": "SELECT r.meter_id, r.read_date,\n       r.reading_kl\n       - LAG(r.reading_kl, 1, m.opening_kl)\n           OVER (PARTITION BY r.meter_id ORDER BY r.read_date) AS used_kl\nFROM   water_readings r\nJOIN   meters m ON m.meter_id = r.meter_id\nORDER  BY r.meter_id, r.read_date;",
+   "simple": "Think of a car's odometer. To know how far you drove this month, you subtract last month's number. On the first month there is no last month, so you use the number it showed when you bought it. LAG's third argument is that starting number.",
+   "remember": "LAG(col, 1, default) fills the first row's gap.",
+   "why": "LAG(expr, offset, default) returns the default when the offset row falls outside the partition, and the default can be an expression from the same row, here the joined opening reading. This avoids NULL on each meter's first reading without an extra NVL.",
+   "tip": "I use LAG's default argument instead of wrapping NVL around it, and I can pass a column, not just a constant.",
+   "steps": [
+    {
+     "say": "Step one. Join each reading to its meter to get the opening reading.",
+     "find": "JOIN   meters m ON m.meter_id = r.meter_id"
+    },
+    {
+     "say": "Step two. LAG fetches the previous reading. For the first row, it uses the opening reading instead.",
+     "find": "LAG(r.reading_kl, 1, m.opening_kl)",
+     "to": "OVER (PARTITION BY r.meter_id ORDER BY r.read_date)"
+    },
+    {
+     "say": "Finally, subtract. Meter M1 used eighteen kilolitres in October.",
+     "find": "- LAG(r.reading_kl, 1, m.opening_kl)"
+    }
+   ],
+   "id": "f20261212-5"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Month-to-date with TRUNC MM",
+   "domain": "Cards/Credit card spends",
+   "title": "Month-to-date card spend per card",
+   "scenario": "A card app shows month-to-date spend on its home screen. Some swipes happen just before or after midnight at month end. If today is 12-12-2026, find each card's spend so far this month.",
+   "schema": "CARD_SPENDS(card_id  VARCHAR2(5),\n            txn_time DATE,        -- date and time\n            amount   NUMBER)      -- rupees",
+   "data": [
+    {
+     "name": "CARD_SPENDS",
+     "cols": [
+      "card_id",
+      "txn_time",
+      "amount"
+     ],
+     "rows": [
+      [
+       "C1",
+       "30-11-2026 23:50",
+       "4500"
+      ],
+      [
+       "C1",
+       "01-12-2026 00:05",
+       "1200"
+      ],
+      [
+       "C1",
+       "10-12-2026 19:30",
+       "800"
+      ],
+      [
+       "C2",
+       "05-12-2026 12:00",
+       "2500"
+      ],
+      [
+       "C2",
+       "12-12-2026 21:15",
+       "300"
+      ],
+      [
+       "C3",
+       "28-11-2026 10:00",
+       "7000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "card_id",
+     "mtd_spend"
+    ],
+    "rows": [
+     [
+      "C1",
+      "2000"
+     ],
+     [
+      "C2",
+      "2800"
+     ]
+    ]
+   },
+   "output_note": "The 30-11 23:50 swipe is last month. C2's 21:15 swipe today counts because the upper bound is tomorrow at midnight. C3 has no December spend.",
+   "task": "Using 12-12-2026 as today, return month-to-date spend per card, including all of today's swipes.",
+   "hint": "Start at TRUNC(date, 'MM') and stop before the next midnight.",
+   "solution": "SELECT card_id, SUM(amount) AS mtd_spend\nFROM   card_spends\nWHERE  txn_time >= TRUNC(DATE '2026-12-12', 'MM')\nAND    txn_time <  DATE '2026-12-12' + 1\nGROUP  BY card_id\nORDER  BY card_id;",
+   "simple": "Think of a monthly pocket-money diary. You add up everything from the first page of this month until the end of today. TRUNC with MM jumps back to the first day of the month. Stopping before tomorrow's midnight keeps every purchase made today.",
+   "remember": "TRUNC(d,'MM') = first of the month, midnight.",
+   "why": "TRUNC(date, 'MM') returns the first day of the month at 00:00, giving a clean lower bound. Using < today + 1 instead of <= today keeps swipes later in the day, and leaving txn_time unwrapped keeps an index on it usable.",
+   "tip": "I write date ranges as >= start AND < next start, so time parts never fall through the gap.",
+   "steps": [
+    {
+     "say": "Step one. TRUNC with MM gives the first of December at midnight, our start.",
+     "find": "WHERE  txn_time >= TRUNC(DATE '2026-12-12', 'MM')"
+    },
+    {
+     "say": "Step two. We stop before tomorrow's midnight, so tonight's swipe still counts.",
+     "find": "AND    txn_time <  DATE '2026-12-12' + 1"
+    },
+    {
+     "say": "Finally, add up per card. C1 spent two thousand rupees so far this month.",
+     "find": "SELECT card_id, SUM(amount) AS mtd_spend",
+     "to": "GROUP  BY card_id"
+    }
+   ],
+   "id": "f20261212-6"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Most frequent item per group with RANK",
+   "domain": "Quick commerce/Grocery orders",
+   "title": "Top-selling item in each city",
+   "scenario": "A quick-commerce app wants the most ordered item in each city for its home banner. If two items tie, both should appear.",
+   "schema": "ORDER_ITEMS(order_id NUMBER,\n            city     VARCHAR2(20),\n            item     VARCHAR2(20))   -- one row per item ordered",
+   "data": [
+    {
+     "name": "ORDER_ITEMS",
+     "cols": [
+      "order_id",
+      "city",
+      "item"
+     ],
+     "rows": [
+      [
+       "1",
+       "Pune",
+       "Milk"
+      ],
+      [
+       "2",
+       "Pune",
+       "Bread"
+      ],
+      [
+       "3",
+       "Pune",
+       "Milk"
+      ],
+      [
+       "4",
+       "Delhi",
+       "Eggs"
+      ],
+      [
+       "5",
+       "Delhi",
+       "Milk"
+      ],
+      [
+       "6",
+       "Delhi",
+       "Eggs"
+      ],
+      [
+       "7",
+       "Delhi",
+       "Milk"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city",
+     "item",
+     "cnt"
+    ],
+    "rows": [
+     [
+      "Delhi",
+      "Eggs",
+      "2"
+     ],
+     [
+      "Delhi",
+      "Milk",
+      "2"
+     ],
+     [
+      "Pune",
+      "Milk",
+      "2"
+     ]
+    ]
+   },
+   "output_note": "Delhi has a tie, and RANK keeps both items at rank 1.",
+   "task": "For each city, return the item ordered most often with its count, keeping ties.",
+   "hint": "Rank the grouped counts inside each city; RANK can order by COUNT(*).",
+   "solution": "SELECT city, item, cnt\nFROM  (SELECT city, item, COUNT(*) AS cnt,\n              RANK() OVER (PARTITION BY city\n                           ORDER BY COUNT(*) DESC) AS rnk\n       FROM   order_items\n       GROUP  BY city, item)\nWHERE  rnk = 1\nORDER  BY city, item;",
+   "simple": "Think of a class vote for favourite fruit, done in each classroom. You count votes per fruit, then see which fruit has the most in each room. If two fruits get the same votes, both win. RANK gives both the number one spot.",
+   "remember": "Group, count, RANK per city, keep rank 1.",
+   "why": "GROUP BY runs before window functions, so RANK can order by COUNT(*) in the same SELECT. RANK gives tied counts the same rank, while ROW_NUMBER would silently drop one of Delhi's two winners.",
+   "tip": "For 'most frequent per group' I use RANK so ties survive, and I say ROW_NUMBER if the business wants exactly one row.",
+   "steps": [
+    {
+     "say": "Step one. Count how many times each item was ordered in each city.",
+     "find": "FROM   order_items",
+     "to": "GROUP  BY city, item)"
+    },
+    {
+     "say": "Step two. RANK the counts inside each city, highest first. Ties share the same rank.",
+     "find": "RANK() OVER (PARTITION BY city",
+     "to": "ORDER BY COUNT(*) DESC) AS rnk"
+    },
+    {
+     "say": "Finally, keep rank one. Delhi shows both eggs and milk.",
+     "find": "WHERE  rnk = 1"
+    }
+   ],
+   "id": "f20261212-7"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "GREATEST to floor at zero",
+   "domain": "Real estate/Rent collection",
+   "title": "Late days on rent, never negative",
+   "scenario": "A housing society tracks rent payments. Some tenants pay early, some late, some not yet. If today is 12-12-2026, show late days for each flat, but early payers must show 0, not a negative number.",
+   "schema": "RENT_DUE(flat_no   VARCHAR2(6),\n         due_date  DATE,\n         paid_date DATE)   -- NULL = not paid yet",
+   "data": [
+    {
+     "name": "RENT_DUE",
+     "cols": [
+      "flat_no",
+      "due_date",
+      "paid_date"
+     ],
+     "rows": [
+      [
+       "A-101",
+       "05-12-2026",
+       "03-12-2026"
+      ],
+      [
+       "A-102",
+       "05-12-2026",
+       "09-12-2026"
+      ],
+      [
+       "B-201",
+       "05-12-2026",
+       "NULL"
+      ],
+      [
+       "B-202",
+       "10-12-2026",
+       "10-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "flat_no",
+     "late_days"
+    ],
+    "rows": [
+     [
+      "A-101",
+      "0"
+     ],
+     [
+      "A-102",
+      "4"
+     ],
+     [
+      "B-201",
+      "7"
+     ],
+     [
+      "B-202",
+      "0"
+     ]
+    ]
+   },
+   "output_note": "A-101 paid 2 days early, which would be -2 without GREATEST. B-201 is unpaid, so it counts up to today.",
+   "task": "Using 12-12-2026 as today, return late days per flat: unpaid rows count to today, and early payments show 0.",
+   "hint": "NVL the missing paid date to today, then GREATEST(0, ...).",
+   "solution": "SELECT flat_no,\n       GREATEST(0, NVL(paid_date, DATE '2026-12-12') - due_date) AS late_days\nFROM   rent_due\nORDER  BY flat_no;",
+   "simple": "Think of a late-for-school counter. If you come 4 minutes late, it shows 4. If you come early, it should show 0, not minus 2. GREATEST picks the bigger of 0 and the real number, so it never goes below zero.",
+   "remember": "GREATEST(0, x) = never below zero.",
+   "why": "Subtracting two Oracle DATEs gives days, which is negative for early payments, and GREATEST(0, x) clamps it at zero. NVL replaces the missing paid date first, because GREATEST returns NULL if any argument is NULL.",
+   "tip": "I use GREATEST(0, expr) to floor values, and I always handle NULLs first, because GREATEST with a NULL returns NULL.",
+   "steps": [
+    {
+     "say": "Step one. If rent is not paid yet, NVL uses today's date instead.",
+     "find": "NVL(paid_date, DATE '2026-12-12')"
+    },
+    {
+     "say": "Step two. Paid date minus due date gives days late, which is negative for early payers.",
+     "find": "NVL(paid_date, DATE '2026-12-12') - due_date"
+    },
+    {
+     "say": "Finally, GREATEST with zero turns any negative into zero. Flat A one oh one shows zero.",
+     "find": "GREATEST(0,"
+    }
+   ],
+   "id": "f20261212-8"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Two-way pairs with LEAST/GREATEST",
+   "domain": "Payments/UPI P2P",
+   "title": "UPI friends who paid each other",
+   "scenario": "A UPI app wants to find 'two-way' pairs: people who have both sent money to and received money from each other. Each pair should appear once, with the total moved both ways.",
+   "schema": "P2P_TRANSFERS(txn_id      NUMBER,\n              sender_id   VARCHAR2(5),\n              receiver_id VARCHAR2(5),\n              amount      NUMBER)   -- rupees",
+   "data": [
+    {
+     "name": "P2P_TRANSFERS",
+     "cols": [
+      "txn_id",
+      "sender_id",
+      "receiver_id",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "U1",
+       "U2",
+       "500"
+      ],
+      [
+       "2",
+       "U2",
+       "U1",
+       "300"
+      ],
+      [
+       "3",
+       "U1",
+       "U3",
+       "200"
+      ],
+      [
+       "4",
+       "U3",
+       "U4",
+       "150"
+      ],
+      [
+       "5",
+       "U4",
+       "U3",
+       "100"
+      ],
+      [
+       "6",
+       "U4",
+       "U3",
+       "250"
+      ],
+      [
+       "7",
+       "U2",
+       "U5",
+       "400"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_a",
+     "user_b",
+     "total_amount"
+    ],
+    "rows": [
+     [
+      "U1",
+      "U2",
+      "800"
+     ],
+     [
+      "U3",
+      "U4",
+      "500"
+     ]
+    ]
+   },
+   "output_note": "U1-U3 and U2-U5 are one-way only. U3-U4 has three transfers, but both users sent at least once.",
+   "task": "Return each pair of users who sent money in both directions, once per pair, with the total amount moved, ordered by user_a, user_b.",
+   "hint": "Put the smaller id first with LEAST and GREATEST, then check two different senders.",
+   "solution": "SELECT LEAST(sender_id, receiver_id)    AS user_a,\n       GREATEST(sender_id, receiver_id) AS user_b,\n       SUM(amount)                      AS total_amount\nFROM   p2p_transfers\nGROUP  BY LEAST(sender_id, receiver_id),\n          GREATEST(sender_id, receiver_id)\nHAVING COUNT(DISTINCT sender_id) = 2\nORDER  BY user_a, user_b;",
+   "simple": "Think of two friends swapping notes in class. A note from Asha to Bala and one from Bala to Asha are the same friendship. We always write the pair alphabetically, so both notes land in one box. If both friends have sent at least one note, it is a two-way friendship.",
+   "remember": "LEAST/GREATEST makes A-B and B-A the same pair.",
+   "why": "LEAST and GREATEST normalise each transfer into an unordered pair, so both directions fall into the same group. COUNT(DISTINCT sender_id) = 2 proves each side sent at least once, which a plain COUNT(*) cannot, because U4 sending twice would also give 2.",
+   "tip": "For unordered pairs I normalise with LEAST and GREATEST instead of a self-join, which also avoids counting each pair twice.",
+   "steps": [
+    {
+     "say": "Step one. LEAST and GREATEST write every pair with the smaller id first, so U2 to U1 becomes U1, U2.",
+     "find": "SELECT LEAST(sender_id, receiver_id)",
+     "to": "GREATEST(sender_id, receiver_id) AS user_b"
+    },
+    {
+     "say": "Step two. Group by that pair and add up the money moved both ways.",
+     "find": "GROUP  BY LEAST(sender_id, receiver_id)",
+     "to": "GREATEST(sender_id, receiver_id)"
+    },
+    {
+     "say": "Step three. Keep the pair only if two different people were senders.",
+     "find": "HAVING COUNT(DISTINCT sender_id) = 2"
+    },
+    {
+     "say": "Finally, U1 and U2 moved eight hundred rupees, and U3 and U4 moved five hundred.",
+     "find": "ORDER  BY user_a, user_b;"
+    }
+   ],
+   "tech": {
+    "pattern": "Unique Money Transfer Relationships",
+    "company": "PayPal",
+    "source": "DataLemur",
+    "url": "https://datalemur.com/questions"
+   },
+   "id": "f20261212-9"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Two-leg routes with layover window",
+   "domain": "Airlines/Connecting flights",
+   "title": "Delhi to Kochi with a sane layover",
+   "scenario": "A travel app suggests one-stop routes from Delhi to Kochi on 20-12-2026. A layover under 1 hour is too risky and over 4 hours too long.",
+   "schema": "FLIGHTS(flight_no VARCHAR2(6),\n        from_city VARCHAR2(3),\n        to_city   VARCHAR2(3),\n        dep_time  DATE,\n        arr_time  DATE)",
+   "data": [
+    {
+     "name": "FLIGHTS",
+     "cols": [
+      "flight_no",
+      "from_city",
+      "to_city",
+      "dep_time",
+      "arr_time"
+     ],
+     "rows": [
+      [
+       "AI101",
+       "DEL",
+       "BOM",
+       "20-12-2026 06:00",
+       "20-12-2026 08:10"
+      ],
+      [
+       "AI202",
+       "BOM",
+       "COK",
+       "20-12-2026 09:00",
+       "20-12-2026 11:00"
+      ],
+      [
+       "AI204",
+       "BOM",
+       "COK",
+       "20-12-2026 10:30",
+       "20-12-2026 12:30"
+      ],
+      [
+       "6E301",
+       "DEL",
+       "BLR",
+       "20-12-2026 07:00",
+       "20-12-2026 09:45"
+      ],
+      [
+       "6E402",
+       "BLR",
+       "COK",
+       "20-12-2026 13:45",
+       "20-12-2026 14:50"
+      ],
+      [
+       "6E404",
+       "BLR",
+       "COK",
+       "20-12-2026 15:00",
+       "20-12-2026 16:05"
+      ],
+      [
+       "UK501",
+       "DEL",
+       "HYD",
+       "20-12-2026 08:00",
+       "20-12-2026 10:10"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "first_leg",
+     "second_leg",
+     "via",
+     "layover_min"
+    ],
+    "rows": [
+     [
+      "AI101",
+      "AI204",
+      "BOM",
+      "140"
+     ],
+     [
+      "6E301",
+      "6E402",
+      "BLR",
+      "240"
+     ]
+    ]
+   },
+   "output_note": "AI202 leaves only 50 minutes after AI101 lands, and 6E404 means a 315-minute wait. Exactly 240 minutes is allowed.",
+   "task": "List DEL to COK one-stop connections where the layover is between 60 and 240 minutes inclusive, shortest layover first.",
+   "hint": "Self-join FLIGHTS on first.to_city = second.from_city; DATE minus DATE is in days.",
+   "solution": "SELECT f1.flight_no AS first_leg,\n       f2.flight_no AS second_leg,\n       f1.to_city   AS via,\n       (f2.dep_time - f1.arr_time) * 24 * 60 AS layover_min\nFROM   flights f1\nJOIN   flights f2 ON f2.from_city = f1.to_city\nWHERE  f1.from_city = 'DEL'\nAND    f2.to_city   = 'COK'\nAND    (f2.dep_time - f1.arr_time) * 24 * 60 BETWEEN 60 AND 240\nORDER  BY layover_min;",
+   "simple": "Think of changing buses at a stop. You need the second bus to leave after you arrive, but not so late that you wait all day. We pair every first bus with every second bus from the same stop, then keep only waits between one and four hours.",
+   "remember": "Self-join on the stop city, then filter the wait.",
+   "why": "The self-join pairs each first leg with every flight leaving its arrival city, and the WHERE keeps only DEL starts and COK ends. Oracle DATE subtraction returns days, so multiplying by 24*60 gives minutes, and BETWEEN makes both 60 and 240 valid.",
+   "tip": "When I self-join for connections I always filter the time window in the join or WHERE, otherwise the pairs grow as rows squared.",
+   "steps": [
+    {
+     "say": "Step one. Join flights to flights, where the second leg starts in the city the first leg lands.",
+     "find": "FROM   flights f1",
+     "to": "JOIN   flights f2 ON f2.from_city = f1.to_city"
+    },
+    {
+     "say": "Step two. The first leg must start in Delhi, and the second must end in Kochi.",
+     "find": "WHERE  f1.from_city = 'DEL'",
+     "to": "AND    f2.to_city   = 'COK'"
+    },
+    {
+     "say": "Step three. Date minus date is days, so times twenty four times sixty gives minutes. Keep sixty to two forty.",
+     "find": "AND    (f2.dep_time - f1.arr_time) * 24 * 60 BETWEEN 60 AND 240"
+    },
+    {
+     "say": "Finally, the Mumbai route has a hundred forty minutes, and Bengaluru exactly two hundred forty.",
+     "find": "ORDER  BY layover_min;"
+    }
+   ],
+   "id": "f20261212-10"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "MATCH_RECOGNIZE three faster in a row",
+   "domain": "Fitness/Running app",
+   "title": "Spot runners improving three times straight",
+   "scenario": "A running app sends a badge when a runner's pace improves on three or more runs in a row. Pace is seconds per km, so lower is faster.",
+   "schema": "RUNS(runner_id VARCHAR2(5),\n     run_date  DATE,\n     pace_sec  NUMBER)   -- seconds per km, lower = faster",
+   "data": [
+    {
+     "name": "RUNS",
+     "cols": [
+      "runner_id",
+      "run_date",
+      "pace_sec"
+     ],
+     "rows": [
+      [
+       "R1",
+       "01-12-2026",
+       "380"
+      ],
+      [
+       "R1",
+       "03-12-2026",
+       "372"
+      ],
+      [
+       "R1",
+       "05-12-2026",
+       "365"
+      ],
+      [
+       "R1",
+       "07-12-2026",
+       "360"
+      ],
+      [
+       "R1",
+       "09-12-2026",
+       "366"
+      ],
+      [
+       "R2",
+       "01-12-2026",
+       "400"
+      ],
+      [
+       "R2",
+       "04-12-2026",
+       "395"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "runner_id",
+     "start_date",
+     "end_date",
+     "best_pace"
+    ],
+    "rows": [
+     [
+      "R1",
+      "01-12-2026",
+      "07-12-2026",
+      "360"
+     ]
+    ]
+   },
+   "output_note": "R1 got faster on 03, 05 and 07 December, then slowed on 09 December. R2 improved only once.",
+   "task": "For each runner, return each streak of at least three consecutive faster runs: the run before the streak, the last faster run, and the best pace.",
+   "hint": "PATTERN (strt faster{3,}) with faster defined as pace_sec < PREV(pace_sec).",
+   "solution": "SELECT runner_id, start_date, end_date, best_pace\nFROM   runs\nMATCH_RECOGNIZE (\n  PARTITION BY runner_id\n  ORDER BY run_date\n  MEASURES strt.run_date          AS start_date,\n           LAST(faster.run_date)  AS end_date,\n           LAST(faster.pace_sec)  AS best_pace\n  ONE ROW PER MATCH\n  PATTERN (strt faster{3,})\n  DEFINE faster AS pace_sec < PREV(pace_sec)\n);",
+   "simple": "Think of climbing stairs: each step must be higher than the one before. Here, each run must be faster than the one before. MATCH_RECOGNIZE walks through the runs like a finger on a list and shouts when it finds three faster steps in a row.",
+   "remember": "PATTERN is a regex over rows; DEFINE says what each letter means.",
+   "why": "MATCH_RECOGNIZE scans ordered rows per partition and matches a regular expression of row variables. strt has no DEFINE, so any row can start the match, and faster{3,} needs at least three rows each quicker than the previous one; PREV refers to the row just before.",
+   "tip": "I use MATCH_RECOGNIZE for streak patterns because one PATTERN line replaces several LAG columns and a gaps-and-islands trick.",
+   "steps": [
+    {
+     "say": "Step one. Look at each runner's runs separately, in date order.",
+     "find": "PARTITION BY runner_id",
+     "to": "ORDER BY run_date"
+    },
+    {
+     "say": "Step two. A faster row is one with a lower pace than the row before it.",
+     "find": "DEFINE faster AS pace_sec < PREV(pace_sec)"
+    },
+    {
+     "say": "Step three. The pattern needs any starting run, then three or more faster runs.",
+     "find": "PATTERN (strt faster{3,})"
+    },
+    {
+     "say": "Finally, report start and end dates and the best pace. R1 hit three sixty.",
+     "find": "MEASURES strt.run_date",
+     "to": "LAST(faster.pace_sec)  AS best_pace"
+    }
+   ],
+   "id": "f20261212-11"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "NOT of a NULL condition goes to ELSE",
+   "domain": "Telecom/Data top-ups",
+   "title": "Why a missing usage got an offer",
+   "scenario": "A telecom batch sends a data top-up offer to heavy users. One SIM's usage feed is missing, yet it received an offer. The developer wrote the check with NOT.",
+   "schema": "DAILY_USAGE(sim_no  VARCHAR2(10),\n            used_gb NUMBER)        -- NULL = feed missing\nUSAGE_ALERTS(sim_no VARCHAR2(10),\n             alert  VARCHAR2(20))",
+   "data": [
+    {
+     "name": "DAILY_USAGE",
+     "cols": [
+      "sim_no",
+      "used_gb"
+     ],
+     "rows": [
+      [
+       "98450",
+       "NULL"
+      ],
+      [
+       "98451",
+       "0.8"
+      ],
+      [
+       "98452",
+       "2.3"
+      ]
+     ]
+    },
+    {
+     "name": "USAGE_ALERTS",
+     "cols": [
+      "sim_no",
+      "alert"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "sim_no",
+     "alert"
+    ],
+    "rows": [
+     [
+      "98450",
+      "SEND_TOPUP_OFFER"
+     ]
+    ]
+   },
+   "output_note": "NULL > 1.5 is UNKNOWN, and NOT UNKNOWN is still UNKNOWN, so IF is not true and the ELSE branch runs.",
+   "task": "Trace the block for SIM 98450. What row lands in USAGE_ALERTS?",
+   "hint": "NOT does not turn UNKNOWN into TRUE.",
+   "solution": "DECLARE\n  v_used_gb daily_usage.used_gb%TYPE;\n  v_alert   usage_alerts.alert%TYPE;\nBEGIN\n  SELECT used_gb INTO v_used_gb\n  FROM   daily_usage WHERE sim_no = '98450';\n  IF NOT (v_used_gb > 1.5) THEN\n    v_alert := 'NO_ACTION';\n  ELSE\n    v_alert := 'SEND_TOPUP_OFFER';\n  END IF;\n  INSERT INTO usage_alerts (sim_no, alert)\n  VALUES ('98450', v_alert);\n  COMMIT;\nEND;",
+   "simple": "Imagine a teacher asks, 'Is it NOT true that you finished homework?' If you were absent, the answer is 'I don't know', not yes or no. The IF only runs its first part for a clear yes. 'Don't know' goes to ELSE, so the missing SIM got the offer by mistake.",
+   "remember": "NOT unknown is still unknown, so ELSE wins.",
+   "why": "Comparisons with NULL evaluate to UNKNOWN in three-valued logic, and NOT UNKNOWN stays UNKNOWN. PL/SQL IF runs its THEN branch only for TRUE, so both FALSE and UNKNOWN fall into ELSE, flipping the intended meaning for NULL data.",
+   "tip": "I write IF conditions in the positive form and handle IS NULL explicitly first, so a missing value cannot slip into the ELSE branch.",
+   "steps": [
+    {
+     "say": "Step one. The SELECT puts NULL into v_used_gb, because the feed is missing.",
+     "find": "SELECT used_gb INTO v_used_gb"
+    },
+    {
+     "say": "Step two. NULL greater than one point five is unknown, and NOT unknown is still unknown, so THEN is skipped.",
+     "find": "IF NOT (v_used_gb > 1.5) THEN"
+    },
+    {
+     "say": "Finally, ELSE runs and the SIM gets a top-up offer it never earned.",
+     "find": "v_alert := 'SEND_TOPUP_OFFER';",
+     "to": "VALUES ('98450', v_alert);"
+    }
+   ],
+   "id": "f20261212-12"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "OUT parameter lost on exception",
+   "domain": "Gaming/Tournament prizes",
+   "title": "Prize amount vanishes after an error",
+   "scenario": "An esports platform calculates prize money with a procedure that sets an OUT parameter. For rank 5, the procedure raises an error after setting a value. The caller logs the prize in its handler.",
+   "schema": "PRIZE_LOG(player_id VARCHAR2(5),\n          prize     NUMBER)   -- rupees\n-- calc_prize(p_rank IN NUMBER, p_prize OUT NUMBER)",
+   "data": [
+    {
+     "name": "PRIZE_LOG",
+     "cols": [
+      "player_id",
+      "prize"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "player_id",
+     "prize"
+    ],
+    "rows": [
+     [
+      "P5",
+      "0"
+     ]
+    ]
+   },
+   "output_note": "The 5000 assigned inside the procedure is never copied back, because OUT values return only when the procedure ends normally. Without NOCOPY the caller keeps 0.",
+   "task": "Trace the caller block for rank 5. What does PRIZE_LOG contain?",
+   "hint": "OUT parameters are copied back to the caller only on successful completion.",
+   "solution": "CREATE OR REPLACE PROCEDURE calc_prize (p_rank  IN  NUMBER,\n                                        p_prize OUT NUMBER) IS\nBEGIN\n  p_prize := 5000;\n  IF p_rank > 3 THEN\n    RAISE_APPLICATION_ERROR(-20001, 'No prize after rank 3');\n  END IF;\n  p_prize := 30000 / p_rank;\nEND;\n/\nDECLARE\n  v_prize NUMBER := 0;\nBEGIN\n  calc_prize(5, v_prize);\nEXCEPTION\n  WHEN OTHERS THEN\n    INSERT INTO prize_log (player_id, prize) VALUES ('P5', v_prize);\nEND;",
+   "simple": "Think of giving your friend a blank form to fill and hand back. He writes 5000, then trips and drops it. You never get the form back, so you still have your old copy with 0. An OUT parameter is only handed back when the procedure finishes without falling.",
+   "remember": "Error inside? OUT values never come home.",
+   "why": "By default IN OUT and OUT parameters are passed by value: the procedure works on a local copy that is copied back only on normal exit. When the error propagates, the copy is discarded and v_prize keeps 0; with NOCOPY the caller might see 5000, which is why NOCOPY is only a hint.",
+   "tip": "I never trust OUT values after an exception; I set them in the caller's handler or return an error code instead.",
+   "steps": [
+    {
+     "say": "Step one. Inside the procedure, the prize is set to five thousand.",
+     "find": "p_prize := 5000;"
+    },
+    {
+     "say": "Step two. Rank five is above three, so the procedure raises an error and stops.",
+     "find": "IF p_rank > 3 THEN",
+     "to": "RAISE_APPLICATION_ERROR(-20001, 'No prize after rank 3');"
+    },
+    {
+     "say": "Finally, the caller's handler logs v_prize. The five thousand never came back, so it logs zero.",
+     "find": "WHEN OTHERS THEN",
+     "to": "INSERT INTO prize_log (player_id, prize) VALUES ('P5', v_prize);"
+    }
+   ],
+   "id": "f20261212-13"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Loop to COUNT after DELETE fails",
+   "domain": "Events/Wedding guest list",
+   "title": "Seat cards crash after removing a guest",
+   "scenario": "A wedding planner app keeps guests in a nested table. One guest cancels and is deleted from the middle. The code then prints seat cards by looping from 1 to COUNT.",
+   "schema": "SEAT_CARDS(guest_name VARCHAR2(30))\n-- TYPE guest_tab IS TABLE OF VARCHAR2(30)",
+   "data": [
+    {
+     "name": "SEAT_CARDS",
+     "cols": [
+      "guest_name"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "step",
+     "result"
+    ],
+    "rows": [
+     [
+      "i = 1",
+      "Asha inserted"
+     ],
+     [
+      "i = 2",
+      "ORA-01403: no data found"
+     ],
+     [
+      "end",
+      "Block fails, SEAT_CARDS rolled back to empty"
+     ]
+    ]
+   },
+   "output_note": "After DELETE(2), COUNT is 3 but LAST is still 4. Element 2 no longer exists, so reading it raises NO_DATA_FOUND, and the unhandled error undoes the block's insert.",
+   "task": "Trace the block. What happens, and what is left in SEAT_CARDS?",
+   "hint": "DELETE(n) leaves a hole; COUNT shrinks but the indexes do not move.",
+   "solution": "DECLARE\n  TYPE guest_tab IS TABLE OF VARCHAR2(30);\n  v_guests guest_tab := guest_tab('Asha', 'Bharat', 'Chitra', 'Deepak');\nBEGIN\n  v_guests.DELETE(2);\n  FOR i IN 1 .. v_guests.COUNT LOOP\n    INSERT INTO seat_cards (guest_name) VALUES (v_guests(i));\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of a row of numbered chairs. Chair 2's guest leaves and the chair is taken away, but the others keep their numbers. If you walk from chair 1 to chair 3 by counting, you look for chair 2 and fall over. That fall is the NO_DATA_FOUND error.",
+   "remember": "After DELETE, walk with FIRST and NEXT, not 1..COUNT.",
+   "why": "DELETE(n) on a nested table makes it sparse: COUNT drops to 3 but the surviving subscripts stay 1, 3 and 4. Referencing the deleted element v_guests(2) raises ORA-01403, and since it is unhandled, Oracle rolls back the anonymous block's work, including Asha's row.",
+   "tip": "Once a collection may be sparse I loop with FIRST and NEXT, or use FORALL ... INDICES OF, never 1 .. COUNT.",
+   "steps": [
+    {
+     "say": "Step one. Bharat at position two is deleted. Count becomes three, but Chitra and Deepak keep positions three and four.",
+     "find": "v_guests.DELETE(2);"
+    },
+    {
+     "say": "Step two. The loop runs i from one to three. Asha is inserted first.",
+     "find": "FOR i IN 1 .. v_guests.COUNT LOOP",
+     "to": "INSERT INTO seat_cards (guest_name) VALUES (v_guests(i));"
+    },
+    {
+     "say": "Finally, i equals two reads a deleted slot. No data found is raised, and the insert is rolled back.",
+     "find": "VALUES (v_guests(i));"
+    }
+   ],
+   "id": "f20261212-14"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Exact 7-day lookback with RANGE frame",
+   "domain": "Agriculture/Mandi prices",
+   "title": "Price exactly a week ago",
+   "scenario": "A farm app shows each crop's mandi price against the price exactly 7 days earlier. Prices are not recorded every day, so LAG would compare with the wrong day.",
+   "schema": "MANDI_PRICES(crop          VARCHAR2(20),\n             price_date    DATE,\n             price_per_qtl NUMBER)   -- rupees per quintal",
+   "data": [
+    {
+     "name": "MANDI_PRICES",
+     "cols": [
+      "crop",
+      "price_date",
+      "price_per_qtl"
+     ],
+     "rows": [
+      [
+       "Onion",
+       "01-12-2026",
+       "2400"
+      ],
+      [
+       "Onion",
+       "05-12-2026",
+       "2550"
+      ],
+      [
+       "Onion",
+       "08-12-2026",
+       "2600"
+      ],
+      [
+       "Onion",
+       "12-12-2026",
+       "2500"
+      ],
+      [
+       "Tomato",
+       "01-12-2026",
+       "1800"
+      ],
+      [
+       "Tomato",
+       "08-12-2026",
+       "1650"
+      ],
+      [
+       "Tomato",
+       "09-12-2026",
+       "1700"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "crop",
+     "price_date",
+     "price_per_qtl",
+     "price_7d_ago",
+     "wk_change"
+    ],
+    "rows": [
+     [
+      "Onion",
+      "01-12-2026",
+      "2400",
+      "NULL",
+      "NULL"
+     ],
+     [
+      "Onion",
+      "05-12-2026",
+      "2550",
+      "NULL",
+      "NULL"
+     ],
+     [
+      "Onion",
+      "08-12-2026",
+      "2600",
+      "2400",
+      "200"
+     ],
+     [
+      "Onion",
+      "12-12-2026",
+      "2500",
+      "2550",
+      "-50"
+     ],
+     [
+      "Tomato",
+      "01-12-2026",
+      "1800",
+      "NULL",
+      "NULL"
+     ],
+     [
+      "Tomato",
+      "08-12-2026",
+      "1650",
+      "1800",
+      "-150"
+     ],
+     [
+      "Tomato",
+      "09-12-2026",
+      "1700",
+      "NULL",
+      "NULL"
+     ]
+    ]
+   },
+   "output_note": "Tomato on 09-12 has no price on 02-12, so it shows NULL; LAG would wrongly compare it with 08-12.",
+   "task": "For every row, show the price recorded exactly 7 days earlier for the same crop (NULL if none) and the change.",
+   "hint": "A RANGE frame of 7 PRECEDING AND 7 PRECEDING looks at one exact date.",
+   "solution": "SELECT crop, price_date, price_per_qtl, price_7d_ago,\n       price_per_qtl - price_7d_ago AS wk_change\nFROM  (SELECT crop, price_date, price_per_qtl,\n              MAX(price_per_qtl) OVER (\n                PARTITION BY crop ORDER BY price_date\n                RANGE BETWEEN 7 PRECEDING AND 7 PRECEDING) AS price_7d_ago\n       FROM   mandi_prices)\nORDER  BY crop, price_date;",
+   "simple": "Think of a diary where you write the onion price only on some days. To compare with last week, you must turn back exactly seven days, not just one page. If that day's page is empty, you write 'no data'. The RANGE frame turns back by dates, not by pages.",
+   "remember": "LAG counts rows; RANGE counts days.",
+   "why": "With ORDER BY a DATE, RANGE offsets are measured in days, so a frame from 7 PRECEDING to 7 PRECEDING contains only rows dated exactly seven days earlier. MAX over that frame returns that price or NULL, whereas LAG(1) just takes the previous row whatever its date.",
+   "tip": "When data has missing days I use a RANGE frame for date-based lookbacks, because LAG silently compares with whatever row came before.",
+   "steps": [
+    {
+     "say": "Step one. Look at each crop separately, ordered by date.",
+     "find": "PARTITION BY crop ORDER BY price_date"
+    },
+    {
+     "say": "Step two. The RANGE frame covers only the date exactly seven days back. MAX returns that price, or NULL if the day is missing.",
+     "find": "MAX(price_per_qtl) OVER (",
+     "to": "RANGE BETWEEN 7 PRECEDING AND 7 PRECEDING) AS price_7d_ago"
+    },
+    {
+     "say": "Finally, subtract to get the weekly change. Onion on the eighth is up two hundred.",
+     "find": "price_per_qtl - price_7d_ago AS wk_change"
+    }
+   ],
+   "id": "f20261212-15"
   }
  ],
  "lessons": [
@@ -30709,6 +32183,17 @@
    "example": "WITH demo AS (\n  SELECT 'DELETE' AS cmd, 'DML' AS kind, 'Yes' AS rollback_ok, 'Yes' AS where_ok FROM dual\n  UNION ALL\n  SELECT 'TRUNCATE', 'DDL', 'No', 'No' FROM dual\n)\nSELECT cmd, kind, rollback_ok, where_ok\nFROM   demo;",
    "gotcha": "TRUNCATE commits first, so any pending changes in your transaction are committed too, not just the truncate.",
    "line": "I use DELETE when I need a WHERE clause or rollback, and TRUNCATE for clearing staging tables fast in migration jobs."
+  },
+  {
+   "id": "fl20261212",
+   "concept": "PRIMARY KEY versus UNIQUE constraint",
+   "why": "Interviewers ask this to check you know how NULLs, counts per table and indexes differ between the two.",
+   "simple": "Think of a school. Every student gets one roll number, it can never be blank, and no two students share it; that is the primary key. A school email is also unique, but a new student may not have one yet; that is a unique constraint. A class has only one roll-number list but can have many unique things.",
+   "remember": "One PK, never NULL; many UNIQUEs, NULLs allowed.",
+   "explain": "A table can have only one PRIMARY KEY, and its columns are implicitly NOT NULL. A table can have many UNIQUE constraints, and their columns allow NULL; in Oracle, rows where all unique-key columns are NULL never conflict. Both are enforced by an index, which Oracle creates automatically if a suitable one does not exist. Foreign keys can reference either a primary key or a unique key.",
+   "example": "WITH emails AS (\n  SELECT 1 AS roll_no, 'asha@school.in' AS email FROM dual UNION ALL\n  SELECT 2, NULL FROM dual UNION ALL\n  SELECT 3, NULL FROM dual\n)\nSELECT COUNT(*) AS students,\n       COUNT(DISTINCT roll_no) AS distinct_roll_nos,\n       COUNT(email) AS students_with_email\nFROM   emails;",
+   "gotcha": "In a composite UNIQUE key, two rows like (10, NULL) and (10, NULL) do conflict in Oracle, because not all key columns are NULL.",
+   "line": "In migrations I keep the surrogate ID as primary key and put a unique constraint on the business key, such as account number, to catch duplicates."
   }
  ]
 }
