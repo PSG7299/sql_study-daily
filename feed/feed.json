@@ -31873,6 +31873,1558 @@
     }
    ],
    "id": "f20261212-15"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Purse left with SUM and JOIN",
+   "domain": "Sports/IPL auction",
+   "title": "How much purse is left?",
+   "scenario": "The IPL mini auction is around the corner. A fan app tracks each team's starting purse and the players each team has already bought in a mock auction. Fans want to see how much money every team still has.",
+   "schema": "TEAM_PURSE(team     VARCHAR2(5),\n           purse_cr NUMBER)      -- starting purse in crore\nAUCTION_BUYS(player   VARCHAR2(20),\n             team     VARCHAR2(5),\n             price_cr NUMBER)    -- price paid in crore",
+   "output_note": "All numbers are invented sample data for the mock auction.",
+   "task": "Show each team and its purse left (starting purse minus total spent), highest purse left first.",
+   "hint": "Group by both team and purse_cr so you can subtract the SUM from the purse.",
+   "solution": "SELECT p.team,\n       p.purse_cr - SUM(b.price_cr) AS purse_left\nFROM   team_purse p\nJOIN   auction_buys b ON b.team = p.team\nGROUP  BY p.team, p.purse_cr\nORDER  BY purse_left DESC;",
+   "simple": "Think of pocket money for a school fair. You start with some money, buy a few things, and what is left is start minus everything you spent. The query adds up what each team spent and takes it away from the team's starting purse.",
+   "remember": "Money left = start minus SUM of spends.",
+   "why": "The JOIN brings each buy next to its team's purse, and GROUP BY collapses the buys per team. Because purse_cr is in the GROUP BY, it can be used outside an aggregate in the SELECT expression.",
+   "tip": "Every non-aggregated column in the SELECT must be in the GROUP BY, so I add purse_cr there to subtract SUM from it.",
+   "steps": [
+    {
+     "say": "Step one. Join every auction buy to its team's starting purse.",
+     "find": "JOIN   auction_buys b ON b.team = p.team"
+    },
+    {
+     "say": "Step two. Group by team and purse, so each team becomes one row.",
+     "find": "GROUP  BY p.team, p.purse_cr"
+    },
+    {
+     "say": "Finally, subtract the total spent from the purse and sort the richest team first.",
+     "find": "p.purse_cr - SUM(b.price_cr) AS purse_left",
+     "to": "ORDER  BY purse_left DESC;"
+    }
+   ],
+   "trend": {
+    "topic": "IPL 2027 Auction",
+    "hook": "The IPL auction is days away. Can SQL tell you which team has the most money left?",
+    "hashtags": [
+     "iplauction",
+     "ipl2027",
+     "ipl"
+    ]
+   },
+   "id": "f20261213-1",
+   "data": [
+    {
+     "name": "TEAM_PURSE",
+     "cols": [
+      "team",
+      "purse_cr"
+     ],
+     "rows": [
+      [
+       "MI",
+       "20"
+      ],
+      [
+       "CSK",
+       "25"
+      ],
+      [
+       "RCB",
+       "18"
+      ],
+      [
+       "KKR",
+       "22"
+      ]
+     ]
+    },
+    {
+     "name": "AUCTION_BUYS",
+     "cols": [
+      "player",
+      "team",
+      "price_cr"
+     ],
+     "rows": [
+      [
+       "Kabir R",
+       "MI",
+       "6.5"
+      ],
+      [
+       "Dev S",
+       "MI",
+       "4"
+      ],
+      [
+       "Arjun P",
+       "CSK",
+       "11.25"
+      ],
+      [
+       "Ishan T",
+       "RCB",
+       "9"
+      ],
+      [
+       "Yash M",
+       "RCB",
+       "7.5"
+      ],
+      [
+       "Neel K",
+       "KKR",
+       "3"
+      ],
+      [
+       "Om V",
+       "CSK",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "team",
+     "purse_left"
+    ],
+    "rows": [
+     [
+      "KKR",
+      "19"
+     ],
+     [
+      "CSK",
+      "11.75"
+     ],
+     [
+      "MI",
+      "9.5"
+     ],
+     [
+      "RCB",
+      "1.5"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "IN list instead of many ORs",
+   "domain": "Healthcare/Doctor appointments",
+   "title": "Appointments for three departments",
+   "scenario": "A hospital in Pune wants tomorrow's list for its heart, brain and bone doctors. The receptionist wrote three OR conditions and missed one. A shorter filter would help.",
+   "schema": "APPOINTMENTS(appt_id  NUMBER,\n             patient  VARCHAR2(20),\n             dept     VARCHAR2(10),   -- CARDIO, NEURO, ORTHO, ENT, DERMA\n             appt_time VARCHAR2(5))",
+   "task": "List appointment id, patient and dept for the CARDIO, NEURO and ORTHO departments, ordered by appt_id.",
+   "hint": "Use IN with a list of the three department codes.",
+   "solution": "SELECT appt_id, patient, dept\nFROM   appointments\nWHERE  dept IN ('CARDIO', 'NEURO', 'ORTHO')\nORDER  BY appt_id;",
+   "simple": "Imagine a teacher calling out, \"Students from class 5A, 5B or 5C, stand up.\" She names the list once instead of asking three separate questions. IN works the same way: a row is kept if its dept matches any name in the list.",
+   "remember": "IN = \"is it any one of these?\"",
+   "why": "IN (a, b, c) is shorthand for dept = a OR dept = b OR dept = c, and the optimizer treats them the same. It is shorter, easier to read and harder to get wrong when mixing with AND conditions.",
+   "tip": "I use IN instead of chained ORs because it avoids precedence bugs when other AND filters are added.",
+   "steps": [
+    {
+     "say": "Step one. Read the appointment id, patient and department.",
+     "find": "SELECT appt_id, patient, dept"
+    },
+    {
+     "say": "Step two. Keep a row only if its department is one of the three in the list.",
+     "find": "WHERE  dept IN ('CARDIO', 'NEURO', 'ORTHO')"
+    },
+    {
+     "say": "Finally, sort by appointment id.",
+     "find": "ORDER  BY appt_id;"
+    }
+   ],
+   "id": "f20261213-2",
+   "data": [
+    {
+     "name": "APPOINTMENTS",
+     "cols": [
+      "appt_id",
+      "patient",
+      "dept",
+      "appt_time"
+     ],
+     "rows": [
+      [
+       "101",
+       "Meera J",
+       "CARDIO",
+       "09:00"
+      ],
+      [
+       "102",
+       "Ravi P",
+       "ENT",
+       "09:15"
+      ],
+      [
+       "103",
+       "Sana K",
+       "ORTHO",
+       "09:30"
+      ],
+      [
+       "104",
+       "Ajay D",
+       "DERMA",
+       "10:00"
+      ],
+      [
+       "105",
+       "Lata M",
+       "NEURO",
+       "10:30"
+      ],
+      [
+       "106",
+       "Vikram S",
+       "CARDIO",
+       "11:00"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "appt_id",
+     "patient",
+     "dept"
+    ],
+    "rows": [
+     [
+      "101",
+      "Meera J",
+      "CARDIO"
+     ],
+     [
+      "103",
+      "Sana K",
+      "ORTHO"
+     ],
+     [
+      "105",
+      "Lata M",
+      "NEURO"
+     ],
+     [
+      "106",
+      "Vikram S",
+      "CARDIO"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Email domain with SUBSTR and INSTR",
+   "domain": "Ed-tech/Student signups",
+   "title": "Which email providers do students use?",
+   "scenario": "An ed-tech app in Bengaluru wants to know which email providers its new students sign up with. The emails are stored as full addresses.",
+   "schema": "STUDENTS(student_id NUMBER,\n         email      VARCHAR2(40))",
+   "task": "Show each email domain (the part after @) and how many students use it, most students first.",
+   "hint": "INSTR finds the position of @; SUBSTR from one position after it gives the domain.",
+   "solution": "SELECT SUBSTR(email, INSTR(email, '@') + 1) AS domain,\n       COUNT(*) AS students\nFROM   students\nGROUP  BY SUBSTR(email, INSTR(email, '@') + 1)\nORDER  BY students DESC, domain;",
+   "simple": "Think of a home address like \"Flat 4 @ Green Towers\". To know the building, you find the @ and read everything after it. INSTR finds where the @ is, SUBSTR cuts out the rest, and COUNT counts students per building.",
+   "remember": "INSTR finds the spot, SUBSTR cuts from there.",
+   "why": "INSTR returns the 1-based position of the first @, and SUBSTR without a length returns everything to the end of the string. The same expression is repeated in GROUP BY because Oracle does not allow a SELECT alias there.",
+   "tip": "I repeat the expression in GROUP BY, because Oracle evaluates GROUP BY before the SELECT aliases exist.",
+   "steps": [
+    {
+     "say": "Step one. INSTR finds where the at sign sits, and SUBSTR takes everything after it.",
+     "find": "SELECT SUBSTR(email, INSTR(email, '@') + 1) AS domain,"
+    },
+    {
+     "say": "Step two. Group by that same domain expression and count the students.",
+     "find": "GROUP  BY SUBSTR(email, INSTR(email, '@') + 1)"
+    },
+    {
+     "say": "Finally, show the most popular domain first.",
+     "find": "ORDER  BY students DESC, domain;"
+    }
+   ],
+   "id": "f20261213-3",
+   "data": [
+    {
+     "name": "STUDENTS",
+     "cols": [
+      "student_id",
+      "email"
+     ],
+     "rows": [
+      [
+       "1",
+       "asha.r@gmail.com"
+      ],
+      [
+       "2",
+       "kiran99@yahoo.in"
+      ],
+      [
+       "3",
+       "neha.p@gmail.com"
+      ],
+      [
+       "4",
+       "rahul@outlook.com"
+      ],
+      [
+       "5",
+       "tanvi.s@gmail.com"
+      ],
+      [
+       "6",
+       "manoj.k@yahoo.in"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "domain",
+     "students"
+    ],
+    "rows": [
+     [
+      "gmail.com",
+      "3"
+     ],
+     [
+      "yahoo.in",
+      "2"
+     ],
+     [
+      "outlook.com",
+      "1"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Signed P&L with CASE on side",
+   "domain": "Trading/MCX crude futures",
+   "title": "Who gains when crude falls?",
+   "scenario": "Crude oil prices have been falling this week. A bank's commodity desk holds buy and sell positions in crude futures. Risk wants today's profit or loss per position at the settlement price.",
+   "schema": "CRUDE_POSITIONS(pos_id      NUMBER,\n                desk        VARCHAR2(10),\n                side        VARCHAR2(4),   -- BUY or SELL\n                lots        NUMBER,        -- 1 lot = 100 barrels\n                entry_price NUMBER)        -- rupees per barrel\nCRUDE_SETTLE(settle_date DATE,\n             settle_price NUMBER)",
+   "output_note": "All prices are invented sample data, not real market prices. A SELL position gains when the price falls.",
+   "task": "For settlement date 11-12-2026, show pos_id, side and P&L in rupees (price move x lots x 100), biggest loss first.",
+   "hint": "A BUY gains settle minus entry; a SELL gains entry minus settle.",
+   "solution": "SELECT p.pos_id, p.side,\n       CASE p.side\n         WHEN 'BUY'  THEN s.settle_price - p.entry_price\n         ELSE             p.entry_price - s.settle_price\n       END * p.lots * 100 AS pnl\nFROM   crude_positions p\nCROSS  JOIN crude_settle s\nWHERE  s.settle_date = DATE '2026-12-11'\nORDER  BY pnl;",
+   "simple": "Imagine two friends betting on the price of mangoes. One bought early hoping the price goes up; the other promised to sell later hoping it drops. When the price falls, the buyer loses and the seller wins. CASE flips the sign depending on which side each position is on.",
+   "remember": "BUY wins on rise, SELL wins on fall.",
+   "why": "The CASE expression returns the signed price move per side, and multiplying by lots and lot size gives rupee P&L. CROSS JOIN attaches the single settlement row filtered by date to every position.",
+   "tip": "I compute signed P&L with a CASE on side so long and short positions net correctly in one query.",
+   "steps": [
+    {
+     "say": "Step one. Attach the eleventh December settlement price to every position.",
+     "find": "CROSS  JOIN crude_settle s",
+     "to": "WHERE  s.settle_date = DATE '2026-12-11'"
+    },
+    {
+     "say": "Step two. For a buy, profit is settle minus entry. For a sell, it is entry minus settle.",
+     "find": "WHEN 'BUY'  THEN s.settle_price - p.entry_price",
+     "to": "ELSE             p.entry_price - s.settle_price"
+    },
+    {
+     "say": "Finally, multiply by lots and one hundred barrels, and show the biggest loss first.",
+     "find": "END * p.lots * 100 AS pnl",
+     "to": "ORDER  BY pnl;"
+    }
+   ],
+   "trend": {
+    "topic": "Crude Oil Price Drop",
+    "hook": "Crude oil is sliding this week. Who on the trading desk actually makes money?",
+    "hashtags": [
+     "crudeoil",
+     "mcx",
+     "commodities"
+    ]
+   },
+   "id": "f20261213-4",
+   "data": [
+    {
+     "name": "CRUDE_POSITIONS",
+     "cols": [
+      "pos_id",
+      "desk",
+      "side",
+      "lots",
+      "entry_price"
+     ],
+     "rows": [
+      [
+       "1",
+       "HEDGE",
+       "BUY",
+       "10",
+       "5600"
+      ],
+      [
+       "2",
+       "PROP",
+       "SELL",
+       "5",
+       "5550"
+      ],
+      [
+       "3",
+       "HEDGE",
+       "BUY",
+       "4",
+       "5380"
+      ],
+      [
+       "4",
+       "PROP",
+       "SELL",
+       "8",
+       "5420"
+      ]
+     ]
+    },
+    {
+     "name": "CRUDE_SETTLE",
+     "cols": [
+      "settle_date",
+      "settle_price"
+     ],
+     "rows": [
+      [
+       "10-12-2026",
+       "5510"
+      ],
+      [
+       "11-12-2026",
+       "5450"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "pos_id",
+     "side",
+     "pnl"
+    ],
+    "rows": [
+     [
+      "1",
+      "BUY",
+      "-150000"
+     ],
+     [
+      "4",
+      "SELL",
+      "-24000"
+     ],
+     [
+      "3",
+      "BUY",
+      "28000"
+     ],
+     [
+      "2",
+      "SELL",
+      "50000"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Cross-midnight orders with TRUNC",
+   "domain": "Food delivery/Late-night orders",
+   "title": "Orders delivered after midnight",
+   "scenario": "A food-delivery app pays riders a night bonus when an order is placed on one day and delivered the next. Cancelled orders have no delivery time.",
+   "schema": "ORDERS(order_id     NUMBER,\n       city         VARCHAR2(15),\n       placed_at    DATE,\n       delivered_at DATE)   -- NULL = cancelled",
+   "output_note": "Order 13 was placed after midnight, so it stays on one calendar day and does not count.",
+   "task": "Count, per city, the orders delivered on a later calendar day than they were placed.",
+   "hint": "Compare TRUNC of both dates, not the raw times.",
+   "solution": "SELECT city, COUNT(*) AS night_orders\nFROM   orders\nWHERE  TRUNC(delivered_at) > TRUNC(placed_at)\nGROUP  BY city\nORDER  BY city;",
+   "simple": "Think of a diary with one page per day. If you start a story at 11:50 pm and finish at 12:20 am, it spills onto the next page. TRUNC tears off the time and keeps only the page date, so we can see when the page changed.",
+   "remember": "TRUNC(date) = the date with the clock removed.",
+   "why": "TRUNC on a DATE sets the time to midnight, so comparing two TRUNC values compares calendar days. Rows with NULL delivered_at give NULL in the comparison and are filtered out automatically.",
+   "tip": "To compare calendar days I TRUNC both sides; comparing raw DATEs would also catch same-day orders.",
+   "steps": [
+    {
+     "say": "Step one. Cut the time off both dates, so only the calendar day is left.",
+     "find": "WHERE  TRUNC(delivered_at) > TRUNC(placed_at)"
+    },
+    {
+     "say": "Step two. Keep orders whose delivery day is later. Cancelled orders have no date, so they drop out.",
+     "find": "WHERE  TRUNC(delivered_at) > TRUNC(placed_at)"
+    },
+    {
+     "say": "Finally, count those night orders per city.",
+     "find": "SELECT city, COUNT(*) AS night_orders",
+     "to": "GROUP  BY city"
+    }
+   ],
+   "id": "f20261213-5",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "city",
+      "placed_at",
+      "delivered_at"
+     ],
+     "rows": [
+      [
+       "11",
+       "Mumbai",
+       "12-12-2026 23:40",
+       "13-12-2026 00:15"
+      ],
+      [
+       "12",
+       "Mumbai",
+       "12-12-2026 21:10",
+       "12-12-2026 21:45"
+      ],
+      [
+       "13",
+       "Delhi",
+       "13-12-2026 00:05",
+       "13-12-2026 00:40"
+      ],
+      [
+       "14",
+       "Delhi",
+       "12-12-2026 23:55",
+       "13-12-2026 00:30"
+      ],
+      [
+       "15",
+       "Mumbai",
+       "12-12-2026 23:50",
+       "NULL"
+      ],
+      [
+       "16",
+       "Mumbai",
+       "12-12-2026 23:30",
+       "13-12-2026 00:05"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city",
+     "night_orders"
+    ],
+    "rows": [
+     [
+      "Delhi",
+      "1"
+     ],
+     [
+      "Mumbai",
+      "2"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Gain per day across date gaps",
+   "domain": "Social media/Creator followers",
+   "title": "Daily follower gain with missing days",
+   "scenario": "A social app stores each creator's total followers once a day, but the job sometimes skips a day. A plain LAG difference makes a skipped day look like a huge one-day jump.",
+   "schema": "FOLLOWER_LOG(handle    VARCHAR2(15),\n             log_date  DATE,\n             followers NUMBER)   -- running total",
+   "output_note": "On 12-12-2026 the gain of 900 covers 3 days, so the per-day gain is 300.",
+   "task": "For each log row after the first, show the date, gain since the previous log, days between logs and gain per day.",
+   "hint": "Divide the LAG difference in followers by the LAG difference in dates.",
+   "solution": "SELECT handle, log_date, gain, days_gap,\n       gain / days_gap AS gain_per_day\nFROM  (SELECT handle, log_date,\n              followers - LAG(followers) OVER (PARTITION BY handle ORDER BY log_date) AS gain,\n              log_date  - LAG(log_date)  OVER (PARTITION BY handle ORDER BY log_date) AS days_gap\n       FROM   follower_log)\nWHERE  gain IS NOT NULL\nORDER  BY handle, log_date;",
+   "simple": "Imagine measuring a plant on Monday and then on Thursday. It grew 3 cm, but that is over three days, not one. So you divide by the number of days. LAG looks at the previous measurement, and we divide the growth by the days in between.",
+   "remember": "Divide the jump by the days it covers.",
+   "why": "LAG returns the previous row's followers and date in the same partition. Subtracting Oracle DATEs gives days, so dividing the gain by days_gap normalises skipped days; the first row has NULL gain and is filtered in the outer query.",
+   "tip": "When snapshots can be missing, I divide the LAG difference by the date difference instead of assuming one day per row.",
+   "steps": [
+    {
+     "say": "Step one. LAG finds the previous total, so the difference is the gain since the last log.",
+     "find": "followers - LAG(followers) OVER (PARTITION BY handle ORDER BY log_date) AS gain"
+    },
+    {
+     "say": "Step two. Another LAG on the date gives how many days that gain covers.",
+     "find": "log_date  - LAG(log_date)  OVER (PARTITION BY handle ORDER BY log_date) AS days_gap"
+    },
+    {
+     "say": "Finally, divide gain by days and drop the first row, which has nothing before it.",
+     "find": "gain / days_gap AS gain_per_day",
+     "to": "WHERE  gain IS NOT NULL"
+    }
+   ],
+   "id": "f20261213-6",
+   "data": [
+    {
+     "name": "FOLLOWER_LOG",
+     "cols": [
+      "handle",
+      "log_date",
+      "followers"
+     ],
+     "rows": [
+      [
+       "@chai_tales",
+       "07-12-2026",
+       "10000"
+      ],
+      [
+       "@chai_tales",
+       "08-12-2026",
+       "10250"
+      ],
+      [
+       "@chai_tales",
+       "09-12-2026",
+       "10400"
+      ],
+      [
+       "@chai_tales",
+       "12-12-2026",
+       "11300"
+      ],
+      [
+       "@chai_tales",
+       "13-12-2026",
+       "11520"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "handle",
+     "log_date",
+     "gain",
+     "days_gap",
+     "gain_per_day"
+    ],
+    "rows": [
+     [
+      "@chai_tales",
+      "08-12-2026",
+      "250",
+      "1",
+      "250"
+     ],
+     [
+      "@chai_tales",
+      "09-12-2026",
+      "150",
+      "1",
+      "150"
+     ],
+     [
+      "@chai_tales",
+      "12-12-2026",
+      "900",
+      "3",
+      "300"
+     ],
+     [
+      "@chai_tales",
+      "13-12-2026",
+      "220",
+      "1",
+      "220"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "HAVING compared with a joined column",
+   "domain": "Airlines/Flight bookings",
+   "title": "Find the overbooked flights",
+   "scenario": "A regional airline wants to know which flights have more confirmed bookings than seats. Cancelled bookings must not count.",
+   "schema": "FLIGHTS(flight_no VARCHAR2(6),\n        seats     NUMBER)\nBOOKINGS(pnr       VARCHAR2(6),\n         flight_no VARCHAR2(6),\n         status    VARCHAR2(10))   -- CONFIRMED or CANCELLED",
+   "output_note": "Flight 6E-21 has 4 bookings but one is cancelled, so 3 confirmed for 3 seats is not overbooked.",
+   "task": "Show flight_no, seats and confirmed bookings for flights where confirmed bookings exceed seats.",
+   "hint": "Filter CONFIRMED in WHERE, group by flight_no and seats, and compare in HAVING.",
+   "solution": "SELECT f.flight_no, f.seats, COUNT(*) AS confirmed\nFROM   flights f\nJOIN   bookings b ON b.flight_no = f.flight_no\nWHERE  b.status = 'CONFIRMED'\nGROUP  BY f.flight_no, f.seats\nHAVING COUNT(*) > f.seats;",
+   "simple": "Think of a school bus with 3 seats and a list of kids who said yes. If more than 3 said yes, someone must stand. The query counts only the kids who still said yes and checks if that count is bigger than the seats.",
+   "remember": "WHERE filters rows, HAVING filters groups.",
+   "why": "WHERE removes cancelled rows before grouping, so COUNT(*) counts only confirmed bookings. Because seats is a GROUP BY column, HAVING can compare the aggregate to it directly.",
+   "tip": "I put row filters in WHERE and group-level comparisons in HAVING; a GROUP BY column can be used inside HAVING.",
+   "steps": [
+    {
+     "say": "Step one. Join bookings to flights and keep only confirmed bookings.",
+     "find": "JOIN   bookings b ON b.flight_no = f.flight_no",
+     "to": "WHERE  b.status = 'CONFIRMED'"
+    },
+    {
+     "say": "Step two. Group per flight and its seats, and count the confirmed bookings.",
+     "find": "GROUP  BY f.flight_no, f.seats"
+    },
+    {
+     "say": "Finally, keep only flights where the count is more than the seats.",
+     "find": "HAVING COUNT(*) > f.seats;"
+    }
+   ],
+   "id": "f20261213-7",
+   "data": [
+    {
+     "name": "FLIGHTS",
+     "cols": [
+      "flight_no",
+      "seats"
+     ],
+     "rows": [
+      [
+       "6E-21",
+       "3"
+      ],
+      [
+       "AI-45",
+       "2"
+      ],
+      [
+       "SG-90",
+       "4"
+      ]
+     ]
+    },
+    {
+     "name": "BOOKINGS",
+     "cols": [
+      "pnr",
+      "flight_no",
+      "status"
+     ],
+     "rows": [
+      [
+       "P1",
+       "6E-21",
+       "CONFIRMED"
+      ],
+      [
+       "P2",
+       "6E-21",
+       "CONFIRMED"
+      ],
+      [
+       "P3",
+       "6E-21",
+       "CANCELLED"
+      ],
+      [
+       "P4",
+       "6E-21",
+       "CONFIRMED"
+      ],
+      [
+       "P5",
+       "AI-45",
+       "CONFIRMED"
+      ],
+      [
+       "P6",
+       "AI-45",
+       "CONFIRMED"
+      ],
+      [
+       "P7",
+       "AI-45",
+       "CONFIRMED"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "flight_no",
+     "seats",
+     "confirmed"
+    ],
+    "rows": [
+     [
+      "AI-45",
+      "2",
+      "3"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "CASE stops at first true WHEN",
+   "domain": "E-commerce/Cart offers",
+   "title": "Why nobody got the gift coupon",
+   "scenario": "An online store gives free delivery on carts of 500 rupees or more and a gift coupon on 2000 or more. The first query checked 500 first, so no cart ever got the coupon.",
+   "schema": "CARTS(cart_id    NUMBER,\n      cart_value NUMBER)   -- rupees",
+   "task": "Label each cart GIFT_COUPON (2000+), FREE_DELIVERY (500+) or NO_OFFER, so big carts get the coupon. Order by cart_id.",
+   "hint": "CASE returns the first WHEN that is true, so put the biggest threshold first.",
+   "solution": "SELECT cart_id, cart_value,\n       CASE\n         WHEN cart_value >= 2000 THEN 'GIFT_COUPON'\n         WHEN cart_value >= 500  THEN 'FREE_DELIVERY'\n         ELSE 'NO_OFFER'\n       END AS offer\nFROM   carts\nORDER  BY cart_id;",
+   "simple": "Imagine a guard at three doors who sends you through the first door that fits. If the \"taller than 3 feet\" door comes first, even a 6-foot person goes in there. CASE also stops at the first true WHEN, so check the biggest amount first.",
+   "remember": "CASE picks the first true WHEN: biggest test first.",
+   "why": "A searched CASE evaluates WHEN conditions top to bottom and returns the first one that is TRUE, ignoring the rest. With 500 first, a 2500 cart matches it and never reaches the 2000 test.",
+   "tip": "For range buckets I order WHEN branches from the most specific to the least, because CASE short-circuits.",
+   "steps": [
+    {
+     "say": "Step one. Check the biggest rule first: two thousand or more gets the gift coupon.",
+     "find": "WHEN cart_value >= 2000 THEN 'GIFT_COUPON'"
+    },
+    {
+     "say": "Step two. Only carts that failed the first test reach the five hundred check.",
+     "find": "WHEN cart_value >= 500  THEN 'FREE_DELIVERY'"
+    },
+    {
+     "say": "Finally, everything else gets no offer.",
+     "find": "ELSE 'NO_OFFER'"
+    }
+   ],
+   "id": "f20261213-8",
+   "data": [
+    {
+     "name": "CARTS",
+     "cols": [
+      "cart_id",
+      "cart_value"
+     ],
+     "rows": [
+      [
+       "1",
+       "450"
+      ],
+      [
+       "2",
+       "2500"
+      ],
+      [
+       "3",
+       "800"
+      ],
+      [
+       "4",
+       "2000"
+      ],
+      [
+       "5",
+       "499"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "cart_id",
+     "cart_value",
+     "offer"
+    ],
+    "rows": [
+     [
+      "1",
+      "450",
+      "NO_OFFER"
+     ],
+     [
+      "2",
+      "2500",
+      "GIFT_COUPON"
+     ],
+     [
+      "3",
+      "800",
+      "FREE_DELIVERY"
+     ],
+     [
+      "4",
+      "2000",
+      "GIFT_COUPON"
+     ],
+     [
+      "5",
+      "499",
+      "NO_OFFER"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Has A and B but not C",
+   "domain": "Retail banking/Cross-sell",
+   "title": "Savings and FD, but no card",
+   "scenario": "A bank's cross-sell team wants customers who hold a savings account and at least one fixed deposit but no credit card. Some customers hold several FDs.",
+   "schema": "CUSTOMER_PRODUCTS(cust_id NUMBER,\n                  product VARCHAR2(12))  -- SAVINGS, FD, CREDIT_CARD, LOAN",
+   "output_note": "Customer 101 counts once even with two FDs. 102 has a credit card and 103 has no savings account.",
+   "task": "Return the cust_id of every customer with SAVINGS and FD but no CREDIT_CARD, in order.",
+   "hint": "Group by customer and use SUM(CASE) checks in HAVING: two greater than zero, one equal to zero.",
+   "solution": "SELECT cust_id\nFROM   customer_products\nGROUP  BY cust_id\nHAVING SUM(CASE WHEN product = 'SAVINGS'     THEN 1 ELSE 0 END) > 0\nAND    SUM(CASE WHEN product = 'FD'          THEN 1 ELSE 0 END) > 0\nAND    SUM(CASE WHEN product = 'CREDIT_CARD' THEN 1 ELSE 0 END) = 0\nORDER  BY cust_id;",
+   "simple": "Imagine checking a lunch box. You want boxes that have a roti and a fruit but no sweets. You count how many of each thing is inside: roti more than zero, fruit more than zero, sweets exactly zero. The query does this count for every customer.",
+   "remember": "Count each product: >0 to have it, =0 to lack it.",
+   "why": "Grouping by customer and summing CASE flags gives a count per product in one pass. HAVING then tests presence with > 0 and absence with = 0, which avoids NOT IN NULL traps and multiple self-joins.",
+   "tip": "For \"has A and B but not C\" I use one GROUP BY with conditional SUMs in HAVING, a single scan instead of EXISTS for each product.",
+   "steps": [
+    {
+     "say": "Step one. Group all products by customer.",
+     "find": "GROUP  BY cust_id"
+    },
+    {
+     "say": "Step two. The customer must have at least one savings account and at least one F D.",
+     "find": "HAVING SUM(CASE WHEN product = 'SAVINGS'     THEN 1 ELSE 0 END) > 0",
+     "to": "AND    SUM(CASE WHEN product = 'FD'          THEN 1 ELSE 0 END) > 0"
+    },
+    {
+     "say": "Finally, the credit card count must be exactly zero.",
+     "find": "AND    SUM(CASE WHEN product = 'CREDIT_CARD' THEN 1 ELSE 0 END) = 0"
+    }
+   ],
+   "tech": {
+    "pattern": "Customers Who Bought Products A and B but Not C",
+    "company": "Amazon",
+    "source": "LeetCode",
+    "url": "https://leetcode.com/studyplan/top-sql-50/"
+   },
+   "id": "f20261213-9",
+   "data": [
+    {
+     "name": "CUSTOMER_PRODUCTS",
+     "cols": [
+      "cust_id",
+      "product"
+     ],
+     "rows": [
+      [
+       "101",
+       "SAVINGS"
+      ],
+      [
+       "101",
+       "FD"
+      ],
+      [
+       "101",
+       "FD"
+      ],
+      [
+       "102",
+       "SAVINGS"
+      ],
+      [
+       "102",
+       "FD"
+      ],
+      [
+       "102",
+       "CREDIT_CARD"
+      ],
+      [
+       "103",
+       "FD"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "cust_id"
+    ],
+    "rows": [
+     [
+      "101"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Same day last week with date self-join",
+   "domain": "Retail/Supermarket sales",
+   "title": "Sales versus same day last week",
+   "scenario": "A supermarket in Chennai compares each day's sales with the same weekday one week earlier. The store was shut on 03-12-2026, so that row is missing. LAG(amount, 7) would count rows, not days.",
+   "schema": "DAILY_SALES(store     VARCHAR2(5),\n            sale_date DATE,\n            amount    NUMBER)   -- rupees",
+   "output_note": "For 10-12-2026 there is no row seven days earlier, so last week and change are NULL. LAG(amount, 7) would have looked at the wrong day.",
+   "task": "For sale dates from 08-12-2026, show date, amount, amount seven days earlier and the % change rounded to 1 decimal.",
+   "hint": "LEFT JOIN the table to itself on p.sale_date = c.sale_date - 7.",
+   "solution": "SELECT c.sale_date, c.amount,\n       p.amount AS last_week,\n       ROUND((c.amount - p.amount) * 100 / p.amount, 1) AS pct_change\nFROM   daily_sales c\nLEFT   JOIN daily_sales p\n       ON  p.store = c.store\n       AND p.sale_date = c.sale_date - 7\nWHERE  c.sale_date >= DATE '2026-12-08'\nORDER  BY c.sale_date;",
+   "simple": "Imagine comparing your height with your photo from exactly one year ago. If last year's photo is missing, you cannot just use the photo before it. The query looks for the row exactly seven days back by date, and leaves a blank if there is none.",
+   "remember": "Join on date minus 7, not 7 rows back.",
+   "why": "LAG with an offset counts physical rows in the window, so a missing day shifts every comparison. A LEFT self-join on sale_date - 7 matches by calendar date and returns NULL when the earlier day has no row.",
+   "tip": "When the data can have gaps, I compare periods with a date-based self-join or a RANGE window, not a row-based LAG offset.",
+   "steps": [
+    {
+     "say": "Step one. Join each day to the row exactly seven days earlier for the same store.",
+     "find": "LEFT   JOIN daily_sales p",
+     "to": "AND p.sale_date = c.sale_date - 7"
+    },
+    {
+     "say": "Step two. Work out the percent change from last week's amount.",
+     "find": "ROUND((c.amount - p.amount) * 100 / p.amount, 1) AS pct_change"
+    },
+    {
+     "say": "Finally, keep this week only. A missing last-week day stays blank.",
+     "find": "WHERE  c.sale_date >= DATE '2026-12-08'"
+    }
+   ],
+   "id": "f20261213-10",
+   "data": [
+    {
+     "name": "DAILY_SALES",
+     "cols": [
+      "store",
+      "sale_date",
+      "amount"
+     ],
+     "rows": [
+      [
+       "CH1",
+       "01-12-2026",
+       "40000"
+      ],
+      [
+       "CH1",
+       "02-12-2026",
+       "50000"
+      ],
+      [
+       "CH1",
+       "04-12-2026",
+       "38000"
+      ],
+      [
+       "CH1",
+       "08-12-2026",
+       "44000"
+      ],
+      [
+       "CH1",
+       "09-12-2026",
+       "45000"
+      ],
+      [
+       "CH1",
+       "10-12-2026",
+       "30000"
+      ],
+      [
+       "CH1",
+       "11-12-2026",
+       "41800"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "sale_date",
+     "amount",
+     "last_week",
+     "pct_change"
+    ],
+    "rows": [
+     [
+      "08-12-2026",
+      "44000",
+      "40000",
+      "10"
+     ],
+     [
+      "09-12-2026",
+      "45000",
+      "50000",
+      "-10"
+     ],
+     [
+      "10-12-2026",
+      "30000",
+      "NULL",
+      "NULL"
+     ],
+     [
+      "11-12-2026",
+      "41800",
+      "38000",
+      "10"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "New versus returning with MIN OVER",
+   "domain": "Gaming/Daily players",
+   "title": "New and returning players per day",
+   "scenario": "A mobile game logs every login, and a player can log in many times a day. The product team wants, for each day, how many players were new and how many came back.",
+   "schema": "LOGINS(player_id  NUMBER,\n       login_date DATE)   -- one row per login",
+   "output_note": "Player 2 logged in twice on 10-12-2026 but counts once. A player is new only on their first-ever login day.",
+   "task": "For each login date, show the count of new players (first-ever day) and returning players, in date order.",
+   "hint": "Remove repeat logins with DISTINCT, then MIN(login_date) OVER per player gives the first day.",
+   "solution": "SELECT login_date,\n       COUNT(CASE WHEN login_date = first_day THEN 1 END) AS new_players,\n       COUNT(CASE WHEN login_date > first_day THEN 1 END) AS returning_players\nFROM  (SELECT player_id, login_date,\n              MIN(login_date) OVER (PARTITION BY player_id) AS first_day\n       FROM  (SELECT DISTINCT player_id, login_date FROM logins))\nGROUP  BY login_date\nORDER  BY login_date;",
+   "simple": "Think of a library register. On the first day a child ever visits, they are a new member; every visit after that, they are returning. The query finds each player's first day and then counts, per day, who is new and who came back.",
+   "remember": "First-ever day = MIN over the player.",
+   "why": "DISTINCT collapses multiple logins per player per day so nobody is counted twice. MIN(login_date) OVER (PARTITION BY player_id) attaches the first-ever day to every row, and conditional COUNTs split new from returning in one GROUP BY.",
+   "tip": "I attach the first-seen date with a MIN analytic, then classify with conditional COUNT, avoiding a self-join.",
+   "steps": [
+    {
+     "say": "Step one. Remove repeat logins so each player counts once per day.",
+     "find": "FROM  (SELECT DISTINCT player_id, login_date FROM logins))"
+    },
+    {
+     "say": "Step two. MIN over each player gives the first day they ever played.",
+     "find": "MIN(login_date) OVER (PARTITION BY player_id) AS first_day"
+    },
+    {
+     "say": "Finally, per day, count players on their first day as new, and the rest as returning.",
+     "find": "COUNT(CASE WHEN login_date = first_day THEN 1 END) AS new_players,",
+     "to": "COUNT(CASE WHEN login_date > first_day THEN 1 END) AS returning_players"
+    }
+   ],
+   "id": "f20261213-11",
+   "data": [
+    {
+     "name": "LOGINS",
+     "cols": [
+      "player_id",
+      "login_date"
+     ],
+     "rows": [
+      [
+       "1",
+       "10-12-2026"
+      ],
+      [
+       "2",
+       "10-12-2026"
+      ],
+      [
+       "2",
+       "10-12-2026"
+      ],
+      [
+       "1",
+       "11-12-2026"
+      ],
+      [
+       "3",
+       "11-12-2026"
+      ],
+      [
+       "2",
+       "12-12-2026"
+      ],
+      [
+       "4",
+       "12-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "login_date",
+     "new_players",
+     "returning_players"
+    ],
+    "rows": [
+     [
+      "10-12-2026",
+      "2",
+      "0"
+     ],
+     [
+      "11-12-2026",
+      "1",
+      "1"
+     ],
+     [
+      "12-12-2026",
+      "1",
+      "1"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "UPDATE of zero rows raises nothing",
+   "domain": "HR/Payroll bonus",
+   "title": "Bonus for an employee who is missing",
+   "scenario": "A payroll block adds a year-end bonus for employee E104, who left last month and is no longer in the table. The developer expected NO_DATA_FOUND to catch it.",
+   "schema": "EMP_BONUS(emp_id VARCHAR2(5),\n          bonus  NUMBER)\nBONUS_ERRORS(emp_id VARCHAR2(5),\n             msg    VARCHAR2(30))",
+   "output_note": "The UPDATE touched 0 rows without any error, so the handler never ran; the IF on SQL%ROWCOUNT logged the problem. EMP_BONUS is unchanged.",
+   "task": "Trace the block. Which row, if any, ends up in BONUS_ERRORS?",
+   "hint": "Only SELECT INTO raises NO_DATA_FOUND; DML just reports how many rows it touched.",
+   "solution": "BEGIN\n  UPDATE emp_bonus\n  SET    bonus = bonus + 5000\n  WHERE  emp_id = 'E104';\n  IF SQL%ROWCOUNT = 0 THEN\n    INSERT INTO bonus_errors VALUES ('E104', 'EMP NOT FOUND');\n  END IF;\n  COMMIT;\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN\n    INSERT INTO bonus_errors VALUES ('E104', 'NDF HANDLER');\n    COMMIT;\nEND;",
+   "simple": "Imagine a teacher saying, \"Give a sticker to Riya\", but Riya is not in class today. Nothing goes wrong; simply zero stickers are given. An UPDATE that finds nobody is the same: no error, just zero rows. You have to check the count yourself.",
+   "remember": "DML finds nobody? No error, just ROWCOUNT 0.",
+   "why": "UPDATE, DELETE and MERGE never raise NO_DATA_FOUND; they set SQL%ROWCOUNT to the number of rows affected. Only SELECT INTO raises NO_DATA_FOUND, so the exception handler is dead code here and the ROWCOUNT check is the real guard.",
+   "tip": "After DML I check SQL%ROWCOUNT or SQL%NOTFOUND, because only SELECT INTO raises NO_DATA_FOUND.",
+   "steps": [
+    {
+     "say": "Step one. The update looks for E one zero four, finds nobody, and quietly changes zero rows.",
+     "find": "UPDATE emp_bonus",
+     "to": "WHERE  emp_id = 'E104';"
+    },
+    {
+     "say": "Step two. No error is raised, but SQL percent ROWCOUNT is zero, so the log row is inserted.",
+     "find": "IF SQL%ROWCOUNT = 0 THEN",
+     "to": "INSERT INTO bonus_errors VALUES ('E104', 'EMP NOT FOUND');"
+    },
+    {
+     "say": "Finally, the NO DATA FOUND handler never runs. Only SELECT INTO raises it.",
+     "find": "WHEN NO_DATA_FOUND THEN"
+    }
+   ],
+   "id": "f20261213-12",
+   "data": [
+    {
+     "name": "EMP_BONUS",
+     "cols": [
+      "emp_id",
+      "bonus"
+     ],
+     "rows": [
+      [
+       "E101",
+       "20000"
+      ],
+      [
+       "E102",
+       "15000"
+      ],
+      [
+       "E103",
+       "18000"
+      ]
+     ]
+    },
+    {
+     "name": "BONUS_ERRORS",
+     "cols": [
+      "emp_id",
+      "msg"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "msg"
+    ],
+    "rows": [
+     [
+      "E104",
+      "EMP NOT FOUND"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Upsert with DUP_VAL_ON_INDEX",
+   "domain": "Logistics/Hub parcel stock",
+   "title": "Insert or add parcels per hub",
+   "scenario": "A courier company loads parcel arrivals into HUB_STOCK, where hub_code is the primary key. If the hub row exists, the count must be added instead. One arrival list has the same hub twice.",
+   "schema": "HUB_STOCK(hub_code VARCHAR2(3) PRIMARY KEY,\n          parcels  NUMBER)",
+   "output_note": "BLR existed, so both BLR inserts failed with DUP_VAL_ON_INDEX and were turned into updates: 10 + 5 + 2 = 17. PNQ was new and inserted.",
+   "task": "Trace the block. What does HUB_STOCK contain afterwards?",
+   "hint": "Each loop pass has its own inner BEGIN, so a duplicate key only switches that pass to an UPDATE.",
+   "solution": "DECLARE\n  TYPE t_hub IS TABLE OF VARCHAR2(3);\n  TYPE t_qty IS TABLE OF NUMBER;\n  v_hub t_hub := t_hub('BLR', 'PNQ', 'BLR');\n  v_qty t_qty := t_qty(5, 3, 2);\nBEGIN\n  FOR i IN 1 .. v_hub.COUNT LOOP\n    BEGIN\n      INSERT INTO hub_stock (hub_code, parcels)\n      VALUES (v_hub(i), v_qty(i));\n    EXCEPTION\n      WHEN DUP_VAL_ON_INDEX THEN\n        UPDATE hub_stock\n        SET    parcels = parcels + v_qty(i)\n        WHERE  hub_code = v_hub(i);\n    END;\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Imagine a class register where each roll number can appear only once. You try to write a new name; if that roll number already exists, you just add marks to the existing line instead. The inner block tries to insert, and on a duplicate it updates the old row.",
+   "remember": "Insert fails on duplicate key? Catch it and update.",
+   "why": "An INSERT that violates a primary or unique key raises DUP_VAL_ON_INDEX (ORA-00001), and the failed statement is rolled back on its own. Catching it in an inner block lets the loop continue with an UPDATE; MERGE does the same in one SQL statement and is usually faster.",
+   "tip": "For row-by-row upserts I catch DUP_VAL_ON_INDEX in an inner block, but for bulk loads I prefer a single MERGE.",
+   "steps": [
+    {
+     "say": "Step one. For each arrival, try to insert a new hub row.",
+     "find": "INSERT INTO hub_stock (hub_code, parcels)",
+     "to": "VALUES (v_hub(i), v_qty(i));"
+    },
+    {
+     "say": "Step two. B L R already exists, so the insert fails with a duplicate key error.",
+     "find": "WHEN DUP_VAL_ON_INDEX THEN"
+    },
+    {
+     "say": "Finally, the handler adds the parcels to the existing row, so B L R ends at seventeen.",
+     "find": "UPDATE hub_stock",
+     "to": "WHERE  hub_code = v_hub(i);"
+    }
+   ],
+   "id": "f20261213-13",
+   "data": [
+    {
+     "name": "HUB_STOCK",
+     "cols": [
+      "hub_code",
+      "parcels"
+     ],
+     "rows": [
+      [
+       "BLR",
+       "10"
+      ],
+      [
+       "DEL",
+       "4"
+      ],
+      [
+       "HYD",
+       "7"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "hub_code",
+     "parcels"
+    ],
+    "rows": [
+     [
+      "BLR",
+      "17"
+     ],
+     [
+      "DEL",
+      "4"
+     ],
+     [
+      "HYD",
+      "7"
+     ],
+     [
+      "PNQ",
+      "3"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Trigger WHEN skips NULL old value",
+   "domain": "Insurance/Policy premiums",
+   "title": "Premium change that was never audited",
+   "scenario": "An insurer audits every premium change with a row trigger. Policy P2 had no premium yet (NULL) and was set to 12000, but no audit row appeared.",
+   "schema": "POLICIES(policy_no VARCHAR2(5),\n         premium   NUMBER)       -- NULL = not priced yet\nPREMIUM_AUDIT(policy_no   VARCHAR2(5),\n              old_premium NUMBER,\n              new_premium NUMBER)",
+   "output_note": "P1 changed 10000 to 12000 and is audited. P2: NULL <> 12000 is UNKNOWN, so the WHEN clause skips it. P3 did not change.",
+   "task": "After the UPDATE runs, which rows are in PREMIUM_AUDIT?",
+   "hint": "A trigger WHEN clause fires only when its condition is TRUE, and comparisons with NULL are UNKNOWN.",
+   "solution": "CREATE OR REPLACE TRIGGER trg_premium_audit\nAFTER UPDATE OF premium ON policies\nFOR EACH ROW\nWHEN (NEW.premium <> OLD.premium)\nBEGIN\n  INSERT INTO premium_audit (policy_no, old_premium, new_premium)\n  VALUES (:OLD.policy_no, :OLD.premium, :NEW.premium);\nEND;\n/\nUPDATE policies\nSET    premium = 12000\nWHERE  policy_no IN ('P1', 'P2', 'P3');",
+   "simple": "Imagine a guard who writes in a book only when he is sure something changed. If the old value was blank, he cannot say \"different\", he just says \"don't know\", and writes nothing. The trigger's WHEN works the same, so changes from NULL are missed.",
+   "remember": "NULL <> value is unknown, so the trigger stays quiet.",
+   "why": "The WHEN clause of a row trigger is evaluated with three-valued logic and the body runs only when it is TRUE. When OLD.premium is NULL, the inequality is UNKNOWN, so NULL-to-value and value-to-NULL changes are skipped unless you add IS NULL checks or use DECODE.",
+   "tip": "In change-detection triggers I write a NULL-safe test, such as DECODE(:NEW.x, :OLD.x, 0, 1) = 1, so NULL transitions are audited.",
+   "steps": [
+    {
+     "say": "Step one. The trigger fires for each updated row, but only when new and old premiums differ.",
+     "find": "FOR EACH ROW",
+     "to": "WHEN (NEW.premium <> OLD.premium)"
+    },
+    {
+     "say": "Step two. The update sets all three policies to twelve thousand.",
+     "find": "UPDATE policies",
+     "to": "WHERE  policy_no IN ('P1', 'P2', 'P3');"
+    },
+    {
+     "say": "Finally, only P one is audited. For P two, NULL compared with twelve thousand is unknown, so nothing is written.",
+     "find": "INSERT INTO premium_audit (policy_no, old_premium, new_premium)",
+     "to": "VALUES (:OLD.policy_no, :OLD.premium, :NEW.premium);"
+    }
+   ],
+   "id": "f20261213-14",
+   "data": [
+    {
+     "name": "POLICIES",
+     "cols": [
+      "policy_no",
+      "premium"
+     ],
+     "rows": [
+      [
+       "P1",
+       "10000"
+      ],
+      [
+       "P2",
+       "NULL"
+      ],
+      [
+       "P3",
+       "12000"
+      ]
+     ]
+    },
+    {
+     "name": "PREMIUM_AUDIT",
+     "cols": [
+      "policy_no",
+      "old_premium",
+      "new_premium"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "policy_no",
+     "old_premium",
+     "new_premium"
+    ],
+    "rows": [
+     [
+      "P1",
+      "10000",
+      "12000"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Average only when window is full",
+   "domain": "Ride-hailing/Driver ratings",
+   "title": "Last-3-trip rating, only when complete",
+   "scenario": "A ride-hailing app shows each driver the average of their last three trip ratings. For a driver's first two trips, a three-trip average would be misleading, so it must stay blank.",
+   "schema": "TRIP_RATINGS(driver_id VARCHAR2(5),\n             trip_no   NUMBER,\n             rating    NUMBER)   -- 1 to 5",
+   "output_note": "D2 has only two trips, so its average stays NULL. The window frame quietly shrinks at the start of each partition.",
+   "task": "For every trip, show driver, trip_no, rating and the average of the last 3 ratings (2 decimals), but only when 3 trips exist in the frame.",
+   "hint": "Use COUNT(*) over the same ROWS frame and show the AVG only when it is 3.",
+   "solution": "SELECT driver_id, trip_no, rating,\n       CASE\n         WHEN COUNT(*) OVER (PARTITION BY driver_id ORDER BY trip_no\n                             ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) = 3\n         THEN ROUND(AVG(rating) OVER (PARTITION BY driver_id ORDER BY trip_no\n                             ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2)\n       END AS avg_last3\nFROM   trip_ratings\nORDER  BY driver_id, trip_no;",
+   "simple": "Imagine your cricket coach wants your average over your last three matches. After just one match, calling that a three-match average would be unfair. So the query first counts how many matches are in the window, and only shows the average when there are three.",
+   "remember": "Count the frame first; average only when full.",
+   "why": "A ROWS BETWEEN 2 PRECEDING frame contains fewer rows at the start of each partition, so AVG silently averages one or two values. Computing COUNT(*) over the identical frame lets CASE suppress partial windows.",
+   "tip": "For rolling metrics I check COUNT over the same frame, so early rows do not show averages built on too little data.",
+   "steps": [
+    {
+     "say": "Step one. Count how many trips are in the window of this trip and the two before it.",
+     "find": "WHEN COUNT(*) OVER (PARTITION BY driver_id ORDER BY trip_no",
+     "to": "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) = 3"
+    },
+    {
+     "say": "Step two. Only when there are three trips, take the average over that same window.",
+     "find": "THEN ROUND(AVG(rating) OVER (PARTITION BY driver_id ORDER BY trip_no"
+    },
+    {
+     "say": "Finally, rows without three trips get no ELSE, so they stay blank.",
+     "find": "END AS avg_last3"
+    }
+   ],
+   "id": "f20261213-15",
+   "data": [
+    {
+     "name": "TRIP_RATINGS",
+     "cols": [
+      "driver_id",
+      "trip_no",
+      "rating"
+     ],
+     "rows": [
+      [
+       "D1",
+       "1",
+       "5"
+      ],
+      [
+       "D1",
+       "2",
+       "4"
+      ],
+      [
+       "D1",
+       "3",
+       "3"
+      ],
+      [
+       "D1",
+       "4",
+       "5"
+      ],
+      [
+       "D1",
+       "5",
+       "2"
+      ],
+      [
+       "D2",
+       "1",
+       "4"
+      ],
+      [
+       "D2",
+       "2",
+       "5"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "driver_id",
+     "trip_no",
+     "rating",
+     "avg_last3"
+    ],
+    "rows": [
+     [
+      "D1",
+      "1",
+      "5",
+      "NULL"
+     ],
+     [
+      "D1",
+      "2",
+      "4",
+      "NULL"
+     ],
+     [
+      "D1",
+      "3",
+      "3",
+      "4"
+     ],
+     [
+      "D1",
+      "4",
+      "5",
+      "4"
+     ],
+     [
+      "D1",
+      "5",
+      "2",
+      "3.33"
+     ],
+     [
+      "D2",
+      "1",
+      "4",
+      "NULL"
+     ],
+     [
+      "D2",
+      "2",
+      "5",
+      "NULL"
+     ]
+    ]
+   }
   }
  ],
  "lessons": [
@@ -32194,6 +33746,17 @@
    "example": "WITH emails AS (\n  SELECT 1 AS roll_no, 'asha@school.in' AS email FROM dual UNION ALL\n  SELECT 2, NULL FROM dual UNION ALL\n  SELECT 3, NULL FROM dual\n)\nSELECT COUNT(*) AS students,\n       COUNT(DISTINCT roll_no) AS distinct_roll_nos,\n       COUNT(email) AS students_with_email\nFROM   emails;",
    "gotcha": "In a composite UNIQUE key, two rows like (10, NULL) and (10, NULL) do conflict in Oracle, because not all key columns are NULL.",
    "line": "In migrations I keep the surrogate ID as primary key and put a unique constraint on the business key, such as account number, to catch duplicates."
+  },
+  {
+   "id": "fl20261213",
+   "concept": "Statement-level read consistency",
+   "why": "Interviewers ask what a long query sees when other sessions change data while it runs.",
+   "simple": "Imagine taking a photo of the class register at 10 o'clock and counting from the photo. Even if a new student walks in at 10:05, your count stays the same. Oracle gives every query a photo of the data from the moment it started. Changes that commit later are not in that photo.",
+   "remember": "Every query reads a snapshot from its start time.",
+   "explain": "Oracle gives each SQL statement a consistent view of data as of the SCN when the statement began. If another session commits changes during a long query, Oracle rebuilds the old row versions from undo, so the query never sees half-finished work. Readers do not block writers and writers do not block readers. If the needed undo has been overwritten, the query fails with ORA-01555 snapshot too old.",
+   "example": "WITH accounts AS (\n  SELECT 'A1' AS acct, 5000 AS bal FROM dual UNION ALL\n  SELECT 'A2', 7000 FROM dual\n)\nSELECT SUM(bal) AS total_at_query_start\nFROM   accounts;",
+   "gotcha": "Within a PL/SQL loop, each new query takes a fresh snapshot, so two SELECTs in one block can see different data unless you use SERIALIZABLE or a read-only transaction.",
+   "line": "Oracle uses undo to give every statement a consistent snapshot as of its start SCN, so readers never block writers."
   }
  ]
 }

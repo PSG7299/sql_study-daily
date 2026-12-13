@@ -328,6 +328,21 @@ f20261212-12|A|plsql|NOT of a NULL condition goes to ELSE|Telecom/Data top-ups
 f20261212-13|A|plsql|OUT parameter lost on exception|Gaming/Tournament prizes
 f20261212-14|A|plsql|Loop to COUNT after DELETE fails|Events/Wedding guest list
 f20261212-15|A|sql|Exact 7-day lookback with RANGE frame|Agriculture/Mandi prices
+f20261213-1|E|sql|Purse left with SUM and JOIN|Sports/IPL auction TREND:IPL 2027 Auction
+f20261213-2|E|sql|IN list instead of many ORs|Healthcare/Doctor appointments
+f20261213-3|E|sql|Email domain with SUBSTR and INSTR|Ed-tech/Student signups
+f20261213-4|M|sql|Signed P&L with CASE on side|Trading/MCX crude futures TREND:Crude Oil Price Drop
+f20261213-5|M|sql|Cross-midnight orders with TRUNC|Food delivery/Late-night orders
+f20261213-6|M|sql|Gain per day across date gaps|Social media/Creator followers
+f20261213-7|M|sql|HAVING compared with a joined column|Airlines/Flight bookings
+f20261213-8|M|sql|CASE stops at first true WHEN|E-commerce/Cart offers
+f20261213-9|A|sql|Has A and B but not C|Retail banking/Cross-sell TECH:Customers Who Bought Products A and B but Not C
+f20261213-10|A|sql|Same day last week with date self-join|Retail/Supermarket sales
+f20261213-11|A|sql|New versus returning with MIN OVER|Gaming/Daily players
+f20261213-12|A|plsql|UPDATE of zero rows raises nothing|HR/Payroll bonus
+f20261213-13|A|plsql|Upsert with DUP_VAL_ON_INDEX|Logistics/Hub parcel stock
+f20261213-14|A|plsql|Trigger WHEN skips NULL old value|Insurance/Policy premiums
+f20261213-15|A|sql|Average only when window is full|Ride-hailing/Driver ratings
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -365,3 +380,4 @@ fl20261207|lesson|Row-level versus statement-level triggers
 fl20261208|lesson|CHAR versus VARCHAR2 padding
 fl20261211|lesson|TRUNCATE versus DELETE
 fl20261212|lesson|PRIMARY KEY versus UNIQUE constraint
+fl20261213|lesson|Statement-level read consistency
