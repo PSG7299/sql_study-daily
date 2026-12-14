@@ -343,6 +343,21 @@ f20261213-12|A|plsql|UPDATE of zero rows raises nothing|HR/Payroll bonus
 f20261213-13|A|plsql|Upsert with DUP_VAL_ON_INDEX|Logistics/Hub parcel stock
 f20261213-14|A|plsql|Trigger WHEN skips NULL old value|Insurance/Policy premiums
 f20261213-15|A|sql|Average only when window is full|Ride-hailing/Driver ratings
+f20261214-1|E|sql|Economy rate from summed balls|Sports/Cricket T20I TREND:India vs Sri Lanka T20I Series
+f20261214-2|E|sql|NOT LIKE to drop test accounts|Streaming/Subscriptions
+f20261214-3|E|sql|Mask with SUBSTR negative start|Telecom/Customer care
+f20261214-4|M|sql|Revaluation loss filter with HAVING|Treasury/Forex desk TREND:Rupee Weakens vs Dollar
+f20261214-5|M|sql|PIVOT needs a trimmed inline view|E-commerce/Payment modes
+f20261214-6|M|sql|Gap to leader with MAX OVER|Gaming/Leaderboard
+f20261214-7|M|sql|First entry per day with MIN then filter|Education/School attendance
+f20261214-8|M|sql|Reopen detection with LEAD status|IT services/Helpdesk
+f20261214-9|A|sql|Mode of daily counts with RANK|Payments/UPI TECH:Compressed Mode
+f20261214-10|A|sql|Top 3 plus Others bucket|Food delivery/Cuisines
+f20261214-11|A|sql|Ordered funnel with step timestamps|Travel/Bus booking app
+f20261214-12|A|sql|ORDER SIBLINGS BY in a hierarchy|Retail/Category tree
+f20261214-13|A|plsql|REVERSE loop still needs low..high|Hotels/Room allocation
+f20261214-14|A|plsql|Function ends without RETURN (ORA-06503)|Loans/Loan sizing
+f20261214-15|A|plsql|GTT ON COMMIT DELETE ROWS empties|Electricity/Billing
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -381,3 +396,4 @@ fl20261208|lesson|CHAR versus VARCHAR2 padding
 fl20261211|lesson|TRUNCATE versus DELETE
 fl20261212|lesson|PRIMARY KEY versus UNIQUE constraint
 fl20261213|lesson|Statement-level read consistency
+fl20261214|lesson|CONNECT BY versus recursive WITH

@@ -33425,6 +33425,1484 @@
      ]
     ]
    }
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Economy rate from summed balls",
+   "domain": "Sports/Cricket T20I",
+   "title": "Who bowled the tightest spells?",
+   "scenario": "India and Sri Lanka are playing a T20I series. The analyst has each bowler's balls and runs conceded per match. Commentators want the true economy rate for the whole series.",
+   "schema": "BOWLING_FIGURES(match_no NUMBER,\n                bowler   VARCHAR2(20),\n                balls    NUMBER,   -- legal balls bowled\n                runs     NUMBER)   -- runs conceded",
+   "data": [
+    {
+     "name": "BOWLING_FIGURES",
+     "cols": [
+      "match_no",
+      "bowler",
+      "balls",
+      "runs"
+     ],
+     "rows": [
+      [
+       "1",
+       "Arjun",
+       "24",
+       "30"
+      ],
+      [
+       "1",
+       "Kabir",
+       "18",
+       "22"
+      ],
+      [
+       "1",
+       "Dev",
+       "24",
+       "41"
+      ],
+      [
+       "2",
+       "Arjun",
+       "24",
+       "18"
+      ],
+      [
+       "2",
+       "Kabir",
+       "24",
+       "35"
+      ],
+      [
+       "2",
+       "Dev",
+       "12",
+       "10"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "bowler",
+     "economy"
+    ],
+    "rows": [
+     [
+      "Arjun",
+      "6"
+     ],
+     [
+      "Kabir",
+      "8.14"
+     ],
+     [
+      "Dev",
+      "8.5"
+     ]
+    ]
+   },
+   "output_note": "Players and figures are invented sample data. Economy = runs per over, and one over has 6 balls.",
+   "task": "Show each bowler's series economy rate (total runs x 6 / total balls), rounded to 2 decimals, lowest first.",
+   "hint": "Add up runs and balls first, then divide once.",
+   "solution": "SELECT bowler,\n       ROUND(SUM(runs) * 6 / SUM(balls), 2) AS economy\nFROM   bowling_figures\nGROUP  BY bowler\nORDER  BY economy;",
+   "simple": "Think of a piggy bank for runs and another for balls. You drop every match into both banks, then count at the end. Dividing the two totals gives the fair rate. GROUP BY makes one pair of piggy banks per bowler.",
+   "remember": "Sum first, divide last.",
+   "why": "SUM per group adds runs and balls across matches, and the ratio of totals weights each match by balls bowled. Averaging per-match economies would give a 2-over spell the same weight as a 4-over spell.",
+   "tip": "For ratios across rows I always divide the summed numerator by the summed denominator, never average the ratios.",
+   "steps": [
+    {
+     "say": "Step one. Make one group per bowler.",
+     "find": "GROUP  BY bowler"
+    },
+    {
+     "say": "Step two. Add up all runs and balls, multiply runs by six, then divide and round.",
+     "find": "ROUND(SUM(runs) * 6 / SUM(balls), 2) AS economy"
+    },
+    {
+     "say": "Finally, sort so the tightest bowler comes first.",
+     "find": "ORDER  BY economy;"
+    }
+   ],
+   "trend": {
+    "topic": "India vs Sri Lanka T20I Series",
+    "hook": "India and Sri Lanka face off in T20s. Which bowler was really the tightest?",
+    "hashtags": [
+     "indvssl",
+     "t20i",
+     "cricket"
+    ]
+   },
+   "id": "f20261214-1"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "NOT LIKE to drop test accounts",
+   "domain": "Streaming/Subscriptions",
+   "title": "Count real subscribers per plan",
+   "scenario": "An OTT app's subscriber table also holds accounts the QA team created. Their emails contain the word test. Marketing wants real subscriber counts per plan.",
+   "schema": "SUBSCRIBERS(sub_id NUMBER,\n            email  VARCHAR2(40),\n            plan   VARCHAR2(10))   -- BASIC, MOBILE, PREMIUM",
+   "data": [
+    {
+     "name": "SUBSCRIBERS",
+     "cols": [
+      "sub_id",
+      "email",
+      "plan"
+     ],
+     "rows": [
+      [
+       "101",
+       "riya.k@gmail.com",
+       "PREMIUM"
+      ],
+      [
+       "102",
+       "test_user1@ott.in",
+       "BASIC"
+      ],
+      [
+       "103",
+       "aman.s@yahoo.com",
+       "BASIC"
+      ],
+      [
+       "104",
+       "qa.test@ott.in",
+       "PREMIUM"
+      ],
+      [
+       "105",
+       "meera.p@gmail.com",
+       "MOBILE"
+      ],
+      [
+       "106",
+       "karan.v@gmail.com",
+       "PREMIUM"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "plan",
+     "subs"
+    ],
+    "rows": [
+     [
+      "BASIC",
+      "1"
+     ],
+     [
+      "MOBILE",
+      "1"
+     ],
+     [
+      "PREMIUM",
+      "2"
+     ]
+    ]
+   },
+   "task": "Count subscribers per plan, ignoring any email that contains 'test' anywhere. Sort by plan.",
+   "hint": "% matches any number of characters on both sides of 'test'.",
+   "solution": "SELECT plan, COUNT(*) AS subs\nFROM   subscribers\nWHERE  email NOT LIKE '%test%'\nGROUP  BY plan\nORDER  BY plan;",
+   "simple": "Imagine sorting class notebooks and setting aside every one with 'practice' written on the cover. You only count the real ones. NOT LIKE '%test%' sets aside every email with test anywhere inside it, then GROUP BY counts the rest per plan.",
+   "remember": "% means anything, so '%test%' means test anywhere.",
+   "why": "LIKE with % wildcards on both sides matches the text at any position, and NOT LIKE removes those rows before grouping. WHERE filters rows first, so the counts only include real accounts.",
+   "tip": "I filter unwanted rows in WHERE before GROUP BY so the aggregates never see them.",
+   "steps": [
+    {
+     "say": "Step one. Throw away every email that has the word test anywhere in it.",
+     "find": "WHERE  email NOT LIKE '%test%'"
+    },
+    {
+     "say": "Step two. Group the remaining rows by plan and count them.",
+     "find": "SELECT plan, COUNT(*) AS subs",
+     "to": "GROUP  BY plan"
+    },
+    {
+     "say": "Finally, sort the plans alphabetically.",
+     "find": "ORDER  BY plan;"
+    }
+   ],
+   "id": "f20261214-2"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Mask with SUBSTR negative start",
+   "domain": "Telecom/Customer care",
+   "title": "Show only last four digits",
+   "scenario": "A telecom call-centre screen must not show full mobile numbers. Agents should see only the last four digits. The rest is shown as X.",
+   "schema": "CUSTOMERS(cust_id NUMBER,\n          name    VARCHAR2(20),\n          mobile  VARCHAR2(10))",
+   "data": [
+    {
+     "name": "CUSTOMERS",
+     "cols": [
+      "cust_id",
+      "name",
+      "mobile"
+     ],
+     "rows": [
+      [
+       "1",
+       "Priya",
+       "9876543210"
+      ],
+      [
+       "2",
+       "Rahul",
+       "9123456789"
+      ],
+      [
+       "3",
+       "Sneha",
+       "9988776655"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "name",
+     "masked_mobile"
+    ],
+    "rows": [
+     [
+      "Priya",
+      "XXXXXX3210"
+     ],
+     [
+      "Rahul",
+      "XXXXXX6789"
+     ],
+     [
+      "Sneha",
+      "XXXXXX6655"
+     ]
+    ]
+   },
+   "task": "Show each customer's name and mobile masked as six X's followed by the last 4 digits, in cust_id order.",
+   "hint": "A negative start position in SUBSTR counts from the end.",
+   "solution": "SELECT name,\n       'XXXXXX' || SUBSTR(mobile, -4) AS masked_mobile\nFROM   customers\nORDER  BY cust_id;",
+   "simple": "Think of a bank passbook that prints only the last four digits of your account. SUBSTR with minus four starts counting from the end and picks the last four characters. Then we glue six X's in front.",
+   "remember": "SUBSTR(x, -4) = last four characters.",
+   "why": "SUBSTR with a negative position starts that many characters from the end of the string, and with no length it returns the rest. The || operator concatenates the fixed mask in front.",
+   "tip": "For masking I use SUBSTR with a negative start so it works even if the column length changes.",
+   "steps": [
+    {
+     "say": "Step one. Take the last four digits by starting four places from the end.",
+     "find": "'XXXXXX' || SUBSTR(mobile, -4) AS masked_mobile"
+    },
+    {
+     "say": "Step two. Glue six X's in front so the rest stays hidden.",
+     "find": "'XXXXXX' ||"
+    },
+    {
+     "say": "Finally, list customers in id order.",
+     "find": "ORDER  BY cust_id;"
+    }
+   ],
+   "id": "f20261214-3"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Revaluation loss filter with HAVING",
+   "domain": "Treasury/Forex desk",
+   "title": "Which importers lose on rupee slide?",
+   "scenario": "The rupee has been weak against the dollar this week. A bank's forex desk tracks importers' unpaid USD bills booked at older rates. Risk wants importers whose revaluation loss exceeds 1 percent.",
+   "schema": "IMPORT_PAYABLES(bill_id     NUMBER,\n                importer    VARCHAR2(20),\n                usd_amt     NUMBER,\n                booked_rate NUMBER)   -- INR per USD when booked\nFX_RATES(rate_date DATE,\n         usd_inr   NUMBER)",
+   "data": [
+    {
+     "name": "IMPORT_PAYABLES",
+     "cols": [
+      "bill_id",
+      "importer",
+      "usd_amt",
+      "booked_rate"
+     ],
+     "rows": [
+      [
+       "1",
+       "Sharma Textiles",
+       "10000",
+       "88.40"
+      ],
+      [
+       "2",
+       "Sharma Textiles",
+       "5000",
+       "89.60"
+      ],
+      [
+       "3",
+       "Kaveri Pharma",
+       "20000",
+       "89.90"
+      ],
+      [
+       "4",
+       "Deccan Motors",
+       "8000",
+       "88.00"
+      ],
+      [
+       "5",
+       "Deccan Motors",
+       "2000",
+       "90.50"
+      ]
+     ]
+    },
+    {
+     "name": "FX_RATES",
+     "cols": [
+      "rate_date",
+      "usd_inr"
+     ],
+     "rows": [
+      [
+       "10-12-2026",
+       "90.10"
+      ],
+      [
+       "11-12-2026",
+       "90.45"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "importer",
+     "loss_inr",
+     "loss_pct"
+    ],
+    "rows": [
+     [
+      "Deccan Motors",
+      "19500",
+      "2.2"
+     ],
+     [
+      "Sharma Textiles",
+      "24750",
+      "1.86"
+     ]
+    ]
+   },
+   "output_note": "All rates are invented sample data, not real market prices. Deccan's bill 5 alone shows a gain, but the importer total is still a 2.2 percent loss.",
+   "task": "Using the 11-12-2026 rate, show per importer the rupee loss (USD x today's rate minus booked INR) and loss percent (2 decimals), only where loss is above 1 percent. Highest percent first.",
+   "hint": "Aggregate per importer first, then put the 1 percent test in HAVING.",
+   "solution": "SELECT p.importer,\n       SUM(p.usd_amt * r.usd_inr) - SUM(p.usd_amt * p.booked_rate) AS loss_inr,\n       ROUND(100 * (SUM(p.usd_amt * r.usd_inr) - SUM(p.usd_amt * p.booked_rate))\n             / SUM(p.usd_amt * p.booked_rate), 2) AS loss_pct\nFROM   import_payables p\nCROSS  JOIN fx_rates r\nWHERE  r.rate_date = DATE '2026-12-11'\nGROUP  BY p.importer\nHAVING SUM(p.usd_amt * r.usd_inr) > 1.01 * SUM(p.usd_amt * p.booked_rate)\nORDER  BY loss_pct DESC;",
+   "simple": "Imagine you promised to pay a friend 10 dollars and planned the rupees for it last month. Now the dollar costs more, so you need extra rupees. We add up each importer's bills at the old price and at today's price. HAVING keeps only importers whose extra cost is more than 1 percent.",
+   "remember": "Row filters go in WHERE, group filters go in HAVING.",
+   "why": "CROSS JOIN with a date filter attaches the single day's rate to every bill. SUM per importer nets gains and losses across bills, and HAVING tests the aggregated loss against 1.01 times the booked value.",
+   "tip": "I compare aggregated values in HAVING because WHERE runs before grouping and cannot see sums.",
+   "steps": [
+    {
+     "say": "Step one. Attach the eleventh December dollar rate to every bill.",
+     "find": "CROSS  JOIN fx_rates r",
+     "to": "WHERE  r.rate_date = DATE '2026-12-11'"
+    },
+    {
+     "say": "Step two. Per importer, value the dollars at today's rate and subtract the booked rupees.",
+     "find": "SUM(p.usd_amt * r.usd_inr) - SUM(p.usd_amt * p.booked_rate) AS loss_inr"
+    },
+    {
+     "say": "Step three. Turn that loss into a percent of the booked value.",
+     "find": "ROUND(100 * (SUM(p.usd_amt * r.usd_inr) - SUM(p.usd_amt * p.booked_rate))",
+     "to": "/ SUM(p.usd_amt * p.booked_rate), 2) AS loss_pct"
+    },
+    {
+     "say": "Finally, keep importers losing more than one percent, biggest first.",
+     "find": "HAVING SUM(p.usd_amt * r.usd_inr) > 1.01 * SUM(p.usd_amt * p.booked_rate)",
+     "to": "ORDER  BY loss_pct DESC;"
+    }
+   ],
+   "trend": {
+    "topic": "Rupee Weakens vs Dollar",
+    "hook": "The rupee slipped against the dollar this week. Which importers are quietly losing money?",
+    "hashtags": [
+     "rupee",
+     "usdinr",
+     "forex"
+    ]
+   },
+   "id": "f20261214-4"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "PIVOT needs a trimmed inline view",
+   "domain": "E-commerce/Payment modes",
+   "title": "Orders per city by payment mode",
+   "scenario": "An e-commerce team wants one row per city showing how many orders used UPI, card or cash on delivery. A first attempt pivoted the whole ORDERS table and returned one row per order.",
+   "schema": "ORDERS(order_id NUMBER,\n       city     VARCHAR2(20),\n       pay_mode VARCHAR2(4),   -- UPI, CARD, COD\n       amount   NUMBER)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "city",
+      "pay_mode",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "Pune",
+       "UPI",
+       "1200"
+      ],
+      [
+       "2",
+       "Pune",
+       "COD",
+       "800"
+      ],
+      [
+       "3",
+       "Pune",
+       "UPI",
+       "450"
+      ],
+      [
+       "4",
+       "Jaipur",
+       "CARD",
+       "2500"
+      ],
+      [
+       "5",
+       "Jaipur",
+       "UPI",
+       "300"
+      ],
+      [
+       "6",
+       "Kochi",
+       "COD",
+       "650"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "CITY",
+     "UPI",
+     "CARD",
+     "COD"
+    ],
+    "rows": [
+     [
+      "Jaipur",
+      "1",
+      "1",
+      "0"
+     ],
+     [
+      "Kochi",
+      "0",
+      "0",
+      "1"
+     ],
+     [
+      "Pune",
+      "2",
+      "0",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "PIVOT groups by every column it does not use, so order_id and amount must be removed first. COUNT returns 0 for a missing mode; SUM would return NULL.",
+   "task": "Return one row per city with the number of UPI, CARD and COD orders as separate columns, sorted by city.",
+   "hint": "Feed PIVOT only the city and pay_mode columns.",
+   "solution": "SELECT *\nFROM   (SELECT city, pay_mode FROM orders)\nPIVOT  (COUNT(*) FOR pay_mode IN ('UPI' AS upi, 'CARD' AS card, 'COD' AS cod))\nORDER  BY city;",
+   "simple": "Think of a school register where each row is a student and you want a tally sheet per class. If you leave the roll number on every slip, each slip becomes its own row. So we first keep only class and answer, then PIVOT turns the answers into columns and counts them.",
+   "remember": "PIVOT groups by every column you leave in.",
+   "why": "PIVOT implicitly groups by all columns of its source that are not in the aggregate or the FOR clause. Selecting only city and pay_mode in an inline view makes city the only grouping column, and COUNT(*) gives 0 where no row matches.",
+   "tip": "I always wrap the PIVOT source in an inline view with just the grouping, pivot and value columns.",
+   "steps": [
+    {
+     "say": "Step one. Keep only city and payment mode so no extra columns split the groups.",
+     "find": "FROM   (SELECT city, pay_mode FROM orders)"
+    },
+    {
+     "say": "Step two. Pivot payment modes into three columns and count the orders in each.",
+     "find": "PIVOT  (COUNT(*) FOR pay_mode IN ('UPI' AS upi, 'CARD' AS card, 'COD' AS cod))"
+    },
+    {
+     "say": "Finally, sort the cities. Missing modes show zero because COUNT never returns null.",
+     "find": "ORDER  BY city;"
+    }
+   ],
+   "id": "f20261214-5"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Gap to leader with MAX OVER",
+   "domain": "Gaming/Leaderboard",
+   "title": "How far behind the leader?",
+   "scenario": "A mobile battle game shows regional leaderboards. Each player should see how many points they trail their region's top score. Two players are tied at the top in North.",
+   "schema": "SCORES(player VARCHAR2(20),\n       region VARCHAR2(10),\n       points NUMBER)",
+   "data": [
+    {
+     "name": "SCORES",
+     "cols": [
+      "player",
+      "region",
+      "points"
+     ],
+     "rows": [
+      [
+       "ninja_raj",
+       "North",
+       "980"
+      ],
+      [
+       "pixel_priya",
+       "North",
+       "1120"
+      ],
+      [
+       "bot_buster",
+       "North",
+       "1120"
+      ],
+      [
+       "ace_anil",
+       "South",
+       "760"
+      ],
+      [
+       "storm_sid",
+       "South",
+       "905"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "region",
+     "player",
+     "points",
+     "gap"
+    ],
+    "rows": [
+     [
+      "North",
+      "bot_buster",
+      "1120",
+      "0"
+     ],
+     [
+      "North",
+      "pixel_priya",
+      "1120",
+      "0"
+     ],
+     [
+      "North",
+      "ninja_raj",
+      "980",
+      "140"
+     ],
+     [
+      "South",
+      "storm_sid",
+      "905",
+      "0"
+     ],
+     [
+      "South",
+      "ace_anil",
+      "760",
+      "145"
+     ]
+    ]
+   },
+   "task": "Show region, player, points and gap (region's top points minus player's points). Sort by region, gap, then player.",
+   "hint": "MAX() OVER (PARTITION BY region) puts the top score on every row.",
+   "solution": "SELECT region, player, points,\n       MAX(points) OVER (PARTITION BY region) - points AS gap\nFROM   scores\nORDER  BY region, gap, player;",
+   "simple": "Picture a race where the winner's time is written on everyone's card. Each runner subtracts their own time to see how far behind they were. MAX OVER writes the best score of the region next to every player, without squashing rows together. Tied leaders both get a gap of zero.",
+   "remember": "MAX OVER = the group's best, on every row.",
+   "why": "An analytic MAX with PARTITION BY region returns the region maximum on each row while keeping all detail rows. Subtracting gives a gap that is naturally 0 for every tied leader.",
+   "tip": "When I need a group total beside detail rows I use an analytic function instead of a self-join to a GROUP BY.",
+   "steps": [
+    {
+     "say": "Step one. For every row, find the highest points in that player's region.",
+     "find": "MAX(points) OVER (PARTITION BY region) - points AS gap"
+    },
+    {
+     "say": "Step two. Subtract the player's own points to get the gap. Tied leaders get zero.",
+     "find": "- points AS gap"
+    },
+    {
+     "say": "Finally, sort by region and smallest gap first.",
+     "find": "ORDER  BY region, gap, player;"
+    }
+   ],
+   "id": "f20261214-6"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "First entry per day with MIN then filter",
+   "domain": "Education/School attendance",
+   "title": "Late days from gate swipes",
+   "scenario": "A school's gate scanner logs every swipe, including lunch and library trips. A student is late if their first swipe of the day is after 08:00. Exactly 08:00 is on time.",
+   "schema": "GATE_SWIPES(student_id VARCHAR2(5),\n            swipe_time DATE)   -- date and time",
+   "data": [
+    {
+     "name": "GATE_SWIPES",
+     "cols": [
+      "student_id",
+      "swipe_time"
+     ],
+     "rows": [
+      [
+       "S1",
+       "10-12-2026 07:52"
+      ],
+      [
+       "S1",
+       "10-12-2026 11:15"
+      ],
+      [
+       "S1",
+       "11-12-2026 08:06"
+      ],
+      [
+       "S2",
+       "10-12-2026 08:14"
+      ],
+      [
+       "S2",
+       "10-12-2026 13:30"
+      ],
+      [
+       "S3",
+       "11-12-2026 08:00"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "student_id",
+     "late_days"
+    ],
+    "rows": [
+     [
+      "S1",
+      "1"
+     ],
+     [
+      "S2",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "S1's 11:15 swipe on 10-12 is not late because the first swipe that day was 07:52. S3 arrived at exactly 08:00, so is on time.",
+   "task": "Count late days per student, where a late day means the first swipe of that day is after 08:00.",
+   "hint": "Find each student's earliest swipe per day before checking the time.",
+   "solution": "SELECT student_id, COUNT(*) AS late_days\nFROM  (SELECT student_id, TRUNC(swipe_time) AS school_day,\n              MIN(swipe_time) AS first_in\n       FROM   gate_swipes\n       GROUP  BY student_id, TRUNC(swipe_time))\nWHERE  TO_CHAR(first_in, 'HH24:MI') > '08:00'\nGROUP  BY student_id\nORDER  BY student_id;",
+   "simple": "Imagine the class teacher only cares when you first walked in, not when you went out for lunch. So first we find each student's earliest swipe for each day. Then we check if that first swipe was after eight. Finally we count those days.",
+   "remember": "Find the first swipe, then judge it.",
+   "why": "The inner query uses TRUNC to group swipes by calendar day and MIN to keep the first entry. Filtering the later swipes directly would wrongly flag lunch-time swipes as late arrivals.",
+   "tip": "I reduce event logs to one row per entity per day before applying business rules.",
+   "steps": [
+    {
+     "say": "Step one. Group swipes by student and day, and keep the earliest swipe.",
+     "find": "SELECT student_id, TRUNC(swipe_time) AS school_day,",
+     "to": "GROUP  BY student_id, TRUNC(swipe_time))"
+    },
+    {
+     "say": "Step two. Keep only days where that first swipe is after eight o'clock.",
+     "find": "WHERE  TO_CHAR(first_in, 'HH24:MI') > '08:00'"
+    },
+    {
+     "say": "Finally, count the late days for each student.",
+     "find": "SELECT student_id, COUNT(*) AS late_days"
+    }
+   ],
+   "id": "f20261214-7"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Reopen detection with LEAD status",
+   "domain": "IT services/Helpdesk",
+   "title": "Find tickets reopened after closing",
+   "scenario": "An IT helpdesk logs every status change on support tickets. Managers want tickets that were closed and then opened again. Those hurt the team's quality score.",
+   "schema": "TICKET_LOG(ticket_id  VARCHAR2(5),\n           status     VARCHAR2(10),   -- OPEN or CLOSED\n           changed_at DATE)",
+   "data": [
+    {
+     "name": "TICKET_LOG",
+     "cols": [
+      "ticket_id",
+      "status",
+      "changed_at"
+     ],
+     "rows": [
+      [
+       "T1",
+       "OPEN",
+       "10-12-2026 10:00"
+      ],
+      [
+       "T1",
+       "CLOSED",
+       "10-12-2026 12:00"
+      ],
+      [
+       "T1",
+       "OPEN",
+       "11-12-2026 09:15"
+      ],
+      [
+       "T2",
+       "OPEN",
+       "10-12-2026 11:00"
+      ],
+      [
+       "T2",
+       "CLOSED",
+       "10-12-2026 15:00"
+      ],
+      [
+       "T2",
+       "OPEN",
+       "12-12-2026 10:30"
+      ],
+      [
+       "T3",
+       "OPEN",
+       "10-12-2026 13:00"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "ticket_id",
+     "closed_at",
+     "reopened_at"
+    ],
+    "rows": [
+     [
+      "T1",
+      "10-12-2026 12:00",
+      "11-12-2026 09:15"
+     ],
+     [
+      "T2",
+      "10-12-2026 15:00",
+      "12-12-2026 10:30"
+     ]
+    ]
+   },
+   "task": "List each ticket where a CLOSED status is immediately followed by OPEN, with the close time and reopen time.",
+   "hint": "LEAD gives the next status and time; filter in an outer query.",
+   "solution": "SELECT ticket_id, changed_at AS closed_at, next_at AS reopened_at\nFROM  (SELECT ticket_id, status, changed_at,\n              LEAD(status)     OVER (PARTITION BY ticket_id ORDER BY changed_at) AS next_status,\n              LEAD(changed_at) OVER (PARTITION BY ticket_id ORDER BY changed_at) AS next_at\n       FROM   ticket_log)\nWHERE  status = 'CLOSED'\nAND    next_status = 'OPEN'\nORDER  BY ticket_id;",
+   "simple": "Think of a queue at a shop where you peek at the person right behind you. LEAD lets each row peek at the next status of the same ticket. If a row says closed and the next one says open, the ticket was reopened.",
+   "remember": "LEAD = peek at the next row.",
+   "why": "LEAD with PARTITION BY ticket_id and ORDER BY changed_at returns the next status and time on each row. Window functions cannot appear in WHERE, so the filter runs in an outer query.",
+   "tip": "I detect state transitions by comparing a row with LEAD or LAG of the same key, then filter outside.",
+   "steps": [
+    {
+     "say": "Step one. For each row, peek at the next status of the same ticket.",
+     "find": "LEAD(status)     OVER (PARTITION BY ticket_id ORDER BY changed_at) AS next_status"
+    },
+    {
+     "say": "Step two. Also take the time of that next change.",
+     "find": "LEAD(changed_at) OVER (PARTITION BY ticket_id ORDER BY changed_at) AS next_at"
+    },
+    {
+     "say": "Finally, keep rows where closed is followed straight by open.",
+     "find": "WHERE  status = 'CLOSED'",
+     "to": "AND    next_status = 'OPEN'"
+    }
+   ],
+   "id": "f20261214-8"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Mode of daily counts with RANK",
+   "domain": "Payments/UPI",
+   "title": "Most common daily UPI count",
+   "scenario": "A bank's UPI team wants to know the most typical number of payments a customer makes in a day. If two counts are equally common, show both. One payment from 09-12-2026 must be ignored.",
+   "schema": "UPI_TXNS(txn_id   NUMBER,\n         cust_id  VARCHAR2(5),\n         txn_date DATE)",
+   "data": [
+    {
+     "name": "UPI_TXNS",
+     "cols": [
+      "txn_id",
+      "cust_id",
+      "txn_date"
+     ],
+     "rows": [
+      [
+       "1",
+       "C1",
+       "10-12-2026"
+      ],
+      [
+       "2",
+       "C1",
+       "10-12-2026"
+      ],
+      [
+       "3",
+       "C2",
+       "10-12-2026"
+      ],
+      [
+       "4",
+       "C2",
+       "10-12-2026"
+      ],
+      [
+       "5",
+       "C3",
+       "10-12-2026"
+      ],
+      [
+       "6",
+       "C4",
+       "10-12-2026"
+      ],
+      [
+       "7",
+       "C5",
+       "09-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "mode_count",
+     "customers"
+    ],
+    "rows": [
+     [
+      "1",
+      "2"
+     ],
+     [
+      "2",
+      "2"
+     ]
+    ]
+   },
+   "output_note": "Two customers made 1 payment and two made 2 payments on 10-12-2026, so both counts are the mode.",
+   "task": "For 10-12-2026, find the most frequent number of payments per customer (the mode). Return all tied counts with how many customers had it, smallest count first.",
+   "hint": "Count per customer, then count how many customers share each count, then RANK.",
+   "solution": "WITH per_cust AS (\n  SELECT cust_id, COUNT(*) AS txn_count\n  FROM   upi_txns\n  WHERE  txn_date = DATE '2026-12-10'\n  GROUP  BY cust_id\n), freq AS (\n  SELECT txn_count, COUNT(*) AS customers,\n         RANK() OVER (ORDER BY COUNT(*) DESC) AS rnk\n  FROM   per_cust\n  GROUP  BY txn_count\n)\nSELECT txn_count AS mode_count, customers\nFROM   freq\nWHERE  rnk = 1\nORDER  BY mode_count;",
+   "simple": "Imagine asking everyone in class how many chocolates they ate today. First you write each child's number. Then you count how many children said 1, how many said 2, and so on. The answer said by the most children is the mode, and if two answers tie, you keep both.",
+   "remember": "Mode = the count that appears most often.",
+   "why": "The first CTE counts payments per customer and the second groups those counts to get a frequency table. RANK over COUNT(*) DESC gives every tied top frequency rank 1, so all modes are returned.",
+   "tip": "For a mode I build the frequency table and use RANK, not ROW_NUMBER, so ties are kept.",
+   "steps": [
+    {
+     "say": "Step one. Count each customer's payments on tenth December.",
+     "find": "SELECT cust_id, COUNT(*) AS txn_count",
+     "to": "GROUP  BY cust_id"
+    },
+    {
+     "say": "Step two. Count how many customers share each payment count.",
+     "find": "SELECT txn_count, COUNT(*) AS customers,"
+    },
+    {
+     "say": "Step three. Rank those counts by popularity. Ties share rank one.",
+     "find": "RANK() OVER (ORDER BY COUNT(*) DESC) AS rnk"
+    },
+    {
+     "say": "Finally, keep every count ranked first.",
+     "find": "WHERE  rnk = 1"
+    }
+   ],
+   "tech": {
+    "pattern": "Compressed Mode",
+    "company": "Alibaba",
+    "source": "DataLemur",
+    "url": "https://datalemur.com/questions"
+   },
+   "id": "f20261214-9"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Top 3 plus Others bucket",
+   "domain": "Food delivery/Cuisines",
+   "title": "Top cuisines, rest as Others",
+   "scenario": "A food-delivery app's weekend dashboard shows a pie chart of orders by cuisine. Only the top 3 cuisines get their own slice. Everything else is merged into one Others slice.",
+   "schema": "DAILY_CUISINE(order_day DATE,\n              cuisine   VARCHAR2(20),\n              orders    NUMBER)",
+   "data": [
+    {
+     "name": "DAILY_CUISINE",
+     "cols": [
+      "order_day",
+      "cuisine",
+      "orders"
+     ],
+     "rows": [
+      [
+       "10-12-2026",
+       "Biryani",
+       "420"
+      ],
+      [
+       "10-12-2026",
+       "Pizza",
+       "310"
+      ],
+      [
+       "10-12-2026",
+       "Dosa",
+       "150"
+      ],
+      [
+       "10-12-2026",
+       "Momos",
+       "120"
+      ],
+      [
+       "11-12-2026",
+       "Biryani",
+       "380"
+      ],
+      [
+       "11-12-2026",
+       "Momos",
+       "200"
+      ],
+      [
+       "11-12-2026",
+       "Rolls",
+       "90"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "cuisine_group",
+     "orders"
+    ],
+    "rows": [
+     [
+      "Biryani",
+      "800"
+     ],
+     [
+      "Momos",
+      "320"
+     ],
+     [
+      "Pizza",
+      "310"
+     ],
+     [
+      "Others",
+      "240"
+     ]
+    ]
+   },
+   "output_note": "Momos overtakes Pizza only after both days are added. Dosa and Rolls fall into Others.",
+   "task": "Total orders per cuisine across both days. Show the top 3 cuisines by name and merge the rest into one 'Others' row, in rank order with Others last.",
+   "hint": "Rank the totals in a CTE, then GROUP BY a CASE that renames ranks above 3.",
+   "solution": "WITH totals AS (\n  SELECT cuisine, SUM(orders) AS orders,\n         ROW_NUMBER() OVER (ORDER BY SUM(orders) DESC) AS rn\n  FROM   daily_cuisine\n  GROUP  BY cuisine\n)\nSELECT CASE WHEN rn <= 3 THEN cuisine ELSE 'Others' END AS cuisine_group,\n       SUM(orders) AS orders\nFROM   totals\nGROUP  BY CASE WHEN rn <= 3 THEN cuisine ELSE 'Others' END\nORDER  BY MIN(rn);",
+   "simple": "Think of a sports day podium with only three steps. The first three runners stand on the podium by name, and everyone else sits together in one group. We first total and rank every cuisine. Then any cuisine below third place gets renamed Others and is added together.",
+   "remember": "Rank first, rename the tail, then group again.",
+   "why": "ROW_NUMBER over SUM(orders) ranks cuisine totals in the same query block as GROUP BY. The outer GROUP BY on a CASE collapses ranks above 3 into one bucket, and ORDER BY MIN(rn) keeps rank order with Others last.",
+   "tip": "For top-N-plus-others reports I rank in a CTE and re-aggregate on a CASE label.",
+   "steps": [
+    {
+     "say": "Step one. Add up orders per cuisine and rank them, biggest first.",
+     "find": "SELECT cuisine, SUM(orders) AS orders,",
+     "to": "ROW_NUMBER() OVER (ORDER BY SUM(orders) DESC) AS rn"
+    },
+    {
+     "say": "Step two. Keep the top three names, and call everything else Others.",
+     "find": "SELECT CASE WHEN rn <= 3 THEN cuisine ELSE 'Others' END AS cuisine_group,"
+    },
+    {
+     "say": "Step three. Group again on that label so Others adds up into one row.",
+     "find": "GROUP  BY CASE WHEN rn <= 3 THEN cuisine ELSE 'Others' END"
+    },
+    {
+     "say": "Finally, sort by the best rank in each group, so Others comes last.",
+     "find": "ORDER  BY MIN(rn);"
+    }
+   ],
+   "id": "f20261214-10"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Ordered funnel with step timestamps",
+   "domain": "Travel/Bus booking app",
+   "title": "Bus booking funnel in order",
+   "scenario": "A bus-booking app tracks three steps: search, seat selection and payment. A step only counts if it happened after the previous step. One user picked a seat before ever searching.",
+   "schema": "APP_EVENTS(user_id    VARCHAR2(5),\n           step       VARCHAR2(10),   -- SEARCH, SEAT, PAY\n           event_time DATE)",
+   "data": [
+    {
+     "name": "APP_EVENTS",
+     "cols": [
+      "user_id",
+      "step",
+      "event_time"
+     ],
+     "rows": [
+      [
+       "U1",
+       "SEARCH",
+       "10-12-2026 10:00"
+      ],
+      [
+       "U1",
+       "SEAT",
+       "10-12-2026 10:04"
+      ],
+      [
+       "U1",
+       "PAY",
+       "10-12-2026 10:09"
+      ],
+      [
+       "U2",
+       "SEARCH",
+       "10-12-2026 11:00"
+      ],
+      [
+       "U2",
+       "SEAT",
+       "10-12-2026 11:03"
+      ],
+      [
+       "U3",
+       "SEAT",
+       "10-12-2026 12:00"
+      ],
+      [
+       "U3",
+       "SEARCH",
+       "10-12-2026 12:05"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "searched",
+     "picked_seat",
+     "paid"
+    ],
+    "rows": [
+     [
+      "3",
+      "2",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "U3 selected a seat before searching, so U3 counts only as searched.",
+   "task": "Return one row with how many users searched, how many picked a seat after searching, and how many paid after picking a seat.",
+   "hint": "Get each user's first time for every step, then compare the times.",
+   "solution": "WITH f AS (\n  SELECT user_id,\n         MIN(CASE WHEN step = 'SEARCH' THEN event_time END) AS t_search,\n         MIN(CASE WHEN step = 'SEAT'   THEN event_time END) AS t_seat,\n         MIN(CASE WHEN step = 'PAY'    THEN event_time END) AS t_pay\n  FROM   app_events\n  GROUP  BY user_id\n)\nSELECT COUNT(t_search) AS searched,\n       COUNT(CASE WHEN t_seat > t_search THEN 1 END) AS picked_seat,\n       COUNT(CASE WHEN t_pay > t_seat AND t_seat > t_search THEN 1 END) AS paid\nFROM   f;",
+   "simple": "Think of a school race with three checkpoints that must be crossed in order. If someone touches checkpoint two before one, it does not count. First we write down when each user first reached each step. Then we count only users whose times go up in the right order.",
+   "remember": "Funnel = each step later than the one before.",
+   "why": "MIN(CASE ...) per user pivots the event log into one row with the first time of each step. COUNT of a CASE counts only users whose timestamps increase step by step, and a NULL comparison simply drops out.",
+   "tip": "I build funnels by pivoting first-step timestamps per user, then counting ordered comparisons.",
+   "steps": [
+    {
+     "say": "Step one. For each user, find the first time of search, seat and payment.",
+     "find": "MIN(CASE WHEN step = 'SEARCH' THEN event_time END) AS t_search,",
+     "to": "MIN(CASE WHEN step = 'PAY'    THEN event_time END) AS t_pay"
+    },
+    {
+     "say": "Step two. Count every user who searched.",
+     "find": "SELECT COUNT(t_search) AS searched,"
+    },
+    {
+     "say": "Step three. Count users who chose a seat after searching.",
+     "find": "COUNT(CASE WHEN t_seat > t_search THEN 1 END) AS picked_seat,"
+    },
+    {
+     "say": "Finally, count users who paid after the seat, in the right order.",
+     "find": "COUNT(CASE WHEN t_pay > t_seat AND t_seat > t_search THEN 1 END) AS paid"
+    }
+   ],
+   "id": "f20261214-11"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "ORDER SIBLINGS BY in a hierarchy",
+   "domain": "Retail/Category tree",
+   "title": "Alphabetical category tree, kept intact",
+   "scenario": "A supermarket app shows its product categories as an indented tree. Children must be sorted alphabetically under their own parent. A plain ORDER BY name broke the tree apart.",
+   "schema": "CATEGORIES(cat_id    NUMBER,\n           parent_id NUMBER,        -- NULL for the root\n           name      VARCHAR2(20))",
+   "data": [
+    {
+     "name": "CATEGORIES",
+     "cols": [
+      "cat_id",
+      "parent_id",
+      "name"
+     ],
+     "rows": [
+      [
+       "1",
+       "NULL",
+       "Grocery"
+      ],
+      [
+       "2",
+       "1",
+       "Snacks"
+      ],
+      [
+       "3",
+       "1",
+       "Beverages"
+      ],
+      [
+       "4",
+       "2",
+       "Namkeen"
+      ],
+      [
+       "5",
+       "2",
+       "Biscuits"
+      ],
+      [
+       "6",
+       "3",
+       "Tea"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "category_tree",
+     "lvl"
+    ],
+    "rows": [
+     [
+      "Grocery",
+      "1"
+     ],
+     [
+      "  Beverages",
+      "2"
+     ],
+     [
+      "    Tea",
+      "3"
+     ],
+     [
+      "  Snacks",
+      "2"
+     ],
+     [
+      "    Biscuits",
+      "3"
+     ],
+     [
+      "    Namkeen",
+      "3"
+     ]
+    ]
+   },
+   "output_note": "Each level is indented by two spaces. Beverages comes before Snacks, and Biscuits before Namkeen, while children stay under their parent.",
+   "task": "Show the category tree from the root, indented 2 spaces per level, with siblings sorted by name and each child directly under its parent.",
+   "hint": "ORDER SIBLINGS BY sorts within each parent without breaking the hierarchy.",
+   "solution": "SELECT LPAD(' ', 2 * (LEVEL - 1)) || name AS category_tree,\n       LEVEL AS lvl\nFROM   categories\nSTART  WITH parent_id IS NULL\nCONNECT BY PRIOR cat_id = parent_id\nORDER  SIBLINGS BY name;",
+   "simple": "Think of a family tree where brothers and sisters are listed alphabetically, but every child stays right under their own parents. A normal sort would line up everybody by name and mix families. ORDER SIBLINGS BY sorts only brothers and sisters among themselves.",
+   "remember": "SIBLINGS BY sorts brothers and sisters, not the whole tree.",
+   "why": "CONNECT BY walks from the root using PRIOR cat_id = parent_id, and LEVEL gives the depth for indentation. ORDER SIBLINGS BY reorders children within each parent while keeping the depth-first tree order; a plain ORDER BY would destroy it.",
+   "tip": "In hierarchical queries I use ORDER SIBLINGS BY so sorting never breaks the parent-child layout.",
+   "steps": [
+    {
+     "say": "Step one. Start at the root category with no parent.",
+     "find": "START  WITH parent_id IS NULL"
+    },
+    {
+     "say": "Step two. Walk down, joining each child to its parent.",
+     "find": "CONNECT BY PRIOR cat_id = parent_id"
+    },
+    {
+     "say": "Step three. Indent each name by two spaces per level.",
+     "find": "SELECT LPAD(' ', 2 * (LEVEL - 1)) || name AS category_tree,"
+    },
+    {
+     "say": "Finally, sort brothers and sisters by name without breaking the tree.",
+     "find": "ORDER  SIBLINGS BY name;"
+    }
+   ],
+   "id": "f20261214-12"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "REVERSE loop still needs low..high",
+   "domain": "Hotels/Room allocation",
+   "title": "Why did REVERSE run zero times?",
+   "scenario": "A hotel fills rooms from the top floor down during a wedding rush. A developer wrote FOR f IN REVERSE 5 .. 1 to queue floors 5 to 1. The block ran without error but queued nothing.",
+   "schema": "FLOOR_QUEUE(floor_no NUMBER,\n            seq_no   NUMBER)   -- 1 = fill first",
+   "data": [
+    {
+     "name": "FLOOR_QUEUE",
+     "cols": [
+      "floor_no",
+      "seq_no"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "floor_no",
+     "seq_no"
+    ],
+    "rows": [
+     [
+      "5",
+      "1"
+     ],
+     [
+      "4",
+      "2"
+     ],
+     [
+      "3",
+      "3"
+     ],
+     [
+      "2",
+      "4"
+     ],
+     [
+      "1",
+      "5"
+     ]
+    ]
+   },
+   "output_note": "Shows FLOOR_QUEUE after the fixed block. With REVERSE 5 .. 1 the lower bound is greater than the upper bound, so the loop body never runs and no error is raised.",
+   "task": "Fix the block so floors 5 down to 1 are inserted into FLOOR_QUEUE, with seq_no 1 for floor 5. Show the table afterwards.",
+   "hint": "With REVERSE you still write the smaller number first.",
+   "solution": "BEGIN\n  FOR f IN REVERSE 1 .. 5 LOOP\n    INSERT INTO floor_queue (floor_no, seq_no)\n    VALUES (f, 6 - f);\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of counting down stairs in a building with floors 1 to 5. You still say the range is 1 to 5, and REVERSE just means walk it from the top. If you write 5 to 1, Oracle thinks the range is empty and does nothing. So we write 1 to 5 and add REVERSE.",
+   "remember": "REVERSE flips the walk, not the range.",
+   "why": "A numeric FOR loop range is always lower .. upper; if lower is greater than upper the loop executes zero times silently. REVERSE iterates the same range from upper down to lower, so REVERSE 1 .. 5 yields 5, 4, 3, 2, 1.",
+   "tip": "I write FOR i IN REVERSE low .. high, because a reversed range like 5 .. 1 silently skips the loop.",
+   "steps": [
+    {
+     "say": "Step one. Keep the range one to five, and add REVERSE to walk it from the top.",
+     "find": "FOR f IN REVERSE 1 .. 5 LOOP"
+    },
+    {
+     "say": "Step two. Insert each floor. Six minus floor gives sequence one for floor five.",
+     "find": "INSERT INTO floor_queue (floor_no, seq_no)",
+     "to": "VALUES (f, 6 - f);"
+    },
+    {
+     "say": "Finally, close the loop and commit the queue.",
+     "find": "END LOOP;",
+     "to": "COMMIT;"
+    }
+   ],
+   "id": "f20261214-13"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Function ends without RETURN (ORA-06503)",
+   "domain": "Loans/Loan sizing",
+   "title": "Band function failed for big loans",
+   "scenario": "A loans team classifies loans into size bands with a PL/SQL function. The query worked for small and mid loans but failed on a 25 lakh loan. The IF had no branch for it.",
+   "schema": "LOANS(loan_id VARCHAR2(5),\n      amount  NUMBER)   -- rupees",
+   "data": [
+    {
+     "name": "LOANS",
+     "cols": [
+      "loan_id",
+      "amount"
+     ],
+     "rows": [
+      [
+       "L1",
+       "350000"
+      ],
+      [
+       "L2",
+       "2000000"
+      ],
+      [
+       "L3",
+       "2500000"
+      ],
+      [
+       "L4",
+       "1200000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "loan_id",
+     "amount",
+     "band"
+    ],
+    "rows": [
+     [
+      "L1",
+      "350000",
+      "SMALL"
+     ],
+     [
+      "L2",
+      "2000000",
+      "MID"
+     ],
+     [
+      "L3",
+      "2500000",
+      "LARGE"
+     ],
+     [
+      "L4",
+      "1200000",
+      "MID"
+     ]
+    ]
+   },
+   "output_note": "Without the final RETURN, L3 matched no branch and the query failed with ORA-06503: PL/SQL: Function returned without value. The fixed function returns LARGE.",
+   "task": "Fix LOAN_BAND so every amount gets a band (below 5 lakh SMALL, up to 20 lakh MID, above LARGE) and show each loan with its band.",
+   "hint": "Every path through a function must reach a RETURN.",
+   "solution": "CREATE OR REPLACE FUNCTION loan_band (p_amt NUMBER)\n  RETURN VARCHAR2\nIS\nBEGIN\n  IF p_amt < 500000 THEN\n    RETURN 'SMALL';\n  ELSIF p_amt <= 2000000 THEN\n    RETURN 'MID';\n  END IF;\n  RETURN 'LARGE';\nEND;\n/\nSELECT loan_id, amount, loan_band(amount) AS band\nFROM   loans\nORDER  BY loan_id;",
+   "simple": "Imagine a teacher who gives stickers for marks below 50 and up to 80, but forgot about marks above 80. A student with 95 gets no answer and the teacher just freezes. A function must always hand back something. The last RETURN catches every case the IF missed.",
+   "remember": "Every road out of a function must pass a RETURN.",
+   "why": "If execution reaches the end of a function body without a RETURN, Oracle raises ORA-06503 at run time, not at compile time. A final RETURN after the IF guarantees a value for any amount not caught by earlier branches.",
+   "tip": "I end every function with a default RETURN or an ELSE branch so no input can fall through.",
+   "steps": [
+    {
+     "say": "Step one. Loans below five lakh are SMALL.",
+     "find": "IF p_amt < 500000 THEN",
+     "to": "RETURN 'SMALL';"
+    },
+    {
+     "say": "Step two. Loans up to twenty lakh are MID.",
+     "find": "ELSIF p_amt <= 2000000 THEN",
+     "to": "RETURN 'MID';"
+    },
+    {
+     "say": "Step three. Anything left over now returns LARGE instead of failing.",
+     "find": "RETURN 'LARGE';"
+    },
+    {
+     "say": "Finally, call the function for every loan.",
+     "find": "SELECT loan_id, amount, loan_band(amount) AS band"
+    }
+   ],
+   "id": "f20261214-14"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "GTT ON COMMIT DELETE ROWS empties",
+   "domain": "Electricity/Billing",
+   "title": "Staging table empty after COMMIT",
+   "scenario": "An electricity board's billing job stages bill amounts in a global temporary table. The next step found the table empty. The developer had added a COMMIT between the two steps.",
+   "schema": "METER_READS(meter_id VARCHAR2(5),\n            units    NUMBER)\nBILL_STAGE(meter_id VARCHAR2(5),\n           amount   NUMBER)\n-- CREATE GLOBAL TEMPORARY TABLE bill_stage (...) ON COMMIT DELETE ROWS",
+   "data": [
+    {
+     "name": "METER_READS",
+     "cols": [
+      "meter_id",
+      "units"
+     ],
+     "rows": [
+      [
+       "M1",
+       "120"
+      ],
+      [
+       "M2",
+       "85"
+      ],
+      [
+       "M3",
+       "240"
+      ]
+     ]
+    },
+    {
+     "name": "BILL_STAGE",
+     "cols": [
+      "meter_id",
+      "amount"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Staged: 3"
+     ],
+     [
+      "After commit: 0"
+     ]
+    ]
+   },
+   "output_note": "ON COMMIT DELETE ROWS wipes the session's rows in BILL_STAGE at every COMMIT, so the second count is 0. Use ON COMMIT PRESERVE ROWS or finish the work before committing.",
+   "task": "Predict the two lines printed by this block and explain why the second count differs.",
+   "hint": "Check how the temporary table was created.",
+   "solution": "DECLARE\n  v_cnt NUMBER;\nBEGIN\n  INSERT INTO bill_stage (meter_id, amount)\n  SELECT meter_id, units * 8 FROM meter_reads;\n  SELECT COUNT(*) INTO v_cnt FROM bill_stage;\n  DBMS_OUTPUT.PUT_LINE('Staged: ' || v_cnt);\n  COMMIT;\n  SELECT COUNT(*) INTO v_cnt FROM bill_stage;\n  DBMS_OUTPUT.PUT_LINE('After commit: ' || v_cnt);\nEND;",
+   "simple": "Think of a classroom whiteboard that the cleaner wipes every time the bell rings. You can work on it during class, but after the bell it is blank. A temporary table with ON COMMIT DELETE ROWS is that whiteboard, and COMMIT is the bell.",
+   "remember": "COMMIT wipes a DELETE ROWS temp table.",
+   "why": "A global temporary table created with ON COMMIT DELETE ROWS keeps rows only for the current transaction, so COMMIT truncates the session's data. ON COMMIT PRESERVE ROWS keeps them until the session ends.",
+   "tip": "I check a GTT's ON COMMIT setting before adding commits to a batch that reads it later.",
+   "steps": [
+    {
+     "say": "Step one. Stage three bill rows into the temporary table.",
+     "find": "INSERT INTO bill_stage (meter_id, amount)",
+     "to": "SELECT meter_id, units * 8 FROM meter_reads;"
+    },
+    {
+     "say": "Step two. Count them before committing. It prints three.",
+     "find": "SELECT COUNT(*) INTO v_cnt FROM bill_stage;",
+     "to": "DBMS_OUTPUT.PUT_LINE('Staged: ' || v_cnt);"
+    },
+    {
+     "say": "Step three. COMMIT ends the transaction, and the temporary rows are wiped.",
+     "find": "COMMIT;"
+    },
+    {
+     "say": "Finally, count again. It prints zero.",
+     "find": "DBMS_OUTPUT.PUT_LINE('After commit: ' || v_cnt);"
+    }
+   ],
+   "id": "f20261214-15"
   }
  ],
  "lessons": [
@@ -33757,6 +35235,17 @@
    "example": "WITH accounts AS (\n  SELECT 'A1' AS acct, 5000 AS bal FROM dual UNION ALL\n  SELECT 'A2', 7000 FROM dual\n)\nSELECT SUM(bal) AS total_at_query_start\nFROM   accounts;",
    "gotcha": "Within a PL/SQL loop, each new query takes a fresh snapshot, so two SELECTs in one block can see different data unless you use SERIALIZABLE or a read-only transaction.",
    "line": "Oracle uses undo to give every statement a consistent snapshot as of its start SCN, so readers never block writers."
+  },
+  {
+   "id": "fl20261214",
+   "concept": "CONNECT BY versus recursive WITH",
+   "why": "Interviewers ask which hierarchy syntax you would use and how they differ.",
+   "simple": "Think of a family tree. CONNECT BY is Oracle's own shortcut for walking from grandparents to grandchildren. Recursive WITH is the standard way that works in most databases: you write the first row, then a rule that finds the next generation again and again.",
+   "remember": "CONNECT BY is Oracle's shortcut; recursive WITH is the standard.",
+   "explain": "CONNECT BY with START WITH and PRIOR walks a hierarchy and gives pseudo-columns like LEVEL, CONNECT_BY_ROOT, SYS_CONNECT_BY_PATH and CONNECT_BY_ISLEAF. Recursive WITH (subquery factoring, Oracle 11gR2+) has an anchor member UNION ALL a recursive member that joins back to the CTE, and you carry level or path as your own columns. Recursive WITH can compute running values from the parent row, and offers SEARCH DEPTH/BREADTH FIRST and CYCLE clauses. CONNECT BY is shorter for simple trees and has NOCYCLE and ORDER SIBLINGS BY.",
+   "example": "WITH emp AS (\n  SELECT 1 AS id, NULL AS mgr, 'Asha' AS name FROM dual UNION ALL\n  SELECT 2, 1, 'Ravi' FROM dual UNION ALL\n  SELECT 3, 2, 'Neha' FROM dual\n), tree (id, name, lvl) AS (\n  SELECT id, name, 1 FROM emp WHERE mgr IS NULL\n  UNION ALL\n  SELECT e.id, e.name, t.lvl + 1\n  FROM   emp e JOIN tree t ON e.mgr = t.id\n)\nSELECT name, lvl FROM tree;",
+   "gotcha": "A recursive WITH must list its column names in the header in Oracle, or you get ORA-32039.",
+   "line": "I use CONNECT BY for quick Oracle-only trees and recursive WITH when I need portable SQL or values computed from the parent row."
   }
  ]
 }
