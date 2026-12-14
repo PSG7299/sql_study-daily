@@ -1,9 +1,11 @@
 name: Daily questions (Gemini)
-# Writes the app's 15 daily questions + 1 lesson with the free Gemini API (replaces the Claude 06:17 task).
+# Writes the app's 15 daily questions + 1 lesson with the free Gemini API (took over from the Claude 06:17 task on 14 Dec 2026).
 on:
   schedule:
     - cron: '47 0 * * *'        # 06:17 IST
   workflow_dispatch:
+    inputs:
+      day: {description: 'YYYY-MM-DD (empty = today IST)', required: false}
 permissions:
   contents: write
 concurrency:
@@ -20,6 +22,7 @@ jobs:
       - name: Write today's questions
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DAY: ${{ inputs.day }}
         run: python scripts/gemini_day.py
       - name: Save
         run: |

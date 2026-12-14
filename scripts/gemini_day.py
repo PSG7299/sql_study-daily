@@ -13,6 +13,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEY = os.environ.get('GEMINI_API_KEY', '')
 MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-4-hydrogen']   # fast model first: 5 small calls in parallel
 IST = dt.datetime.utcnow() + dt.timedelta(hours=5, minutes=30)
+if os.environ.get('DAY'):                       # e.g. DAY=2026-12-15 to write another day's set
+    IST = dt.datetime.strptime(os.environ['DAY'], '%Y-%m-%d') + dt.timedelta(hours=6)
 TODAY = IST.strftime('%Y%m%d')
 BLOCK = ('movie', 'film', 'box office', 'trailer', 'actor', 'actress', 'cinema', 'bigg boss', 'lottery', 'result',
          'rashi', 'horoscope', 'death', 'dies', 'died', 'murder', 'rape', 'killed', 'accident', 'arrest', 'election',
