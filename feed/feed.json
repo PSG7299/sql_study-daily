@@ -34903,6 +34903,1846 @@
     }
    ],
    "id": "f20261214-15"
+  },
+  {
+   "id": "f20261215-4",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Top 2 per squad with tie-breaker ROW_NUMBER",
+   "domain": "Gaming/Esports",
+   "title": "Top two squad fraggers with tie-breaker",
+   "scenario": "In a PUBG Mobile esports tournament, scouts want to shortlist the top 2 fraggers from each squad in match 101. When two teammates tie on kills, the player with higher damage dealt gets the higher rank.",
+   "schema": "PUBG_MATCH_STATS(\n    match_id    NUMBER,\n    squad_id    VARCHAR2(10),\n    player_name VARCHAR2(20),\n    kills       NUMBER,\n    damage      NUMBER\n)",
+   "data": [
+    {
+     "name": "PUBG_MATCH_STATS",
+     "cols": [
+      "match_id",
+      "squad_id",
+      "player_name",
+      "kills",
+      "damage"
+     ],
+     "rows": [
+      [
+       "101",
+       "GodL",
+       "Jonathan",
+       "6",
+       "890"
+      ],
+      [
+       "101",
+       "GodL",
+       "Neyoo",
+       "2",
+       "410"
+      ],
+      [
+       "101",
+       "GodL",
+       "Zgod",
+       "2",
+       "320"
+      ],
+      [
+       "101",
+       "Soul",
+       "Mortal",
+       "4",
+       "620"
+      ],
+      [
+       "101",
+       "Soul",
+       "Viper",
+       "3",
+       "510"
+      ],
+      [
+       "101",
+       "Soul",
+       "Regaltos",
+       "3",
+       "450"
+      ],
+      [
+       "102",
+       "Soul",
+       "Mortal",
+       "5",
+       "750"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "squad_id",
+     "player_name",
+     "kills",
+     "damage",
+     "squad_rank"
+    ],
+    "rows": [
+     [
+      "GodL",
+      "Jonathan",
+      "6",
+      "890",
+      "1"
+     ],
+     [
+      "GodL",
+      "Neyoo",
+      "2",
+      "410",
+      "2"
+     ],
+     [
+      "Soul",
+      "Mortal",
+      "4",
+      "620",
+      "1"
+     ],
+     [
+      "Soul",
+      "Viper",
+      "3",
+      "510",
+      "2"
+     ]
+    ]
+   },
+   "output_note": "Neyoo and Viper took rank 2 in their respective squads because their higher damage broke the kill tie against Zgod and Regaltos.",
+   "task": "For match 101, rank players in each squad by kills descending, breaking ties with damage descending. Return each squad's top 2 players ordered by squad_id and squad_rank.",
+   "hint": "Use ROW_NUMBER partitioned by squad_id with ORDER BY kills DESC, damage DESC in an inline view or CTE.",
+   "solution": "WITH ranked_squad AS (\n    SELECT squad_id,\n           player_name,\n           kills,\n           damage,\n           ROW_NUMBER() OVER (\n               PARTITION BY squad_id\n               ORDER BY kills DESC, damage DESC\n           ) AS squad_rank\n    FROM   pubg_match_stats\n    WHERE  match_id = 101\n)\nSELECT squad_id,\n       player_name,\n       kills,\n       damage,\n       squad_rank\nFROM   ranked_squad\nWHERE  squad_rank <= 2\nORDER  BY squad_id, squad_rank;",
+   "simple": "Think of an Olympic sprint where runners who finish with the exact same time get ranked by the photo-finish camera. ROW_NUMBER assigns each teammate a unique position from 1 downwards. If two players have the same kills, the tie-breaker column decides who gets rank two.",
+   "remember": "Add secondary columns in ORDER BY to break window ties cleanly.",
+   "why": "ROW_NUMBER partitions rows by squad_id and sorts first by kills descending, then by damage descending to eliminate ties. An outer filter WHERE squad_rank <= 2 extracts the top two performers per squad without table duplication.",
+   "tip": "When asked for Top-N per group with strict tie-breaking, I use ROW_NUMBER over RANK so each rank is unique.",
+   "steps": [
+    {
+     "say": "Step one. Filter rows for match 101 inside a CTE.",
+     "find": "WHERE  match_id = 101"
+    },
+    {
+     "say": "Step two. Rank players in each squad by kills, breaking ties with damage.",
+     "find": "ROW_NUMBER() OVER (",
+     "to": "ORDER BY kills DESC, damage DESC"
+    },
+    {
+     "say": "Step three. Filter for only the top two players per squad.",
+     "find": "WHERE  squad_rank <= 2"
+    },
+    {
+     "say": "Finally, sort the output by squad and rank.",
+     "find": "ORDER  BY squad_id, squad_rank;"
+    }
+   ],
+   "trend": {
+    "topic": "PUBG Mobile Match MVP",
+    "hook": "Ever carried your squad in PUBG but lost the MVP title to a tie?",
+    "hashtags": [
+     "pubg",
+     "bgmi",
+     "gaming",
+     "sql"
+    ]
+   }
+  },
+  {
+   "id": "f20261215-5",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Rent hike percentage with LAG",
+   "domain": "Real estate/Rentals",
+   "title": "Flag excessive rent hikes with LAG",
+   "scenario": "A Bengaluru tenant association tracks rent inflation across apartment leases. A lease is flagged if the monthly rent increased by strictly more than 10 percent compared to the flat's previous lease. The very first lease of any flat has no predecessor and must not be flagged.",
+   "schema": "FLAT_LEASES(\n    lease_id     NUMBER,\n    flat_no      VARCHAR2(10),\n    tenant_name  VARCHAR2(20),\n    start_date   DATE,\n    monthly_rent NUMBER\n)",
+   "data": [
+    {
+     "name": "FLAT_LEASES",
+     "cols": [
+      "lease_id",
+      "flat_no",
+      "tenant_name",
+      "start_date",
+      "monthly_rent"
+     ],
+     "rows": [
+      [
+       "1",
+       "A-101",
+       "Karan",
+       "01-01-2024",
+       "20000"
+      ],
+      [
+       "2",
+       "A-101",
+       "Rohan",
+       "01-01-2025",
+       "22000"
+      ],
+      [
+       "3",
+       "A-101",
+       "Sneha",
+       "01-01-2026",
+       "25300"
+      ],
+      [
+       "4",
+       "B-204",
+       "Amit",
+       "01-06-2024",
+       "30000"
+      ],
+      [
+       "5",
+       "B-204",
+       "Pooja",
+       "01-06-2025",
+       "36000"
+      ],
+      [
+       "6",
+       "C-302",
+       "Vikram",
+       "15-03-2025",
+       "18000"
+      ],
+      [
+       "7",
+       "C-302",
+       "Ananya",
+       "15-03-2026",
+       "19440"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "flat_no",
+     "tenant_name",
+     "start_date",
+     "prev_rent",
+     "monthly_rent",
+     "hike_pct"
+    ],
+    "rows": [
+     [
+      "A-101",
+      "Sneha",
+      "01-01-2026",
+      "22000",
+      "25300",
+      "15"
+     ],
+     [
+      "B-204",
+      "Pooja",
+      "01-06-2025",
+      "30000",
+      "36000",
+      "20"
+     ]
+    ]
+   },
+   "output_note": "Sneha's rent rose by 15% and Pooja's by 20%, both exceeding the 10% threshold. Rohan's 10% hike was not strictly greater, so it was excluded.",
+   "task": "Find all leases where the monthly rent increased by strictly more than 10 percent over the same flat's immediately preceding lease. Show flat number, tenant, lease start date, previous rent, new rent, and the percentage hike.",
+   "hint": "Use LAG to look up each flat's previous rent ordered by start_date, then filter where the percentage difference exceeds 10 in the outer query.",
+   "solution": "WITH lease_diff AS (\n    SELECT flat_no,\n           tenant_name,\n           start_date,\n           monthly_rent,\n           LAG(monthly_rent) OVER (\n               PARTITION BY flat_no\n               ORDER BY start_date\n           ) AS prev_rent\n    FROM   flat_leases\n)\nSELECT flat_no,\n       tenant_name,\n       TO_CHAR(start_date, 'DD-MM-YYYY') AS start_date,\n       prev_rent,\n       monthly_rent,\n       ROUND((monthly_rent - prev_rent) * 100 / prev_rent) AS hike_pct\nFROM   lease_diff\nWHERE  prev_rent IS NOT NULL\n  AND  (monthly_rent - prev_rent) * 100 / prev_rent > 10\nORDER  BY flat_no, start_date;",
+   "simple": "Imagine looking at your electricity bill each month and checking how much higher it is than last month. LAG looks at the row right before you for the same flat. Then a simple subtraction tells us if the landlord raised the rent by more than 10 percent.",
+   "remember": "LAG fetches the prior row; always guard against NULL on the first.",
+   "why": "LAG partitions by flat_no and orders by start_date to retrieve the immediately preceding rent. An outer WHERE clause filters out the initial lease where LAG returns NULL and keeps only leases exceeding the 10 percent inflation limit.",
+   "tip": "I use LAG inside a CTE when computing period-over-period growth so the percentage calculation and filter stay clean.",
+   "steps": [
+    {
+     "say": "Step one. Partition by flat and pull the previous rent with LAG.",
+     "find": "LAG(monthly_rent) OVER (",
+     "to": "ORDER BY start_date"
+    },
+    {
+     "say": "Step two. Format the start date and calculate the percentage increase.",
+     "find": "SELECT flat_no,",
+     "to": "ROUND((monthly_rent - prev_rent) * 100 / prev_rent) AS hike_pct"
+    },
+    {
+     "say": "Step three. Filter out the initial lease and keep hikes over 10 percent.",
+     "find": "WHERE  prev_rent IS NOT NULL",
+     "to": "AND  (monthly_rent - prev_rent) * 100 / prev_rent > 10"
+    },
+    {
+     "say": "Finally, sort by flat number and start date.",
+     "find": "ORDER  BY flat_no, start_date;"
+    }
+   ]
+  },
+  {
+   "id": "f20261215-6",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "All subjects passed with MIN in HAVING",
+   "domain": "Education/Exams",
+   "title": "Find all-clear students with MIN in HAVING",
+   "scenario": "A state university awards a distinction pass certificate only to students who appeared in at least 3 subjects and scored at least 40 marks in every single subject. Students with even one score below 40 fail the requirement.",
+   "schema": "STUDENT_EXAM_MARKS(\n    student_id   NUMBER,\n    student_name VARCHAR2(20),\n    subject_code VARCHAR2(10),\n    marks        NUMBER\n)",
+   "data": [
+    {
+     "name": "STUDENT_EXAM_MARKS",
+     "cols": [
+      "student_id",
+      "student_name",
+      "subject_code",
+      "marks"
+     ],
+     "rows": [
+      [
+       "101",
+       "Aarav",
+       "MATH",
+       "75"
+      ],
+      [
+       "101",
+       "Aarav",
+       "PHYS",
+       "65"
+      ],
+      [
+       "101",
+       "Aarav",
+       "CHEM",
+       "80"
+      ],
+      [
+       "102",
+       "Bhavna",
+       "MATH",
+       "85"
+      ],
+      [
+       "102",
+       "Bhavna",
+       "PHYS",
+       "38"
+      ],
+      [
+       "102",
+       "Bhavna",
+       "CHEM",
+       "92"
+      ],
+      [
+       "103",
+       "Chetan",
+       "MATH",
+       "50"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "student_id",
+     "student_name",
+     "subjects_taken",
+     "min_marks",
+     "max_marks",
+     "avg_marks"
+    ],
+    "rows": [
+     [
+      "101",
+      "Aarav",
+      "3",
+      "65",
+      "80",
+      "73.3"
+     ]
+    ]
+   },
+   "output_note": "Aarav passed all 3 subjects with a minimum mark of 65. Bhavna was excluded because her Physics mark (38) was below 40, and Chetan was excluded for taking fewer than 3 subjects.",
+   "task": "Find all students who appeared in at least 3 subjects and scored at least 40 in every subject. Return student ID, name, subjects taken, lowest mark, highest mark, and average marks rounded to 1 decimal place.",
+   "hint": "Group by student and use HAVING COUNT(*) >= 3 AND MIN(marks) >= 40 to ensure no subject was failed.",
+   "solution": "SELECT student_id,\n       student_name,\n       COUNT(*) AS subjects_taken,\n       MIN(marks) AS min_marks,\n       MAX(marks) AS max_marks,\n       ROUND(AVG(marks), 1) AS avg_marks\nFROM   student_exam_marks\nGROUP  BY student_id, student_name\nHAVING COUNT(*) >= 3\n   AND MIN(marks) >= 40\nORDER  BY student_id;",
+   "simple": "Think of an obstacle course where you have to clear every hurdle to get a medal. If your lowest jump touches the ground, you are out. Instead of checking every subject one by one, HAVING MIN(marks) >= 40 checks the student's worst mark in one shot.",
+   "remember": "HAVING MIN >= threshold guarantees every single row met the bar.",
+   "why": "The query groups by student_id and student_name, then enforces both eligibility rules in the HAVING clause. COUNT(*) >= 3 ensures subject completeness, while MIN(marks) >= 40 guarantees that not a single subject fell below the passing mark.",
+   "tip": "To assert that all items in a group meet a minimum threshold, I use MIN() in the HAVING clause rather than a NOT EXISTS subquery.",
+   "steps": [
+    {
+     "say": "Step one. Group marks by student identifier and name.",
+     "find": "GROUP  BY student_id, student_name"
+    },
+    {
+     "say": "Step two. Calculate subject count, minimum, maximum, and average marks.",
+     "find": "SELECT student_id,",
+     "to": "ROUND(AVG(marks), 1) AS avg_marks"
+    },
+    {
+     "say": "Step three. Filter for at least three subjects and no failing marks.",
+     "find": "HAVING COUNT(*) >= 3",
+     "to": "AND MIN(marks) >= 40"
+    },
+    {
+     "say": "Finally, sort the eligible students by student ID.",
+     "find": "ORDER  BY student_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261215-7",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Tie ranking with DENSE_RANK",
+   "domain": "Gaming/Mobile esports",
+   "title": "Lobby leaderboard without skipped ranks",
+   "scenario": "In a PUBG Mobile esports lobby, players earn points based on match performance. Players tied on total points must share the exact same prize tier. The next lower score must receive the immediate next rank without skipping numbers.",
+   "schema": "TOURNAMENT_SCORES(player_id   NUMBER,\n                  player_name VARCHAR2(30),\n                  team_name   VARCHAR2(20),\n                  match_pts   NUMBER)",
+   "data": [
+    {
+     "name": "TOURNAMENT_SCORES",
+     "cols": [
+      "player_id",
+      "player_name",
+      "team_name",
+      "match_pts"
+     ],
+     "rows": [
+      [
+       "101",
+       "Viper",
+       "Soul",
+       "48"
+      ],
+      [
+       "102",
+       "Mortal",
+       "Soul",
+       "48"
+      ],
+      [
+       "103",
+       "Scout",
+       "TX",
+       "42"
+      ],
+      [
+       "104",
+       "Jonathan",
+       "GodL",
+       "39"
+      ],
+      [
+       "105",
+       "Goblin",
+       "Soul",
+       "39"
+      ],
+      [
+       "106",
+       "Neyoo",
+       "GodL",
+       "35"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player_name",
+     "match_pts",
+     "prize_rank"
+    ],
+    "rows": [
+     [
+      "Mortal",
+      "48",
+      "1"
+     ],
+     [
+      "Viper",
+      "48",
+      "1"
+     ],
+     [
+      "Scout",
+      "42",
+      "2"
+     ],
+     [
+      "Goblin",
+      "39",
+      "3"
+     ],
+     [
+      "Jonathan",
+      "39",
+      "3"
+     ],
+     [
+      "Neyoo",
+      "35",
+      "4"
+     ]
+    ]
+   },
+   "output_note": "Viper and Mortal tie for rank 1. Scout receives rank 2 instead of 3 because DENSE_RANK leaves no gaps.",
+   "task": "Rank all players by match points descending using dense ranking so tied scores share ranks without gaps. Order by prize rank, then player name.",
+   "hint": "DENSE_RANK produces contiguous rank numbers even when scores tie.",
+   "solution": "SELECT player_name,\n       match_pts,\n       DENSE_RANK() OVER (ORDER BY match_pts DESC) AS prize_rank\nFROM   tournament_scores\nORDER  BY prize_rank, player_name;",
+   "simple": "Think of school report card grades: two students scoring ninety-eight both get grade A, and the very next student with ninety gets grade B, not grade C. A standard RANK skips numbers after ties (1, 1, 3). DENSE_RANK packs them tightly without any gaps (1, 1, 2, 3).",
+   "remember": "DENSE_RANK leaves no gaps after ties.",
+   "why": "DENSE_RANK computes the rank of each row without gaps in the ranking sequence. When ties occur, duplicate values receive the same rank number and the subsequent distinct value receives the immediate successor integer. Sorting by prize_rank and player_name guarantees deterministic output.",
+   "tip": "In interviews I emphasize that RANK leaves gaps (1, 1, 3) while DENSE_RANK keeps ranks contiguous (1, 1, 2).",
+   "steps": [
+    {
+     "say": "Step one. Select the player name and their match score.",
+     "find": "SELECT player_name,",
+     "to": "match_pts,"
+    },
+    {
+     "say": "Step two. Apply DENSE_RANK ordered by match points descending to avoid gaps.",
+     "find": "DENSE_RANK() OVER (ORDER BY match_pts DESC) AS prize_rank"
+    },
+    {
+     "say": "Finally, order the output by prize rank and player name.",
+     "find": "ORDER  BY prize_rank, player_name;"
+    }
+   ],
+   "trend": {
+    "topic": "PUBG Mobile Battlegrounds",
+    "hook": "Tied survival scores in battle royale matches need dense ranking so prize tiers don't skip numbers.",
+    "hashtags": [
+     "pubg",
+     "gaming",
+     "esports"
+    ]
+   }
+  },
+  {
+   "id": "f20261215-8",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Anti-join filter placed in ON clause",
+   "domain": "Education/EdTech",
+   "title": "Unsubmitted students using LEFT JOIN filter",
+   "scenario": "An ed-tech platform in Bengaluru tracks students enrolled in its flagship Data course. Mentors need to identify students enrolled in cohort 'Data-2026' who have not submitted 'Assignment 101'. A previous query put the assignment filter in WHERE and lost non-submitting students.",
+   "schema": "STUDENTS(student_id   NUMBER,\n         student_name VARCHAR2(30),\n         cohort       VARCHAR2(15))\nSUBMISSIONS(sub_id        NUMBER,\n            student_id    NUMBER,\n            assignment_id NUMBER,\n            score         NUMBER)",
+   "data": [
+    {
+     "name": "STUDENTS",
+     "cols": [
+      "student_id",
+      "student_name",
+      "cohort"
+     ],
+     "rows": [
+      [
+       "1",
+       "Aarav",
+       "Data-2026"
+      ],
+      [
+       "2",
+       "Diya",
+       "Data-2026"
+      ],
+      [
+       "3",
+       "Ishaan",
+       "Data-2026"
+      ],
+      [
+       "4",
+       "Kavya",
+       "Web-2026"
+      ],
+      [
+       "5",
+       "Rohan",
+       "Data-2026"
+      ]
+     ]
+    },
+    {
+     "name": "SUBMISSIONS",
+     "cols": [
+      "sub_id",
+      "student_id",
+      "assignment_id",
+      "score"
+     ],
+     "rows": [
+      [
+       "501",
+       "1",
+       "101",
+       "85"
+      ],
+      [
+       "502",
+       "2",
+       "102",
+       "90"
+      ],
+      [
+       "503",
+       "3",
+       "101",
+       "78"
+      ],
+      [
+       "504",
+       "4",
+       "101",
+       "92"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "student_id",
+     "student_name"
+    ],
+    "rows": [
+     [
+      "2",
+      "Diya"
+     ],
+     [
+      "5",
+      "Rohan"
+     ]
+    ]
+   },
+   "output_note": "Diya submitted assignment 102 but not 101. Rohan submitted nothing. Both belong to Data-2026 and are returned.",
+   "task": "Find all students in cohort 'Data-2026' who have not submitted assignment 101. Use a LEFT JOIN anti-join with the assignment filter in the ON clause.",
+   "hint": "Filter the joined assignment ID in ON so non-submitting students survive as NULL.",
+   "solution": "SELECT s.student_id,\n       s.student_name\nFROM   students s\nLEFT JOIN submissions sub\n       ON s.student_id = sub.student_id\n      AND sub.assignment_id = 101\nWHERE  s.cohort = 'Data-2026'\n  AND  sub.sub_id IS NULL\nORDER  BY s.student_id;",
+   "simple": "Imagine checking student attendance with a stack of homework papers. If you throw away students who did not hand in paper 101, you will never see who missed it. A LEFT JOIN keeps every student on the list, and checking for NULL catches the missing homework.",
+   "remember": "Filter the right table in ON, not WHERE, for anti-joins.",
+   "why": "Placing sub.assignment_id = 101 in the ON clause filters the right side before joining, allowing students without that assignment to be preserved with NULLs. Moving it to WHERE converts the outer join into an inner join because NULL = 101 evaluates to UNKNOWN, wrongly eliminating the missing rows.",
+   "tip": "I remind interviewers that filtering the preserved table belongs in WHERE, but filtering the optional right table during an anti-join must go in ON.",
+   "steps": [
+    {
+     "say": "Step one. Start with the students table and filter for the target cohort.",
+     "find": "FROM   students s"
+    },
+    {
+     "say": "Step two. Outer join submissions filtering assignment 101 in the ON clause.",
+     "find": "LEFT JOIN submissions sub",
+     "to": "AND sub.assignment_id = 101"
+    },
+    {
+     "say": "Finally, keep only students whose joined submission ID is NULL.",
+     "find": "WHERE  s.cohort = 'Data-2026'",
+     "to": "AND  sub.sub_id IS NULL"
+    }
+   ]
+  },
+  {
+   "id": "f20261215-9",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Multi-level subtotal with ROLLUP and GROUPING",
+   "domain": "Treasury/Capital markets",
+   "title": "IPO bid aggregation with ROLLUP subtotals",
+   "scenario": "As Carlsberg India announces its IPO price band, an investment bank's syndicate desk reconciles incoming subscription bids. Management requires bid counts and amounts by category and channel, with category subtotals and a grand total in a single query.",
+   "schema": "IPO_BIDS(bid_id     NUMBER,\n         category   VARCHAR2(10),  -- 'HNI', 'RETAIL'\n         channel    VARCHAR2(15),  -- 'ASBA_BRANCH', 'ASBA_ONLINE', 'UPI'\n         bid_amount NUMBER)",
+   "data": [
+    {
+     "name": "IPO_BIDS",
+     "cols": [
+      "bid_id",
+      "category",
+      "channel",
+      "bid_amount"
+     ],
+     "rows": [
+      [
+       "101",
+       "HNI",
+       "ASBA_BRANCH",
+       "1500000"
+      ],
+      [
+       "102",
+       "HNI",
+       "ASBA_ONLINE",
+       "2500000"
+      ],
+      [
+       "103",
+       "RETAIL",
+       "ASBA_ONLINE",
+       "140000"
+      ],
+      [
+       "104",
+       "RETAIL",
+       "UPI",
+       "160000"
+      ],
+      [
+       "105",
+       "RETAIL",
+       "UPI",
+       "190000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "category",
+     "channel",
+     "total_bids",
+     "total_amount"
+    ],
+    "rows": [
+     [
+      "HNI",
+      "ASBA_BRANCH",
+      "1",
+      "1500000"
+     ],
+     [
+      "HNI",
+      "ASBA_ONLINE",
+      "1",
+      "2500000"
+     ],
+     [
+      "HNI",
+      "ALL CHANNELS",
+      "2",
+      "4000000"
+     ],
+     [
+      "RETAIL",
+      "ASBA_ONLINE",
+      "1",
+      "140000"
+     ],
+     [
+      "RETAIL",
+      "UPI",
+      "2",
+      "350000"
+     ],
+     [
+      "RETAIL",
+      "ALL CHANNELS",
+      "3",
+      "490000"
+     ],
+     [
+      "ALL CATEGORIES",
+      "ALL CHANNELS",
+      "5",
+      "4490000"
+     ]
+    ]
+   },
+   "output_note": "Category subtotals are labeled 'ALL CHANNELS' and the grand total is labeled 'ALL CATEGORIES' using GROUPING.",
+   "task": "Aggregate total bids and amount by category and channel using ROLLUP. Use GROUPING to label category subtotals as 'ALL CHANNELS' and the grand total as 'ALL CATEGORIES'.",
+   "hint": "GROUP BY ROLLUP creates hierarchical subtotals, while GROUPING identifies the summary rows.",
+   "solution": "SELECT CASE WHEN GROUPING(category) = 1 THEN 'ALL CATEGORIES' ELSE category END AS category,\n       CASE WHEN GROUPING(channel) = 1 THEN 'ALL CHANNELS' ELSE channel END AS channel,\n       COUNT(*) AS total_bids,\n       SUM(bid_amount) AS total_amount\nFROM   ipo_bids\nGROUP  BY ROLLUP(category, channel)\nORDER  BY GROUPING(category), category, GROUPING(channel), channel;",
+   "simple": "Think of an invoice sheet where each department has line items, a subtotal at the bottom of the section, and a grand total at the very end. Instead of running three separate queries and gluing them together with UNION ALL, ROLLUP builds the details, subtotals, and grand total in one go. GROUPING checks if a row is a summary row so you can give it a friendly name.",
+   "remember": "GROUPING identifies ROLLUP subtotal rows for custom labeling.",
+   "why": "ROLLUP(category, channel) generates hierarchical groupings for (category, channel), (category), and the grand total (). The GROUPING function returns 1 when a column is aggregated away by the rollup and 0 when it is part of the grouping set, allowing CASE to assign descriptive summary labels. Sorting by GROUPING guarantees detail rows precede subtotals and the grand total appears last.",
+   "tip": "I explain that GROUPING returns 1 for aggregated summary rows, distinguishing a true ROLLUP subtotal from a row that genuinely had a NULL value.",
+   "steps": [
+    {
+     "say": "Step one. Generate multi-level group combinations using ROLLUP on category and channel.",
+     "find": "GROUP  BY ROLLUP(category, channel)"
+    },
+    {
+     "say": "Step two. Label subtotal and grand total rows using CASE and GROUPING.",
+     "find": "SELECT CASE WHEN GROUPING(category) = 1 THEN 'ALL CATEGORIES' ELSE category END AS category,",
+     "to": "CASE WHEN GROUPING(channel) = 1 THEN 'ALL CHANNELS' ELSE channel END AS channel,"
+    },
+    {
+     "say": "Step three. Compute the bid count and total amount for each grouping level.",
+     "find": "COUNT(*) AS total_bids,",
+     "to": "SUM(bid_amount) AS total_amount"
+    },
+    {
+     "say": "Finally, sort by GROUPING flags so subtotals appear right after their category.",
+     "find": "ORDER  BY GROUPING(category), category, GROUPING(channel), channel;"
+    }
+   ],
+   "trend": {
+    "topic": "Carlsberg India IPO",
+    "hook": "Carlsberg India's upcoming IPO requires investment banks to reconcile bids across investor categories and channels.",
+    "hashtags": [
+     "carlsberg",
+     "ipo",
+     "stockmarket",
+     "investing"
+    ]
+   }
+  },
+  {
+   "id": "f20261215-10",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "HAVING filters grouped aggregates",
+   "domain": "Gaming",
+   "title": "PUBG squads with high eliminations",
+   "scenario": "A PUBG tournament organizer tracks squad match scores in Erangel. The referee needs squads that racked up at least 15 total eliminations across all rounds.",
+   "schema": "SQUAD_SCORES(match_id VARCHAR2(6),\n             squad_id VARCHAR2(8),\n             kills    NUMBER)",
+   "data": [
+    {
+     "name": "SQUAD_SCORES",
+     "cols": [
+      "match_id",
+      "squad_id",
+      "kills"
+     ],
+     "rows": [
+      [
+       "M101",
+       "ALPHA",
+       "8"
+      ],
+      [
+       "M101",
+       "BRAVO",
+       "4"
+      ],
+      [
+       "M102",
+       "ALPHA",
+       "9"
+      ],
+      [
+       "M102",
+       "BRAVO",
+       "6"
+      ],
+      [
+       "M103",
+       "CHARLIE",
+       "11"
+      ],
+      [
+       "M103",
+       "BRAVO",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "squad_id",
+     "total_kills"
+    ],
+    "rows": [
+     [
+      "ALPHA",
+      "17"
+     ]
+    ]
+   },
+   "task": "Find each squad whose sum of kills is at least 15, ordered by squad_id.",
+   "hint": "Aggregate with SUM and filter the aggregated result using HAVING.",
+   "solution": "SELECT squad_id,\n       SUM(kills) AS total_kills\nFROM squad_scores\nGROUP BY squad_id\nHAVING SUM(kills) >= 15\nORDER BY squad_id;",
+   "simple": "Think of teams collecting tokens in a game. You gather all tokens for each team, add them up, and keep only teams holding 15 or more. GROUP BY bundles each squad, and HAVING sets the minimum cutoff.",
+   "remember": "WHERE filters single rows, HAVING filters grouped totals.",
+   "why": "WHERE executes before row aggregation, so it cannot evaluate aggregate functions like SUM(kills). HAVING evaluates after GROUP BY creates the squad buckets, allowing threshold checks on totals.",
+   "tip": "Never place an aggregate function in the WHERE clause; always use HAVING.",
+   "steps": [
+    {
+     "say": "Step one. Group match entries by squad identifier.",
+     "find": "GROUP BY squad_id"
+    },
+    {
+     "say": "Step two. Sum kills and retain squads with fifteen or more.",
+     "find": "HAVING SUM(kills) >= 15"
+    },
+    {
+     "say": "Finally, sort by squad ID for the final leaderboard.",
+     "find": "ORDER BY squad_id;"
+    }
+   ],
+   "trend": {
+    "topic": "PUBG Mobile Tournaments",
+    "hook": "PUBG matches generate massive kill stats, but which squads clear the threshold?",
+    "hashtags": [
+     "pubg",
+     "gaming",
+     "esports"
+    ]
+   }
+  },
+  {
+   "id": "f20261215-11",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "COALESCE replaces NULL with fallback",
+   "domain": "Food Delivery",
+   "title": "Default delivery fee when unassigned",
+   "scenario": "A food delivery platform bills customers based on calculated delivery fees. If surge or bad weather calculations return NULL, a standard flat fee applies.",
+   "schema": "ORDERS(order_id    VARCHAR2(6),\n       bill_amount NUMBER,\n       surge_fee   NUMBER)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "bill_amount",
+      "surge_fee"
+     ],
+     "rows": [
+      [
+       "ORD1",
+       "250",
+       "40"
+      ],
+      [
+       "ORD2",
+       "180",
+       "NULL"
+      ],
+      [
+       "ORD3",
+       "520",
+       "20"
+      ],
+      [
+       "ORD4",
+       "310",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "final_fee"
+    ],
+    "rows": [
+     [
+      "ORD1",
+      "40"
+     ],
+     [
+      "ORD2",
+      "25"
+     ],
+     [
+      "ORD3",
+      "20"
+     ],
+     [
+      "ORD4",
+      "25"
+     ]
+    ]
+   },
+   "task": "Display each order_id with its surge_fee, substituting 25 when surge_fee is NULL. Order by order_id.",
+   "hint": "Use COALESCE to pick the first non-null value.",
+   "solution": "SELECT order_id,\n       COALESCE(surge_fee, 25) AS final_fee\nFROM orders\nORDER BY order_id;",
+   "simple": "Think of bringing your own umbrella to school. If you have one, you use it; if you do not, the school lends you a standard blue one. COALESCE uses the real fee if present, otherwise gives the default 25.",
+   "remember": "COALESCE returns the first non-NULL expression.",
+   "why": "COALESCE is ANSI-standard and evaluates its arguments from left to right, stopping at the first non-null expression. Unlike NVL in Oracle, COALESCE performs short-circuit evaluation.",
+   "tip": "Prefer ANSI COALESCE over NVL when writing portable code across database engines.",
+   "steps": [
+    {
+     "say": "Step one. Select order ID and inspect surge fee.",
+     "find": "SELECT order_id,"
+    },
+    {
+     "say": "Step two. Substitute twenty-five whenever surge fee is missing.",
+     "find": "COALESCE(surge_fee, 25) AS final_fee"
+    },
+    {
+     "say": "Finally, display orders sorted ascending.",
+     "find": "ORDER BY order_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261215-12",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "COUNT DISTINCT across multi-leg journeys",
+   "domain": "Airlines",
+   "title": "Unique aircraft per route",
+   "scenario": "An airline scheduler monitors fleet diversity across sectors. They need to count how many distinct aircraft tail numbers operated flights on each city pair.",
+   "schema": "FLIGHT_LEGS(flight_no VARCHAR2(8),\n            route     VARCHAR2(10),\n            tail_no   VARCHAR2(8))",
+   "data": [
+    {
+     "name": "FLIGHT_LEGS",
+     "cols": [
+      "flight_no",
+      "route",
+      "tail_no"
+     ],
+     "rows": [
+      [
+       "AI101",
+       "DEL-BOM",
+       "VT-EXA"
+      ],
+      [
+       "AI102",
+       "DEL-BOM",
+       "VT-EXB"
+      ],
+      [
+       "AI103",
+       "DEL-BOM",
+       "VT-EXA"
+      ],
+      [
+       "AI201",
+       "BLR-DEL",
+       "VT-EXC"
+      ],
+      [
+       "AI202",
+       "BLR-DEL",
+       "VT-EXC"
+      ],
+      [
+       "AI301",
+       "HYD-MAA",
+       "VT-EXD"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "route",
+     "unique_planes"
+    ],
+    "rows": [
+     [
+      "BLR-DEL",
+      "1"
+     ],
+     [
+      "DEL-BOM",
+      "2"
+     ],
+     [
+      "HYD-MAA",
+      "1"
+     ]
+    ]
+   },
+   "task": "List each route and the number of distinct aircraft tail numbers operating it, sorted alphabetically by route.",
+   "hint": "Group by route and use COUNT with DISTINCT.",
+   "solution": "SELECT route,\n       COUNT(DISTINCT tail_no) AS unique_planes\nFROM flight_legs\nGROUP BY route\nORDER BY route;",
+   "simple": "Imagine buses driving between two towns. Even if bus number 7 drives back and forth all day, it is still only one physical bus. COUNT(DISTINCT) ignores repeat sightings and tallies unique planes.",
+   "remember": "COUNT(DISTINCT col) ignores duplicates and NULLs.",
+   "why": "COUNT(DISTINCT tail_no) sorts or hashes values within each route partition to eliminate duplicate identifiers before counting. It returns 0 if all column values in a group are NULL.",
+   "tip": "COUNT(DISTINCT) requires extra memory to deduplicate; ensure relevant grouping columns are indexed.",
+   "steps": [
+    {
+     "say": "Step one. Group rows by flight route sector.",
+     "find": "GROUP BY route"
+    },
+    {
+     "say": "Step two. Count only distinct aircraft tail registrations.",
+     "find": "COUNT(DISTINCT tail_no) AS unique_planes"
+    },
+    {
+     "say": "Finally, arrange routes alphabetically.",
+     "find": "ORDER BY route;"
+    }
+   ]
+  },
+  {
+   "id": "f20261215-13",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "CASE inside SUM for valid bid shares",
+   "domain": "Stock Market",
+   "title": "IPO bids within price band",
+   "scenario": "Carlsberg India launches its IPO with a price band between 120 and 130 rupees per share. The merchant banker needs to check total bids placed within the band versus invalid bids below the floor.",
+   "schema": "IPO_BIDS(bid_id   VARCHAR2(6),\n         category VARCHAR2(5),\n         bid_qty  NUMBER,\n         bid_rate NUMBER)",
+   "data": [
+    {
+     "name": "IPO_BIDS",
+     "cols": [
+      "bid_id",
+      "category",
+      "bid_qty",
+      "bid_rate"
+     ],
+     "rows": [
+      [
+       "B101",
+       "RETAIL",
+       "100",
+       "125"
+      ],
+      [
+       "B102",
+       "RETAIL",
+       "200",
+       "115"
+      ],
+      [
+       "B103",
+       "RETAIL",
+       "150",
+       "130"
+      ],
+      [
+       "B104",
+       "HNI",
+       "1000",
+       "128"
+      ],
+      [
+       "B105",
+       "HNI",
+       "500",
+       "110"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "category",
+     "valid_shares",
+     "invalid_shares"
+    ],
+    "rows": [
+     [
+      "HNI",
+      "1000",
+      "500"
+     ],
+     [
+      "RETAIL",
+      "250",
+      "200"
+     ]
+    ]
+   },
+   "task": "For each investor category, calculate the total bid_qty where bid_rate is between 120 and 130 (valid_shares), and total bid_qty below 120 (invalid_shares). Order by category.",
+   "hint": "Combine SUM with conditional CASE expressions.",
+   "solution": "SELECT category,\n       SUM(CASE WHEN bid_rate BETWEEN 120 AND 130 THEN bid_qty ELSE 0 END) AS valid_shares,\n       SUM(CASE WHEN bid_rate < 120 THEN bid_qty ELSE 0 END) AS invalid_shares\nFROM ipo_bids\nGROUP BY category\nORDER BY category;",
+   "simple": "Think of two separate money boxes for each investor type. If someone bids the correct official price, drop their share request into box one; if they bid too low, put it in box two. SUM with CASE tallies both simultaneously.",
+   "remember": "SUM(CASE WHEN condition THEN qty ELSE 0 END) pivots totals.",
+   "why": "Using conditional aggregation avoids multiple scans of the underlying IPO bids table. The CASE expression filters individual row contributions to the aggregate without shrinking the grouped rowset.",
+   "tip": "Always specify ELSE 0 in conditional numeric SUMs to avoid propagating NULLs.",
+   "steps": [
+    {
+     "say": "Step one. Group bids by investor category.",
+     "find": "GROUP BY category"
+    },
+    {
+     "say": "Step two. Sum quantities matching the 120 to 130 rupee price band.",
+     "find": "SUM(CASE WHEN bid_rate BETWEEN 120 AND 130 THEN bid_qty ELSE 0 END) AS valid_shares,"
+    },
+    {
+     "say": "Step three. Sum quantities submitted below the 120 floor price.",
+     "find": "SUM(CASE WHEN bid_rate < 120 THEN bid_qty ELSE 0 END) AS invalid_shares"
+    },
+    {
+     "say": "Finally, order by category name.",
+     "find": "ORDER BY category;"
+    }
+   ],
+   "trend": {
+    "topic": "Carlsberg India IPO",
+    "hook": "Carlsberg India sets its IPO price band, but how do retail bids stack up?",
+    "hashtags": [
+     "carlsberg",
+     "ipo",
+     "stockmarket"
+    ]
+   }
+  },
+  {
+   "id": "f20261215-14",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "ROW_NUMBER partitions cheapest seller",
+   "domain": "E-Commerce",
+   "title": "Cheapest seller per postal pincode",
+   "scenario": "An e-commerce marketplace shows buyers the lowest available item price per delivery pincode. When prices tie, the seller with the higher seller rating wins the buy box.",
+   "schema": "PRODUCT_OFFERS(pincode   VARCHAR2(6),\n               seller_id VARCHAR2(6),\n               price     NUMBER,\n               rating    NUMBER(3,1))",
+   "data": [
+    {
+     "name": "PRODUCT_OFFERS",
+     "cols": [
+      "pincode",
+      "seller_id",
+      "price",
+      "rating"
+     ],
+     "rows": [
+      [
+       "560001",
+       "S1",
+       "499",
+       "4.2"
+      ],
+      [
+       "560001",
+       "S2",
+       "479",
+       "4.5"
+      ],
+      [
+       "560001",
+       "S3",
+       "479",
+       "4.8"
+      ],
+      [
+       "110001",
+       "S1",
+       "510",
+       "4.2"
+      ],
+      [
+       "110001",
+       "S4",
+       "495",
+       "4.0"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "pincode",
+     "seller_id",
+     "price",
+     "rating"
+    ],
+    "rows": [
+     [
+      "110001",
+      "S4",
+      "495",
+      "4"
+     ],
+     [
+      "560001",
+      "S3",
+      "479",
+      "4.8"
+     ]
+    ]
+   },
+   "task": "Find the winning seller for each pincode by lowest price, breaking ties by highest rating. Order by pincode.",
+   "hint": "Use ROW_NUMBER partitioned by pincode, ordering by price ASC, rating DESC.",
+   "solution": "SELECT pincode, seller_id, price, rating\nFROM (\n  SELECT pincode, seller_id, price, rating,\n         ROW_NUMBER() OVER (PARTITION BY pincode ORDER BY price ASC, rating DESC) AS rn\n  FROM product_offers\n)\nWHERE rn = 1\nORDER BY pincode;",
+   "simple": "Think of picking the best store in your neighborhood. You want the cheapest shop first. If two shops offer the exact same low price, you pick the one with the better customer rating. ROW_NUMBER assigns rank 1 to that top choice.",
+   "remember": "ROW_NUMBER guarantees a single winner even when values tie.",
+   "why": "ROW_NUMBER assigns unique sequential integers. Adding rating DESC as the tie-breaker ensures deterministic selection, whereas RANK or DENSE_RANK would return multiple rows on ties.",
+   "tip": "Always specify a tie-breaker column in ROW_NUMBER ORDER BY to keep results deterministic.",
+   "steps": [
+    {
+     "say": "Step one. Partition sellers by pincode and rank by cheapest price then highest rating.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY pincode ORDER BY price ASC, rating DESC) AS rn"
+    },
+    {
+     "say": "Step two. Filter for the top seller where row number equals one.",
+     "find": "WHERE rn = 1"
+    },
+    {
+     "say": "Finally, sort by pincode.",
+     "find": "ORDER BY pincode;"
+    }
+   ]
+  },
+  {
+   "id": "f20261215-18",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Gaps and islands merge overlapping leases",
+   "domain": "Real Estate",
+   "title": "Merge continuous property leases",
+   "scenario": "A property leasing agency manages commercial warehouse tenancies. Multiple consecutive or overlapping lease contracts for the same unit must be merged into continuous occupancy islands.",
+   "schema": "LEASES(lease_id VARCHAR2(6),\n       unit_id  VARCHAR2(6),\n       start_dt DATE,\n       end_dt   DATE)",
+   "data": [
+    {
+     "name": "LEASES",
+     "cols": [
+      "lease_id",
+      "unit_id",
+      "start_dt",
+      "end_dt"
+     ],
+     "rows": [
+      [
+       "L1",
+       "U101",
+       "01-01-2026",
+       "31-03-2026"
+      ],
+      [
+       "L2",
+       "U101",
+       "01-04-2026",
+       "30-06-2026"
+      ],
+      [
+       "L3",
+       "U101",
+       "15-08-2026",
+       "31-10-2026"
+      ],
+      [
+       "L4",
+       "U202",
+       "01-02-2026",
+       "30-04-2026"
+      ],
+      [
+       "L5",
+       "U202",
+       "15-04-2026",
+       "31-05-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "unit_id",
+     "island_start",
+     "island_end"
+    ],
+    "rows": [
+     [
+      "U101",
+      "01-01-2026",
+      "30-06-2026"
+     ],
+     [
+      "U101",
+      "15-08-2026",
+      "31-10-2026"
+     ],
+     [
+      "U202",
+      "01-02-2026",
+      "31-05-2026"
+     ]
+    ]
+   },
+   "output_note": "Dates formatted as DD-MM-YYYY. Contiguous and overlapping dates are collapsed into single continuous spans.",
+   "task": "Merge overlapping or adjacent lease periods per unit_id into continuous date intervals. Order by unit_id, island_start.",
+   "hint": "Check if start_dt <= MAX(end_dt) of previous rows + 1 to detect overlapping boundaries.",
+   "solution": "WITH flagged AS (\n  SELECT unit_id, start_dt, end_dt,\n         CASE WHEN start_dt <= MAX(end_dt) OVER (\n                     PARTITION BY unit_id ORDER BY start_dt, end_dt\n                     ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING\n                   ) + 1 THEN 0 ELSE 1 END AS is_new\n  FROM leases\n),\nislands AS (\n  SELECT unit_id, start_dt, end_dt,\n         SUM(is_new) OVER (PARTITION BY unit_id ORDER BY start_dt, end_dt) AS island_id\n  FROM flagged\n)\nSELECT unit_id,\n       TO_CHAR(MIN(start_dt), 'DD-MM-YYYY') AS island_start,\n       TO_CHAR(MAX(end_dt), 'DD-MM-YYYY') AS island_end\nFROM islands\nGROUP BY unit_id, island_id\nORDER BY unit_id, MIN(start_dt);",
+   "simple": "Think of building a long toy train track. If a new track segment connects directly to the previous one or overlaps it, you connect them together into one long track. If there is a gap, you start a brand new track.",
+   "remember": "Cumulative MAX of end dates detects date overlap boundaries.",
+   "why": "Comparing each row's start date with the running maximum of prior end dates determines whether a new island begins. A running SUM of these binary flags creates a unique grouping key per contiguous interval.",
+   "tip": "Adding + 1 to the date allows merging back-to-back contiguous dates that touch seamlessly.",
+   "steps": [
+    {
+     "say": "Step one. Flag a new island whenever the start date exceeds prior maximum end date plus one.",
+     "find": "CASE WHEN start_dt <= MAX(end_dt) OVER ("
+    },
+    {
+     "say": "Step two. Calculate cumulative sum of flags to assign island group IDs.",
+     "find": "SUM(is_new) OVER (PARTITION BY unit_id ORDER BY start_dt, end_dt) AS island_id"
+    },
+    {
+     "say": "Finally, group by unit and island ID to collapse the min and max dates.",
+     "find": "GROUP BY unit_id, island_id"
+    }
+   ]
+  },
+  {
+   "id": "f20261215-19",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "ROLLUP with GROUPING_ID distinguishes subtotals",
+   "domain": "Retail",
+   "title": "Supermarket department sales subtotals",
+   "scenario": "A retail supermarket chain prepares daily sales summaries by city and store department. The finance controller requires clear subtotal rows labeled appropriately using GROUPING_ID.",
+   "schema": "STORE_SALES(city     VARCHAR2(10),\n            dept     VARCHAR2(10),\n            revenue  NUMBER)",
+   "data": [
+    {
+     "name": "STORE_SALES",
+     "cols": [
+      "city",
+      "dept",
+      "revenue"
+     ],
+     "rows": [
+      [
+       "MUMBAI",
+       "GROCERY",
+       "12000"
+      ],
+      [
+       "MUMBAI",
+       "APPAREL",
+       "8000"
+      ],
+      [
+       "DELHI",
+       "GROCERY",
+       "15000"
+      ],
+      [
+       "DELHI",
+       "APPAREL",
+       "5000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city_label",
+     "dept_label",
+     "total_rev"
+    ],
+    "rows": [
+     [
+      "ALL CITIES",
+      "GRAND TOTAL",
+      "40000"
+     ],
+     [
+      "DELHI",
+      "APPAREL",
+      "5000"
+     ],
+     [
+      "DELHI",
+      "GROCERY",
+      "15000"
+     ],
+     [
+      "DELHI",
+      "CITY TOTAL",
+      "20000"
+     ],
+     [
+      "MUMBAI",
+      "APPAREL",
+      "8000"
+     ],
+     [
+      "MUMBAI",
+      "GROCERY",
+      "12000"
+     ],
+     [
+      "MUMBAI",
+      "CITY TOTAL",
+      "20000"
+     ]
+    ]
+   },
+   "task": "Generate departmental sales with subtotals using ROLLUP(city, dept). Replace NULL group levels with custom labels using GROUPING_ID. Order by city NULLS FIRST, dept NULLS LAST.",
+   "hint": "GROUPING_ID(city, dept) evaluates to 3 for grand total, 1 for city subtotal, and 0 for detailed rows.",
+   "solution": "SELECT CASE WHEN GROUPING_ID(city, dept) = 3 THEN 'ALL CITIES' ELSE city END AS city_label,\n       CASE\n         WHEN GROUPING_ID(city, dept) = 3 THEN 'GRAND TOTAL'\n         WHEN GROUPING_ID(city, dept) = 1 THEN 'CITY TOTAL'\n         ELSE dept\n       END AS dept_label,\n       SUM(revenue) AS total_rev\nFROM store_sales\nGROUP BY ROLLUP(city, dept)\nORDER BY city NULLS FIRST, dept NULLS LAST;",
+   "simple": "Think of an invoice bill. First you see individual department sales, then a subtotal line for the whole city, and finally a grand total line at the end. GROUPING_ID tells you exactly whether a row is a normal item, a city subtotal, or the grand total.",
+   "remember": "GROUPING_ID returns a bitmask identifying aggregation levels.",
+   "why": "GROUPING_ID computes an integer bit vector representing the grouping status of specified columns (1 for aggregated, 0 for retained). This avoids confusion when underlying data itself contains legitimate NULL values.",
+   "tip": "Use GROUPING_ID instead of simple NVL when substituting labels in ROLLUP queries.",
+   "steps": [
+    {
+     "say": "Step one. Aggregate sales using hierarchical ROLLUP across city and department.",
+     "find": "GROUP BY ROLLUP(city, dept)"
+    },
+    {
+     "say": "Step two. Label the grand total row when bitmask equals three.",
+     "find": "CASE WHEN GROUPING_ID(city, dept) = 3 THEN 'ALL CITIES' ELSE city END AS city_label,"
+    },
+    {
+     "say": "Step three. Label city subtotal rows when bitmask equals one.",
+     "find": "WHEN GROUPING_ID(city, dept) = 1 THEN 'CITY TOTAL'"
+    },
+    {
+     "say": "Finally, sort grand total first followed by cities and department subtotals.",
+     "find": "ORDER BY city NULLS FIRST, dept NULLS LAST;"
+    }
+   ]
+  },
+  {
+   "id": "f20261215-22",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "BULK COLLECT LIMIT batch memory control",
+   "domain": "Utilities",
+   "title": "Batch processing water meter readings",
+   "scenario": "A municipal water board processes millions of meter readings. Fetching everything into memory at once causes PGA memory overflow. Developers must use an explicit cursor with BULK COLLECT and LIMIT.",
+   "schema": "WATER_METERS(meter_no VARCHAR2(6),\n             units    NUMBER)",
+   "data": [
+    {
+     "name": "WATER_METERS",
+     "cols": [
+      "meter_no",
+      "units"
+     ],
+     "rows": [
+      [
+       "W1",
+       "100"
+      ],
+      [
+       "W2",
+       "200"
+      ],
+      [
+       "W3",
+       "150"
+      ],
+      [
+       "W4",
+       "80"
+      ],
+      [
+       "W5",
+       "220"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Batch fetched: 2"
+     ],
+     [
+      "Batch fetched: 2"
+     ],
+     [
+      "Batch fetched: 1"
+     ],
+     [
+      "Total processed: 5"
+     ]
+    ]
+   },
+   "output_note": "Fetching with LIMIT 2 retrieves chunks of 2, 2, and 1 rows across 3 loop iterations.",
+   "task": "Process water meter rows using an explicit cursor with BULK COLLECT LIMIT 2. Print batch counts and total rows processed.",
+   "hint": "Loop FETCH cur BULK COLLECT INTO coll LIMIT 2, and exit when coll.COUNT = 0.",
+   "solution": "DECLARE\n  CURSOR c_meters IS SELECT meter_no, units FROM water_meters ORDER BY meter_no;\n  TYPE t_meter_list IS TABLE OF c_meters%ROWTYPE;\n  v_batch t_meter_list;\n  v_total NUMBER := 0;\nBEGIN\n  OPEN c_meters;\n  LOOP\n    FETCH c_meters BULK COLLECT INTO v_batch LIMIT 2;\n    EXIT WHEN v_batch.COUNT = 0;\n    v_total := v_total + v_batch.COUNT;\n    DBMS_OUTPUT.PUT_LINE('Batch fetched: ' || v_batch.COUNT);\n  END LOOP;\n  CLOSE c_meters;\n  DBMS_OUTPUT.PUT_LINE('Total processed: ' || v_total);\nEND;",
+   "simple": "Think of carrying 100 apples from the orchard to the kitchen. Carrying all of them at once will break your basket. Instead, you carry two apples per trip until the tree has none left.",
+   "remember": "Exit BULK COLLECT LIMIT loops on collection.COUNT = 0, not %NOTFOUND.",
+   "why": "When fetching with LIMIT, cursor%NOTFOUND can become TRUE on the last partial batch while the collection still holds fetched rows. Checking collection.COUNT = 0 guarantees that no rows are skipped.",
+   "tip": "Never exit a LIMIT loop with %NOTFOUND; always test collection.COUNT = 0 after the fetch.",
+   "steps": [
+    {
+     "say": "Step one. Open the explicit cursor over the meter records.",
+     "find": "OPEN c_meters;"
+    },
+    {
+     "say": "Step two. Fetch records in manageable chunks of two into a collection.",
+     "find": "FETCH c_meters BULK COLLECT INTO v_batch LIMIT 2;"
+    },
+    {
+     "say": "Step three. Exit only when the fetched collection contains zero items.",
+     "find": "EXIT WHEN v_batch.COUNT = 0;"
+    },
+    {
+     "say": "Finally, close cursor and report the grand total of processed readings.",
+     "find": "DBMS_OUTPUT.PUT_LINE('Total processed: ' || v_total);"
+    }
+   ]
+  },
+  {
+   "id": "f20261215-23",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Year-over-year growth rate with LAG",
+   "domain": "Banking/Corporate loans",
+   "title": "Year-over-year loan growth with LAG",
+   "scenario": "A commercial bank tracks annual loan disbursals across different industry sectors. Credit analysts need each sector's annual total, the prior year's disbursal, and the year-over-year percentage growth. Sectors with no prior year should display NULL for previous disbursals and growth.",
+   "schema": "LOAN_DISBURSALS(disbursal_id NUMBER,\n                sector       VARCHAR2(20),\n                disbursal_yr NUMBER,\n                amount_cr    NUMBER)",
+   "data": [
+    {
+     "name": "LOAN_DISBURSALS",
+     "cols": [
+      "disbursal_id",
+      "sector",
+      "disbursal_yr",
+      "amount_cr"
+     ],
+     "rows": [
+      [
+       "1",
+       "Infra",
+       "2024",
+       "120"
+      ],
+      [
+       "2",
+       "Infra",
+       "2024",
+       "80"
+      ],
+      [
+       "3",
+       "Infra",
+       "2025",
+       "260"
+      ],
+      [
+       "4",
+       "Infra",
+       "2026",
+       "221"
+      ],
+      [
+       "5",
+       "Retail",
+       "2024",
+       "100"
+      ],
+      [
+       "6",
+       "Retail",
+       "2025",
+       "140"
+      ],
+      [
+       "7",
+       "Retail",
+       "2026",
+       "182"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "sector",
+     "disbursal_yr",
+     "total_amount",
+     "prev_year_amount",
+     "yoy_pct"
+    ],
+    "rows": [
+     [
+      "Infra",
+      "2024",
+      "200",
+      "NULL",
+      "NULL"
+     ],
+     [
+      "Infra",
+      "2025",
+      "260",
+      "200",
+      "30"
+     ],
+     [
+      "Infra",
+      "2026",
+      "221",
+      "260",
+      "-15"
+     ],
+     [
+      "Retail",
+      "2024",
+      "100",
+      "NULL",
+      "NULL"
+     ],
+     [
+      "Retail",
+      "2025",
+      "140",
+      "100",
+      "40"
+     ],
+     [
+      "Retail",
+      "2026",
+      "182",
+      "140",
+      "30"
+     ]
+    ]
+   },
+   "output_note": "Infra rose from 200 Cr in 2024 to 260 Cr in 2025 (+30%), then dropped to 221 Cr in 2026 (-15%). Retail grew by 40% and 30%.",
+   "task": "Aggregate annual loan disbursals by sector, fetch the previous year's total using LAG, and compute the integer YoY growth percentage.",
+   "hint": "Use a CTE to calculate yearly sector sums, then apply LAG partitioned by sector ordered by year.",
+   "solution": "WITH annual_disbursals AS (\n    SELECT sector,\n           disbursal_yr,\n           SUM(amount_cr) AS total_amount\n    FROM   loan_disbursals\n    GROUP  BY sector, disbursal_yr\n)\nSELECT sector,\n       disbursal_yr,\n       total_amount,\n       LAG(total_amount) OVER (PARTITION BY sector ORDER BY disbursal_yr) AS prev_year_amount,\n       ROUND((total_amount - LAG(total_amount) OVER (PARTITION BY sector ORDER BY disbursal_yr)) * 100 /\n             LAG(total_amount) OVER (PARTITION BY sector ORDER BY disbursal_yr)) AS yoy_pct\nFROM   annual_disbursals\nORDER  BY sector, disbursal_yr;",
+   "simple": "Think of a school sports day where you compare this year's medals to last year's tally to see if you improved. LAG lets each year peek at the row from the previous year. We subtract the old total from the new total, divide by the old total, and multiply by 100 to get the growth rate.",
+   "remember": "LAG fetches prior year to compute YoY growth.",
+   "why": "A CTE aggregates multiple disbursals per sector into annual totals. Applying LAG over PARTITION BY sector ordered by disbursal_yr retrieves the previous year's disbursal, enabling direct calculation of annual growth.",
+   "tip": "In interviews, wrap the initial GROUP BY in a CTE before applying LAG so analytic functions see pre-aggregated yearly totals.",
+   "steps": [
+    {
+     "say": "Step one. Aggregate disbursals by sector and year using a CTE.",
+     "find": "GROUP  BY sector, disbursal_yr"
+    },
+    {
+     "say": "Step two. Use LAG to pull the previous year's disbursal for each sector.",
+     "find": "LAG(total_amount) OVER (PARTITION BY sector ORDER BY disbursal_yr) AS prev_year_amount,"
+    },
+    {
+     "say": "Step three. Calculate the growth percentage by comparing current to prior disbursal.",
+     "find": "ROUND((total_amount - LAG(total_amount) OVER (PARTITION BY sector ORDER BY disbursal_yr)) * 100 /",
+     "to": "LAG(total_amount) OVER (PARTITION BY sector ORDER BY disbursal_yr)) AS yoy_pct"
+    },
+    {
+     "say": "Finally, order the output cleanly by sector and year.",
+     "find": "ORDER  BY sector, disbursal_yr;"
+    }
+   ],
+   "tech": {
+    "pattern": "YoY growth",
+    "company": "Wayfair",
+    "source": "DataLemur",
+    "url": "https://datalemur.com/questions/yoy-growth-rate"
+   }
+  },
+  {
+   "id": "f20261215-24",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "GROUPING SETS for multi-level subtotals",
+   "domain": "Logistics/Freight transport",
+   "title": "Multi-level tonnage totals with GROUPING SETS",
+   "scenario": "A logistics firm transports cargo across regional transit hubs via road, rail, and air. Operations managers need a single summary report showing total tonnage by hub and transport mode, subtotals per hub across all modes, and a network-wide grand total.",
+   "schema": "CARGO_SHIPMENTS(shipment_id    NUMBER,\n                hub_city       VARCHAR2(20),\n                transport_mode VARCHAR2(10),\n                tonnage        NUMBER)",
+   "data": [
+    {
+     "name": "CARGO_SHIPMENTS",
+     "cols": [
+      "shipment_id",
+      "hub_city",
+      "transport_mode",
+      "tonnage"
+     ],
+     "rows": [
+      [
+       "101",
+       "Nagpur",
+       "Rail",
+       "450"
+      ],
+      [
+       "102",
+       "Nagpur",
+       "Road",
+       "350"
+      ],
+      [
+       "103",
+       "Nagpur",
+       "Road",
+       "200"
+      ],
+      [
+       "104",
+       "Bhiwandi",
+       "Road",
+       "500"
+      ],
+      [
+       "105",
+       "Bhiwandi",
+       "Air",
+       "150"
+      ],
+      [
+       "106",
+       "Bhiwandi",
+       "Air",
+       "100"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "hub_city",
+     "transport_mode",
+     "total_tonnage"
+    ],
+    "rows": [
+     [
+      "Bhiwandi",
+      "Air",
+      "250"
+     ],
+     [
+      "Bhiwandi",
+      "Road",
+      "500"
+     ],
+     [
+      "Bhiwandi",
+      "All Modes",
+      "750"
+     ],
+     [
+      "Nagpur",
+      "Rail",
+      "450"
+     ],
+     [
+      "Nagpur",
+      "Road",
+      "550"
+     ],
+     [
+      "Nagpur",
+      "All Modes",
+      "1000"
+     ],
+     [
+      "All Hubs",
+      "All Modes",
+      "1750"
+     ]
+    ]
+   },
+   "output_note": "Each city shows detailed mode totals followed by its city-wide subtotal, finishing with the network grand total of 1750 tons.",
+   "task": "Produce a tonnage summary across hub-mode pairs, hub-level subtotals, and the network grand total, replacing subtotal nulls with descriptive labels.",
+   "hint": "Use GROUPING SETS with the GROUPING function inside CASE expressions to substitute custom text for generated NULLs.",
+   "solution": "SELECT CASE WHEN GROUPING(hub_city) = 1 THEN 'All Hubs' ELSE hub_city END AS hub_city,\n       CASE WHEN GROUPING(transport_mode) = 1 THEN 'All Modes' ELSE transport_mode END AS transport_mode,\n       SUM(tonnage) AS total_tonnage\nFROM   cargo_shipments\nGROUP  BY GROUPING SETS ((hub_city, transport_mode), (hub_city), ())\nORDER  BY GROUPING(hub_city), hub_city, GROUPING(transport_mode), transport_mode;",
+   "simple": "Think of a receipt that prints item prices, a subtotal for each department, and a grand total at the bottom. Instead of running three separate queries joined with UNION, GROUPING SETS calculates all three levels in a single scan. The GROUPING function detects subtotal rows so we can label them nicely.",
+   "remember": "GROUPING returns 1 for subtotals, letting us label them.",
+   "why": "GROUPING SETS computes specified aggregate combinations in a single table scan. The GROUPING function returns 1 when a column is collapsed into a subtotal, allowing CASE statements to label subtotal rows instead of leaving generated NULLs.",
+   "tip": "Use GROUPING SETS instead of UNION ALL to aggregate across multiple hierarchical dimensions efficiently in one pass.",
+   "steps": [
+    {
+     "say": "Step one. Use GROUPING to label subtotal and grand total rows.",
+     "find": "CASE WHEN GROUPING(hub_city) = 1 THEN 'All Hubs' ELSE hub_city END AS hub_city,",
+     "to": "CASE WHEN GROUPING(transport_mode) = 1 THEN 'All Modes' ELSE transport_mode END AS transport_mode,"
+    },
+    {
+     "say": "Step two. Sum the tonnage across all requested grouping levels.",
+     "find": "SUM(tonnage) AS total_tonnage"
+    },
+    {
+     "say": "Step three. Define the exact combinations: hub-mode detail, hub subtotal, and grand total.",
+     "find": "GROUP  BY GROUPING SETS ((hub_city, transport_mode), (hub_city), ())"
+    },
+    {
+     "say": "Finally, sort so detail rows appear before their subtotal, with grand total last.",
+     "find": "ORDER  BY GROUPING(hub_city), hub_city, GROUPING(transport_mode), transport_mode;"
+    }
+   ]
   }
  ],
  "lessons": [
@@ -35246,6 +37086,17 @@
    "example": "WITH emp AS (\n  SELECT 1 AS id, NULL AS mgr, 'Asha' AS name FROM dual UNION ALL\n  SELECT 2, 1, 'Ravi' FROM dual UNION ALL\n  SELECT 3, 2, 'Neha' FROM dual\n), tree (id, name, lvl) AS (\n  SELECT id, name, 1 FROM emp WHERE mgr IS NULL\n  UNION ALL\n  SELECT e.id, e.name, t.lvl + 1\n  FROM   emp e JOIN tree t ON e.mgr = t.id\n)\nSELECT name, lvl FROM tree;",
    "gotcha": "A recursive WITH must list its column names in the header in Oracle, or you get ORA-32039.",
    "line": "I use CONNECT BY for quick Oracle-only trees and recursive WITH when I need portable SQL or values computed from the parent row."
+  },
+  {
+   "id": "fl20261215",
+   "concept": "Function-based indexes",
+   "why": "Applying functions like UPPER() or TRUNC() in WHERE clauses ignores regular B-tree indexes, forcing expensive full table scans.",
+   "simple": "Imagine searching an alphabetical dictionary for five-letter words. Alphabetical order does not help you find word length, so you must scan every page. A function-based index creates a dedicated index on that calculated result so searches stay instant.",
+   "remember": "Index the expression itself to avoid full table scans on transformed columns.",
+   "explain": "When a query filters using WHERE UPPER(email) = 'USER@DOMAIN.COM', Oracle cannot use a conventional index on EMAIL because the stored leaf keys contain the original case-sensitive values. Creating a function-based index stores the pre-evaluated result of the function directly into the index tree. The cost-based optimizer matches the query's expression with the index definition and executes an index range scan.",
+   "example": "CREATE INDEX idx_emp_up_email ON employees(UPPER(email));\nSELECT employee_id, email FROM employees WHERE UPPER(email) = 'ANAND@CORP.IN';",
+   "gotcha": "The expression in your WHERE clause must match the index definition token-for-token; querying LOWER(email) or TRIM(UPPER(email)) will bypass an index defined on UPPER(email).",
+   "line": "I create function-based indexes when queries frequently filter on deterministic expressions or string transformations to maintain index lookups."
   }
  ]
 }

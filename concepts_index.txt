@@ -358,6 +358,22 @@ f20261214-12|A|sql|ORDER SIBLINGS BY in a hierarchy|Retail/Category tree
 f20261214-13|A|plsql|REVERSE loop still needs low..high|Hotels/Room allocation
 f20261214-14|A|plsql|Function ends without RETURN (ORA-06503)|Loans/Loan sizing
 f20261214-15|A|plsql|GTT ON COMMIT DELETE ROWS empties|Electricity/Billing
+f20261215-4|M|sql|Top 2 per squad with tie-breaker ROW_NUMBER|Gaming/Esports TREND:PUBG Mobile Match MVP
+f20261215-5|M|sql|Rent hike percentage with LAG|Real estate/Rentals
+f20261215-6|M|sql|All subjects passed with MIN in HAVING|Education/Exams
+f20261215-7|M|sql|Tie ranking with DENSE_RANK|Gaming/Mobile esports TREND:PUBG Mobile Battlegrounds
+f20261215-8|M|sql|Anti-join filter placed in ON clause|Education/EdTech
+f20261215-9|A|sql|Multi-level subtotal with ROLLUP and GROUPING|Treasury/Capital markets TREND:Carlsberg India IPO
+f20261215-10|E|sql|HAVING filters grouped aggregates|Gaming TREND:PUBG Mobile Tournaments
+f20261215-11|E|sql|COALESCE replaces NULL with fallback|Food Delivery
+f20261215-12|E|sql|COUNT DISTINCT across multi-leg journeys|Airlines
+f20261215-13|M|sql|CASE inside SUM for valid bid shares|Stock Market TREND:Carlsberg India IPO
+f20261215-14|M|sql|ROW_NUMBER partitions cheapest seller|E-Commerce
+f20261215-18|A|sql|Gaps and islands merge overlapping leases|Real Estate
+f20261215-19|A|sql|ROLLUP with GROUPING_ID distinguishes subtotals|Retail
+f20261215-22|A|plsql|BULK COLLECT LIMIT batch memory control|Utilities
+f20261215-23|A|sql|Year-over-year growth rate with LAG|Banking/Corporate loans TECH:YoY growth
+f20261215-24|A|sql|GROUPING SETS for multi-level subtotals|Logistics/Freight transport
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -397,3 +413,4 @@ fl20261211|lesson|TRUNCATE versus DELETE
 fl20261212|lesson|PRIMARY KEY versus UNIQUE constraint
 fl20261213|lesson|Statement-level read consistency
 fl20261214|lesson|CONNECT BY versus recursive WITH
+fl20261215|lesson|Function-based indexes
