@@ -36743,6 +36743,3052 @@
      "find": "ORDER  BY GROUPING(hub_city), hub_city, GROUPING(transport_mode), transport_mode;"
     }
    ]
+  },
+  {
+   "id": "f20261216-1",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "FETCH FIRST with ORDER BY",
+   "domain": "Streaming/Entertainment",
+   "title": "Top watched show by total watch hours",
+   "scenario": "An OTT platform wants to showcase its most popular web series on the homepage banner. The product team needs the single show with the highest total watch hours recorded yesterday.",
+   "schema": "SHOW_STATS(show_id NUMBER, show_name VARCHAR2(30), total_hours NUMBER)",
+   "data": [
+    {
+     "name": "SHOW_STATS",
+     "cols": [
+      "show_id",
+      "show_name",
+      "total_hours"
+     ],
+     "rows": [
+      [
+       "1",
+       "Stranger Things",
+       "125000"
+      ],
+      [
+       "2",
+       "Panchayat",
+       "180000"
+      ],
+      [
+       "3",
+       "Mirzapur",
+       "165000"
+      ],
+      [
+       "4",
+       "The Crown",
+       "90000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "show_name",
+     "total_hours"
+    ],
+    "rows": [
+     [
+      "Panchayat",
+      "180000"
+     ]
+    ]
+   },
+   "output_note": "Panchayat leads with 180,000 total hours.",
+   "task": "Find the show with the maximum total watch hours using FETCH FIRST.",
+   "hint": "Sort total_hours in descending order and limit the output to 1 row.",
+   "solution": "SELECT show_name, total_hours\nFROM   show_stats\nORDER  BY total_hours DESC\nFETCH FIRST 1 ROWS ONLY;",
+   "simple": "Imagine line leader selection in class where the tallest student stands first. We sort all web series by watch hours from highest to lowest and pick only the very top row.",
+   "remember": "ORDER BY DESC with FETCH FIRST 1 ROWS ONLY gets the top item.",
+   "why": "ORDER BY sorts the dataset by watch hours descending, and FETCH FIRST 1 ROWS ONLY restricts the result set to the single highest value without using subqueries or window functions.",
+   "tip": "Use FETCH FIRST N ROWS ONLY in Oracle 12c+ instead of ROWNUM for cleaner top-N queries.",
+   "steps": [
+    {
+     "say": "Step one. Select the show name and watch hours.",
+     "find": "SELECT show_name, total_hours"
+    },
+    {
+     "say": "Step two. Sort rows by total hours descending.",
+     "find": "ORDER  BY total_hours DESC"
+    },
+    {
+     "say": "Finally, retrieve only the top row.",
+     "find": "FETCH FIRST 1 ROWS ONLY;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-2",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "DISTINCT count of unique values",
+   "domain": "Education/EdTech",
+   "title": "Count unique students taking mock tests",
+   "scenario": "An ed-tech platform allows students to attempt multiple online mock exams. The analytics team wants to count how many distinct students attempted at least one test yesterday.",
+   "schema": "TEST_ATTEMPTS(attempt_id NUMBER, student_id NUMBER, test_name VARCHAR2(30))",
+   "data": [
+    {
+     "name": "TEST_ATTEMPTS",
+     "cols": [
+      "attempt_id",
+      "student_id",
+      "test_name"
+     ],
+     "rows": [
+      [
+       "501",
+       "101",
+       "Math Mock 1"
+      ],
+      [
+       "502",
+       "102",
+       "Physics Mock 1"
+      ],
+      [
+       "503",
+       "101",
+       "Physics Mock 1"
+      ],
+      [
+       "504",
+       "103",
+       "Chemistry Mock 1"
+      ],
+      [
+       "505",
+       "102",
+       "Math Mock 1"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "unique_students"
+    ],
+    "rows": [
+     [
+      "3"
+     ]
+    ]
+   },
+   "output_note": "Students 101, 102, and 103 attempted exams, giving a count of 3.",
+   "task": "Count the number of unique students who took a test.",
+   "hint": "Wrap student_id inside COUNT(DISTINCT ...) to ignore repeat attempts.",
+   "solution": "SELECT COUNT(DISTINCT student_id) AS unique_students\nFROM   test_attempts;",
+   "simple": "Think of taking attendance at a hall where students write multiple tests. COUNT(DISTINCT student_id) counts each student only once, no matter how many tests they took.",
+   "remember": "COUNT(DISTINCT col) ignores duplicates and counts unique values.",
+   "why": "COUNT(DISTINCT column) evaluates unique non-null column values across all rows, ignoring repeated student IDs.",
+   "tip": "COUNT(DISTINCT) ignores NULLs automatically; ensure the column evaluated is the unique identifier.",
+   "steps": [
+    {
+     "say": "Step one. Count unique student IDs by placing DISTINCT inside COUNT.",
+     "find": "SELECT COUNT(DISTINCT student_id) AS unique_students"
+    },
+    {
+     "say": "Finally, specify the table containing test attempts.",
+     "find": "FROM   test_attempts;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-5",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "ROW_NUMBER with tie-breaking",
+   "domain": "Food Delivery/Quick Commerce",
+   "title": "Fastest delivery rider per delivery zone",
+   "scenario": "A quick-commerce app tracks order fulfillment times. Operations managers want to reward the fastest single rider in each delivery zone based on lowest average fulfillment time, using order count as a tie-breaker.",
+   "schema": "RIDER_STATS(rider_id NUMBER, zone_name VARCHAR2(20), avg_minutes NUMBER, total_orders NUMBER)",
+   "data": [
+    {
+     "name": "RIDER_STATS",
+     "cols": [
+      "rider_id",
+      "zone_name",
+      "avg_minutes",
+      "total_orders"
+     ],
+     "rows": [
+      [
+       "101",
+       "Koramangala",
+       "14.5",
+       "120"
+      ],
+      [
+       "102",
+       "Koramangala",
+       "14.5",
+       "150"
+      ],
+      [
+       "103",
+       "Koramangala",
+       "16.0",
+       "90"
+      ],
+      [
+       "104",
+       "Indiranagar",
+       "12.0",
+       "110"
+      ],
+      [
+       "105",
+       "Indiranagar",
+       "13.2",
+       "140"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "zone_name",
+     "rider_id",
+     "avg_minutes",
+     "total_orders"
+    ],
+    "rows": [
+     [
+      "Indiranagar",
+      "104",
+      "12",
+      "110"
+     ],
+     [
+      "Koramangala",
+      "102",
+      "14.5",
+      "150"
+     ]
+    ]
+   },
+   "output_note": "In Koramangala, riders 101 and 102 tie on 14.5 mins, but 102 wins due to higher total_orders (150 > 120).",
+   "task": "Find the top-ranked rider per zone breaking ties with total orders.",
+   "hint": "Use ROW_NUMBER() PARTITION BY zone_name ORDER BY avg_minutes ASC, total_orders DESC in an inline view.",
+   "solution": "SELECT zone_name, rider_id, avg_minutes, total_orders\nFROM   (\n  SELECT zone_name, rider_id, avg_minutes, total_orders,\n         ROW_NUMBER() OVER (PARTITION BY zone_name ORDER BY avg_minutes ASC, total_orders DESC) AS rnk\n  FROM   rider_stats\n)\nWHERE  rnk = 1\nORDER  BY zone_name;",
+   "simple": "Think of picking a race winner per school section. If two runners finish with exact identical times, the runner who ran more races overall gets the trophy. ROW_NUMBER assigns rank 1 using primary and secondary sort criteria.",
+   "remember": "ROW_NUMBER guarantees exactly one rank 1 per partition.",
+   "why": "ROW_NUMBER partitions the dataset by zone and orders by primary metric (speed) then tie-breaker (orders). Filtering rnk = 1 selects exactly one winner per zone.",
+   "tip": "Use ROW_NUMBER over RANK when you need strict top-1 output without potential duplicate rows.",
+   "steps": [
+    {
+     "say": "Step one. Calculate row numbers partitioned by zone and ordered by minutes and orders.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY zone_name ORDER BY avg_minutes ASC, total_orders DESC) AS rnk"
+    },
+    {
+     "say": "Step two. Filter inline subquery results for top rank.",
+     "find": "WHERE  rnk = 1"
+    },
+    {
+     "say": "Finally, display zone and winner details sorted by zone.",
+     "find": "ORDER  BY zone_name;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-14",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Custom sort order with CASE in ORDER BY",
+   "domain": "Sports/Football",
+   "title": "Tournament stages sorted with CASE ORDER BY",
+   "scenario": "The FIFA Intercontinental Cup matches progress through distinct knockout stages. Organizers need a summary of total matches played and total spectator attendance for each tournament stage. Alphabetical sorting places Final before Playoff, so the report must follow the official tournament sequence.",
+   "schema": "TOURNAMENT_MATCHES(match_id    NUMBER,\n                   stage_name  VARCHAR2(20),\n                   home_team   VARCHAR2(30),\n                   away_team   VARCHAR2(30),\n                   attendance  NUMBER)",
+   "data": [
+    {
+     "name": "TOURNAMENT_MATCHES",
+     "cols": [
+      "match_id",
+      "stage_name",
+      "home_team",
+      "away_team",
+      "attendance"
+     ],
+     "rows": [
+      [
+       "101",
+       "Final",
+       "Real Madrid",
+       "Pachuca",
+       "65000"
+      ],
+      [
+       "102",
+       "First Round",
+       "Al Ain",
+       "Auckland City",
+       "28000"
+      ],
+      [
+       "103",
+       "Second Round",
+       "Al Ahly",
+       "Al Ain",
+       "42000"
+      ],
+      [
+       "104",
+       "Playoff",
+       "Pachuca",
+       "Botafogo",
+       "35000"
+      ],
+      [
+       "105",
+       "Playoff",
+       "Al Ahly",
+       "Pachuca",
+       "38000"
+      ],
+      [
+       "106",
+       "Second Round",
+       "Pachuca",
+       "Botafogo",
+       "31000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "stage_name",
+     "matches_played",
+     "total_attendance"
+    ],
+    "rows": [
+     [
+      "First Round",
+      "1",
+      "28000"
+     ],
+     [
+      "Second Round",
+      "2",
+      "73000"
+     ],
+     [
+      "Playoff",
+      "2",
+      "73000"
+     ],
+     [
+      "Final",
+      "1",
+      "65000"
+     ]
+    ]
+   },
+   "output_note": "Stages are ordered chronologically from First Round to Final rather than alphabetically.",
+   "task": "Summarize total matches and total attendance by tournament stage, ordered according to the official tournament progression.",
+   "hint": "Use a CASE expression inside ORDER BY to assign custom integer ranks to each stage name.",
+   "solution": "SELECT stage_name,\n       COUNT(*) AS matches_played,\n       SUM(attendance) AS total_attendance\nFROM   tournament_matches\nGROUP  BY stage_name\nORDER  BY CASE stage_name\n            WHEN 'First Round' THEN 1\n            WHEN 'Second Round' THEN 2\n            WHEN 'Playoff' THEN 3\n            WHEN 'Final' THEN 4\n            ELSE 5\n          END;",
+   "simple": "Think of sorting school grades: 1st Standard, 2nd Standard, and 10th Standard. If sorted alphabetically, '10th' jumps ahead of '2nd'. Instead of alphabetical sorting, we assign a custom ranking number to each stage name inside the ORDER BY clause. The database sorts by those numbers quietly behind the scenes.",
+   "remember": "CASE in ORDER BY defines custom sort priorities without altering displayed text.",
+   "why": "By default, ORDER BY on VARCHAR2 columns applies standard alphanumeric collation, which misorders domain-specific progressions like tournament stages or ticket priorities. Writing a CASE expression in ORDER BY maps each categorical string to a sortable integer while preserving the original column in the output.",
+   "tip": "Use a CASE expression directly in ORDER BY when interviewers ask for non-alphabetical categorical sorting without adding extra lookup tables.",
+   "steps": [
+    {
+     "say": "Step one. Group matches by stage name and aggregate match counts and attendance.",
+     "find": "SELECT stage_name,",
+     "to": "SUM(attendance) AS total_attendance"
+    },
+    {
+     "say": "Step two. Specify the source table and group by stage.",
+     "find": "FROM   tournament_matches",
+     "to": "GROUP  BY stage_name"
+    },
+    {
+     "say": "Finally, assign an explicit sequence rank to each tournament stage in the ORDER BY clause.",
+     "find": "ORDER  BY CASE stage_name",
+     "to": "END;"
+    }
+   ],
+   "trend": {
+    "topic": "FIFA Intercontinental Cup",
+    "hook": "FIFA Intercontinental Cup fixtures don't follow alphabetical order. How do you sort stages logically in SQL?",
+    "hashtags": [
+     "fifaintercontinentalcup",
+     "football",
+     "fifa",
+     "sql"
+    ]
+   }
+  },
+  {
+   "id": "f20261216-15",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "INTERSECT for common qualifying records",
+   "domain": "Education/Ed-tech",
+   "title": "Dual-track qualifiers with INTERSECT",
+   "scenario": "An Indian ed-tech academy offers certified tracks in Data Engineering and Cloud Architecture. To qualify for an integrated diploma scholarship, candidates must pass both track exams. Academic heads need the distinct student IDs who achieved a passing grade in both tracks, filtering out retakes and failures.",
+   "schema": "PYTHON_EXAMS(student_id NUMBER,\n             exam_date  DATE,\n             score      NUMBER,\n             result     VARCHAR2(10))\nCLOUD_EXAMS(student_id  NUMBER,\n            exam_date   DATE,\n            score       NUMBER,\n            result      VARCHAR2(10))",
+   "data": [
+    {
+     "name": "PYTHON_EXAMS",
+     "cols": [
+      "student_id",
+      "exam_date",
+      "score",
+      "result"
+     ],
+     "rows": [
+      [
+       "101",
+       "10-11-2026",
+       "82",
+       "PASS"
+      ],
+      [
+       "102",
+       "12-11-2026",
+       "45",
+       "FAIL"
+      ],
+      [
+       "102",
+       "25-11-2026",
+       "78",
+       "PASS"
+      ],
+      [
+       "103",
+       "15-11-2026",
+       "90",
+       "PASS"
+      ],
+      [
+       "104",
+       "18-11-2026",
+       "62",
+       "PASS"
+      ],
+      [
+       "105",
+       "20-11-2026",
+       "55",
+       "FAIL"
+      ]
+     ]
+    },
+    {
+     "name": "CLOUD_EXAMS",
+     "cols": [
+      "student_id",
+      "exam_date",
+      "score",
+      "result"
+     ],
+     "rows": [
+      [
+       "101",
+       "05-12-2026",
+       "88",
+       "PASS"
+      ],
+      [
+       "102",
+       "08-12-2026",
+       "72",
+       "PASS"
+      ],
+      [
+       "103",
+       "10-12-2026",
+       "50",
+       "FAIL"
+      ],
+      [
+       "106",
+       "12-12-2026",
+       "95",
+       "PASS"
+      ],
+      [
+       "107",
+       "15-12-2026",
+       "81",
+       "PASS"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "student_id"
+    ],
+    "rows": [
+     [
+      "101"
+     ],
+     [
+      "102"
+     ]
+    ]
+   },
+   "output_note": "Student 102 passed Cloud and initially failed Python before passing a retake, qualifying alongside student 101.",
+   "task": "Return the distinct student IDs who earned a PASS result in both Python and Cloud examinations, sorted by student ID.",
+   "hint": "Filter each table for PASS results in separate queries and combine them with the INTERSECT operator.",
+   "solution": "SELECT student_id\nFROM   python_exams\nWHERE  result = 'PASS'\nINTERSECT\nSELECT student_id\nFROM   cloud_exams\nWHERE  result = 'PASS'\nORDER  BY student_id;",
+   "simple": "Think of two club rosters: a chess club and a coding club. If a student is on both lists, they get a special dual-membership badge. INTERSECT takes two separate queries and returns only the members that appear in both. It also automatically removes duplicate rows so you never get repeat IDs.",
+   "remember": "INTERSECT returns distinct rows present in both queries.",
+   "why": "The INTERSECT set operator performs mathematical set intersection across two compatible queries, returning only distinct rows that exist in both datasets. Filtering each branch with WHERE result = 'PASS' ensures failed attempts or retakes are evaluated correctly prior to intersection. The final ORDER BY applies to the combined result set.",
+   "tip": "Unlike an INNER JOIN which can duplicate rows if a key appears multiple times, INTERSECT automatically deduplicates the output.",
+   "steps": [
+    {
+     "say": "Step one. Select student IDs who passed the Python exam.",
+     "find": "SELECT student_id",
+     "to": "WHERE  result = 'PASS'"
+    },
+    {
+     "say": "Step two. Use INTERSECT to keep only IDs present in both result sets.",
+     "find": "INTERSECT"
+    },
+    {
+     "say": "Step three. Select student IDs who passed the Cloud exam.",
+     "find": "SELECT student_id",
+     "to": "WHERE  result = 'PASS'"
+    },
+    {
+     "say": "Finally, sort the intersecting student IDs in ascending order.",
+     "find": "ORDER  BY student_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-16",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Relational division with COUNT DISTINCT",
+   "domain": "Healthcare/Hospital network",
+   "title": "All-clinic doctors with relational division",
+   "scenario": "A hospital network in Bengaluru operates three specialized outpatient clinics. To recognize mobile senior consultants, the medical director needs a list of doctors who conducted clinical sessions at every clinic in the network during the quarter. Doctors visiting the same clinic multiple times must not trigger false matches.",
+   "schema": "NETWORK_CLINICS(clinic_id   NUMBER,\n                clinic_name VARCHAR2(30),\n                locality    VARCHAR2(20))\nDOCTOR_SESSIONS(session_id   NUMBER,\n                doctor_id    NUMBER,\n                doctor_name  VARCHAR2(30),\n                clinic_id    NUMBER,\n                session_date DATE)",
+   "data": [
+    {
+     "name": "NETWORK_CLINICS",
+     "cols": [
+      "clinic_id",
+      "clinic_name",
+      "locality"
+     ],
+     "rows": [
+      [
+       "1",
+       "Apollo Cradle",
+       "Jayanagar"
+      ],
+      [
+       "2",
+       "Apollo Specialty",
+       "Indiranagar"
+      ],
+      [
+       "3",
+       "Apollo Clinic",
+       "Whitefield"
+      ]
+     ]
+    },
+    {
+     "name": "DOCTOR_SESSIONS",
+     "cols": [
+      "session_id",
+      "doctor_id",
+      "doctor_name",
+      "clinic_id",
+      "session_date"
+     ],
+     "rows": [
+      [
+       "501",
+       "10",
+       "Dr. Ramesh Rao",
+       "1",
+       "05-10-2026"
+      ],
+      [
+       "502",
+       "10",
+       "Dr. Ramesh Rao",
+       "2",
+       "12-10-2026"
+      ],
+      [
+       "503",
+       "10",
+       "Dr. Ramesh Rao",
+       "3",
+       "20-10-2026"
+      ],
+      [
+       "504",
+       "20",
+       "Dr. Priya Nair",
+       "1",
+       "06-10-2026"
+      ],
+      [
+       "505",
+       "20",
+       "Dr. Priya Nair",
+       "1",
+       "18-10-2026"
+      ],
+      [
+       "506",
+       "20",
+       "Dr. Priya Nair",
+       "2",
+       "25-10-2026"
+      ],
+      [
+       "507",
+       "30",
+       "Dr. Ananya Sen",
+       "1",
+       "02-11-2026"
+      ],
+      [
+       "508",
+       "30",
+       "Dr. Ananya Sen",
+       "2",
+       "15-11-2026"
+      ],
+      [
+       "509",
+       "30",
+       "Dr. Ananya Sen",
+       "3",
+       "28-11-2026"
+      ],
+      [
+       "510",
+       "40",
+       "Dr. Vikram Seth",
+       "2",
+       "04-11-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "doctor_id",
+     "doctor_name"
+    ],
+    "rows": [
+     [
+      "10",
+      "Dr. Ramesh Rao"
+     ],
+     [
+      "30",
+      "Dr. Ananya Sen"
+     ]
+    ]
+   },
+   "output_note": "Dr. Priya Nair logged 3 sessions but only across 2 distinct clinics, correctly excluding her from the result.",
+   "task": "Retrieve the doctor ID and doctor name for doctors who conducted sessions across all network clinics, sorted by doctor ID.",
+   "hint": "Group by doctor and check that COUNT(DISTINCT clinic_id) equals a scalar subquery counting all network clinics in the HAVING clause.",
+   "solution": "SELECT doctor_id,\n       doctor_name\nFROM   doctor_sessions\nGROUP  BY doctor_id, doctor_name\nHAVING COUNT(DISTINCT clinic_id) = (SELECT COUNT(*) FROM network_clinics)\nORDER  BY doctor_id;",
+   "simple": "Think of a passport stamp collection where you must visit all 3 branch offices to win an award. If you visit branch 1 twice and branch 2 once, you have 3 stamps, but only visited 2 branches! COUNT(DISTINCT clinic_id) counts unique branches visited and makes sure that count equals the total clinic count.",
+   "remember": "COUNT(DISTINCT col) in HAVING solves relational division queries.",
+   "why": "Relational division identifies entities associated with every member of another set. Using COUNT(DISTINCT clinic_id) ensures multiple visits to the same facility do not inflate the tally. Comparing this count to a scalar subquery avoids hardcoding and keeps the query dynamic as new clinics open.",
+   "tip": "Whenever an interview question asks for candidates who completed 'all' items, reach for GROUP BY with HAVING COUNT(DISTINCT ...) = (SELECT COUNT(*)).",
+   "steps": [
+    {
+     "say": "Step one. Group session records by doctor ID and doctor name.",
+     "find": "SELECT doctor_id,",
+     "to": "GROUP  BY doctor_id, doctor_name"
+    },
+    {
+     "say": "Step two. Count distinct clinics visited and compare against the total clinic count.",
+     "find": "HAVING COUNT(DISTINCT clinic_id) = (SELECT COUNT(*) FROM network_clinics)"
+    },
+    {
+     "say": "Finally, sort qualifying doctors by doctor ID in ascending order.",
+     "find": "ORDER  BY doctor_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-17",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "HAVING clause for aggregate filtering",
+   "domain": "E-commerce",
+   "title": "Filter sellers with high product counts",
+   "scenario": "An e-commerce platform wants to highlight active merchants listing more than 3 products. Merchants with 3 or fewer items should be omitted from the report.",
+   "schema": "SELLERS_CATALOG(seller_id NUMBER, product_name VARCHAR2(30), category VARCHAR2(20))",
+   "data": [
+    {
+     "name": "SELLERS_CATALOG",
+     "cols": [
+      "seller_id",
+      "product_name",
+      "category"
+     ],
+     "rows": [
+      [
+       "101",
+       "Wireless Mouse",
+       "Electronics"
+      ],
+      [
+       "101",
+       "USB Cable",
+       "Electronics"
+      ],
+      [
+       "101",
+       "Keyboard",
+       "Electronics"
+      ],
+      [
+       "101",
+       "Webcam",
+       "Electronics"
+      ],
+      [
+       "102",
+       "Running Shoes",
+       "Footwear"
+      ],
+      [
+       "102",
+       "Socks",
+       "Footwear"
+      ],
+      [
+       "103",
+       "Cotton T-Shirt",
+       "Apparel"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "seller_id",
+     "total_products"
+    ],
+    "rows": [
+     [
+      "101",
+      "4"
+     ]
+    ]
+   },
+   "output_note": "Only seller 101 has listed more than 3 products (4 items).",
+   "task": "Find seller IDs having strictly more than 3 catalog items.",
+   "hint": "Use GROUP BY seller_id combined with HAVING COUNT(*) > 3.",
+   "solution": "SELECT seller_id, COUNT(*) AS total_products\nFROM   sellers_catalog\nGROUP  BY seller_id\nHAVING COUNT(*) > 3;",
+   "simple": "Think of sorting items into seller bins and counting them. A WHERE clause filters individual rows before grouping, but HAVING filters the groups after counting. Here, we keep only seller bins with more than 3 products.",
+   "remember": "HAVING filters groups after GROUP BY aggregate execution.",
+   "why": "WHERE filters source rows before aggregation, whereas HAVING evaluates conditions on aggregate values like COUNT(*) after rows are grouped.",
+   "tip": "Always use HAVING when filtering on aggregate values like SUM or COUNT.",
+   "steps": [
+    {
+     "say": "Step one. Group catalog items by seller ID.",
+     "find": "GROUP  BY seller_id"
+    },
+    {
+     "say": "Step two. Filter seller groups having more than 3 items.",
+     "find": "HAVING COUNT(*) > 3;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-18",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "NVL function for fallback value",
+   "domain": "Telecom",
+   "title": "Calculate total data with bonus fallback",
+   "scenario": "A telecom provider calculates monthly data allowance by adding base gigabytes and promotional bonus gigabytes. If bonus data is NULL, treat it as zero.",
+   "schema": "CUSTOMER_RECHARGES(customer_id NUMBER, base_gb NUMBER, bonus_gb NUMBER)",
+   "data": [
+    {
+     "name": "CUSTOMER_RECHARGES",
+     "cols": [
+      "customer_id",
+      "base_gb",
+      "bonus_gb"
+     ],
+     "rows": [
+      [
+       "501",
+       "10",
+       "2"
+      ],
+      [
+       "502",
+       "20",
+       "NULL"
+      ],
+      [
+       "503",
+       "15",
+       "5"
+      ],
+      [
+       "504",
+       "5",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "customer_id",
+     "total_gb"
+    ],
+    "rows": [
+     [
+      "501",
+      "12"
+     ],
+     [
+      "502",
+      "20"
+     ],
+     [
+      "503",
+      "20"
+     ],
+     [
+      "504",
+      "5"
+     ]
+    ]
+   },
+   "output_note": "NULL bonus values are converted to 0 so math addition yields correct total gigabytes.",
+   "task": "Display customer ID and total data allowance (base + bonus), replacing NULL bonus data with zero.",
+   "hint": "Use NVL(bonus_gb, 0) inside your addition expression.",
+   "solution": "SELECT customer_id, base_gb + NVL(bonus_gb, 0) AS total_gb\nFROM   customer_recharges\nORDER  BY customer_id;",
+   "simple": "If you add 5 rupees to an empty envelope, you have 5 rupees, not unknown. In SQL, adding NULL yields NULL. NVL replaces NULL with zero so addition works properly.",
+   "remember": "NVL replaces NULL with a specified fallback value.",
+   "why": "Arithmetic with NULL produces NULL. NVL(expr, fallback) replaces NULL with the fallback value before math evaluation.",
+   "tip": "Use NVL or COALESCE whenever adding columns that may contain NULLs.",
+   "steps": [
+    {
+     "say": "Step one. Replace missing bonus data with zero using NVL.",
+     "find": "NVL(bonus_gb, 0)"
+    },
+    {
+     "say": "Step two. Add base data and evaluated bonus data.",
+     "find": "base_gb + NVL(bonus_gb, 0) AS total_gb"
+    },
+    {
+     "say": "Finally, sort by customer ID.",
+     "find": "ORDER  BY customer_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-19",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "FETCH FIRST N ROWS ONLY clause",
+   "domain": "Food Delivery",
+   "title": "Top 2 fastest food delivery orders",
+   "scenario": "A food delivery service wants to recognize top delivery partners by picking the 2 fastest order fulfillments.",
+   "schema": "ORDER_DELIVERIES(order_id NUMBER, partner_name VARCHAR2(30), delivery_minutes NUMBER)",
+   "data": [
+    {
+     "name": "ORDER_DELIVERIES",
+     "cols": [
+      "order_id",
+      "partner_name",
+      "delivery_minutes"
+     ],
+     "rows": [
+      [
+       "901",
+       "Ramesh",
+       "18"
+      ],
+      [
+       "902",
+       "Suresh",
+       "14"
+      ],
+      [
+       "903",
+       "Priya",
+       "25"
+      ],
+      [
+       "904",
+       "Ankit",
+       "12"
+      ],
+      [
+       "905",
+       "Deepak",
+       "30"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "partner_name",
+     "delivery_minutes"
+    ],
+    "rows": [
+     [
+      "904",
+      "Ankit",
+      "12"
+     ],
+     [
+      "902",
+      "Suresh",
+      "14"
+     ]
+    ]
+   },
+   "output_note": "Ankit (12 mins) and Suresh (14 mins) are returned as the 2 fastest deliveries.",
+   "task": "Retrieve order ID, partner name, and delivery minutes for the top 2 shortest delivery times.",
+   "hint": "Sort by delivery_minutes ascending and limit results using FETCH FIRST 2 ROWS ONLY.",
+   "solution": "SELECT order_id, partner_name, delivery_minutes\nFROM   order_deliveries\nORDER  BY delivery_minutes ASC\nFETCH  FIRST 2 ROWS ONLY;",
+   "simple": "Imagine line-up runners in order of speed and giving medals to the first two across the finish line. ORDER BY sorts by time, and FETCH FIRST 2 ROWS ONLY stops taking rows after the first two.",
+   "remember": "FETCH FIRST limits rows after ORDER BY sorts the dataset.",
+   "why": "FETCH FIRST N ROWS ONLY limits output size cleanly after ORDER BY without nested subqueries or ROWNUM tricks.",
+   "tip": "Use standard ANSI FETCH FIRST syntax for top-N queries in modern Oracle databases.",
+   "steps": [
+    {
+     "say": "Step one. Sort deliveries in ascending order of delivery minutes.",
+     "find": "ORDER  BY delivery_minutes ASC"
+    },
+    {
+     "say": "Step two. Limit the output to the top two fastest rows.",
+     "find": "FETCH  FIRST 2 ROWS ONLY;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-20",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "LEFT JOIN aggregate count",
+   "domain": "Retail",
+   "title": "H&M winter sale item return rates",
+   "scenario": "During the H&M winter sale, customers purchased jackets, sweaters, and jeans. Management wants to analyze return counts for all purchased items, listing zero returns for items never returned.",
+   "schema": "HM_ORDERS(order_id NUMBER, product_name VARCHAR2(30))\nHM_RETURNS(return_id NUMBER, order_id NUMBER, reason VARCHAR2(30))",
+   "data": [
+    {
+     "name": "HM_ORDERS",
+     "cols": [
+      "order_id",
+      "product_name"
+     ],
+     "rows": [
+      [
+       "1001",
+       "Puffer Jacket"
+      ],
+      [
+       "1002",
+       "Wool Sweater"
+      ],
+      [
+       "1003",
+       "Denim Jeans"
+      ],
+      [
+       "1004",
+       "Puffer Jacket"
+      ],
+      [
+       "1005",
+       "Scarf"
+      ]
+     ]
+    },
+    {
+     "name": "HM_RETURNS",
+     "cols": [
+      "return_id",
+      "order_id",
+      "reason"
+     ],
+     "rows": [
+      [
+       "1",
+       "1001",
+       "Size Too Big"
+      ],
+      [
+       "2",
+       "1004",
+       "Defective Zip"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "product_name",
+     "return_count"
+    ],
+    "rows": [
+     [
+      "Denim Jeans",
+      "0"
+     ],
+     [
+      "Puffer Jacket",
+      "2"
+     ],
+     [
+      "Scarf",
+      "0"
+     ],
+     [
+      "Wool Sweater",
+      "0"
+     ]
+    ]
+   },
+   "output_note": "Puffer Jacket had 2 returns while all other ordered apparel items had 0 returns.",
+   "task": "List all product names and total return counts sorted by product name.",
+   "hint": "Use a LEFT JOIN from orders to returns and count return_id instead of COUNT(*).",
+   "solution": "SELECT o.product_name, COUNT(r.return_id) AS return_count\nFROM   hm_orders o\nLEFT   JOIN hm_returns r ON o.order_id = r.order_id\nGROUP  BY o.product_name\nORDER  BY o.product_name;",
+   "simple": "Think of matching sold items against customer return receipts. A LEFT JOIN keeps all sold products even if no return receipt exists. Counting return IDs yields zero for unreturned items.",
+   "remember": "COUNT(column) ignores NULLs, returning 0 for unmatched LEFT JOIN rows.",
+   "why": "Using COUNT(r.return_id) with LEFT JOIN ignores NULLs from unmatched rows, accurately returning 0 instead of 1.",
+   "tip": "Count specific joined columns rather than COUNT(*) to avoid counting empty outer join rows as 1.",
+   "steps": [
+    {
+     "say": "Step one. Left join order records with returns to preserve items with zero returns.",
+     "find": "LEFT   JOIN hm_returns r ON o.order_id = r.order_id"
+    },
+    {
+     "say": "Step two. Group by product name and count non-null return IDs.",
+     "find": "COUNT(r.return_id) AS return_count",
+     "to": "GROUP  BY o.product_name"
+    },
+    {
+     "say": "Finally, sort product names alphabetically.",
+     "find": "ORDER  BY o.product_name;"
+    }
+   ],
+   "trend": {
+    "topic": "H&M Winter Sale Returns",
+    "hook": "H&M winter sale shoppers returning apparel items are tracked using LEFT JOIN and return reason filters.",
+    "hashtags": [
+     "hm",
+     "winterfashion",
+     "sql"
+    ]
+   }
+  },
+  {
+   "id": "f20261216-21",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "ROW_NUMBER for earliest record per group",
+   "domain": "Ed-tech",
+   "title": "First course enrollment per student",
+   "scenario": "An online learning platform wants to reward students based on their first enrolled course. If a student enrolled in multiple courses on the same day, resolve ties using the smaller course ID.",
+   "schema": "STUDENT_ENROLLMENTS(student_id NUMBER, course_id NUMBER, enroll_date DATE)",
+   "data": [
+    {
+     "name": "STUDENT_ENROLLMENTS",
+     "cols": [
+      "student_id",
+      "course_id",
+      "enroll_date"
+     ],
+     "rows": [
+      [
+       "201",
+       "101",
+       "01-10-2026"
+      ],
+      [
+       "201",
+       "105",
+       "15-10-2026"
+      ],
+      [
+       "202",
+       "103",
+       "05-11-2026"
+      ],
+      [
+       "202",
+       "102",
+       "05-11-2026"
+      ],
+      [
+       "203",
+       "104",
+       "12-09-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "student_id",
+     "course_id",
+     "enroll_date"
+    ],
+    "rows": [
+     [
+      "201",
+      "101",
+      "01-10-2026"
+     ],
+     [
+      "202",
+      "102",
+      "05-11-2026"
+     ],
+     [
+      "203",
+      "104",
+      "12-09-2026"
+     ]
+    ]
+   },
+   "output_note": "For student 202 who joined two courses on 05-11-2026, course 102 is chosen due to the tie-breaker.",
+   "task": "Find student ID, first course ID, and enrollment date formatted as DD-MM-YYYY.",
+   "hint": "Use ROW_NUMBER() OVER (PARTITION BY student_id ORDER BY enroll_date ASC, course_id ASC).",
+   "solution": "SELECT student_id, course_id, TO_CHAR(enroll_date, 'DD-MM-YYYY') AS enroll_date\nFROM   (\n  SELECT student_id, course_id, enroll_date,\n         ROW_NUMBER() OVER (PARTITION BY student_id ORDER BY enroll_date ASC, course_id ASC) AS rn\n  FROM   student_enrollments\n)\nWHERE  rn = 1\nORDER  BY student_id;",
+   "simple": "Think of stamping each student's enrollment cards 1, 2, 3 in order of enrollment date. If two cards have the same date, lower course numbers get stamped first. Then we pick card number 1 for everyone.",
+   "remember": "ROW_NUMBER partitions data into groups and picks a single top record.",
+   "why": "ROW_NUMBER produces sequential integers within partitions. Ordering by date and course_id ensures deterministic tie-breaking.",
+   "tip": "Always add deterministic secondary sort columns in ROW_NUMBER to handle duplicate date ties.",
+   "steps": [
+    {
+     "say": "Step one. Assign sequential row numbers per student sorted by enrollment date and course ID.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY student_id ORDER BY enroll_date ASC, course_id ASC) AS rn"
+    },
+    {
+     "say": "Step two. Filter for the first enrollment row.",
+     "find": "WHERE  rn = 1"
+    },
+    {
+     "say": "Finally, format enrollment date and order by student ID.",
+     "find": "TO_CHAR(enroll_date, 'DD-MM-YYYY')",
+     "to": "ORDER  BY student_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-22",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "LAG analytic function for trend checks",
+   "domain": "Travel / Airlines",
+   "title": "Flight price drop detection",
+   "scenario": "An airline aggregator tracks daily price checks for routes. Identify all instances where a route price dropped compared to its immediately preceding check.",
+   "schema": "FLIGHT_FARES(route_id NUMBER, fare_date DATE, price NUMBER)",
+   "data": [
+    {
+     "name": "FLIGHT_FARES",
+     "cols": [
+      "route_id",
+      "fare_date",
+      "price"
+     ],
+     "rows": [
+      [
+       "301",
+       "10-12-2026",
+       "4500"
+      ],
+      [
+       "301",
+       "11-12-2026",
+       "4200"
+      ],
+      [
+       "301",
+       "12-12-2026",
+       "4300"
+      ],
+      [
+       "302",
+       "10-12-2026",
+       "6000"
+      ],
+      [
+       "302",
+       "11-12-2026",
+       "5800"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "route_id",
+     "fare_date",
+     "price",
+     "price_drop"
+    ],
+    "rows": [
+     [
+      "301",
+      "11-12-2026",
+      "4200",
+      "300"
+     ],
+     [
+      "302",
+      "11-12-2026",
+      "5800",
+      "200"
+     ]
+    ]
+   },
+   "output_note": "Route 301 dropped by 300 on 11-12-2026 and Route 302 dropped by 200 on 11-12-2026.",
+   "task": "Find route ID, date, price, and price drop amount for price drops.",
+   "hint": "Use LAG(price) OVER (PARTITION BY route_id ORDER BY fare_date) to fetch previous fare.",
+   "solution": "SELECT route_id, TO_CHAR(fare_date, 'DD-MM-YYYY') AS fare_date, price, prev_price - price AS price_drop\nFROM   (\n  SELECT route_id, fare_date, price,\n         LAG(price) OVER (PARTITION BY route_id ORDER BY fare_date) AS prev_price\n  FROM   flight_fares\n)\nWHERE  prev_price IS NOT NULL AND price < prev_price\nORDER  BY route_id, fare_date;",
+   "simple": "LAG lets a row peek backward at the preceding price entry. Subtracting current price from previous price tells us if and by how much the airfare dropped.",
+   "remember": "LAG accesses values from previous rows in ordered partitions.",
+   "why": "LAG evaluates values from prior rows without performing costly self-joins, making time-series checks efficient.",
+   "tip": "Combine LAG with a WHERE condition comparing current values to prior values to filter drops or spikes.",
+   "steps": [
+    {
+     "say": "Step one. Use LAG to retrieve previous fare per route ordered by date.",
+     "find": "LAG(price) OVER (PARTITION BY route_id ORDER BY fare_date) AS prev_price"
+    },
+    {
+     "say": "Step two. Filter records where current price is lower than previous price.",
+     "find": "WHERE  prev_price IS NOT NULL AND price < prev_price"
+    },
+    {
+     "say": "Finally, compute price drop difference.",
+     "find": "prev_price - price AS price_drop"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-23",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "PIVOT clause for quarterly summary",
+   "domain": "Ride-hailing",
+   "title": "Monthly ride volume pivot by city",
+   "scenario": "A cab aggregator wants to view total ride counts for Oct, Nov, and Dec 2026 side-by-side in columns for each city.",
+   "schema": "CAB_RIDES(city VARCHAR2(20), month_name VARCHAR2(10), total_rides NUMBER)",
+   "data": [
+    {
+     "name": "CAB_RIDES",
+     "cols": [
+      "city",
+      "month_name",
+      "total_rides"
+     ],
+     "rows": [
+      [
+       "Mumbai",
+       "OCT",
+       "1200"
+      ],
+      [
+       "Mumbai",
+       "NOV",
+       "1400"
+      ],
+      [
+       "Mumbai",
+       "DEC",
+       "1600"
+      ],
+      [
+       "Delhi",
+       "OCT",
+       "900"
+      ],
+      [
+       "Delhi",
+       "NOV",
+       "1100"
+      ],
+      [
+       "Delhi",
+       "DEC",
+       "1050"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city",
+     "oct_rides",
+     "nov_rides",
+     "dec_rides"
+    ],
+    "rows": [
+     [
+      "Delhi",
+      "900",
+      "1100",
+      "1050"
+     ],
+     [
+      "Mumbai",
+      "1200",
+      "1400",
+      "1600"
+     ]
+    ]
+   },
+   "output_note": "Monthly ride counts are transposed into dedicated oct_rides, nov_rides, and dec_rides columns.",
+   "task": "Pivot monthly ride volumes for OCT, NOV, and DEC by city ordered by city name.",
+   "hint": "Use Oracle PIVOT clause with SUM(total_rides) FOR month_name IN (...).",
+   "solution": "SELECT city, oct_rides, nov_rides, dec_rides\nFROM   cab_rides\nPIVOT (\n  SUM(total_rides) FOR month_name IN ('OCT' AS oct_rides, 'NOV' AS nov_rides, 'DEC' AS dec_rides)\n)\nORDER  BY city;",
+   "simple": "PIVOT rotates rows into columns. Instead of three separate rows per city, PIVOT places October, November, and December ride numbers into three columns on a single city row.",
+   "remember": "PIVOT turns row values into dynamic reporting columns.",
+   "why": "Oracle's PIVOT clause performs matrix transpositions natively, converting row values into explicit cross-tab columns.",
+   "tip": "Specify column aliases inside PIVOT IN lists to produce clean result headers.",
+   "steps": [
+    {
+     "say": "Step one. Apply PIVOT clause to transform month rows to columns.",
+     "find": "PIVOT ("
+    },
+    {
+     "say": "Step two. Sum total rides for OCT, NOV, and DEC using column aliases.",
+     "find": "SUM(total_rides) FOR month_name IN ('OCT' AS oct_rides, 'NOV' AS nov_rides, 'DEC' AS dec_rides)"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-24",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Moving average cross join LTV check",
+   "domain": "Banking",
+   "title": "Gold loan LTV breach using 3-day average price",
+   "scenario": "Following global gold rate volatility, a bank calculates a 3-day average gold price per gram to assess Loan-To-Value (LTV) limits. Identify loans where principal exceeds 75% of collateral value calculated from the 3-day average price.",
+   "schema": "GOLD_RATES(rate_date DATE, price_per_gram NUMBER)\nGOLD_LOANS(loan_id VARCHAR2(10), borrower_name VARCHAR2(30), principal NUMBER, gold_grams NUMBER, val_date DATE)",
+   "data": [
+    {
+     "name": "GOLD_RATES",
+     "cols": [
+      "rate_date",
+      "price_per_gram"
+     ],
+     "rows": [
+      [
+       "13-12-2026",
+       "7200"
+      ],
+      [
+       "14-12-2026",
+       "7100"
+      ],
+      [
+       "15-12-2026",
+       "7000"
+      ]
+     ]
+    },
+    {
+     "name": "GOLD_LOANS",
+     "cols": [
+      "loan_id",
+      "borrower_name",
+      "principal",
+      "gold_grams",
+      "val_date"
+     ],
+     "rows": [
+      [
+       "L101",
+       "Rajesh",
+       "550000",
+       "100",
+       "15-12-2026"
+      ],
+      [
+       "L102",
+       "Sita",
+       "400000",
+       "100",
+       "15-12-2026"
+      ],
+      [
+       "L103",
+       "Vikram",
+       "500000",
+       "90",
+       "15-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "loan_id",
+     "borrower_name",
+     "principal",
+     "collateral_val",
+     "ltv_pct"
+    ],
+    "rows": [
+     [
+      "L101",
+      "Rajesh",
+      "550000",
+      "710000",
+      "77.46"
+     ],
+     [
+      "L103",
+      "Vikram",
+      "500000",
+      "639000",
+      "78.25"
+     ]
+    ]
+   },
+   "output_note": "Average rate is (7200+7100+7000)/3 = 7100. L101 LTV is 550000/710000 = 77.46% and L103 LTV is 500000/639000 = 78.25%, both breaching 75%.",
+   "task": "Compute collateral value and LTV percentage based on average gold rate, filtering LTV > 75%.",
+   "hint": "Aggregate average gold price in a CTE and CROSS JOIN with gold loans table.",
+   "solution": "WITH avg_rate AS (\n  SELECT AVG(price_per_gram) AS mavg_price\n  FROM   gold_rates\n)\nSELECT l.loan_id,\n       l.borrower_name,\n       l.principal,\n       ROUND(l.gold_grams * r.mavg_price) AS collateral_val,\n       ROUND((l.principal / (l.gold_grams * r.mavg_price)) * 100, 2) AS ltv_pct\nFROM   gold_loans l\nCROSS  JOIN avg_rate r\nWHERE  (l.principal / (l.gold_grams * r.mavg_price)) * 100 > 75\nORDER  BY l.loan_id;",
+   "simple": "Think of smoothing daily gold prices by taking their average over 3 days. Then calculate how much collateral each gold loan is worth. If the loan balance exceeds 75% of that collateral value, flag the loan.",
+   "remember": "CROSS JOIN broadcasts aggregated scalar values across detail records.",
+   "why": "Calculating average rate in a CTE and using CROSS JOIN applies the scalar benchmark value across all loan records efficiently.",
+   "tip": "Use CROSS JOIN with single-row aggregate CTEs to attach summary stats to row-level evaluations.",
+   "steps": [
+    {
+     "say": "Step one. Compute average gold rate per gram across recorded days.",
+     "find": "SELECT AVG(price_per_gram) AS mavg_price"
+    },
+    {
+     "say": "Step two. Cross join average rate to evaluate collateral and LTV percentage.",
+     "find": "CROSS  JOIN avg_rate r"
+    },
+    {
+     "say": "Step three. Filter accounts where LTV exceeds 75 percent.",
+     "find": "WHERE  (l.principal / (l.gold_grams * r.mavg_price)) * 100 > 75"
+    }
+   ],
+   "trend": {
+    "topic": "Gold Price Volatility LTV Check",
+    "hook": "Gold prices fluctuating on hawkish Fed bets prompt banks to revalue gold loan LTV ratios.",
+    "hashtags": [
+     "goldrate",
+     "banking",
+     "ltv"
+    ]
+   }
+  },
+  {
+   "id": "f20261216-25",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "BULK COLLECT with FORALL batching",
+   "domain": "HR",
+   "title": "Batch appraisal update with BULK COLLECT and FORALL",
+   "scenario": "A corporate payroll batch job applies a 10% appraisal raise to all staff in Department 10 using cursor BULK COLLECT and FORALL DML.",
+   "schema": "PAYROLL_EMP(emp_id NUMBER, dept_id NUMBER, salary NUMBER)",
+   "data": [
+    {
+     "name": "PAYROLL_EMP",
+     "cols": [
+      "emp_id",
+      "dept_id",
+      "salary"
+     ],
+     "rows": [
+      [
+       "101",
+       "10",
+       "50000"
+      ],
+      [
+       "102",
+       "10",
+       "60000"
+      ],
+      [
+       "103",
+       "20",
+       "70000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "dept_id",
+     "salary"
+    ],
+    "rows": [
+     [
+      "101",
+      "10",
+      "55000"
+     ],
+     [
+      "102",
+      "10",
+      "66000"
+     ],
+     [
+      "103",
+      "20",
+      "70000"
+     ]
+    ]
+   },
+   "output_note": "Department 10 employee salaries were increased by 10% in batch execution.",
+   "task": "Write an anonymous block fetching department 10 IDs in batches of 500 and updating salary via FORALL.",
+   "hint": "Combine FETCH BULK COLLECT INTO with LIMIT 500 inside a cursor LOOP.",
+   "solution": "DECLARE\n  TYPE t_emp_list IS TABLE OF payroll_emp.emp_id%TYPE;\n  v_ids t_emp_list;\n  CURSOR c_emp IS SELECT emp_id FROM payroll_emp WHERE dept_id = 10;\nBEGIN\n  OPEN c_emp;\n  LOOP\n    FETCH c_emp BULK COLLECT INTO v_ids LIMIT 500;\n    EXIT WHEN v_ids.COUNT = 0;\n    FORALL i IN 1..v_ids.COUNT\n      UPDATE payroll_emp\n      SET    salary = salary * 1.10\n      WHERE  emp_id = v_ids(i);\n  END LOOP;\n  CLOSE c_emp;\nEND;",
+   "simple": "Instead of updating employee records one by one in a slow loop, BULK COLLECT loads a batch into memory at once, and FORALL updates the entire batch in one database engine context switch.",
+   "remember": "BULK COLLECT with FORALL minimizes PL/SQL context switches.",
+   "why": "FORALL passes collection elements to the SQL engine in a single batch, drastically reducing context switches during bulk DML operations.",
+   "tip": "Use LIMIT with BULK COLLECT inside a loop to prevent excessive PGA memory consumption during large table updates.",
+   "steps": [
+    {
+     "say": "Step one. Fetch batch of employee IDs into memory using BULK COLLECT with LIMIT 500.",
+     "find": "FETCH c_emp BULK COLLECT INTO v_ids LIMIT 500;"
+    },
+    {
+     "say": "Step two. Execute batch UPDATE across collected IDs with FORALL.",
+     "find": "FORALL i IN 1..v_ids.COUNT",
+     "to": "WHERE  emp_id = v_ids(i);"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-27",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Autonomous transaction audit logging",
+   "domain": "Banking",
+   "title": "Log failed withdrawal in autonomous transaction",
+   "scenario": "An ATM system must record failed withdrawal attempts even when the main withdrawal transaction encounters an error and rolls back.",
+   "schema": "SAVINGS_ACCOUNTS(acc_id NUMBER, balance NUMBER)\nFAILED_LOGS(log_id NUMBER, acc_id NUMBER, attempted_amt NUMBER, log_time DATE)",
+   "data": [
+    {
+     "name": "SAVINGS_ACCOUNTS",
+     "cols": [
+      "acc_id",
+      "balance"
+     ],
+     "rows": [
+      [
+       "5001",
+       "3000"
+      ]
+     ]
+    },
+    {
+     "name": "FAILED_LOGS",
+     "cols": [
+      "log_id",
+      "acc_id",
+      "attempted_amt",
+      "log_time"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "log_id",
+     "acc_id",
+     "attempted_amt"
+    ],
+    "rows": [
+     [
+      "1",
+      "5001",
+      "5000"
+     ]
+    ]
+   },
+   "output_note": "Log entry 1 is recorded in FAILED_LOGS despite main withdrawal transaction rollback.",
+   "task": "Create a procedure using PRAGMA AUTONOMOUS_TRANSACTION that inserts audit records into FAILED_LOGS independently.",
+   "hint": "Include PRAGMA AUTONOMOUS_TRANSACTION and issue an explicit COMMIT inside the logging routine.",
+   "solution": "CREATE OR REPLACE PROCEDURE log_failed_withdrawal(\n  p_log_id NUMBER, p_acc_id NUMBER, p_amt NUMBER\n) IS\n  PRAGMA AUTONOMOUS_TRANSACTION;\nBEGIN\n  INSERT INTO failed_logs(log_id, acc_id, attempted_amt, log_time)\n  VALUES (p_log_id, p_acc_id, p_amt, SYSDATE);\n  COMMIT;\nEND log_failed_withdrawal;",
+   "simple": "Think of writing in an un-erasable logbook while doing math scratchwork. Even if you throw away the main math page after an error, the logbook entry remains intact.",
+   "remember": "Autonomous transactions commit independent logging work without altering main transaction state.",
+   "why": "PRAGMA AUTONOMOUS_TRANSACTION forks an independent transaction context that can commit audit records without committing or disrupting the caller's main transaction.",
+   "tip": "Always explicitly COMMIT or ROLLBACK inside an autonomous transaction before completing execution.",
+   "steps": [
+    {
+     "say": "Step one. Declare autonomous transaction pragma inside routine.",
+     "find": "PRAGMA AUTONOMOUS_TRANSACTION;"
+    },
+    {
+     "say": "Step two. Insert audit entry into failure log table.",
+     "find": "INSERT INTO failed_logs(log_id, acc_id, attempted_amt, log_time)"
+    },
+    {
+     "say": "Finally, issue explicit COMMIT to save log record independently.",
+     "find": "COMMIT;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-28",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Top N rows with FETCH FIRST",
+   "domain": "E-commerce",
+   "title": "Highest value orders in year-end sale",
+   "scenario": "An Indian e-commerce platform wants to highlight the top 3 highest value customer orders from yesterday's online promotion.",
+   "schema": "SHOPPING_ORDERS(order_id NUMBER, customer_name VARCHAR2(30), order_amount NUMBER)",
+   "data": [
+    {
+     "name": "SHOPPING_ORDERS",
+     "cols": [
+      "order_id",
+      "customer_name",
+      "order_amount"
+     ],
+     "rows": [
+      [
+       101,
+       "Ananya",
+       4500
+      ],
+      [
+       102,
+       "Rohan",
+       12000
+      ],
+      [
+       103,
+       "Priya",
+       8500
+      ],
+      [
+       104,
+       "Karan",
+       15000
+      ],
+      [
+       105,
+       "Suresh",
+       3200
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "customer_name",
+     "order_amount"
+    ],
+    "rows": [
+     [
+      104,
+      "Karan",
+      15000
+     ],
+     [
+      102,
+      "Rohan",
+      12000
+     ],
+     [
+      103,
+      "Priya",
+      8500
+     ]
+    ]
+   },
+   "output_note": "Orders sorted by amount descending, returning only the top 3 rows.",
+   "task": "Retrieve the top 3 orders with the highest total order amount.",
+   "hint": "Sort by order_amount in descending order and use FETCH FIRST 3 ROWS ONLY.",
+   "solution": "SELECT order_id, customer_name, order_amount\nFROM shopping_orders\nORDER BY order_amount DESC\nFETCH FIRST 3 ROWS ONLY;",
+   "simple": "Imagine line-up of students sorted by height, where the coach picks the top 3 tallest. ORDER BY sorts the amounts from high to low, and FETCH FIRST 3 limits the output to three students.",
+   "remember": "FETCH FIRST N ROWS ONLY limits output rows after sorting.",
+   "why": "Using standard FETCH FIRST clause provides ANSI-compliant row limiting in Oracle 12c and later, avoiding non-standard ROWNUM subquery wrappers.",
+   "tip": "Use FETCH FIRST N ROWS ONLY instead of ROWNUM for cleaner top-N pagination.",
+   "steps": [
+    {
+     "say": "Step one. Select the order details from shopping orders.",
+     "find": "SELECT order_id, customer_name, order_amount"
+    },
+    {
+     "say": "Step two. Sort orders from highest to lowest amount.",
+     "find": "ORDER BY order_amount DESC"
+    },
+    {
+     "say": "Finally, restrict output to the top three rows.",
+     "find": "FETCH FIRST 3 ROWS ONLY;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-29",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "NVL function for default values",
+   "domain": "Telecom",
+   "title": "Calculating net recharge amounts with discounts",
+   "scenario": "A telecom operator processes prepaid recharges. When no promo discount applies, the discount column stores NULL, which must be replaced with zero to calculate net payment.",
+   "schema": "RECHARGE_LOGS(recharge_id NUMBER, plan_amount NUMBER, discount_amount NUMBER)",
+   "data": [
+    {
+     "name": "RECHARGE_LOGS",
+     "cols": [
+      "recharge_id",
+      "plan_amount",
+      "discount_amount"
+     ],
+     "rows": [
+      [
+       1,
+       299,
+       50
+      ],
+      [
+       2,
+       499,
+       "NULL"
+      ],
+      [
+       3,
+       199,
+       20
+      ],
+      [
+       4,
+       699,
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "recharge_id",
+     "plan_amount",
+     "discount",
+     "net_amount"
+    ],
+    "rows": [
+     [
+      1,
+      299,
+      50,
+      249
+     ],
+     [
+      2,
+      499,
+      0,
+      499
+     ],
+     [
+      3,
+      199,
+      20,
+      179
+     ],
+     [
+      4,
+      699,
+      0,
+      699
+     ]
+    ]
+   },
+   "output_note": "NULL discounts are safely converted to 0 using NVL before subtracting.",
+   "task": "Display each recharge with its replaced discount and calculated net amount.",
+   "hint": "Use NVL(discount_amount, 0) to prevent NULL subtraction results.",
+   "solution": "SELECT recharge_id, plan_amount, NVL(discount_amount, 0) AS discount, plan_amount - NVL(discount_amount, 0) AS net_amount\nFROM recharge_logs\nORDER BY recharge_id;",
+   "simple": "Think of buying a item where a discount tag might be missing. If missing, you assume zero discount. NVL replaces empty values with zero so arithmetic works.",
+   "remember": "NVL replaces NULL with a specified fallback value.",
+   "why": "Any mathematical calculation with NULL returns NULL in SQL. NVL ensures numeric integrity by converting missing discounts to zero.",
+   "tip": "Always wrap nullable numeric columns in NVL or COALESCE before performing arithmetic.",
+   "steps": [
+    {
+     "say": "Step one. Use NVL to default NULL discounts to zero.",
+     "find": "NVL(discount_amount, 0) AS discount"
+    },
+    {
+     "say": "Step two. Subtract the safe discount value from plan amount.",
+     "find": "plan_amount - NVL(discount_amount, 0) AS net_amount"
+    },
+    {
+     "say": "Finally, order output by recharge ID.",
+     "find": "ORDER BY recharge_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-30",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "UNION ALL versus UNION",
+   "domain": "Sports",
+   "title": "Aggregating FIFA Intercontinental Cup goals",
+   "scenario": "Tournament organizers want total goals scored per team across match halves. Both half goal tables must be combined without removing duplicate goal numbers.",
+   "schema": "FIRST_HALF_GOALS(match_id NUMBER, team_name VARCHAR2(20), goals NUMBER)\nSECOND_HALF_GOALS(match_id NUMBER, team_name VARCHAR2(20), goals NUMBER)",
+   "data": [
+    {
+     "name": "FIRST_HALF_GOALS",
+     "cols": [
+      "match_id",
+      "team_name",
+      "goals"
+     ],
+     "rows": [
+      [
+       101,
+       "Real Madrid",
+       2
+      ],
+      [
+       101,
+       "Pachuca",
+       0
+      ],
+      [
+       102,
+       "Al Ahly",
+       1
+      ]
+     ]
+    },
+    {
+     "name": "SECOND_HALF_GOALS",
+     "cols": [
+      "match_id",
+      "team_name",
+      "goals"
+     ],
+     "rows": [
+      [
+       101,
+       "Real Madrid",
+       1
+      ],
+      [
+       101,
+       "Pachuca",
+       1
+      ],
+      [
+       102,
+       "Al Ahly",
+       1
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "team_name",
+     "total_goals"
+    ],
+    "rows": [
+     [
+      "Real Madrid",
+      3
+     ],
+     [
+      "Al Ahly",
+      2
+     ],
+     [
+      "Pachuca",
+      1
+     ]
+    ]
+   },
+   "output_note": "UNION ALL retains all rows from both halves so goal counts aggregate correctly.",
+   "task": "Combine goals from both halves using UNION ALL and return total goals per team.",
+   "hint": "Use UNION ALL inside an inline view and aggregate with SUM.",
+   "solution": "SELECT team_name, SUM(goals) AS total_goals\nFROM (\n  SELECT team_name, goals FROM first_half_goals\n  UNION ALL\n  SELECT team_name, goals FROM second_half_goals\n)\nGROUP BY team_name\nORDER BY total_goals DESC, team_name;",
+   "trend": {
+    "topic": "FIFA Intercontinental Cup Goal Totals",
+    "hook": "FIFA Intercontinental Cup goal totals are in! Let's aggregate team scores across match halves using UNION ALL.",
+    "hashtags": [
+     "fifa",
+     "intercontinentalcup",
+     "football"
+    ]
+   },
+   "simple": "Imagine recording scores from two periods of a match. UNION ALL glues the two scorecards together without throwing away matching numbers, ensuring accurate totals.",
+   "remember": "UNION ALL preserves duplicate rows; UNION eliminates them.",
+   "why": "Using UNION instead of UNION ALL would de-duplicate identical rows across tables, corrupting additive aggregates like SUM.",
+   "tip": "Default to UNION ALL over UNION for performance unless distinct duplicate removal is required.",
+   "steps": [
+    {
+     "say": "Step one. Combine first and second half rows using UNION ALL.",
+     "find": "UNION ALL"
+    },
+    {
+     "say": "Step two. Sum goals per team across all matches.",
+     "find": "SUM(goals) AS total_goals"
+    },
+    {
+     "say": "Finally, group results by team name and sort descending.",
+     "find": "GROUP BY team_name"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-31",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "ROW_NUMBER for daily market drops",
+   "domain": "Treasury",
+   "title": "Largest daily gold valuation drop per vault",
+   "scenario": "A bank treasury desk monitors daily valuation drops across reserve vaults. Retrieve the single largest recorded daily valuation loss per vault.",
+   "schema": "GOLD_VAULT_LOGS(vault_id VARCHAR2(5), log_date DATE, loss_amount NUMBER)",
+   "data": [
+    {
+     "name": "GOLD_VAULT_LOGS",
+     "cols": [
+      "vault_id",
+      "log_date",
+      "loss_amount"
+     ],
+     "rows": [
+      [
+       "V1",
+       "10-12-2026",
+       150000
+      ],
+      [
+       "V1",
+       "11-12-2026",
+       420000
+      ],
+      [
+       "V1",
+       "12-12-2026",
+       280000
+      ],
+      [
+       "V2",
+       "10-12-2026",
+       500000
+      ],
+      [
+       "V2",
+       "11-12-2026",
+       310000
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "vault_id",
+     "log_date",
+     "loss_amount"
+    ],
+    "rows": [
+     [
+      "V1",
+      "2026-12-11",
+      420000
+     ],
+     [
+      "V2",
+      "2026-12-10",
+      500000
+     ]
+    ]
+   },
+   "output_note": "ROW_NUMBER ranks losses per vault and selects the top loss row per vault.",
+   "task": "Find the date and loss amount corresponding to the largest loss per vault.",
+   "hint": "Partition ROW_NUMBER by vault_id, order by loss_amount DESC, and filter rnk = 1.",
+   "solution": "WITH ranked_losses AS (\n  SELECT vault_id, TO_CHAR(log_date, 'YYYY-MM-DD') AS log_date, loss_amount,\n         ROW_NUMBER() OVER (PARTITION BY vault_id ORDER BY loss_amount DESC, log_date ASC) AS rnk\n  FROM gold_vault_logs\n)\nSELECT vault_id, log_date, loss_amount\nFROM ranked_losses\nWHERE rnk = 1\nORDER BY vault_id;",
+   "trend": {
+    "topic": "Gold Price Volatility",
+    "hook": "Gold pares recent gains on inflation fears! Let's find each vault's single largest daily valuation loss using ROW_NUMBER.",
+    "hashtags": [
+     "goldprice",
+     "markets",
+     "treasury"
+    ]
+   },
+   "simple": "Think of picking the single worst score from each team's scorebook. ROW_NUMBER orders loss amounts for each vault from worst to best and tags top loss as number 1.",
+   "remember": "ROW_NUMBER assigns distinct sequential integers within partitions.",
+   "why": "Using ROW_NUMBER inside a CTE guarantees exactly one record per vault is returned, even if loss amounts tie.",
+   "tip": "Include a tie-breaker column in ROW_NUMBER ORDER BY clause for deterministic results.",
+   "steps": [
+    {
+     "say": "Step one. Assign row numbers partitioned by vault ordered by highest loss.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY vault_id ORDER BY loss_amount DESC, log_date ASC) AS rnk"
+    },
+    {
+     "say": "Step two. Filter for rank number 1.",
+     "find": "WHERE rnk = 1"
+    },
+    {
+     "say": "Finally, display vault ID, date, and loss amount.",
+     "find": "ORDER BY vault_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-32",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "LEFT JOIN to find missing records",
+   "domain": "Healthcare",
+   "title": "Finding unbooked doctor work shifts",
+   "scenario": "A hospital management system records duty shifts and bookings. Identify all scheduled doctor shifts that currently have zero patient appointments.",
+   "schema": "DOCTOR_SHIFTS(shift_id NUMBER, doctor_name VARCHAR2(30), shift_date DATE)\nAPPOINTMENTS(app_id NUMBER, shift_id NUMBER, patient_name VARCHAR2(30))",
+   "data": [
+    {
+     "name": "DOCTOR_SHIFTS",
+     "cols": [
+      "shift_id",
+      "doctor_name",
+      "shift_date"
+     ],
+     "rows": [
+      [
+       1,
+       "Dr. Sharma",
+       "15-12-2026"
+      ],
+      [
+       2,
+       "Dr. Verma",
+       "15-12-2026"
+      ],
+      [
+       3,
+       "Dr. Mehta",
+       "15-12-2026"
+      ],
+      [
+       4,
+       "Dr. Gupta",
+       "16-12-2026"
+      ]
+     ]
+    },
+    {
+     "name": "APPOINTMENTS",
+     "cols": [
+      "app_id",
+      "shift_id",
+      "patient_name"
+     ],
+     "rows": [
+      [
+       101,
+       1,
+       "Amit"
+      ],
+      [
+       102,
+       1,
+       "Neha"
+      ],
+      [
+       103,
+       3,
+       "Raj"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "shift_id",
+     "doctor_name",
+     "shift_date"
+    ],
+    "rows": [
+     [
+      2,
+      "Dr. Verma",
+      "2026-12-15"
+     ],
+     [
+      4,
+      "Dr. Gupta",
+      "2026-12-16"
+     ]
+    ]
+   },
+   "output_note": "Shifts 2 and 4 have no matching records in APPOINTMENTS table.",
+   "task": "Find doctor shifts with no appointment records using a LEFT JOIN.",
+   "hint": "Perform a LEFT JOIN from DOCTOR_SHIFTS to APPOINTMENTS and filter where app_id IS NULL.",
+   "solution": "SELECT s.shift_id, s.doctor_name, TO_CHAR(s.shift_date, 'YYYY-MM-DD') AS shift_date\nFROM doctor_shifts s\nLEFT JOIN appointments a ON s.shift_id = a.shift_id\nWHERE a.app_id IS NULL\nORDER BY s.shift_id;",
+   "simple": "Think of matching doctor schedules against patient tickets. A LEFT JOIN keeps all doctor shifts, and checking for NULL ticket numbers reveals empty shifts.",
+   "remember": "LEFT JOIN with WHERE right_table.key IS NULL finds unmatched left rows.",
+   "why": "An INNER JOIN drops unbooked shifts. LEFT JOIN preserves master shift records, allowing the IS NULL filter to isolate missing relationships.",
+   "tip": "Use LEFT JOIN + IS NULL pattern for efficient anti-join logic in SQL.",
+   "steps": [
+    {
+     "say": "Step one. Left join doctor shifts with appointments.",
+     "find": "LEFT JOIN appointments a ON s.shift_id = a.shift_id"
+    },
+    {
+     "say": "Step two. Filter for rows where appointment ID is NULL.",
+     "find": "WHERE a.app_id IS NULL"
+    },
+    {
+     "say": "Finally, order output by shift ID.",
+     "find": "ORDER BY s.shift_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-33",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "DENSE_RANK for ranking tied scores",
+   "domain": "Ride-Hailing",
+   "title": "Dense ranking cab driver customer ratings",
+   "scenario": "A cab aggregator ranks drivers by weekly customer rating. Drivers with identical ratings must receive the same rank without creating gaps in consecutive rank numbers.",
+   "schema": "DRIVER_RATINGS(driver_id NUMBER, driver_name VARCHAR2(30), avg_rating NUMBER)",
+   "data": [
+    {
+     "name": "DRIVER_RATINGS",
+     "cols": [
+      "driver_id",
+      "driver_name",
+      "avg_rating"
+     ],
+     "rows": [
+      [
+       1,
+       "Ramesh",
+       4.95
+      ],
+      [
+       2,
+       "Suresh",
+       4.8
+      ],
+      [
+       3,
+       "Mahesh",
+       4.95
+      ],
+      [
+       4,
+       "Dinesh",
+       4.7
+      ],
+      [
+       5,
+       "Ganesh",
+       4.8
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "driver_id",
+     "driver_name",
+     "avg_rating",
+     "rating_rank"
+    ],
+    "rows": [
+     [
+      1,
+      "Ramesh",
+      4.95,
+      1
+     ],
+     [
+      3,
+      "Mahesh",
+      4.95,
+      1
+     ],
+     [
+      2,
+      "Suresh",
+      4.8,
+      2
+     ],
+     [
+      5,
+      "Ganesh",
+      4.8,
+      2
+     ],
+     [
+      4,
+      "Dinesh",
+      4.7,
+      3
+     ]
+    ]
+   },
+   "output_note": "Tied ratings receive equal rank, and the next rank continues consecutively (1, 1, 2, 2, 3).",
+   "task": "Rank drivers by rating descending using DENSE_RANK.",
+   "hint": "Use DENSE_RANK() OVER (ORDER BY avg_rating DESC).",
+   "solution": "SELECT driver_id, driver_name, avg_rating,\n       DENSE_RANK() OVER (ORDER BY avg_rating DESC) AS rating_rank\nFROM driver_ratings\nORDER BY rating_rank, driver_id;",
+   "simple": "Think of award medals where two players tie for gold (rank 1). The next best player gets silver (rank 2) instead of bronze (rank 3). DENSE_RANK leaves no missing rank numbers.",
+   "remember": "DENSE_RANK assigns tied rows identical ranks without skipping sequence numbers.",
+   "why": "RANK skips rank numbers after ties (1, 1, 3), whereas DENSE_RANK produces continuous sequential ranks (1, 1, 2).",
+   "tip": "Choose DENSE_RANK when top positions must maintain contiguous numbering despite ties.",
+   "steps": [
+    {
+     "say": "Step one. Calculate dense rank ordered by rating descending.",
+     "find": "DENSE_RANK() OVER (ORDER BY avg_rating DESC) AS rating_rank"
+    },
+    {
+     "say": "Step two. Sort by calculated rank and driver ID.",
+     "find": "ORDER BY rating_rank, driver_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-34",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "MATCH_RECOGNIZE for pattern detection",
+   "domain": "Real Estate",
+   "title": "Detecting continuous real estate price drops",
+   "scenario": "A property portal tracks historical price drops. Identify properties that experienced price drops across at least two consecutive price updates.",
+   "schema": "PROPERTY_PRICES(property_id NUMBER, price_date DATE, listing_price NUMBER)",
+   "data": [
+    {
+     "name": "PROPERTY_PRICES",
+     "cols": [
+      "property_id",
+      "price_date",
+      "listing_price"
+     ],
+     "rows": [
+      [
+       10,
+       "01-12-2026",
+       9000000
+      ],
+      [
+       10,
+       "02-12-2026",
+       8500000
+      ],
+      [
+       10,
+       "03-12-2026",
+       8200000
+      ],
+      [
+       10,
+       "04-12-2026",
+       8400000
+      ],
+      [
+       20,
+       "01-12-2026",
+       5000000
+      ],
+      [
+       20,
+       "02-12-2026",
+       5100000
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "property_id",
+     "start_price",
+     "end_price"
+    ],
+    "rows": [
+     [
+      10,
+      9000000,
+      8200000
+     ]
+    ]
+   },
+   "output_note": "Property 10 fell continuously across 3 dates (9M -> 8.5M -> 8.2M), matching pattern A B C.",
+   "task": "Use MATCH_RECOGNIZE to find property sequences with 2 consecutive price drops.",
+   "hint": "Define pattern (A B C) where B < A and C < B.",
+   "solution": "SELECT property_id, start_price, end_price\nFROM property_prices\nMATCH_RECOGNIZE (\n  PARTITION BY property_id\n  ORDER BY price_date\n  MEASURES\n    A.listing_price AS start_price,\n    C.listing_price AS end_price\n  ONE ROW PER MATCH\n  AFTER MATCH SKIP PAST LAST ROW\n  PATTERN (A B C)\n  DEFINE\n    B AS B.listing_price < A.listing_price,\n    C AS C.listing_price < B.listing_price\n)\nORDER BY property_id;",
+   "simple": "Think of matching a downward price staircase. A is the starting step, B is lower than A, and C is lower than B. MATCH_RECOGNIZE finds this exact multi-step fall.",
+   "remember": "MATCH_RECOGNIZE performs row pattern matching native to SQL in Oracle.",
+   "why": "MATCH_RECOGNIZE evaluates sequence patterns natively over ordered partitions without complex nested analytical subqueries.",
+   "tip": "Use MATCH_RECOGNIZE for trend tracking like consecutive declines or spikes.",
+   "steps": [
+    {
+     "say": "Step one. Initiate row pattern matching partition by property.",
+     "find": "MATCH_RECOGNIZE ("
+    },
+    {
+     "say": "Step two. Specify three consecutive falling steps in pattern.",
+     "find": "PATTERN (A B C)"
+    },
+    {
+     "say": "Finally, define condition where step C is strictly less than B.",
+     "find": "C AS C.listing_price < B.listing_price"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-35",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Recursive WITH for tree traversal",
+   "domain": "Utilities",
+   "title": "Traversing electrical grid sub-station hierarchy",
+   "scenario": "A power utility manages sub-station feeder lines in a parent-child network. List all downstream feeders starting from root Substation S1 along with their depth levels.",
+   "schema": "POWER_GRID(feeder_id VARCHAR2(10), parent_feeder_id VARCHAR2(10))",
+   "data": [
+    {
+     "name": "POWER_GRID",
+     "cols": [
+      "feeder_id",
+      "parent_feeder_id"
+     ],
+     "rows": [
+      [
+       "S1",
+       "NULL"
+      ],
+      [
+       "F1",
+       "S1"
+      ],
+      [
+       "F2",
+       "S1"
+      ],
+      [
+       "F11",
+       "F1"
+      ],
+      [
+       "F21",
+       "F2"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "feeder_id",
+     "parent_id",
+     "lvl"
+    ],
+    "rows": [
+     [
+      "S1",
+      "ROOT",
+      1
+     ],
+     [
+      "F1",
+      "S1",
+      2
+     ],
+     [
+      "F2",
+      "S1",
+      2
+     ],
+     [
+      "F11",
+      "F1",
+      3
+     ],
+     [
+      "F21",
+      "F2",
+      3
+     ]
+    ]
+   },
+   "output_note": "Root S1 is level 1, direct children are level 2, and grand-children are level 3.",
+   "task": "Write a recursive WITH query starting from feeder S1 to list child feeders with depth level.",
+   "hint": "Anchor query filters feeder_id = 'S1', recursive member joins parent_feeder_id to feeder_id.",
+   "solution": "WITH grid_tree (feeder_id, parent_feeder_id, lvl) AS (\n  SELECT feeder_id, parent_feeder_id, 1 AS lvl\n  FROM power_grid\n  WHERE feeder_id = 'S1'\n  UNION ALL\n  SELECT g.feeder_id, g.parent_feeder_id, t.lvl + 1\n  FROM power_grid g\n  JOIN grid_tree t ON g.parent_feeder_id = t.feeder_id\n)\nSELECT feeder_id, NVL(parent_feeder_id, 'ROOT') AS parent_id, lvl\nFROM grid_tree\nORDER BY lvl, feeder_id;",
+   "simple": "Think of a family tree starting from a grandparent. The query starts at root node S1, finds its children, then finds their children, incrementing level counter at each generation.",
+   "remember": "Recursive WITH joins child table rows to intermediate result set until no matches remain.",
+   "why": "Recursive WITH CTEs follow standard ANSI syntax for processing hierarchical and graph structures across database platforms.",
+   "tip": "Always specify clear join termination conditions in recursive CTEs to prevent infinite loops.",
+   "steps": [
+    {
+     "say": "Step one. Define recursive WITH clause starting at root feeder S1.",
+     "find": "WITH grid_tree (feeder_id, parent_feeder_id, lvl) AS ("
+    },
+    {
+     "say": "Step two. Recursively join child grid records on parent feeder ID.",
+     "find": "JOIN grid_tree t ON g.parent_feeder_id = t.feeder_id"
+    },
+    {
+     "say": "Finally, return hierarchy sorted by level and feeder ID.",
+     "find": "ORDER BY lvl, feeder_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-36",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "ROLLUP and GROUPING for report subtotals",
+   "domain": "Streaming",
+   "title": "Multi-level subtotals for video streaming watch time",
+   "scenario": "An OTT platform aggregates video stream duration by genre and language. Generate subtotals for each genre and an overall grand total using ROLLUP and GROUPING.",
+   "schema": "STREAM_WATCH_LOGS(genre VARCHAR2(20), lang VARCHAR2(20), watch_minutes NUMBER)",
+   "data": [
+    {
+     "name": "STREAM_WATCH_LOGS",
+     "cols": [
+      "genre",
+      "lang",
+      "watch_minutes"
+     ],
+     "rows": [
+      [
+       "Action",
+       "Hindi",
+       120
+      ],
+      [
+       "Action",
+       "Tamil",
+       80
+      ],
+      [
+       "Drama",
+       "Hindi",
+       150
+      ],
+      [
+       "Drama",
+       "Telugu",
+       90
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "genre",
+     "lang",
+     "total_minutes"
+    ],
+    "rows": [
+     [
+      "Action",
+      "Hindi",
+      120
+     ],
+     [
+      "Action",
+      "Tamil",
+      80
+     ],
+     [
+      "Action",
+      "ALL LANGUAGES",
+      200
+     ],
+     [
+      "Drama",
+      "Hindi",
+      150
+     ],
+     [
+      "Drama",
+      "Telugu",
+      90
+     ],
+     [
+      "Drama",
+      "ALL LANGUAGES",
+      240
+     ],
+     [
+      "ALL GENRES",
+      "ALL LANGUAGES",
+      440
+     ]
+    ]
+   },
+   "output_note": "GROUPING function replaces NULL subtotal labels with meaningful titles.",
+   "task": "Aggregate watch minutes by ROLLUP(genre, lang) and label subtotal rows cleanly.",
+   "hint": "Use CASE WHEN GROUPING(col) = 1 to substitute subtotal text.",
+   "solution": "SELECT\n  CASE WHEN GROUPING(genre) = 1 THEN 'ALL GENRES' ELSE genre END AS genre,\n  CASE WHEN GROUPING(lang) = 1 THEN 'ALL LANGUAGES' ELSE lang END AS lang,\n  SUM(watch_minutes) AS total_minutes\nFROM stream_watch_logs\nGROUP BY ROLLUP(genre, lang)\nORDER BY GROUPING(genre), genre, GROUPING(lang), lang;",
+   "simple": "Think of an invoice breakdown showing line item totals, category subtotals, and a final summary bottom total. ROLLUP automatically calculates higher-level summaries.",
+   "remember": "ROLLUP creates hierarchical subtotals and grand totals in GROUP BY queries.",
+   "why": "GROUPING returns 1 when a column is aggregated into a subtotal row, allowing readable replacement labels instead of confusing NULLs.",
+   "tip": "Use GROUPING_ID or GROUPING to distinguish aggregate rows from naturally NULL values.",
+   "steps": [
+    {
+     "say": "Step one. Group stream logs using ROLLUP across genre and language.",
+     "find": "GROUP BY ROLLUP(genre, lang)"
+    },
+    {
+     "say": "Step two. Replace subtotal NULLs using GROUPING functions.",
+     "find": "CASE WHEN GROUPING(genre) = 1 THEN 'ALL GENRES' ELSE genre END AS genre,"
+    },
+    {
+     "say": "Finally, sort by grouping status and genre language combinations.",
+     "find": "ORDER BY GROUPING(genre), genre, GROUPING(lang), lang;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-37",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "MERGE statement with UPDATE and INSERT",
+   "domain": "Supermarkets",
+   "title": "Nightly supermarket inventory stock merge",
+   "scenario": "A supermarket syncs staging stock counts into target inventory. Update quantities for existing items by adding staging stock, and insert new inventory items.",
+   "schema": "STORE_INVENTORY(item_id NUMBER, item_name VARCHAR2(30), stock_qty NUMBER)\nINVENTORY_STAGING(item_id NUMBER, item_name VARCHAR2(30), stock_qty NUMBER)",
+   "data": [
+    {
+     "name": "STORE_INVENTORY",
+     "cols": [
+      "item_id",
+      "item_name",
+      "stock_qty"
+     ],
+     "rows": [
+      [
+       101,
+       "Rice 5kg",
+       40
+      ],
+      [
+       102,
+       "Wheat Flour 10kg",
+       15
+      ],
+      [
+       103,
+       "Sugar 1kg",
+       60
+      ]
+     ]
+    },
+    {
+     "name": "INVENTORY_STAGING",
+     "cols": [
+      "item_id",
+      "item_name",
+      "stock_qty"
+     ],
+     "rows": [
+      [
+       102,
+       "Wheat Flour 10kg",
+       25
+      ],
+      [
+       104,
+       "Sunflower Oil 1L",
+       30
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "item_id",
+     "item_name",
+     "stock_qty"
+    ],
+    "rows": [
+     [
+      101,
+      "Rice 5kg",
+      40
+     ],
+     [
+      102,
+      "Wheat Flour 10kg",
+      40
+     ],
+     [
+      103,
+      "Sugar 1kg",
+      60
+     ],
+     [
+      104,
+      "Sunflower Oil 1L",
+      30
+     ]
+    ]
+   },
+   "output_note": "MERGE adds 25 units to item 102 stock (15 + 25 = 40) and inserts new item 104 with 30 units.",
+   "task": "Write an Oracle MERGE statement to perform conditional UPDATE and INSERT on STORE_INVENTORY.",
+   "hint": "Match on t.item_id = s.item_id; UPDATE SET stock_qty = stock_qty + s.stock_qty WHEN MATCHED.",
+   "solution": "MERGE INTO store_inventory t\nUSING inventory_staging s\nON (t.item_id = s.item_id)\nWHEN MATCHED THEN\n  UPDATE SET t.stock_qty = t.stock_qty + s.stock_qty\nWHEN NOT MATCHED THEN\n  INSERT (item_id, item_name, stock_qty)\n  VALUES (s.item_id, s.item_name, s.stock_qty);",
+   "simple": "Think of unpacking a shipment box into your pantry. If a cereal box already exists, add units to the shelf. If it's a new brand, place a new tag and stock it.",
+   "remember": "MERGE combines INSERT and UPDATE into a single atomic database statement.",
+   "why": "MERGE avoids separate non-atomic SELECT, UPDATE, and INSERT steps, improving performance and avoiding race conditions.",
+   "tip": "Avoid updating columns referenced in the MERGE ON clause to prevent ORA-38104.",
+   "steps": [
+    {
+     "say": "Step one. Define target table and staging source in MERGE header.",
+     "find": "MERGE INTO store_inventory t"
+    },
+    {
+     "say": "Step two. Add staging stock to target stock when item matches.",
+     "find": "UPDATE SET t.stock_qty = t.stock_qty + s.stock_qty"
+    },
+    {
+     "say": "Finally, insert new product items when item does not match target.",
+     "find": "INSERT (item_id, item_name, stock_qty)"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-38",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "PRAGMA AUTONOMOUS_TRANSACTION for independent logging",
+   "domain": "HR",
+   "title": "Autonomous logging for payroll error handling",
+   "scenario": "A payroll processing package updates employee payouts. If validation fails, error messages must be logged to an audit table in an autonomous transaction so that logged records persist even when caller issues ROLLBACK.",
+   "schema": "PAYROLL_ERRORS(log_id NUMBER, emp_id NUMBER, error_msg VARCHAR2(100))",
+   "data": [
+    {
+     "name": "PAYROLL_ERRORS",
+     "cols": [
+      "log_id",
+      "emp_id",
+      "error_msg"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "log_id",
+     "emp_id",
+     "error_msg"
+    ],
+    "rows": [
+     [
+      1,
+      101,
+      "Invalid salary amount"
+     ]
+    ]
+   },
+   "output_note": "Executing log procedure inserts log_id 1 and commits independently, persisting row 1 after main transaction ROLLBACK.",
+   "task": "Write an autonomous procedure log_payroll_error that commits independent audit log entries.",
+   "hint": "Declare PRAGMA AUTONOMOUS_TRANSACTION and issue COMMIT inside the procedure body.",
+   "solution": "CREATE OR REPLACE PROCEDURE log_payroll_error(\n  p_emp_id IN NUMBER,\n  p_msg    IN VARCHAR2\n) IS\n  PRAGMA AUTONOMOUS_TRANSACTION;\nBEGIN\n  INSERT INTO payroll_errors (log_id, emp_id, error_msg)\n  VALUES (1, p_emp_id, p_msg);\n  COMMIT;\nEND;",
+   "simple": "Think of writing a incident entry in a secure diary before taking a action. Even if the action gets cancelled, your diary entry stays saved.",
+   "remember": "PRAGMA AUTONOMOUS_TRANSACTION enables independent transaction control within PL/SQL blocks.",
+   "why": "Autonomous transactions isolate logging logic from main transaction scope, preventing error log data loss on main block rollback.",
+   "tip": "Always issue COMMIT or ROLLBACK before ending an autonomous PL/SQL procedure to avoid ORA-06519.",
+   "steps": [
+    {
+     "say": "Step one. Declare autonomous transaction pragma in procedure specification.",
+     "find": "PRAGMA AUTONOMOUS_TRANSACTION;"
+    },
+    {
+     "say": "Step two. Insert failure record into payroll audit error table.",
+     "find": "INSERT INTO payroll_errors (log_id, emp_id, error_msg)"
+    },
+    {
+     "say": "Finally, commit the autonomous transaction independently.",
+     "find": "COMMIT;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-39",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Compound trigger to avoid mutating table error",
+   "domain": "Loans",
+   "title": "Loan exposure limit validation compound trigger",
+   "scenario": "A bank enforces a rule that no branch can hold aggregate active loan amounts above 10,00,0000. Create a compound trigger on BRANCH_LOANS to validate branch loan totals after statement execution.",
+   "schema": "BRANCH_LOANS(loan_id NUMBER, branch_code VARCHAR2(5), amount NUMBER)",
+   "data": [
+    {
+     "name": "BRANCH_LOANS",
+     "cols": [
+      "loan_id",
+      "branch_code",
+      "amount"
+     ],
+     "rows": [
+      [
+       1,
+       "B01",
+       4000000
+      ],
+      [
+       2,
+       "B01",
+       5000000
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "ORA-20001: Branch limit exceeded"
+     ]
+    ]
+   },
+   "output_note": "Inserting a 20,00,000 loan for B01 pushes total to 1,10,00,000, triggering ORA-20001 in AFTER STATEMENT timing point.",
+   "task": "Create a COMPOUND TRIGGER on BRANCH_LOANS checking total branch loan exposure in AFTER STATEMENT section.",
+   "hint": "Use COMPOUND TRIGGER structure and perform SELECT MAX(SUM(amount)) in AFTER STATEMENT section.",
+   "solution": "CREATE OR REPLACE TRIGGER trg_check_loan_limit\nFOR INSERT OR UPDATE ON branch_loans\nCOMPOUND TRIGGER\n  AFTER STATEMENT IS\n    v_max_amt NUMBER;\n  BEGIN\n    SELECT MAX(SUM(amount)) INTO v_max_amt\n    FROM branch_loans\n    GROUP BY branch_code;\n    IF v_max_amt > 10000000 THEN\n      RAISE_APPLICATION_ERROR(-20001, 'Branch limit exceeded');\n    END IF;\n  END AFTER STATEMENT;\nEND trg_check_loan_limit;",
+   "simple": "Think of a security guard checking total room occupancy only after everyone enters the door, avoiding repeated counts for each step taken.",
+   "remember": "Compound triggers consolidate multiple timing points without raising mutating table errors.",
+   "why": "Querying the trigger's target table during row-level execution raises ORA-04091. Deferring queries to AFTER STATEMENT section avoids mutating table issues.",
+   "tip": "Use COMPOUND TRIGGER timing sections instead of complex multi-trigger package variables.",
+   "steps": [
+    {
+     "say": "Step one. Declare compound trigger structure on loan updates.",
+     "find": "COMPOUND TRIGGER"
+    },
+    {
+     "say": "Step two. Attach evaluation logic to AFTER STATEMENT timing section.",
+     "find": "AFTER STATEMENT IS"
+    },
+    {
+     "say": "Finally, raise application error if branch total exceeds max threshold.",
+     "find": "RAISE_APPLICATION_ERROR(-20001, 'Branch limit exceeded');"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-40",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "FORALL with SAVE EXCEPTIONS for bulk processing",
+   "domain": "Logistics",
+   "title": "Bulk dispatch status updates with exception handling",
+   "scenario": "A logistics center processes bulk dispatch updates. Execute FORALL updates with SAVE EXCEPTIONS so valid records update even if individual rows fail string constraints.",
+   "schema": "DISPATCH_ITEMS(item_id NUMBER, status VARCHAR2(10))",
+   "data": [
+    {
+     "name": "DISPATCH_ITEMS",
+     "cols": [
+      "item_id",
+      "status"
+     ],
+     "rows": [
+      [
+       1,
+       "PENDING"
+      ],
+      [
+       2,
+       "PENDING"
+      ],
+      [
+       3,
+       "PENDING"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Bulk exceptions caught: 1"
+     ]
+    ]
+   },
+   "output_note": "Items 1 and 3 update to SENT, while item 2 fails due to status string overflow, logging 1 caught exception.",
+   "task": "Use FORALL ... SAVE EXCEPTIONS to update dispatch status and print total caught exception count.",
+   "hint": "Catch exceptions in WHEN OTHERS and inspect SQL%BULK_EXCEPTIONS.COUNT.",
+   "solution": "DECLARE\n  TYPE t_ids IS TABLE OF NUMBER;\n  TYPE t_statuses IS TABLE OF VARCHAR2(10);\n  v_ids t_ids := t_ids(1, 2, 3);\n  v_statuses t_statuses := t_statuses('SENT', 'TOOLONGSTATUS', 'SENT');\n  v_err_count NUMBER;\nBEGIN\n  FORALL i IN v_ids.FIRST..v_ids.LAST SAVE EXCEPTIONS\n    UPDATE dispatch_items\n    SET status = v_statuses(i)\n    WHERE item_id = v_ids(i);\nEXCEPTION\n  WHEN OTHERS THEN\n    v_err_count := SQL%BULK_EXCEPTIONS.COUNT;\n    DBMS_OUTPUT.PUT_LINE('Bulk exceptions caught: ' || v_err_count);\nEND;",
+   "simple": "Think of posting 100 letters at once. If 1 letter has a bad address, the post office flags that bad envelope instead of throwing away all 100 letters.",
+   "remember": "SAVE EXCEPTIONS keeps FORALL bulk operations processing despite individual row errors.",
+   "why": "Without SAVE EXCEPTIONS, the first runtime error in FORALL aborts the entire batch. SAVE EXCEPTIONS allows valid bulk operations to complete.",
+   "tip": "Query SQL%BULK_EXCEPTIONS array inside OTHERS handler to examine individual row failures.",
+   "steps": [
+    {
+     "say": "Step one. Execute FORALL loop using SAVE EXCEPTIONS clause.",
+     "find": "FORALL i IN v_ids.FIRST..v_ids.LAST SAVE EXCEPTIONS"
+    },
+    {
+     "say": "Step two. Intercept runtime bulk errors inside exception handler.",
+     "find": "WHEN OTHERS THEN"
+    },
+    {
+     "say": "Finally, retrieve failure count using SQL BULK EXCEPTIONS COUNT.",
+     "find": "v_err_count := SQL%BULK_EXCEPTIONS.COUNT;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-41",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Subtree rollup with recursive WITH",
+   "domain": "HR and payroll",
+   "title": "Total team payroll using recursive WITH",
+   "scenario": "An Indian IT firm wants to calculate the total salary budget controlled by every manager. Each manager's budget must include their own salary plus all direct and indirect reports beneath them. Employees who manage nobody should be excluded from the report.",
+   "schema": "EMP_ORG(emp_id     NUMBER,\n        emp_name   VARCHAR2(25),\n        manager_id NUMBER,\n        salary     NUMBER)",
+   "data": [
+    {
+     "name": "EMP_ORG",
+     "cols": [
+      "emp_id",
+      "emp_name",
+      "manager_id",
+      "salary"
+     ],
+     "rows": [
+      [
+       "1",
+       "Kavita",
+       "NULL",
+       "200000"
+      ],
+      [
+       "2",
+       "Rohan",
+       "1",
+       "120000"
+      ],
+      [
+       "3",
+       "Meera",
+       "1",
+       "110000"
+      ],
+      [
+       "4",
+       "Arjun",
+       "2",
+       "80000"
+      ],
+      [
+       "5",
+       "Neha",
+       "2",
+       "70000"
+      ],
+      [
+       "6",
+       "Vikram",
+       "4",
+       "50000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "manager_id",
+     "manager_name",
+     "total_reports",
+     "total_tree_payroll"
+    ],
+    "rows": [
+     [
+      "1",
+      "Kavita",
+      "5",
+      "630000"
+     ],
+     [
+      "2",
+      "Rohan",
+      "3",
+      "320000"
+     ],
+     [
+      "4",
+      "Arjun",
+      "1",
+      "130000"
+     ]
+    ]
+   },
+   "output_note": "Leaf employees Meera, Neha, and Vikram have zero reports and are excluded, while Kavita, Rohan, and Arjun include all multi-level descendants.",
+   "task": "Return each manager's ID, name, total count of direct and indirect reports, and combined subtree salary, ordered by manager ID.",
+   "hint": "Anchor every employee as their own root_id in a recursive CTE, propagate root_id down to descendants, and group by root_id.",
+   "solution": "WITH org_tree (root_id, emp_id, salary) AS (\n    SELECT emp_id AS root_id,\n           emp_id,\n           salary\n    FROM   emp_org\n    UNION ALL\n    SELECT t.root_id,\n           e.emp_id,\n           e.salary\n    FROM   org_tree t\n    JOIN   emp_org e ON e.manager_id = t.emp_id\n)\nSELECT m.emp_id AS manager_id,\n       m.emp_name AS manager_name,\n       COUNT(*) - 1 AS total_reports,\n       SUM(t.salary) AS total_tree_payroll\nFROM   org_tree t\nJOIN   emp_org m ON m.emp_id = t.root_id\nGROUP  BY m.emp_id, m.emp_name\nHAVING COUNT(*) > 1\nORDER  BY m.emp_id;",
+   "simple": "Imagine a school principal asking every class monitor to add up the lunch money of everyone in their group, including smaller teams under them. First, each person starts as the head of their own tiny group. Next, the query walks down the reporting chart while remembering who sits at the top. Finally, it adds up all salaries under each leader.",
+   "remember": "Carry root_id down the recursive tree to aggregate subtrees.",
+   "why": "A standard top-down traversal starting only at the CEO cannot easily group intermediate managers with their own descendants. Seeding every node as a root_id in the anchor query generates all ancestor-descendant pairs in one recursive CTE, allowing a single GROUP BY to roll up subtree counts and sums.",
+   "tip": "Seeding every node as root_id in a recursive WITH is the cleanest ANSI way to aggregate arbitrary hierarchy subtrees.",
+   "steps": [
+    {
+     "say": "Step one. Start the recursive query with every employee as the root of their own branch.",
+     "find": "SELECT emp_id AS root_id,",
+     "to": "FROM   emp_org"
+    },
+    {
+     "say": "Step two. Walk down the hierarchy while carrying each top manager's root ID forward.",
+     "find": "SELECT t.root_id,",
+     "to": "JOIN   emp_org e ON e.manager_id = t.emp_id"
+    },
+    {
+     "say": "Step three. Group by root manager to count team members and sum subtree salaries.",
+     "find": "COUNT(*) - 1 AS total_reports,",
+     "to": "SUM(t.salary) AS total_tree_payroll"
+    },
+    {
+     "say": "Finally, keep only employees with at least one report and sort by ID.",
+     "find": "HAVING COUNT(*) > 1",
+     "to": "ORDER  BY m.emp_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261216-42",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Future minimum via window frame",
+   "domain": "Airlines and travel",
+   "title": "Detect future fare drops with window frames",
+   "scenario": "An airline pricing team tracks daily economy fares across domestic routes like Delhi to Mumbai. Analysts want to flag every date where a passenger could have booked cheaper by waiting for a later date. Equal future prices do not count as a drop.",
+   "schema": "FLIGHT_FARES(route_code VARCHAR2(10),\n             fare_date  DATE,\n             fare_inr   NUMBER)",
+   "data": [
+    {
+     "name": "FLIGHT_FARES",
+     "cols": [
+      "route_code",
+      "fare_date",
+      "fare_inr"
+     ],
+     "rows": [
+      [
+       "DEL-BOM",
+       "01-12-2026",
+       "6500"
+      ],
+      [
+       "DEL-BOM",
+       "02-12-2026",
+       "5800"
+      ],
+      [
+       "DEL-BOM",
+       "03-12-2026",
+       "6200"
+      ],
+      [
+       "DEL-BOM",
+       "04-12-2026",
+       "5200"
+      ],
+      [
+       "BLR-GOI",
+       "01-12-2026",
+       "4100"
+      ],
+      [
+       "BLR-GOI",
+       "02-12-2026",
+       "4500"
+      ],
+      [
+       "BLR-GOI",
+       "03-12-2026",
+       "4100"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "route_code",
+     "fare_date",
+     "fare_inr",
+     "min_future_fare",
+     "potential_drop"
+    ],
+    "rows": [
+     [
+      "BLR-GOI",
+      "02-12-2026",
+      "4500",
+      "4100",
+      "400"
+     ],
+     [
+      "DEL-BOM",
+      "01-12-2026",
+      "6500",
+      "5200",
+      "1300"
+     ],
+     [
+      "DEL-BOM",
+      "02-12-2026",
+      "5800",
+      "5200",
+      "600"
+     ],
+     [
+      "DEL-BOM",
+      "03-12-2026",
+      "6200",
+      "5200",
+      "1000"
+     ]
+    ]
+   },
+   "output_note": "BLR-GOI on 01-12-2026 equals its lowest future fare of 4100 so it is excluded, and the last date of each route has NULL future fares.",
+   "task": "For each route and date where a strictly cheaper fare appears later, show the current fare, lowest future fare, and price drop.",
+   "hint": "Use MIN with ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING inside a CTE, then filter where fare_inr exceeds min_future_fare.",
+   "solution": "WITH future_fares AS (\n    SELECT route_code,\n           fare_date,\n           fare_inr,\n           MIN(fare_inr) OVER (\n               PARTITION BY route_code\n               ORDER BY fare_date\n               ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING\n           ) AS min_future_fare\n    FROM   flight_fares\n)\nSELECT route_code,\n       fare_date,\n       fare_inr,\n       min_future_fare,\n       fare_inr - min_future_fare AS potential_drop\nFROM   future_fares\nWHERE  fare_inr > min_future_fare\nORDER  BY route_code, fare_date;",
+   "simple": "Think of checking yesterday's mango prices in your notebook and wishing you had waited for a cheaper day later in the week. Instead of comparing every day to past prices, this window frame peeks only at future rows after today. It picks the lowest upcoming price on that route. Then we keep only the days where waiting would have saved money.",
+   "remember": "1 FOLLOWING AND UNBOUNDED FOLLOWING scans only future rows.",
+   "why": "By default, an ordered window frame stops at CURRENT ROW and only inspects past rows. Specifying ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING shifts the frame strictly forward without a self-join, returning NULL on the partition's final row and evaluating in a single sort pass.",
+   "tip": "Explicit forward window frames replace costly self-joins whenever you need to compare a row against any future row.",
+   "steps": [
+    {
+     "say": "Step one. Partition by route and sort by date to scan forward.",
+     "find": "PARTITION BY route_code",
+     "to": "ORDER BY fare_date"
+    },
+    {
+     "say": "Step two. Use a forward window frame to find the lowest fare on later dates.",
+     "find": "ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING",
+     "to": ") AS min_future_fare"
+    },
+    {
+     "say": "Step three. Subtract the lowest future fare from today's fare to measure potential savings.",
+     "find": "fare_inr - min_future_fare AS potential_drop"
+    },
+    {
+     "say": "Finally, keep only dates where a future fare was strictly cheaper.",
+     "find": "WHERE  fare_inr > min_future_fare",
+     "to": "ORDER  BY route_code, fare_date;"
+    }
+   ]
   }
  ],
  "lessons": [
@@ -37097,6 +40143,17 @@
    "example": "CREATE INDEX idx_emp_up_email ON employees(UPPER(email));\nSELECT employee_id, email FROM employees WHERE UPPER(email) = 'ANAND@CORP.IN';",
    "gotcha": "The expression in your WHERE clause must match the index definition token-for-token; querying LOWER(email) or TRIM(UPPER(email)) will bypass an index defined on UPPER(email).",
    "line": "I create function-based indexes when queries frequently filter on deterministic expressions or string transformations to maintain index lookups."
+  },
+  {
+   "id": "fl20261216",
+   "concept": "FORALL with SAVE EXCEPTIONS batch processing",
+   "why": "FORALL executes high-speed bulk DML operations, but a single row error aborts the entire statement unless SAVE EXCEPTIONS is explicitly enabled.",
+   "simple": "Think of a automated mail sorter scanning letters. If letter #2 has an invalid address, standard FORALL stops the entire conveyor belt. Adding SAVE EXCEPTIONS kicks letter #2 into an exception tray while letting letters #1 and #3 pass through successfully.",
+   "remember": "SAVE EXCEPTIONS keeps FORALL running and stores error indices in SQL%BULK_EXCEPTIONS.",
+   "explain": "When PL/SQL sends bulk collections to the SQL engine via FORALL, an error on any single row immediately aborts the statement and rolls back prior array operations by default. Specifying SAVE EXCEPTIONS instructs the engine to bypass errors, complete all remaining array elements, and raise ORA-24381 at the end. Developers can then iterate over the SQL%BULK_EXCEPTIONS array to identify exact failed array indices (ERROR_INDEX) and Oracle error codes (ERROR_CODE).",
+   "example": "DECLARE\n  TYPE t_nums IS TABLE OF NUMBER;\n  v_arr t_nums := t_nums(100, 0, 50);\n  v_res t_nums := t_nums(0, 0, 0);\n  err_bulk EXCEPTION;\n  PRAGMA EXCEPTION_INIT(err_bulk, -24381);\nBEGIN\n  FORALL i IN 1..v_arr.COUNT SAVE EXCEPTIONS\n    SELECT 1000 / v_arr(i) INTO v_res(i) FROM dual;\nEXCEPTION\n  WHEN err_bulk THEN\n    DBMS_OUTPUT.PUT_LINE('Errors captured: ' || SQL%BULK_EXCEPTIONS.COUNT);\nEND;",
+   "gotcha": "Even though valid array rows commit or execute, Oracle still raises ORA-24381 exception at the conclusion of the FORALL block.",
+   "line": "Always use SAVE EXCEPTIONS in high-volume PL/SQL bulk updates to isolate invalid records without failing batch jobs."
   }
  ]
 }

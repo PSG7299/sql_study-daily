@@ -374,6 +374,37 @@ f20261215-19|A|sql|ROLLUP with GROUPING_ID distinguishes subtotals|Retail
 f20261215-22|A|plsql|BULK COLLECT LIMIT batch memory control|Utilities
 f20261215-23|A|sql|Year-over-year growth rate with LAG|Banking/Corporate loans TECH:YoY growth
 f20261215-24|A|sql|GROUPING SETS for multi-level subtotals|Logistics/Freight transport
+f20261216-1|E|sql|FETCH FIRST with ORDER BY|Streaming/Entertainment
+f20261216-2|E|sql|DISTINCT count of unique values|Education/EdTech
+f20261216-5|M|sql|ROW_NUMBER with tie-breaking|Food Delivery/Quick Commerce
+f20261216-14|M|sql|Custom sort order with CASE in ORDER BY|Sports/Football TREND:FIFA Intercontinental Cup
+f20261216-15|M|sql|INTERSECT for common qualifying records|Education/Ed-tech
+f20261216-16|M|sql|Relational division with COUNT DISTINCT|Healthcare/Hospital network
+f20261216-17|E|sql|HAVING clause for aggregate filtering|E-commerce
+f20261216-18|E|sql|NVL function for fallback value|Telecom
+f20261216-19|E|sql|FETCH FIRST N ROWS ONLY clause|Food Delivery
+f20261216-20|M|sql|LEFT JOIN aggregate count|Retail TREND:H&M Winter Sale Returns
+f20261216-21|M|sql|ROW_NUMBER for earliest record per group|Ed-tech
+f20261216-22|M|sql|LAG analytic function for trend checks|Travel / Airlines
+f20261216-23|M|sql|PIVOT clause for quarterly summary|Ride-hailing
+f20261216-24|A|sql|Moving average cross join LTV check|Banking TREND:Gold Price Volatility LTV Check
+f20261216-25|A|plsql|BULK COLLECT with FORALL batching|HR
+f20261216-27|A|plsql|Autonomous transaction audit logging|Banking
+f20261216-28|E|sql|Top N rows with FETCH FIRST|E-commerce
+f20261216-29|E|sql|NVL function for default values|Telecom
+f20261216-30|E|sql|UNION ALL versus UNION|Sports TREND:FIFA Intercontinental Cup Goal Totals
+f20261216-31|M|sql|ROW_NUMBER for daily market drops|Treasury TREND:Gold Price Volatility
+f20261216-32|M|sql|LEFT JOIN to find missing records|Healthcare
+f20261216-33|M|sql|DENSE_RANK for ranking tied scores|Ride-Hailing
+f20261216-34|A|sql|MATCH_RECOGNIZE for pattern detection|Real Estate
+f20261216-35|A|sql|Recursive WITH for tree traversal|Utilities
+f20261216-36|A|sql|ROLLUP and GROUPING for report subtotals|Streaming
+f20261216-37|A|sql|MERGE statement with UPDATE and INSERT|Supermarkets
+f20261216-38|A|plsql|PRAGMA AUTONOMOUS_TRANSACTION for independent logging|HR
+f20261216-39|A|plsql|Compound trigger to avoid mutating table error|Loans
+f20261216-40|A|plsql|FORALL with SAVE EXCEPTIONS for bulk processing|Logistics
+f20261216-41|A|sql|Subtree rollup with recursive WITH|HR and payroll
+f20261216-42|A|sql|Future minimum via window frame|Airlines and travel
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -414,3 +445,4 @@ fl20261212|lesson|PRIMARY KEY versus UNIQUE constraint
 fl20261213|lesson|Statement-level read consistency
 fl20261214|lesson|CONNECT BY versus recursive WITH
 fl20261215|lesson|Function-based indexes
+fl20261216|lesson|FORALL with SAVE EXCEPTIONS batch processing
