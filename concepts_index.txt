@@ -405,6 +405,42 @@ f20261216-39|A|plsql|Compound trigger to avoid mutating table error|Loans
 f20261216-40|A|plsql|FORALL with SAVE EXCEPTIONS for bulk processing|Logistics
 f20261216-41|A|sql|Subtree rollup with recursive WITH|HR and payroll
 f20261216-42|A|sql|Future minimum via window frame|Airlines and travel
+f20261217-1|E|sql|GROUP BY with SUM|E-commerce
+f20261217-2|E|sql|LEFT JOIN to find missing records|Food delivery
+f20261217-3|M|sql|ROW_NUMBER for highest bid per squad|Sports
+f20261217-4|M|sql|Conditional aggregation with CASE|Ride-hailing
+f20261217-5|M|sql|TRUNC for date comparison ignoring time|Airlines and travel
+f20261217-6|M|sql|LAG to calculate time gap between events|Logistics
+f20261217-7|A|sql|MATCH_RECOGNIZE pattern matching for fraud|Banking
+f20261217-8|A|sql|Recursive WITH clause for category hierarchy|Retail
+f20261217-9|A|plsql|FORALL with SAVE EXCEPTIONS batch processing|HR and payroll
+f20261217-10|A|plsql|Compound trigger for mutating table solution|Telecom
+f20261217-11|A|plsql|Dynamic SQL with SYS_REFCURSOR and binds|Banking
+f20261217-12|M|sql|NOT EXISTS for unrecovered failures|Technology and AI TREND:Qwen 4
+f20261217-13|M|sql|NULLS LAST in ROW_NUMBER|Food delivery
+f20261217-14|E|sql|Grouping sales data with SUM|E-commerce
+f20261217-15|E|sql|Data binning with CASE clause|Telecom
+f20261217-16|E|sql|Pattern matching with LIKE operator|Ride-hailing and logistics
+f20261217-17|M|sql|Session token growth with LAG|Streaming and social media TREND:Qwen 4 Release
+f20261217-18|M|sql|DENSE_RANK for consultation ranking|Healthcare
+f20261217-19|M|sql|LEFT JOIN for unassigned logistics containers|Logistics and shipping
+f20261217-20|M|sql|Simple PIVOT of monthly room counts|Hotels
+f20261217-21|A|sql|MATCH_RECOGNIZE for consecutive rent delays|Real estate
+f20261217-22|A|sql|Recursive WITH for electrical grid hierarchy|Utilities
+f20261217-23|A|plsql|FORALL bulk update with SAVE EXCEPTIONS|Banking and finance
+f20261217-24|A|plsql|Compound trigger for daily transaction limits|Banking and finance
+f20261217-25|A|plsql|BULK COLLECT with LIMIT cursor fetching|HR and payroll
+f20261217-26|E|sql|GROUP BY for total order value|Food Delivery
+f20261217-27|E|sql|HAVING clause to filter aggregated watch time|Streaming
+f20261217-28|E|sql|NVL for fallback discount value|Supermarket
+f20261217-29|M|sql|NULL handling with LEFT JOIN and NVL|Telecom
+f20261217-30|M|sql|Cheapest fare selection with ROW_NUMBER|Airlines
+f20261217-31|M|sql|Aggregate app download metrics by category|AI & Tech TREND:qwen 4
+f20261217-32|A|sql|Second highest payment per customer using DENSE_RANK|Banking TECH:Second Highest Salary
+f20261217-33|A|sql|Cold chain breach detection with MATCH_RECOGNIZE|Logistics
+f20261217-34|A|sql|Hierarchy depth calculation with recursive WITH|HR
+f20261217-35|A|plsql|Compound trigger to avoid mutating table error|Healthcare
+f20261217-37|A|sql|Peak-to-trough drawdown with running MAX|Treasury TREND:Silver Price Volatility
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -446,3 +482,4 @@ fl20261213|lesson|Statement-level read consistency
 fl20261214|lesson|CONNECT BY versus recursive WITH
 fl20261215|lesson|Function-based indexes
 fl20261216|lesson|FORALL with SAVE EXCEPTIONS batch processing
+fl20261217|lesson|FORALL with SAVE EXCEPTIONS in PL/SQL
