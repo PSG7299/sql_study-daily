@@ -441,6 +441,26 @@ f20261217-33|A|sql|Cold chain breach detection with MATCH_RECOGNIZE|Logistics
 f20261217-34|A|sql|Hierarchy depth calculation with recursive WITH|HR
 f20261217-35|A|plsql|Compound trigger to avoid mutating table error|Healthcare
 f20261217-37|A|sql|Peak-to-trough drawdown with running MAX|Treasury TREND:Silver Price Volatility
+f20261218-1|E|sql|BETWEEN operator for range filtering|Healthcare
+f20261218-2|E|sql|IN operator for multi-value filtering|Logistics TREND:APPL Containers IPO
+f20261218-3|E|sql|INNER JOIN between two tables|Food delivery
+f20261218-4|A|plsql|MULTISET UNION DISTINCT on nested tables|E-Commerce
+f20261218-5|A|plsql|Associative array with VARCHAR2 key lookup|Food Delivery
+f20261218-6|A|plsql|SAVEPOINT rollback in batch exception handling|Telecom
+f20261218-7|M|sql|SLA compliance rate per port using CASE inside AVG|Logistics TREND:APPL Containers IPO
+f20261218-8|E|sql|GROUP BY with SUM for category sales|Retail
+f20261218-9|E|sql|HAVING clause to filter aggregated ratings|Food delivery
+f20261218-10|E|sql|LEFT JOIN to find unused recharge plans|Telecom
+f20261218-11|M|sql|ROW_NUMBER for earliest record per group|E-commerce
+f20261218-12|M|sql|COALESCE replaces NULL with fallback|Healthcare
+f20261218-13|M|sql|Simple PIVOT of monthly room counts|Hotels
+f20261218-14|M|sql|CASE inside SUM for valid bid shares|Logistics TREND:Appl Containers IPO GMP
+f20261218-15|A|sql|MATCH_RECOGNIZE for pattern detection|Treasury TREND:Sensex Nifty Slip Crude Rise
+f20261218-16|A|sql|ROWS versus RANGE window frames|Banking TECH:Card launch success / Rolling average spend
+f20261218-17|A|sql|Recursive WITH for tree traversal|HR and payroll
+f20261218-18|A|plsql|FORALL with SAVE EXCEPTIONS batch processing|Electricity and utilities
+f20261218-19|A|plsql|PRAGMA AUTONOMOUS_TRANSACTION for independent logging|Banking
+f20261218-20|A|plsql|Compound trigger to avoid mutating table error|Education
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -483,3 +503,4 @@ fl20261214|lesson|CONNECT BY versus recursive WITH
 fl20261215|lesson|Function-based indexes
 fl20261216|lesson|FORALL with SAVE EXCEPTIONS batch processing
 fl20261217|lesson|FORALL with SAVE EXCEPTIONS in PL/SQL
+fl20261218|lesson|COUNT(*) versus COUNT(column)
