@@ -45084,6 +45084,925 @@
      "to": "END trg_enrollment_compound;"
     }
    ]
+  },
+  {
+   "id": "f20261219-4",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Batting average with undefeated innings using NULLIF",
+   "domain": "Sports",
+   "title": "Calculate player batting average with undefeated innings",
+   "scenario": "Ahead of the ICC clash between India and Sri Lanka in Colombo, cricket analysts are compiling player batting averages across tournament matches. Batting average is calculated as total runs divided by dismissals, where dismissals equal innings played minus not-out innings.",
+   "schema": "CRICKET_STATS(\n  player_id   NUMBER,\n  player_name VARCHAR2(40),\n  team_name   VARCHAR2(20),\n  matches     NUMBER,\n  innings     NUMBER,\n  not_outs    NUMBER,\n  total_runs  NUMBER\n)",
+   "data": [
+    {
+     "name": "CRICKET_STATS",
+     "cols": [
+      "player_id",
+      "player_name",
+      "team_name",
+      "matches",
+      "innings",
+      "not_outs",
+      "total_runs"
+     ],
+     "rows": [
+      [
+       "101",
+       "Rohit Sharma",
+       "India",
+       "5",
+       "5",
+       "2",
+       "145"
+      ],
+      [
+       "102",
+       "Kusal Mendis",
+       "Sri Lanka",
+       "5",
+       "5",
+       "2",
+       "194"
+      ],
+      [
+       "103",
+       "Hardik Pandya",
+       "India",
+       "5",
+       "4",
+       "4",
+       "136"
+      ],
+      [
+       "104",
+       "Charith Asalanka",
+       "Sri Lanka",
+       "5",
+       "5",
+       "1",
+       "215"
+      ],
+      [
+       "105",
+       "Virat Kohli",
+       "India",
+       "5",
+       "5",
+       "1",
+       "315"
+      ],
+      [
+       "106",
+       "Dunith Wellalage",
+       "Sri Lanka",
+       "5",
+       "4",
+       "1",
+       "106"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player_name",
+     "team_name",
+     "dismissals",
+     "total_runs",
+     "batting_avg"
+    ],
+    "rows": [
+     [
+      "Virat Kohli",
+      "India",
+      "4",
+      "315",
+      "78.75"
+     ],
+     [
+      "Kusal Mendis",
+      "Sri Lanka",
+      "3",
+      "194",
+      "64.67"
+     ],
+     [
+      "Charith Asalanka",
+      "Sri Lanka",
+      "4",
+      "215",
+      "53.75"
+     ],
+     [
+      "Rohit Sharma",
+      "India",
+      "3",
+      "145",
+      "48.33"
+     ],
+     [
+      "Dunith Wellalage",
+      "Sri Lanka",
+      "3",
+      "106",
+      "35.33"
+     ],
+     [
+      "Hardik Pandya",
+      "India",
+      "0",
+      "136",
+      "NULL"
+     ]
+    ]
+   },
+   "output_note": "Hardik Pandya has 0 dismissals, returning NULL for batting average to avoid ORA-01476 division by zero.",
+   "task": "Calculate total dismissals and batting average rounded to 2 decimal places for each batsman, ordering by batting average descending with NULLs last.",
+   "hint": "Use NULLIF on (innings - not_outs) with 0 to safely return NULL when dismissals count equals zero.",
+   "solution": "SELECT player_name,\n       team_name,\n       innings - not_outs AS dismissals,\n       total_runs,\n       ROUND(total_runs * 1.0 / NULLIF(innings - not_outs, 0), 2) AS batting_avg\nFROM   cricket_stats\nORDER  BY batting_avg DESC NULLS LAST, player_name;",
+   "simple": "Think of sharing chocolates among friends who showed up. If no friends showed up, dividing by zero breaks your calculator. NULLIF turns zero into nothing, so the average displays blank instead of crashing.",
+   "remember": "NULLIF(val, 0) prevents ORA-01476 divisor is equal to zero errors.",
+   "why": "Batting average divides runs by completed dismissals rather than total innings. When an undefeated batter has zero dismissals, NULLIF converts zero to NULL, causing division to yield NULL safely instead of throwing a divide-by-zero exception.",
+   "tip": "Always wrap dynamic denominators in NULLIF(denominator, 0) in financial and metric queries to prevent division-by-zero crashes.",
+   "steps": [
+    {
+     "say": "Step one. Select player details and calculate total completed dismissals.",
+     "find": "SELECT player_name,",
+     "to": "innings - not_outs AS dismissals,"
+    },
+    {
+     "say": "Step two. Calculate batting average using NULLIF to guard against zero dismissals.",
+     "find": "ROUND(total_runs * 1.0 / NULLIF(innings - not_outs, 0), 2) AS batting_avg"
+    },
+    {
+     "say": "Finally, sort by batting average descending placing unassigned averages last.",
+     "find": "ORDER  BY batting_avg DESC NULLS LAST, player_name;"
+    }
+   ],
+   "trend": {
+    "topic": "India vs Sri Lanka Pre-Match Analysis",
+    "hook": "India plays Sri Lanka today! Can your SQL handle undefeated batsmen without division-by-zero errors?",
+    "hashtags": [
+     "indvssl",
+     "cricket",
+     "icc",
+     "indiacricket"
+    ]
+   }
+  },
+  {
+   "id": "f20261219-5",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "MINUS set operator for squad exclusion",
+   "domain": "Sports",
+   "title": "Filter T20 specialists excluded from ODI squad",
+   "scenario": "Ahead of the India vs Sri Lanka bilateral series, team management is reviewing squad overlap. Analysts must isolate specialist players selected only for the T20 format who are completely absent from the ODI squad.",
+   "schema": "T20_SQUAD(\n  player_id   NUMBER,\n  player_name VARCHAR2(30),\n  role        VARCHAR2(20)\n)\n\nODI_SQUAD(\n  player_id   NUMBER,\n  player_name VARCHAR2(30),\n  role        VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "T20_SQUAD",
+     "cols": [
+      "player_id",
+      "player_name",
+      "role"
+     ],
+     "rows": [
+      [
+       "101",
+       "Suryakumar Yadav",
+       "Batter"
+      ],
+      [
+       "102",
+       "Hardik Pandya",
+       "All-Rounder"
+      ],
+      [
+       "103",
+       "Arshdeep Singh",
+       "Bowler"
+      ],
+      [
+       "104",
+       "Shubman Gill",
+       "Batter"
+      ],
+      [
+       "105",
+       "Rinku Singh",
+       "Finisher"
+      ],
+      [
+       "106",
+       "Axar Patel",
+       "All-Rounder"
+      ]
+     ]
+    },
+    {
+     "name": "ODI_SQUAD",
+     "cols": [
+      "player_id",
+      "player_name",
+      "role"
+     ],
+     "rows": [
+      [
+       "102",
+       "Hardik Pandya",
+       "All-Rounder"
+      ],
+      [
+       "104",
+       "Shubman Gill",
+       "Batter"
+      ],
+      [
+       "106",
+       "Axar Patel",
+       "All-Rounder"
+      ],
+      [
+       "107",
+       "Shreyas Iyer",
+       "Batter"
+      ],
+      [
+       "108",
+       "KL Rahul",
+       "Wicketkeeper"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player_id",
+     "player_name",
+     "role"
+    ],
+    "rows": [
+     [
+      "101",
+      "Suryakumar Yadav",
+      "Batter"
+     ],
+     [
+      "103",
+      "Arshdeep Singh",
+      "Bowler"
+     ],
+     [
+      "105",
+      "Rinku Singh",
+      "Finisher"
+     ]
+    ]
+   },
+   "output_note": "MINUS removes any row found in the second query and sorts by the selected projection.",
+   "task": "Write an Oracle SQL query using the MINUS set operator to return all players who are in the T20 squad but not in the ODI squad, ordered by player ID.",
+   "hint": "Select player ID, name, and role from T20_SQUAD, subtract the same columns from ODI_SQUAD using MINUS, and sort.",
+   "solution": "SELECT player_id,\n       player_name,\n       role\nFROM   t20_squad\nMINUS\nSELECT player_id,\n       player_name,\n       role\nFROM   odi_squad\nORDER  BY player_id;",
+   "simple": "Think of two printed rosters pinned on the dressing room wall. You read every name on the T20 sheet and cross off anyone who also appears on the ODI sheet. The remaining names are your format specialists.",
+   "remember": "MINUS subtracts matching rows from the second query and removes duplicates.",
+   "why": "The MINUS operator returns distinct rows from the first query that do not exist in the second query. In Oracle SQL, column numbers and compatible datatypes must match across both queries.",
+   "tip": "Oracle uses MINUS whereas ANSI SQL and PostgreSQL use EXCEPT; mention this dialect difference in tech interviews.",
+   "steps": [
+    {
+     "say": "Step one. Query all players selected in the twenty-twenty squad.",
+     "find": "SELECT player_id,",
+     "to": "FROM   t20_squad"
+    },
+    {
+     "say": "Step two. Use MINUS to exclude any player who also appears on the fifty-over team sheet.",
+     "find": "MINUS",
+     "to": "FROM   odi_squad"
+    },
+    {
+     "say": "Finally, sort remaining specialist players by player ID.",
+     "find": "ORDER  BY player_id;"
+    }
+   ],
+   "trend": {
+    "topic": "India vs Sri Lanka Pre-Match Analysis",
+    "hook": "India faces Sri Lanka today; here is how analysts isolate T20-only specialists using SQL MINUS.",
+    "hashtags": [
+     "indvssl",
+     "cricket",
+     "icc",
+     "t20"
+    ]
+   }
+  },
+  {
+   "id": "f20261219-6",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Self-join to detect overlapping time intervals",
+   "domain": "Ride-hailing and logistics",
+   "title": "Detect overlapping driver trips using self-join",
+   "scenario": "A ride-hailing compliance platform in Bengaluru audits driver logs to prevent fraudulent double-booking. The operations team must detect any overlapping trip assignments given to the same driver.",
+   "schema": "DRIVER_TRIPS(\n  trip_id   NUMBER,\n  driver_id NUMBER,\n  start_min NUMBER,\n  end_min   NUMBER\n)",
+   "data": [
+    {
+     "name": "DRIVER_TRIPS",
+     "cols": [
+      "trip_id",
+      "driver_id",
+      "start_min",
+      "end_min"
+     ],
+     "rows": [
+      [
+       "101",
+       "1",
+       "60",
+       "120"
+      ],
+      [
+       "102",
+       "1",
+       "105",
+       "160"
+      ],
+      [
+       "103",
+       "1",
+       "180",
+       "240"
+      ],
+      [
+       "104",
+       "2",
+       "60",
+       "100"
+      ],
+      [
+       "105",
+       "2",
+       "100",
+       "150"
+      ],
+      [
+       "106",
+       "3",
+       "90",
+       "150"
+      ],
+      [
+       "107",
+       "3",
+       "120",
+       "180"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "driver_id",
+     "trip_id_1",
+     "trip_id_2",
+     "overlap_min"
+    ],
+    "rows": [
+     [
+      "1",
+      "101",
+      "102",
+      "15"
+     ],
+     [
+      "3",
+      "106",
+      "107",
+      "30"
+     ]
+    ]
+   },
+   "output_note": "Back-to-back trips where end_min equals start_min (like driver 2) do not count as overlapping.",
+   "task": "Write an Oracle SQL query using a self-join to find pairs of overlapping trips for the same driver, calculating the overlap duration in minutes.",
+   "hint": "Join the table to itself matching the driver, enforcing trip_id_1 < trip_id_2, and checking start_1 < end_2 AND start_2 < end_1.",
+   "solution": "SELECT t1.driver_id,\n       t1.trip_id AS trip_id_1,\n       t2.trip_id AS trip_id_2,\n       LEAST(t1.end_min, t2.end_min) - GREATEST(t1.start_min, t2.start_min) AS overlap_min\nFROM   driver_trips t1\n       JOIN driver_trips t2\n         ON t1.driver_id = t2.driver_id\n        AND t1.trip_id < t2.trip_id\n        AND t1.start_min < t2.end_min\n        AND t2.start_min < t1.end_min\nORDER  BY t1.driver_id, t1.trip_id;",
+   "simple": "Imagine a driver keeping two separate logbooks for the same afternoon. A self-join compares both logbooks side-by-side. The strict less-than sign prevents matching a trip against itself or printing the duplicate reversed pair.",
+   "remember": "Interval overlap condition: start_A < end_B AND start_B < end_A.",
+   "why": "A self-join pairs records from the same table. Applying t1.trip_id < t2.trip_id breaks symmetry and excludes identity matches, while LEAST and GREATEST isolate the exact overlapping sub-interval.",
+   "tip": "Explain that start_1 < end_2 AND start_2 < end_1 is the universal formula for interval intersection.",
+   "steps": [
+    {
+     "say": "Step one. Join the trips table to itself matching the same driver but strictly lower trip ID.",
+     "find": "FROM   driver_trips t1",
+     "to": "AND t1.trip_id < t2.trip_id"
+    },
+    {
+     "say": "Step two. Check that trip one starts before trip two ends and trip two starts before trip one ends.",
+     "find": "AND t1.start_min < t2.end_min",
+     "to": "AND t2.start_min < t1.end_min"
+    },
+    {
+     "say": "Finally, calculate overlap duration using LEAST and GREATEST and order by driver ID.",
+     "find": "SELECT t1.driver_id,",
+     "to": "ORDER  BY t1.driver_id, t1.trip_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261219-7",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Gaps and islands for consecutive winning streaks",
+   "domain": "Treasury",
+   "title": "Identify consecutive Sensex Santa rally streaks",
+   "scenario": "A quantitative trading desk in Mumbai is backtesting the December Sensex Santa rally anomaly. The risk analyst needs to detect all winning streaks where the index closed with positive point gains for at least two consecutive sessions.",
+   "schema": "SENSEX_DECEMBER_DAILY(\n  session_id NUMBER,\n  trade_date VARCHAR2(10),\n  pts_change NUMBER\n)",
+   "data": [
+    {
+     "name": "SENSEX_DECEMBER_DAILY",
+     "cols": [
+      "session_id",
+      "trade_date",
+      "pts_change"
+     ],
+     "rows": [
+      [
+       "1",
+       "11-12-2026",
+       "150"
+      ],
+      [
+       "2",
+       "12-12-2026",
+       "80"
+      ],
+      [
+       "3",
+       "15-12-2026",
+       "-45"
+      ],
+      [
+       "4",
+       "16-12-2026",
+       "210"
+      ],
+      [
+       "5",
+       "17-12-2026",
+       "95"
+      ],
+      [
+       "6",
+       "18-12-2026",
+       "130"
+      ],
+      [
+       "7",
+       "19-12-2026",
+       "-60"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "streak_start",
+     "streak_end",
+     "streak_days",
+     "total_gain"
+    ],
+    "rows": [
+     [
+      "11-12-2026",
+      "12-12-2026",
+      "2",
+      "230"
+     ],
+     [
+      "16-12-2026",
+      "18-12-2026",
+      "3",
+      "435"
+     ]
+    ]
+   },
+   "output_note": "Streaks of positive days are grouped into islands using session_id minus ROW_NUMBER.",
+   "task": "Write an Oracle SQL query using gaps and islands logic to find all consecutive positive trading streaks lasting at least two sessions, displaying start date, end date, streak days, and total points gained.",
+   "hint": "Filter pts_change > 0, compute session_id - ROW_NUMBER() OVER (ORDER BY session_id) as the island group, then GROUP BY it with HAVING COUNT(*) >= 2.",
+   "solution": "WITH positive_days AS (\n    SELECT session_id,\n           trade_date,\n           pts_change,\n           session_id - ROW_NUMBER() OVER (ORDER BY session_id) AS island_id\n    FROM   sensex_december_daily\n    WHERE  pts_change > 0\n)\nSELECT MIN(trade_date) AS streak_start,\n       MAX(trade_date) AS streak_end,\n       COUNT(*)        AS streak_days,\n       SUM(pts_change) AS total_gain\nFROM   positive_days\nGROUP  BY island_id\nHAVING COUNT(*) >= 2\nORDER  BY streak_start;",
+   "simple": "Think of numbered raffle tickets. If you pick tickets 1, 2, then skip 3, and pick 4, 5, 6, subtracting a counter (1, 2, 3, 4, 5) from each ticket leaves a constant number for each uninterrupted run. That constant group marks each winning rally.",
+   "remember": "Sequence minus ROW_NUMBER creates a constant identifier for consecutive islands.",
+   "why": "When consecutive elements increase by one, subtracting an incrementing ROW_NUMBER produces an identical difference (the island key). Any gap shifts this difference, segregating discrete streaks for straightforward aggregation.",
+   "tip": "Gaps and islands via sequence minus ROW_NUMBER is a premier senior developer interview pattern.",
+   "steps": [
+    {
+     "say": "Step one. Filter positive sessions in a Common Table Expression and compute row number difference to form islands.",
+     "find": "WITH positive_days AS (",
+     "to": "WHERE  pts_change > 0"
+    },
+    {
+     "say": "Step two. Group by island identifier to aggregate start date, end date, session count, and total points.",
+     "find": "SELECT MIN(trade_date) AS streak_start,",
+     "to": "SUM(pts_change) AS total_gain"
+    },
+    {
+     "say": "Finally, filter streaks lasting at least two sessions with HAVING and order by start date.",
+     "find": "GROUP  BY island_id",
+     "to": "ORDER  BY streak_start;"
+    }
+   ],
+   "trend": {
+    "topic": "Sensex Santa Rally",
+    "hook": "Is the Santa rally real? Learn how analysts find consecutive winning streaks on the Sensex using SQL.",
+    "hashtags": [
+     "santarally",
+     "sensex",
+     "nifty",
+     "stockmarket"
+    ]
+   }
+  },
+  {
+   "id": "f20261219-9",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "NVL function for fallback delivery fee",
+   "domain": "E-commerce",
+   "title": "Compute effective shipping fee using NVL",
+   "scenario": "A Bengaluru online shopping portal charges special promotional shipping. For standard orders where promo shipping is not set (NULL), a default platform shipping charge of 40 rupees applies.",
+   "schema": "ORDERS(\n  order_id      NUMBER,\n  customer_name VARCHAR2(50),\n  promo_fee     NUMBER\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "customer_name",
+      "promo_fee"
+     ],
+     "rows": [
+      [
+       "1001",
+       "Aarav",
+       "0"
+      ],
+      [
+       "1002",
+       "Pooja",
+       "NULL"
+      ],
+      [
+       "1003",
+       "Rohan",
+       "25"
+      ],
+      [
+       "1004",
+       "Sneha",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "customer_name",
+     "effective_fee"
+    ],
+    "rows": [
+     [
+      "1001",
+      "Aarav",
+      "0"
+     ],
+     [
+      "1002",
+      "Pooja",
+      "40"
+     ],
+     [
+      "1003",
+      "Rohan",
+      "25"
+     ],
+     [
+      "1004",
+      "Sneha",
+      "40"
+     ]
+    ]
+   },
+   "output_note": "Null promo fees default to 40 rupees, while 0 is preserved as a valid numeric fee.",
+   "task": "Display each order_id, customer_name, and effective_fee substituting NULL promo fees with 40, sorted by order_id.",
+   "hint": "Use NVL(promo_fee, 40) to assign the fallback charge.",
+   "solution": "SELECT order_id, customer_name, NVL(promo_fee, 40) AS effective_fee\nFROM orders\nORDER BY order_id;",
+   "simple": "Imagine having a delivery voucher coupon. If you hand over a coupon with a discount fee, you pay that amount; if you have no coupon at all, you pay the default forty rupee delivery charge.",
+   "remember": "NVL replaces NULL with a default value but preserves zero.",
+   "why": "NVL evaluates its first expression and returns the second expression if the first is NULL. Unlike Boolean CASE expressions, NVL provides a concise Oracle scalar replacement function.",
+   "tip": "Explain in interviews that NVL always evaluates both arguments in Oracle, whereas COALESCE short-circuits evaluation.",
+   "steps": [
+    {
+     "say": "Step one. Project the order identification and customer name.",
+     "find": "SELECT order_id, customer_name,"
+    },
+    {
+     "say": "Step two. Apply NVL to substitute missing promotional fees with forty.",
+     "find": "NVL(promo_fee, 40) AS effective_fee"
+    },
+    {
+     "say": "Finally, sort the output sequentially by order ID.",
+     "find": "ORDER BY order_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261219-20",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Cumulative demand threshold with LAG and window SUM",
+   "domain": "Treasury",
+   "title": "Determine IPO book building cut-off price",
+   "scenario": "During the Svatantra Microfin IPO book-building process, institutional bids arrive at different price tiers. The treasury desk must aggregate cumulative shares from highest price to lowest to identify which price tier achieves the 1,000,000 share full subscription cut-off.",
+   "schema": "IPO_BIDS(\n  bid_id      NUMBER,\n  bidder_name VARCHAR2(40),\n  bid_price   NUMBER,\n  shares_bid  NUMBER\n)",
+   "data": [
+    {
+     "name": "IPO_BIDS",
+     "cols": [
+      "bid_id",
+      "bidder_name",
+      "bid_price",
+      "shares_bid"
+     ],
+     "rows": [
+      [
+       "1",
+       "LIC Mutual Fund",
+       "650",
+       "300000"
+      ],
+      [
+       "2",
+       "SBI Balanced Fund",
+       "640",
+       "250000"
+      ],
+      [
+       "3",
+       "HDFC Life",
+       "640",
+       "200000"
+      ],
+      [
+       "4",
+       "ICICI Prudential",
+       "630",
+       "500000"
+      ],
+      [
+       "5",
+       "Kotak Mahindra",
+       "620",
+       "350000"
+      ],
+      [
+       "6",
+       "Axis Equity",
+       "610",
+       "200000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "bid_price",
+     "shares_at_price",
+     "cum_shares",
+     "coverage_pct",
+     "allocation_status"
+    ],
+    "rows": [
+     [
+      "650",
+      "300000",
+      "300000",
+      "30",
+      "INSUFFICIENT"
+     ],
+     [
+      "640",
+      "450000",
+      "750000",
+      "75",
+      "INSUFFICIENT"
+     ],
+     [
+      "630",
+      "500000",
+      "1250000",
+      "125",
+      "CUT-OFF"
+     ],
+     [
+      "620",
+      "350000",
+      "1600000",
+      "160",
+      "OVERSUBSCRIBED"
+     ],
+     [
+      "610",
+      "200000",
+      "1800000",
+      "180",
+      "OVERSUBSCRIBED"
+     ]
+    ]
+   },
+   "output_note": "At price 630, cumulative bids hit 1,250,000 (125% coverage), crossing the 1,000,000 target for the first time.",
+   "task": "Aggregate bids by price descending, compute running cumulative shares, coverage percentage of 1,000,000, and flag CUT-OFF, INSUFFICIENT, or OVERSUBSCRIBED.",
+   "hint": "Use SUM() OVER (ORDER BY bid_price DESC) for cumulative shares and compare against LAG(cum_shares) to find the crossing point.",
+   "solution": "WITH price_summary AS (\n    SELECT bid_price,\n           SUM(shares_bid) AS shares_at_price\n    FROM   ipo_bids\n    GROUP  BY bid_price\n),\ncum_book AS (\n    SELECT bid_price,\n           shares_at_price,\n           SUM(shares_at_price) OVER (ORDER BY bid_price DESC) AS cum_shares\n    FROM   price_summary\n)\nSELECT bid_price,\n       shares_at_price,\n       cum_shares,\n       (cum_shares * 100) / 1000000 AS coverage_pct,\n       CASE\n           WHEN cum_shares >= 1000000 AND LAG(cum_shares, 1, 0) OVER (ORDER BY bid_price DESC) < 1000000 THEN 'CUT-OFF'\n           WHEN cum_shares < 1000000 THEN 'INSUFFICIENT'\n           ELSE 'OVERSUBSCRIBED'\n       END AS allocation_status\nFROM   cum_book\nORDER  BY bid_price DESC;",
+   "simple": "Imagine filling a piggy bank that needs one hundred coins. You collect offers starting from the highest bidder downward. The exact moment the total coins in your collection hit one hundred marks your clearing price.",
+   "remember": "LAG paired with running SUM pinpoints the exact boundary crossing tier.",
+   "why": "In book building, higher bids are prioritized. Calculating a running total over descending price points tracks total demand, while LAG identifies the transition row where demand first matches or exceeds the quota.",
+   "tip": "Provide a default 0 in LAG(cum_shares, 1, 0) to avoid comparing against NULL on the very first row.",
+   "steps": [
+    {
+     "say": "Step one. Aggregate total bids per price tier and calculate running cumulative demand descending.",
+     "find": "WITH price_summary AS (",
+     "to": "FROM   price_summary"
+    },
+    {
+     "say": "Step two. Calculate subscription percentage against the one million share issue size.",
+     "find": "SELECT bid_price,",
+     "to": "(cum_shares * 100) / 1000000 AS coverage_pct,"
+    },
+    {
+     "say": "Finally, use LAG to detect the exact price tier where cumulative bids cross the issue threshold.",
+     "find": "CASE",
+     "to": "ORDER  BY bid_price DESC;"
+    }
+   ],
+   "trend": {
+    "topic": "Svatantra Microfin IPO",
+    "hook": "Svatantra Microfin IPO closes with 2.31 times subscription as institutional and retail investors line up bids.",
+    "hashtags": [
+     "svatantramicrofin",
+     "ipo",
+     "markets"
+    ]
+   }
+  },
+  {
+   "id": "f20261219-21",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Rolling window frame with minimum sample threshold",
+   "domain": "Healthcare",
+   "title": "Detect glucose volatility using sliding window",
+   "scenario": "An inpatient monitoring unit in Chennai tracks blood glucose daily. Clinicians require a 3-day sliding window to calculate glycemic spread (maximum minus minimum). If fewer than 3 readings are available, the test must output INSUFFICIENT DATA.",
+   "schema": "PATIENT_GLUCOSE_LOG(\n  log_id        NUMBER,\n  patient_id    NUMBER,\n  check_date    DATE,\n  glucose_level NUMBER\n)",
+   "data": [
+    {
+     "name": "PATIENT_GLUCOSE_LOG",
+     "cols": [
+      "log_id",
+      "patient_id",
+      "check_date",
+      "glucose_level"
+     ],
+     "rows": [
+      [
+       "1",
+       "101",
+       "01-12-2026",
+       "110"
+      ],
+      [
+       "2",
+       "101",
+       "02-12-2026",
+       "120"
+      ],
+      [
+       "3",
+       "101",
+       "03-12-2026",
+       "175"
+      ],
+      [
+       "4",
+       "101",
+       "04-12-2026",
+       "130"
+      ],
+      [
+       "5",
+       "202",
+       "01-12-2026",
+       "95"
+      ],
+      [
+       "6",
+       "202",
+       "02-12-2026",
+       "100"
+      ],
+      [
+       "7",
+       "202",
+       "03-12-2026",
+       "105"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "patient_id",
+     "check_date",
+     "glucose_level",
+     "rolling_spread",
+     "alert_status"
+    ],
+    "rows": [
+     [
+      "101",
+      "01-12-2026",
+      "110",
+      "N/A",
+      "INSUFFICIENT DATA"
+     ],
+     [
+      "101",
+      "02-12-2026",
+      "120",
+      "N/A",
+      "INSUFFICIENT DATA"
+     ],
+     [
+      "101",
+      "03-12-2026",
+      "175",
+      "65",
+      "ALERT"
+     ],
+     [
+      "101",
+      "04-12-2026",
+      "130",
+      "55",
+      "ALERT"
+     ],
+     [
+      "202",
+      "01-12-2026",
+      "95",
+      "N/A",
+      "INSUFFICIENT DATA"
+     ],
+     [
+      "202",
+      "02-12-2026",
+      "100",
+      "N/A",
+      "INSUFFICIENT DATA"
+     ],
+     [
+      "202",
+      "03-12-2026",
+      "105",
+      "10",
+      "NORMAL"
+     ]
+    ]
+   },
+   "output_note": "First two readings per patient lack 3 historical records. On 03-12-2026, patient 101 records spread 65 (175 - 110), triggering ALERT.",
+   "task": "Compute 3-reading rolling spread using ROWS BETWEEN 2 PRECEDING AND CURRENT ROW; report N/A and INSUFFICIENT DATA when window count is under 3.",
+   "hint": "Calculate COUNT(*) over the window frame to verify sample sufficiency before evaluating MAX minus MIN.",
+   "solution": "WITH windowed AS (\n    SELECT patient_id,\n           check_date,\n           glucose_level,\n           COUNT(*) OVER (\n               PARTITION BY patient_id\n               ORDER BY check_date\n               ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\n           ) AS win_count,\n           MAX(glucose_level) OVER (\n               PARTITION BY patient_id\n               ORDER BY check_date\n               ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\n           ) - MIN(glucose_level) OVER (\n               PARTITION BY patient_id\n               ORDER BY check_date\n               ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\n           ) AS win_spread\n    FROM   patient_glucose_log\n)\nSELECT patient_id,\n       TO_CHAR(check_date, 'DD-MM-YYYY') AS check_date,\n       glucose_level,\n       CASE\n           WHEN win_count = 3 THEN TO_CHAR(win_spread)\n           ELSE 'N/A'\n       END AS rolling_spread,\n       CASE\n           WHEN win_count < 3 THEN 'INSUFFICIENT DATA'\n           WHEN win_spread >= 40 THEN 'ALERT'\n           ELSE 'NORMAL'\n       END AS alert_status\nFROM   windowed\nORDER  BY patient_id, check_date;",
+   "simple": "Think of looking through a sliding three-day magnifying glass. On the first two days, your glass isn't completely full yet, so you wait. Once you have three days in view, you subtract the lowest score from the highest score to check for wild swings.",
+   "remember": "Window COUNT(*) guards against premature evaluation on partial window frames.",
+   "why": "A standard sliding frame like ROWS BETWEEN 2 PRECEDING AND CURRENT ROW processes edge rows even when fewer than 3 records exist. Evaluating COUNT(*) over the exact same frame prevents premature statistical calculations.",
+   "tip": "Distinguish ROWS from RANGE: ROWS counts physical rows, whereas RANGE evaluates logical value offsets on ORDER BY.",
+   "steps": [
+    {
+     "say": "Step one. Define a sliding three-row window frame to compute observation count and spread.",
+     "find": "WITH windowed AS (",
+     "to": "FROM   patient_glucose_log"
+    },
+    {
+     "say": "Step two. Conditionally format rolling spread to N A when fewer than three readings exist.",
+     "find": "SELECT patient_id,",
+     "to": "END AS rolling_spread,"
+    },
+    {
+     "say": "Finally, assign alert status based on window count and glycemic volatility threshold.",
+     "find": "CASE",
+     "to": "ORDER  BY patient_id, check_date;"
+    }
+   ]
   }
  ],
  "lessons": [
@@ -45471,6 +46390,17 @@
    "example": "WITH sample_data AS (\n  SELECT 1 AS id, 'A' AS val FROM dual UNION ALL\n  SELECT 2 AS id, NULL AS val FROM dual\n)\nSELECT COUNT(*) AS total_rows, COUNT(val) AS non_null_vals\nFROM sample_data;",
    "gotcha": "Using COUNT(column) on a nullable foreign key column will silently drop rows with NULL, giving an undercounted total.",
    "line": "In interviews, emphasize that COUNT(*) counts physical rows while COUNT(col) filters out NULLs before aggregating."
+  },
+  {
+   "id": "fl20261219",
+   "concept": "NOCOPY compiler hint in PL/SQL",
+   "why": "By default, OUT and IN OUT parameters are passed by value, copying memory buffers and causing CPU and memory overhead on large collections.",
+   "simple": "Imagine lending a huge dictionary to a friend. Passing by value means photocopying every page before handing it over, while NOCOPY simply shares the original book directly so they can read it without making a copy.",
+   "remember": "NOCOPY passes parameter by reference, avoiding expensive memory copies.",
+   "explain": "In Oracle PL/SQL, OUT and IN OUT parameters are passed by value by default. The engine allocates a temporary variable, copies the data upon invocation, and copies the modified contents back to the caller only upon successful completion. Specifying the NOCOPY compiler hint instructs the compiler to pass the parameter by reference when possible, bypassing memory duplication. However, if an unhandled exception occurs inside the procedure, changes made to a NOCOPY parameter are not rolled back in the caller.",
+   "example": "DECLARE\n  TYPE num_tab IS TABLE OF NUMBER;\n  v_data num_tab := num_tab(10, 20, 30);\n  PROCEDURE double_all(p_arr IN OUT NOCOPY num_tab) IS\n  BEGIN\n    FOR i IN 1..p_arr.COUNT LOOP\n      p_arr(i) := p_arr(i) * 2;\n    END LOOP;\n  END;\nBEGIN\n  double_all(v_data);\n  DBMS_OUTPUT.PUT_LINE('First element: ' || v_data(1));\nEND;",
+   "gotcha": "Because NOCOPY skips internal buffer copies, any parameter modification made before an unhandled exception remains in the caller's variable rather than rolling back.",
+   "line": "Always consider NOCOPY for large collections and record types in PL/SQL to avoid buffer copy overhead, but design defensive exception handlers."
   }
  ]
 }

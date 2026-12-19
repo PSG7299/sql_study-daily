@@ -461,6 +461,13 @@ f20261218-17|A|sql|Recursive WITH for tree traversal|HR and payroll
 f20261218-18|A|plsql|FORALL with SAVE EXCEPTIONS batch processing|Electricity and utilities
 f20261218-19|A|plsql|PRAGMA AUTONOMOUS_TRANSACTION for independent logging|Banking
 f20261218-20|A|plsql|Compound trigger to avoid mutating table error|Education
+f20261219-4|M|sql|Batting average with undefeated innings using NULLIF|Sports TREND:India vs Sri Lanka Pre-Match Analysis
+f20261219-5|M|sql|MINUS set operator for squad exclusion|Sports TREND:India vs Sri Lanka Pre-Match Analysis
+f20261219-6|M|sql|Self-join to detect overlapping time intervals|Ride-hailing and logistics
+f20261219-7|A|sql|Gaps and islands for consecutive winning streaks|Treasury TREND:Sensex Santa Rally
+f20261219-9|E|sql|NVL function for fallback delivery fee|E-commerce
+f20261219-20|A|sql|Cumulative demand threshold with LAG and window SUM|Treasury TREND:Svatantra Microfin IPO
+f20261219-21|A|sql|Rolling window frame with minimum sample threshold|Healthcare
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -504,3 +511,4 @@ fl20261215|lesson|Function-based indexes
 fl20261216|lesson|FORALL with SAVE EXCEPTIONS batch processing
 fl20261217|lesson|FORALL with SAVE EXCEPTIONS in PL/SQL
 fl20261218|lesson|COUNT(*) versus COUNT(column)
+fl20261219|lesson|NOCOPY compiler hint in PL/SQL
