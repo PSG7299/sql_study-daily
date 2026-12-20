@@ -468,6 +468,18 @@ f20261219-7|A|sql|Gaps and islands for consecutive winning streaks|Treasury TREN
 f20261219-9|E|sql|NVL function for fallback delivery fee|E-commerce
 f20261219-20|A|sql|Cumulative demand threshold with LAG and window SUM|Treasury TREND:Svatantra Microfin IPO
 f20261219-21|A|sql|Rolling window frame with minimum sample threshold|Healthcare
+f20261220-1|E|sql|Multi-column sort with FETCH FIRST|Sports TREND:Khelo India Youth Games 2026
+f20261220-2|E|sql|Scalar subquery in WHERE clause|Education
+f20261220-3|E|sql|DISTINCT across multiple columns|Airlines
+f20261220-4|M|sql|LEAD analytic function with edge boundary handling|Sports TREND:Quentin Grimes
+f20261220-5|M|sql|RANK analytic function for tournament leaderboard ties|Gaming
+f20261220-6|M|sql|FULL OUTER JOIN for multi-source inventory reconciliation|Retail and Supermarkets
+f20261220-7|M|sql|Partition window average to filter high performers|Education
+f20261220-8|M|sql|Conditional aggregation with terminal status filtering|Logistics
+f20261220-9|A|sql|Window frame excluding current row for baseline comparison|Treasury TREND:Sensex Bank Rally Foreign Inflows
+f20261220-22|A|sql|DENSE_RANK window partition for top-N ranking|HR and payroll TECH:Top-N per group
+f20261220-23|A|sql|Recursive WITH for beneficial ownership cascade|Treasury TREND:Sensex Bank Rally
+f20261220-24|A|sql|Sessionization with LAG and running window SUM|Streaming and social media
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -512,3 +524,4 @@ fl20261216|lesson|FORALL with SAVE EXCEPTIONS batch processing
 fl20261217|lesson|FORALL with SAVE EXCEPTIONS in PL/SQL
 fl20261218|lesson|COUNT(*) versus COUNT(column)
 fl20261219|lesson|NOCOPY compiler hint in PL/SQL
+fl20261220|lesson|Direct-path INSERT with APPEND hint

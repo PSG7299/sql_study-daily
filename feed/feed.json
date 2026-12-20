@@ -46003,6 +46003,1555 @@
      "to": "ORDER  BY patient_id, check_date;"
     }
    ]
+  },
+  {
+   "id": "f20261220-1",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Multi-column sort with FETCH FIRST",
+   "domain": "Sports",
+   "title": "Top medal standings with multi-column sort",
+   "trend": {
+    "topic": "Khelo India Youth Games 2026",
+    "hook": "Maharashtra leads the 2026 Khelo India Youth Games medal tally as states battle for the top podium spot.",
+    "hashtags": [
+     "kheloindia",
+     "youthgames",
+     "sportsindia",
+     "sql"
+    ]
+   },
+   "scenario": "The Khelo India Youth Games 2026 secretariat in Bhopal publishes daily podium standings. Official ranking rules require sorting states first by gold medal count, then by silver medals to break ties, and finally by bronze medals. Officials require the top 3 state contingents.",
+   "schema": "KHELO_MEDAL_TALLY(\n  state_id     NUMBER,\n  state_name   VARCHAR2(40),\n  gold_count   NUMBER,\n  silver_count NUMBER,\n  bronze_count NUMBER\n)",
+   "data": [
+    {
+     "name": "KHELO_MEDAL_TALLY",
+     "cols": [
+      "state_id",
+      "state_name",
+      "gold_count",
+      "silver_count",
+      "bronze_count"
+     ],
+     "rows": [
+      [
+       "1",
+       "Maharashtra",
+       "43",
+       "30",
+       "25"
+      ],
+      [
+       "2",
+       "Haryana",
+       "38",
+       "35",
+       "20"
+      ],
+      [
+       "3",
+       "Tamil Nadu",
+       "22",
+       "25",
+       "30"
+      ],
+      [
+       "4",
+       "Karnataka",
+       "22",
+       "28",
+       "18"
+      ],
+      [
+       "5",
+       "Rajasthan",
+       "15",
+       "12",
+       "19"
+      ],
+      [
+       "6",
+       "Delhi",
+       "22",
+       "25",
+       "22"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "state_name",
+     "gold_count",
+     "silver_count",
+     "bronze_count"
+    ],
+    "rows": [
+     [
+      "Maharashtra",
+      "43",
+      "30",
+      "25"
+     ],
+     [
+      "Haryana",
+      "38",
+      "35",
+      "20"
+     ],
+     [
+      "Karnataka",
+      "22",
+      "28",
+      "18"
+     ]
+    ]
+   },
+   "output_note": "Karnataka takes 3rd place over Tamil Nadu and Delhi because its 28 silver medals break the 22-gold tie.",
+   "task": "Write a query to display the state name and medal counts for the top 3 states, sorted hierarchically by gold, silver, and bronze in descending order.",
+   "hint": "List each medal column followed by DESC in ORDER BY and cap the result using FETCH FIRST.",
+   "solution": "SELECT state_name,\n       gold_count,\n       silver_count,\n       bronze_count\nFROM   khelo_medal_tally\nORDER  BY gold_count DESC,\n          silver_count DESC,\n          bronze_count DESC\nFETCH FIRST 3 ROWS ONLY;",
+   "simple": "Think of school sports day medal ribbons. If two houses have the same number of shiny gold ribbons, the principal counts who has more silver ribbons next. ORDER BY inspects each column one after another to settle ties.",
+   "remember": "ORDER BY resolves ties sequentially using subsequent columns in the list.",
+   "why": "When the primary sort key has duplicate values, Oracle uses the second expression to break the tie, continuing down the list. FETCH FIRST N ROWS ONLY stops retrieval once the requested row limit is reached.",
+   "tip": "Always specify deterministic tie-breakers in ORDER BY when using FETCH FIRST to prevent unpredictable results.",
+   "steps": [
+    {
+     "say": "Step one. Select the state name and individual medal count columns.",
+     "find": "SELECT state_name,",
+     "to": "FROM   khelo_medal_tally"
+    },
+    {
+     "say": "Step two. Sort hierarchically by gold, silver, and bronze medals descending.",
+     "find": "ORDER  BY gold_count DESC,",
+     "to": "bronze_count DESC"
+    },
+    {
+     "say": "Finally, restrict the final output to the top three states.",
+     "find": "FETCH FIRST 3 ROWS ONLY;"
+    }
+   ]
+  },
+  {
+   "id": "f20261220-2",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Scalar subquery in WHERE clause",
+   "domain": "Education",
+   "title": "Identify students beating subject average score",
+   "scenario": "An ed-tech academy in Pune monitors terminal exam marks. Academic tutors need to identify all students who scored strictly higher than the overall average mark in 'Mathematics'. The student ID, name, and score must be reported.",
+   "schema": "STUDENT_EXAM_SCORES(\n  student_id   NUMBER,\n  student_name VARCHAR2(40),\n  subject_name VARCHAR2(30),\n  score        NUMBER\n)",
+   "data": [
+    {
+     "name": "STUDENT_EXAM_SCORES",
+     "cols": [
+      "student_id",
+      "student_name",
+      "subject_name",
+      "score"
+     ],
+     "rows": [
+      [
+       "101",
+       "Aarav Sharma",
+       "Mathematics",
+       "85"
+      ],
+      [
+       "102",
+       "Diya Patel",
+       "Mathematics",
+       "70"
+      ],
+      [
+       "103",
+       "Kavya Nair",
+       "Mathematics",
+       "92"
+      ],
+      [
+       "104",
+       "Rohan Gupta",
+       "Mathematics",
+       "65"
+      ],
+      [
+       "105",
+       "Meera Iyer",
+       "Physics",
+       "95"
+      ],
+      [
+       "106",
+       "Siddharth Das",
+       "Mathematics",
+       "78"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "student_id",
+     "student_name",
+     "score"
+    ],
+    "rows": [
+     [
+      "101",
+      "Aarav Sharma",
+      "85"
+     ],
+     [
+      "103",
+      "Kavya Nair",
+      "92"
+     ]
+    ]
+   },
+   "output_note": "The class average for Mathematics across 5 students is 78. Only Aarav (85) and Kavya (92) scored strictly higher than 78.",
+   "task": "Write a query to retrieve student ID, name, and score for Mathematics exams where the score is strictly greater than the subject average.",
+   "hint": "Use a subquery calculating AVG(score) for Mathematics inside the outer WHERE filter.",
+   "solution": "SELECT student_id,\n       student_name,\n       score\nFROM   student_exam_scores\nWHERE  subject_name = 'Mathematics'\n  AND  score > (\n           SELECT AVG(score)\n           FROM   student_exam_scores\n           WHERE  subject_name = 'Mathematics'\n       )\nORDER  BY student_id;",
+   "simple": "Think of a teacher calculating the class average mark on a chalkboard first, which turns out to be 78. Then, the teacher walks down the attendance register and calls out anyone with a score higher than 78. The inner query computes the cutoff number once, and the outer query compares each student against it.",
+   "remember": "A scalar subquery returns a single value directly into a comparison operator.",
+   "why": "A scalar subquery evaluates to a single column and single row, allowing it to substitute anywhere a literal constant or expression is expected. Filtering against an aggregated subquery avoids hardcoding dynamic threshold values.",
+   "tip": "Ensure a scalar subquery in a comparison predicate returns at most one row, or Oracle throws ORA-01427: single-row subquery returns more than one row.",
+   "steps": [
+    {
+     "say": "Step one. Select student attributes and filter for mathematics papers.",
+     "find": "SELECT student_id,",
+     "to": "WHERE  subject_name = 'Mathematics'"
+    },
+    {
+     "say": "Step two. Compare individual scores against the subject average via an inner query.",
+     "find": "  AND  score > (",
+     "to": "       )"
+    },
+    {
+     "say": "Finally, sort qualifying students in ascending order of student ID.",
+     "find": "ORDER  BY student_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261220-3",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "DISTINCT across multiple columns",
+   "domain": "Airlines",
+   "title": "Identify distinct flight routes operated",
+   "scenario": "A regional airline in Bengaluru logs daily aircraft flight legs. Scheduling managers need to extract all unique city pairs (origin airport and destination airport) actively flown, removing duplicate legs and sorting alphabetically.",
+   "schema": "FLIGHT_SCHEDULE_LOG(\n  log_id       NUMBER,\n  flight_no    VARCHAR2(10),\n  origin_code  VARCHAR2(5),\n  dest_code    VARCHAR2(5),\n  flight_date  DATE\n)",
+   "data": [
+    {
+     "name": "FLIGHT_SCHEDULE_LOG",
+     "cols": [
+      "log_id",
+      "flight_no",
+      "origin_code",
+      "dest_code",
+      "flight_date"
+     ],
+     "rows": [
+      [
+       "1",
+       "6E-201",
+       "BLR",
+       "DEL",
+       "20-12-2026"
+      ],
+      [
+       "2",
+       "6E-205",
+       "BLR",
+       "BOM",
+       "20-12-2026"
+      ],
+      [
+       "3",
+       "6E-301",
+       "BLR",
+       "DEL",
+       "20-12-2026"
+      ],
+      [
+       "4",
+       "6E-405",
+       "BOM",
+       "GOI",
+       "20-12-2026"
+      ],
+      [
+       "5",
+       "6E-209",
+       "BLR",
+       "BOM",
+       "21-12-2026"
+      ],
+      [
+       "6",
+       "6E-512",
+       "DEL",
+       "HYD",
+       "21-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "origin_code",
+     "dest_code"
+    ],
+    "rows": [
+     [
+      "BLR",
+      "BOM"
+     ],
+     [
+      "BLR",
+      "DEL"
+     ],
+     [
+      "BOM",
+      "GOI"
+     ],
+     [
+      "DEL",
+      "HYD"
+     ]
+    ]
+   },
+   "output_note": "Six total flights are condensed to four distinct route pairs, removing repeat journeys between BLR and DEL, and BLR and BOM.",
+   "task": "Write a query to retrieve all unique route pairs (origin_code and dest_code) flown, sorted by origin and destination.",
+   "hint": "Apply DISTINCT immediately following the SELECT keyword across both route columns.",
+   "solution": "SELECT DISTINCT origin_code,\n                dest_code\nFROM   flight_schedule_log\nORDER  BY origin_code,\n          dest_code;",
+   "simple": "Think of keeping a travel stamp collection. If you fly from Bengaluru to Delhi three times this week, you only need one route map sticker in your album. Placing DISTINCT in front of your column list drops every repeat combination so only unique paths remain.",
+   "remember": "DISTINCT evaluates the entire row combination, not just a single column.",
+   "why": "The DISTINCT keyword operates across the entire projection list that follows it, hashing or sorting the result set to eliminate identical multi-column combinations. It cannot be applied to only one specific column inside a standard SELECT clause.",
+   "tip": "Remember that DISTINCT applies to the combination of all selected columns, not just the first column following the keyword.",
+   "steps": [
+    {
+     "say": "Step one. Use DISTINCT to eliminate duplicate origin and destination combinations.",
+     "find": "SELECT DISTINCT origin_code,",
+     "to": "dest_code"
+    },
+    {
+     "say": "Step two. Query the flight schedule log table.",
+     "find": "FROM   flight_schedule_log",
+     "to": "FROM   flight_schedule_log"
+    },
+    {
+     "say": "Finally, sort the unique flight routes alphabetically.",
+     "find": "ORDER  BY origin_code,",
+     "to": "dest_code;"
+    }
+   ]
+  },
+  {
+   "id": "f20261220-4",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "LEAD analytic function with edge boundary handling",
+   "domain": "Sports",
+   "title": "Track scoring trajectory with LEAD function",
+   "scenario": "A basketball analytics team in Dallas evaluates shooting guard Quentin Grimes' scoring trajectory across consecutive December fixtures. Coaches need each match's points alongside the subsequent game's points to detect momentum shifts. The final scheduled match has no successor, leaving an open boundary.",
+   "schema": "PLAYER_GAME_LOG(\n  game_id       NUMBER,\n  game_date     DATE,\n  opponent      VARCHAR2(30),\n  points_scored NUMBER\n)",
+   "data": [
+    {
+     "name": "PLAYER_GAME_LOG",
+     "cols": [
+      "game_id",
+      "game_date",
+      "opponent",
+      "points_scored"
+     ],
+     "rows": [
+      [
+       "1",
+       "10-12-2026",
+       "Hawks",
+       "24"
+      ],
+      [
+       "2",
+       "12-12-2026",
+       "Pacers",
+       "31"
+      ],
+      [
+       "3",
+       "15-12-2026",
+       "Celtics",
+       "18"
+      ],
+      [
+       "4",
+       "18-12-2026",
+       "Bulls",
+       "27"
+      ],
+      [
+       "5",
+       "20-12-2026",
+       "Heat",
+       "33"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "game_id",
+     "game_date",
+     "opponent",
+     "points_scored",
+     "next_game_pts",
+     "scoring_diff"
+    ],
+    "rows": [
+     [
+      "1",
+      "10-12-2026",
+      "Hawks",
+      "24",
+      "31",
+      "7"
+     ],
+     [
+      "2",
+      "12-12-2026",
+      "Pacers",
+      "31",
+      "18",
+      "-13"
+     ],
+     [
+      "3",
+      "15-12-2026",
+      "Celtics",
+      "18",
+      "27",
+      "9"
+     ],
+     [
+      "4",
+      "18-12-2026",
+      "Bulls",
+      "27",
+      "33",
+      "6"
+     ],
+     [
+      "5",
+      "20-12-2026",
+      "Heat",
+      "33",
+      "NULL",
+      "NULL"
+     ]
+    ]
+   },
+   "output_note": "For the final game on 20-12-2026 against the Heat, LEAD yields NULL because no subsequent match exists in the partition.",
+   "task": "Write a query to retrieve each fixture with Quentin Grimes' points, the next match points, and the scoring difference ordered by game date.",
+   "hint": "Use LEAD(points_scored) OVER (ORDER BY game_date) to look ahead to the next match's scoring record.",
+   "solution": "SELECT game_id,\n       TO_CHAR(game_date, 'DD-MM-YYYY') AS game_date,\n       opponent,\n       points_scored,\n       LEAD(points_scored) OVER (ORDER BY game_date) AS next_game_pts,\n       LEAD(points_scored) OVER (ORDER BY game_date) - points_scored AS scoring_diff\nFROM   player_game_log\nORDER  BY game_date;",
+   "simple": "Imagine looking at your test report card. LEAD lets you peek forward at your next test score while standing on today's row. When you reach the very last test of the year, there is no tomorrow, so the peek returns empty.",
+   "remember": "LEAD looks forward; the final partition row always evaluates to NULL.",
+   "why": "LEAD is an analytic window function that provides access to subsequent rows without requiring an expensive self-join. When the forward offset exceeds the partition boundary, it returns NULL unless an explicit fallback default is provided.",
+   "tip": "State in interviews that LEAD(col, 1, 0) avoids NULLs by setting an explicit fallback value when boundary overflow occurs.",
+   "steps": [
+    {
+     "say": "Step one. Select game metadata and current fixture points scored.",
+     "find": "SELECT game_id,",
+     "to": "points_scored,"
+    },
+    {
+     "say": "Step two. Use LEAD to look ahead to the succeeding match points and compute score difference.",
+     "find": "LEAD(points_scored) OVER (ORDER BY game_date) AS next_game_pts,",
+     "to": "LEAD(points_scored) OVER (ORDER BY game_date) - points_scored AS scoring_diff"
+    },
+    {
+     "say": "Finally, order the output chronologically by game date.",
+     "find": "FROM   player_game_log",
+     "to": "ORDER  BY game_date;"
+    }
+   ],
+   "trend": {
+    "topic": "Quentin Grimes",
+    "hook": "Quentin Grimes is surging on the court with back-to-back clutch shooting performances this week!",
+    "hashtags": [
+     "quentingrimes",
+     "nba",
+     "basketball",
+     "nbahighlights"
+    ]
+   }
+  },
+  {
+   "id": "f20261220-5",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "RANK analytic function for tournament leaderboard ties",
+   "domain": "Gaming",
+   "title": "Rank tournament players with Olympic tie-breaking",
+   "scenario": "An esports tournament organizer in Bengaluru evaluates leaderboard standings for a Battle Royale final. When players tie on frag points, official rules require shared ranks followed by rank skipping. Players tied on rank must be sub-sorted by survival minutes descending.",
+   "schema": "TOURNAMENT_SCORES(\n  player_id        NUMBER,\n  player_tag       VARCHAR2(30),\n  frag_points      NUMBER,\n  survival_minutes NUMBER\n)",
+   "data": [
+    {
+     "name": "TOURNAMENT_SCORES",
+     "cols": [
+      "player_id",
+      "player_tag",
+      "frag_points",
+      "survival_minutes"
+     ],
+     "rows": [
+      [
+       "101",
+       "Viper",
+       "85",
+       "42"
+      ],
+      [
+       "102",
+       "Blaze",
+       "90",
+       "48"
+      ],
+      [
+       "103",
+       "Shadow",
+       "85",
+       "39"
+      ],
+      [
+       "104",
+       "Titan",
+       "78",
+       "35"
+      ],
+      [
+       "105",
+       "Ghost",
+       "90",
+       "45"
+      ],
+      [
+       "106",
+       "Hunter",
+       "65",
+       "30"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player_id",
+     "player_tag",
+     "frag_points",
+     "survival_minutes",
+     "tournament_rank"
+    ],
+    "rows": [
+     [
+      "102",
+      "Blaze",
+      "90",
+      "48",
+      "1"
+     ],
+     [
+      "105",
+      "Ghost",
+      "90",
+      "45",
+      "1"
+     ],
+     [
+      "101",
+      "Viper",
+      "85",
+      "42",
+      "3"
+     ],
+     [
+      "103",
+      "Shadow",
+      "85",
+      "39",
+      "3"
+     ],
+     [
+      "104",
+      "Titan",
+      "78",
+      "35",
+      "5"
+     ],
+     [
+      "106",
+      "Hunter",
+      "65",
+      "30",
+      "6"
+     ]
+    ]
+   },
+   "output_note": "Blaze and Ghost tie at 90 points for rank 1, skipping rank 2. Viper and Shadow tie for rank 3, skipping rank 4.",
+   "task": "Assign official tournament ranks using RANK ordered by frag_points descending, and sort the final leaderboard by rank ascending and survival_minutes descending.",
+   "hint": "Use RANK() OVER (ORDER BY frag_points DESC) to assign tied ranks while skipping subsequent rank positions.",
+   "solution": "SELECT player_id,\n       player_tag,\n       frag_points,\n       survival_minutes,\n       RANK() OVER (ORDER BY frag_points DESC) AS tournament_rank\nFROM   tournament_scores\nORDER  BY tournament_rank, survival_minutes DESC;",
+   "simple": "Think of an Olympic medal ceremony where two athletes share the gold medal. Because two people took first place, nobody gets silver, and the next person wins bronze at rank three. RANK skips numbers after ties, unlike DENSE_RANK.",
+   "remember": "RANK leaves gaps after ties; DENSE_RANK keeps ranks strictly consecutive.",
+   "why": "RANK computes the rank of each row within an ordered partition by calculating one plus the number of rows preceding it that are not peer rows. Unlike DENSE_RANK, identical values create gaps in the ranking sequence that reflect true competitor count.",
+   "tip": "Clarify whether business stakeholders expect Olympic ranking gaps (RANK) or consecutive numbering (DENSE_RANK) when ties occur.",
+   "steps": [
+    {
+     "say": "Step one. Select player identification, scoring attributes, and survival duration.",
+     "find": "SELECT player_id,",
+     "to": "survival_minutes,"
+    },
+    {
+     "say": "Step two. Apply the RANK window function ordered by frag points descending to introduce rank gaps.",
+     "find": "RANK() OVER (ORDER BY frag_points DESC) AS tournament_rank"
+    },
+    {
+     "say": "Finally, sort by tournament rank ascending, breaking ties with survival minutes descending.",
+     "find": "FROM   tournament_scores",
+     "to": "ORDER  BY tournament_rank, survival_minutes DESC;"
+    }
+   ]
+  },
+  {
+   "id": "f20261220-6",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "FULL OUTER JOIN for multi-source inventory reconciliation",
+   "domain": "Retail and Supermarkets",
+   "title": "Reconcile store and warehouse stock with FULL OUTER JOIN",
+   "scenario": "A hypermarket chain in Hyderabad reconciles stock between its central warehouse and retail store shelves. Certain products exist only in the warehouse, some are exclusively on store shelves, and others reside in both locations with potential count mismatches.",
+   "schema": "WAREHOUSE_INVENTORY(\n  item_id   NUMBER,\n  item_name VARCHAR2(40),\n  wh_stock  NUMBER\n)\nSTORE_INVENTORY(\n  item_id     NUMBER,\n  item_name   VARCHAR2(40),\n  store_stock NUMBER\n)",
+   "data": [
+    {
+     "name": "WAREHOUSE_INVENTORY",
+     "cols": [
+      "item_id",
+      "item_name",
+      "wh_stock"
+     ],
+     "rows": [
+      [
+       "101",
+       "Basmati Rice 5kg",
+       "50"
+      ],
+      [
+       "102",
+       "Sunflower Oil 1L",
+       "120"
+      ],
+      [
+       "103",
+       "Organic Honey 500g",
+       "30"
+      ],
+      [
+       "104",
+       "Green Tea 100pk",
+       "45"
+      ]
+     ]
+    },
+    {
+     "name": "STORE_INVENTORY",
+     "cols": [
+      "item_id",
+      "item_name",
+      "store_stock"
+     ],
+     "rows": [
+      [
+       "101",
+       "Basmati Rice 5kg",
+       "50"
+      ],
+      [
+       "102",
+       "Sunflower Oil 1L",
+       "95"
+      ],
+      [
+       "103",
+       "Organic Honey 500g",
+       "30"
+      ],
+      [
+       "105",
+       "Almond Milk 1L",
+       "25"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "item_id",
+     "item_name",
+     "wh_stock",
+     "store_stock",
+     "audit_status"
+    ],
+    "rows": [
+     [
+      "101",
+      "Basmati Rice 5kg",
+      "50",
+      "50",
+      "MATCH"
+     ],
+     [
+      "102",
+      "Sunflower Oil 1L",
+      "120",
+      "95",
+      "MISMATCH"
+     ],
+     [
+      "103",
+      "Organic Honey 500g",
+      "30",
+      "30",
+      "MATCH"
+     ],
+     [
+      "104",
+      "Green Tea 100pk",
+      "45",
+      "0",
+      "WAREHOUSE ONLY"
+     ],
+     [
+      "105",
+      "Almond Milk 1L",
+      "0",
+      "25",
+      "STORE ONLY"
+     ]
+    ]
+   },
+   "output_note": "Item 104 exists solely in warehouse stock, while item 105 is found only on store shelves. Item 102 displays a quantity discrepancy.",
+   "task": "Perform a full outer join between warehouse and store inventory, using COALESCE for attributes and stock counts, and classify each record into audit status categories.",
+   "hint": "Combine FULL OUTER JOIN with COALESCE on item_id to preserve unmatched records from both sources.",
+   "solution": "SELECT COALESCE(w.item_id, s.item_id) AS item_id,\n       COALESCE(w.item_name, s.item_name) AS item_name,\n       COALESCE(w.wh_stock, 0) AS wh_stock,\n       COALESCE(s.store_stock, 0) AS store_stock,\n       CASE\n           WHEN w.item_id IS NULL THEN 'STORE ONLY'\n           WHEN s.item_id IS NULL THEN 'WAREHOUSE ONLY'\n           WHEN w.wh_stock <> s.store_stock THEN 'MISMATCH'\n           ELSE 'MATCH'\n       END AS audit_status\nFROM   warehouse_inventory w\n       FULL OUTER JOIN store_inventory s\n                    ON w.item_id = s.item_id\nORDER  BY item_id;",
+   "simple": "Imagine comparing two shopping lists written by two different people. Some items appear on both lists with equal or different counts, while others appear on only one list. FULL OUTER JOIN combines both lists so nothing gets left behind.",
+   "remember": "FULL OUTER JOIN retains orphaned rows from both tables simultaneously.",
+   "why": "A FULL OUTER JOIN returns all matching rows from both tables plus unmatched rows from the left table and unmatched rows from the right table. Using COALESCE on primary key and numeric columns ensures complete non-null reporting across orphaned records.",
+   "tip": "Mention that FULL OUTER JOIN is essential for bidirectional reconciliation reports where neither side is guaranteed to be a superset.",
+   "steps": [
+    {
+     "say": "Step one. Use COALESCE on joined keys, names, and stock values to replace nulls with zero.",
+     "find": "SELECT COALESCE(w.item_id, s.item_id) AS item_id,",
+     "to": "COALESCE(s.store_stock, 0) AS store_stock,"
+    },
+    {
+     "say": "Step two. Evaluate nullness on each side to detect orphan records and check for quantity mismatches.",
+     "find": "CASE",
+     "to": "END AS audit_status"
+    },
+    {
+     "say": "Step three. Join warehouse and store inventory using a FULL OUTER JOIN on item ID.",
+     "find": "FROM   warehouse_inventory w",
+     "to": "ON w.item_id = s.item_id"
+    },
+    {
+     "say": "Finally, sort the reconciled report by item ID ascending.",
+     "find": "ORDER  BY item_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261220-7",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Partition window average to filter high performers",
+   "domain": "Education",
+   "title": "Identify top students exceeding department average",
+   "scenario": "A technical university in Pune audits semester performance across engineering departments. Academic deans want to recognize outstanding students whose marks exceed their department average score by 15 or more points. Students right at or below this margin must be excluded.",
+   "schema": "STUDENT_EXAM_SCORES(\n  student_id   NUMBER,\n  student_name VARCHAR2(30),\n  dept_name    VARCHAR2(30),\n  score        NUMBER\n)",
+   "data": [
+    {
+     "name": "STUDENT_EXAM_SCORES",
+     "cols": [
+      "student_id",
+      "student_name",
+      "dept_name",
+      "score"
+     ],
+     "rows": [
+      [
+       "101",
+       "Aarav Sharma",
+       "Computer Science",
+       "95"
+      ],
+      [
+       "102",
+       "Bhavna Patel",
+       "Computer Science",
+       "75"
+      ],
+      [
+       "103",
+       "Chetan Rao",
+       "Computer Science",
+       "70"
+      ],
+      [
+       "201",
+       "Divya Nair",
+       "Mechanical",
+       "88"
+      ],
+      [
+       "202",
+       "Eshwar Joshi",
+       "Mechanical",
+       "68"
+      ],
+      [
+       "203",
+       "Farhan Khan",
+       "Mechanical",
+       "54"
+      ],
+      [
+       "301",
+       "Gita Sen",
+       "Electronics",
+       "82"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "student_id",
+     "student_name",
+     "dept_name",
+     "score",
+     "dept_avg",
+     "score_diff"
+    ],
+    "rows": [
+     [
+      "101",
+      "Aarav Sharma",
+      "Computer Science",
+      "95",
+      "80",
+      "15"
+     ],
+     [
+      "201",
+      "Divya Nair",
+      "Mechanical",
+      "88",
+      "70",
+      "18"
+     ]
+    ]
+   },
+   "output_note": "Aarav clears Computer Science average (80) by exactly 15 marks. Divya beats Mechanical average (70) by 18 marks.",
+   "task": "Compute the department average using a partition window function and filter for students whose score exceeds this average by at least 15 points.",
+   "hint": "Use AVG() OVER (PARTITION BY dept_name) in a CTE before applying the score difference filter.",
+   "solution": "WITH dept_stats AS (\n    SELECT student_id,\n           student_name,\n           dept_name,\n           score,\n           ROUND(AVG(score) OVER (PARTITION BY dept_name)) AS dept_avg\n    FROM   student_exam_scores\n)\nSELECT student_id,\n       student_name,\n       dept_name,\n       score,\n       dept_avg,\n       score - dept_avg AS score_diff\nFROM   dept_stats\nWHERE  score - dept_avg >= 15\nORDER  BY dept_name, student_id;",
+   "simple": "Think of class test papers where the teacher calculates the average score for each section. Then, you see which students scored at least fifteen marks higher than their own section average. A CTE calculates the benchmark first so the outer query can filter easily.",
+   "remember": "Window functions cannot be filtered in WHERE without a CTE wrapper.",
+   "why": "Window functions evaluate during query execution after the WHERE clause. Wrapping AVG() OVER (PARTITION BY ...) inside a common table expression materializes the benchmark for downstream WHERE filtering.",
+   "tip": "Remember that window functions are not allowed in WHERE or HAVING clauses; always project them in a subquery or CTE first.",
+   "steps": [
+    {
+     "say": "Step one. Calculate the department average score using an analytic partition window.",
+     "find": "WITH dept_stats AS (",
+     "to": "FROM   student_exam_scores"
+    },
+    {
+     "say": "Step two. Select student details alongside the computed department average and difference.",
+     "find": "SELECT student_id,",
+     "to": "score - dept_avg AS score_diff"
+    },
+    {
+     "say": "Finally, filter for candidates beating the average by fifteen or more marks.",
+     "find": "WHERE  score - dept_avg >= 15",
+     "to": "ORDER  BY dept_name, student_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261220-8",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Conditional aggregation with terminal status filtering",
+   "domain": "Logistics",
+   "title": "Identify high-attempt packages successfully delivered",
+   "scenario": "A logistics hub in Bhiwandi monitors courier delivery exceptions. Delivery riders make multiple attempts when customers are absent. Supervisors need to identify shipments that required 3 or more attempts and were ultimately DELIVERED, showing the latest delivery date.",
+   "schema": "DELIVERY_ATTEMPTS(\n  attempt_id       NUMBER,\n  tracking_id      VARCHAR2(10),\n  destination_city VARCHAR2(20),\n  attempt_date     DATE,\n  outcome          VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "DELIVERY_ATTEMPTS",
+     "cols": [
+      "attempt_id",
+      "tracking_id",
+      "destination_city",
+      "attempt_date",
+      "outcome"
+     ],
+     "rows": [
+      [
+       "1",
+       "TRK-101",
+       "Pune",
+       "10-12-2026",
+       "FAILED_ABSENT"
+      ],
+      [
+       "2",
+       "TRK-101",
+       "Pune",
+       "11-12-2026",
+       "FAILED_LOCKED"
+      ],
+      [
+       "3",
+       "TRK-101",
+       "Pune",
+       "12-12-2026",
+       "DELIVERED"
+      ],
+      [
+       "4",
+       "TRK-102",
+       "Nagpur",
+       "10-12-2026",
+       "FAILED_ABSENT"
+      ],
+      [
+       "5",
+       "TRK-102",
+       "Nagpur",
+       "11-12-2026",
+       "FAILED_ADDRESS"
+      ],
+      [
+       "6",
+       "TRK-102",
+       "Nagpur",
+       "12-12-2026",
+       "FAILED_REFUSED"
+      ],
+      [
+       "7",
+       "TRK-103",
+       "Nashik",
+       "12-12-2026",
+       "DELIVERED"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "tracking_id",
+     "destination_city",
+     "total_attempts",
+     "delivered_date"
+    ],
+    "rows": [
+     [
+      "TRK-101",
+      "Pune",
+      "3",
+      "12-12-2026"
+     ]
+    ]
+   },
+   "output_note": "TRK-101 qualifies with 3 attempts ending in DELIVERED. TRK-102 had 3 attempts but was never delivered, and TRK-103 had only 1 attempt.",
+   "task": "Aggregate delivery attempts by tracking ID and city; return records with 3 or more total attempts and exactly one DELIVERED outcome.",
+   "hint": "Combine COUNT(*) with COUNT(CASE WHEN outcome = 'DELIVERED' THEN 1 END) inside the HAVING clause.",
+   "solution": "SELECT tracking_id,\n       destination_city,\n       COUNT(*) AS total_attempts,\n       TO_CHAR(MAX(attempt_date), 'DD-MM-YYYY') AS delivered_date\nFROM   delivery_attempts\nGROUP  BY tracking_id, destination_city\nHAVING COUNT(*) >= 3\n   AND COUNT(CASE WHEN outcome = 'DELIVERED' THEN 1 END) = 1\nORDER  BY tracking_id;",
+   "simple": "Imagine ringing a doorbell three times before someone finally opens the door and takes the package. We count all delivery visits for each tracking code. We only keep packages that took at least three visits and actually reached the customer.",
+   "remember": "Filter conditional outcomes using CASE inside COUNT within the HAVING clause.",
+   "why": "Standard WHERE filters remove failed attempt rows before aggregation, corrupting total attempt counts. Placing the condition inside a CASE expression within HAVING verifies the terminal outcome after counting all visits.",
+   "tip": "Use conditional aggregation inside HAVING instead of self-joins to evaluate multiple event states across grouped rows.",
+   "steps": [
+    {
+     "say": "Step one. Group attempt records by tracking identifier and destination city.",
+     "find": "SELECT tracking_id,",
+     "to": "GROUP  BY tracking_id, destination_city"
+    },
+    {
+     "say": "Step two. Apply HAVING to enforce at least three total attempts and a successful delivery.",
+     "find": "HAVING COUNT(*) >= 3",
+     "to": "AND COUNT(CASE WHEN outcome = 'DELIVERED' THEN 1 END) = 1"
+    },
+    {
+     "say": "Finally, sort qualifying shipments by tracking identifier.",
+     "find": "ORDER  BY tracking_id;",
+     "to": "ORDER  BY tracking_id;"
+    }
+   ]
+  },
+  {
+   "id": "f20261220-9",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Window frame excluding current row for baseline comparison",
+   "domain": "Treasury",
+   "title": "Detect institutional inflow surge using window frames",
+   "scenario": "Following an 898-point Sensex surge driven by foreign capital, a Mumbai bank's institutional equity desk tracks daily FII net inflows. Quantitative analysts must flag surge days where a bank's daily inflow exceeds 1.5 times the average of its strictly preceding 3 trading sessions.",
+   "schema": "FII_BANK_FLOWS(\n  flow_id       NUMBER,\n  bank_symbol   VARCHAR2(10),\n  trade_date    DATE,\n  net_inflow_cr NUMBER\n)",
+   "data": [
+    {
+     "name": "FII_BANK_FLOWS",
+     "cols": [
+      "flow_id",
+      "bank_symbol",
+      "trade_date",
+      "net_inflow_cr"
+     ],
+     "rows": [
+      [
+       "1",
+       "HDFCBANK",
+       "15-12-2026",
+       "180"
+      ],
+      [
+       "2",
+       "HDFCBANK",
+       "16-12-2026",
+       "220"
+      ],
+      [
+       "3",
+       "HDFCBANK",
+       "17-12-2026",
+       "200"
+      ],
+      [
+       "4",
+       "HDFCBANK",
+       "18-12-2026",
+       "360"
+      ],
+      [
+       "5",
+       "HDFCBANK",
+       "19-12-2026",
+       "250"
+      ],
+      [
+       "6",
+       "AXISBANK",
+       "18-12-2026",
+       "110"
+      ],
+      [
+       "7",
+       "AXISBANK",
+       "19-12-2026",
+       "140"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "bank_symbol",
+     "trade_date",
+     "net_inflow_cr",
+     "prior_avg",
+     "inflow_status"
+    ],
+    "rows": [
+     [
+      "HDFCBANK",
+      "18-12-2026",
+      "360",
+      "200",
+      "SURGE"
+     ],
+     [
+      "HDFCBANK",
+      "19-12-2026",
+      "250",
+      "260",
+      "NORMAL"
+     ]
+    ]
+   },
+   "output_note": "On 18-12-2026, HDFCBANK inflow (360) exceeds 1.5x prior average (200 * 1.5 = 300). On 19-12-2026, inflow (250) is below threshold (260 * 1.5 = 390). AXISBANK lacks 3 prior sessions.",
+   "task": "Compute the 3-session strictly preceding average using ROWS BETWEEN 3 PRECEDING AND 1 PRECEDING; filter for full 3-day baselines and flag inflows exceeding 1.5 times baseline as SURGE.",
+   "hint": "Use ROWS BETWEEN 3 PRECEDING AND 1 PRECEDING to exclude CURRENT ROW from the trailing benchmark.",
+   "solution": "WITH flow_metrics AS (\n    SELECT bank_symbol,\n           trade_date,\n           net_inflow_cr,\n           COUNT(*) OVER (\n               PARTITION BY bank_symbol\n               ORDER BY trade_date\n               ROWS BETWEEN 3 PRECEDING AND 1 PRECEDING\n           ) AS prior_days,\n           ROUND(AVG(net_inflow_cr) OVER (\n               PARTITION BY bank_symbol\n               ORDER BY trade_date\n               ROWS BETWEEN 3 PRECEDING AND 1 PRECEDING\n           )) AS prior_avg\n    FROM   fii_bank_flows\n)\nSELECT bank_symbol,\n       TO_CHAR(trade_date, 'DD-MM-YYYY') AS trade_date,\n       net_inflow_cr,\n       prior_avg,\n       CASE\n           WHEN net_inflow_cr > 1.5 * prior_avg THEN 'SURGE'\n           ELSE 'NORMAL'\n       END AS inflow_status\nFROM   flow_metrics\nWHERE  prior_days = 3\nORDER  BY bank_symbol, trade_date;",
+   "simple": "Imagine comparing today's pocket money against the average of the past three days, without including today's cash. You look back at exactly three days before today. If today's money is more than one and a half times that past average, you shout surge.",
+   "remember": "Use 1 PRECEDING instead of CURRENT ROW to exclude today from your baseline.",
+   "why": "Specifying ROWS BETWEEN 3 PRECEDING AND 1 PRECEDING defines an offset window frame that excludes the current observation. This prevents lookahead bias and contamination when benchmarking today's value against historical performance.",
+   "tip": "Be ready to explain how to omit CURRENT ROW from window frames in quantitative and time-series interview questions.",
+   "trend": {
+    "topic": "Sensex Bank Rally Foreign Inflows",
+    "hook": "Sensex surges 898 points as foreign institutional buying triggers volume breakouts across large-cap private banks.",
+    "hashtags": [
+     "sensex",
+     "banknifty",
+     "stockmarketindia",
+     "fiiflows"
+    ]
+   },
+   "steps": [
+    {
+     "say": "Step one. Define an offset window frame over the prior three rows excluding current row.",
+     "find": "WITH flow_metrics AS (",
+     "to": "FROM   fii_bank_flows"
+    },
+    {
+     "say": "Step two. Compare current inflow to one point five times baseline to detect surges.",
+     "find": "SELECT bank_symbol,",
+     "to": "END AS inflow_status"
+    },
+    {
+     "say": "Finally, restrict output to sessions with a complete three-day historical baseline.",
+     "find": "WHERE  prior_days = 3",
+     "to": "ORDER  BY bank_symbol, trade_date;"
+    }
+   ]
+  },
+  {
+   "id": "f20261220-22",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "DENSE_RANK window partition for top-N ranking",
+   "domain": "HR and payroll",
+   "title": "Identify top three earners per department",
+   "scenario": "An HR analytics team in Bengaluru is preparing an annual executive compensation report. For each department, find all employees whose compensation falls within the top three unique salary tiers. Employees with identical salaries must share the same rank and all be included.",
+   "schema": "DEPARTMENT(\n  dept_id   NUMBER,\n  dept_name VARCHAR2(50)\n)\nEMPLOYEE(\n  emp_id    NUMBER,\n  emp_name  VARCHAR2(50),\n  salary    NUMBER,\n  dept_id   NUMBER\n)",
+   "data": [
+    {
+     "name": "DEPARTMENT",
+     "cols": [
+      "dept_id",
+      "dept_name"
+     ],
+     "rows": [
+      [
+       "1",
+       "Engineering"
+      ],
+      [
+       "2",
+       "Finance"
+      ]
+     ]
+    },
+    {
+     "name": "EMPLOYEE",
+     "cols": [
+      "emp_id",
+      "emp_name",
+      "salary",
+      "dept_id"
+     ],
+     "rows": [
+      [
+       "101",
+       "Arjun",
+       "95000",
+       "1"
+      ],
+      [
+       "102",
+       "Bhavna",
+       "90000",
+       "1"
+      ],
+      [
+       "103",
+       "Chetan",
+       "85000",
+       "1"
+      ],
+      [
+       "104",
+       "Divya",
+       "85000",
+       "1"
+      ],
+      [
+       "105",
+       "Esha",
+       "75000",
+       "1"
+      ],
+      [
+       "106",
+       "Farhan",
+       "92000",
+       "2"
+      ],
+      [
+       "107",
+       "Gita",
+       "92000",
+       "2"
+      ],
+      [
+       "108",
+       "Harish",
+       "81000",
+       "2"
+      ],
+      [
+       "109",
+       "Indu",
+       "70000",
+       "2"
+      ],
+      [
+       "110",
+       "Jay",
+       "60000",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dept_name",
+     "emp_name",
+     "salary"
+    ],
+    "rows": [
+     [
+      "Engineering",
+      "Arjun",
+      "95000"
+     ],
+     [
+      "Engineering",
+      "Bhavna",
+      "90000"
+     ],
+     [
+      "Engineering",
+      "Chetan",
+      "85000"
+     ],
+     [
+      "Engineering",
+      "Divya",
+      "85000"
+     ],
+     [
+      "Finance",
+      "Farhan",
+      "92000"
+     ],
+     [
+      "Finance",
+      "Gita",
+      "92000"
+     ],
+     [
+      "Finance",
+      "Harish",
+      "81000"
+     ],
+     [
+      "Finance",
+      "Indu",
+      "70000"
+     ]
+    ]
+   },
+   "output_note": "In Engineering, Chetan and Divya tie at rank 3, so both qualify. In Finance, Farhan and Gita share rank 1, Harish is rank 2, and Indu is rank 3.",
+   "task": "Query employees who earn in the top three unique salaries within each department, ordered by department name, salary descending, and employee name.",
+   "hint": "Use DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) in a CTE so ties do not skip subsequent rank numbers.",
+   "solution": "WITH ranked_salaries AS (\n    SELECT d.dept_name,\n           e.emp_name,\n           e.salary,\n           DENSE_RANK() OVER (\n               PARTITION BY e.dept_id\n               ORDER BY e.salary DESC\n           ) AS sal_rank\n    FROM   employee e\n    JOIN   department d ON e.dept_id = d.dept_id\n)\nSELECT dept_name,\n       emp_name,\n       salary\nFROM   ranked_salaries\nWHERE  sal_rank <= 3\nORDER  BY dept_name, salary DESC, emp_name;",
+   "simple": "Imagine a school race where runners who cross together share the bronze medal. If two students tie for third place, both receive medals without skipping anyone ahead. DENSE_RANK assigns identical ranks to matching salaries without leaving gaps.",
+   "remember": "DENSE_RANK preserves consecutive integers across ties; RANK leaves gaps.",
+   "why": "Unlike RANK which skips positions after ties (e.g. 1, 2, 2, 4), DENSE_RANK guarantees consecutive numbers (1, 2, 2, 3). This makes it ideal for questions requiring top N distinct values.",
+   "tip": "Explain the difference between ROW_NUMBER, RANK, and DENSE_RANK immediately when an interviewer mentions ties in top-N problems.",
+   "steps": [
+    {
+     "say": "Step one. Join employee to department and rank salaries using DENSE_RANK partitioned by department.",
+     "find": "WITH ranked_salaries AS (",
+     "to": ") AS sal_rank"
+    },
+    {
+     "say": "Step two. Complete the inner join between employee and department tables.",
+     "find": "FROM   employee e",
+     "to": "JOIN   department d ON e.dept_id = d.dept_id"
+    },
+    {
+     "say": "Finally, filter for salary ranks three or lower and sort by department and salary.",
+     "find": "SELECT dept_name,",
+     "to": "ORDER  BY dept_name, salary DESC, emp_name;"
+    }
+   ],
+   "tech": {
+    "pattern": "Top-N per group",
+    "company": "Amazon",
+    "source": "LeetCode",
+    "url": "https://leetcode.com/studyplan/top-sql-50/"
+   }
+  },
+  {
+   "id": "f20261220-23",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Recursive WITH for beneficial ownership cascade",
+   "domain": "Treasury",
+   "title": "Cascade foreign beneficial ownership with recursion",
+   "scenario": "Following the Sensex rally above 25,800, foreign institutional capital surged into Indian private banking desks. Compliance teams must trace the ultimate beneficial ownership percentage held by parent sponsor Apex Global across intermediary holdings into domestic banking entities.",
+   "schema": "OWNERSHIP_CHAIN(\n  parent_entity VARCHAR2(50),\n  child_entity  VARCHAR2(50),\n  holding_pct   NUMBER\n)",
+   "data": [
+    {
+     "name": "OWNERSHIP_CHAIN",
+     "cols": [
+      "parent_entity",
+      "child_entity",
+      "holding_pct"
+     ],
+     "rows": [
+      [
+       "Apex Global",
+       "Alpha Holdings",
+       "80"
+      ],
+      [
+       "Apex Global",
+       "Beta Holdings",
+       "60"
+      ],
+      [
+       "Alpha Holdings",
+       "Axis Desk",
+       "50"
+      ],
+      [
+       "Alpha Holdings",
+       "Kotak Desk",
+       "25"
+      ],
+      [
+       "Beta Holdings",
+       "ICICI Desk",
+       "30"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "child_entity",
+     "depth",
+     "effective_pct"
+    ],
+    "rows": [
+     [
+      "Alpha Holdings",
+      "1",
+      "80"
+     ],
+     [
+      "Beta Holdings",
+      "1",
+      "60"
+     ],
+     [
+      "Axis Desk",
+      "2",
+      "40"
+     ],
+     [
+      "ICICI Desk",
+      "2",
+      "18"
+     ],
+     [
+      "Kotak Desk",
+      "2",
+      "20"
+     ]
+    ]
+   },
+   "output_note": "Alpha Holdings has 80% direct holding (depth 1). Axis Desk has 80% * 50% = 40% effective holding from Apex Global at depth 2.",
+   "task": "Use a recursive CTE starting at Apex Global to calculate effective ownership percentage and depth for each descended entity.",
+   "hint": "Start the recursive anchor with Apex Global and multiply the parent effective percentage by the child holding percentage divided by 100.",
+   "solution": "WITH ownership_tree (parent_entity, child_entity, depth, effective_pct) AS (\n    SELECT parent_entity,\n           child_entity,\n           1 AS depth,\n           holding_pct AS effective_pct\n    FROM   ownership_chain\n    WHERE  parent_entity = 'Apex Global'\n    UNION ALL\n    SELECT t.parent_entity,\n           c.child_entity,\n           t.depth + 1 AS depth,\n           ROUND((t.effective_pct * c.holding_pct) / 100) AS effective_pct\n    FROM   ownership_tree t\n    JOIN   ownership_chain c ON t.child_entity = c.parent_entity\n)\nSELECT child_entity,\n       depth,\n       effective_pct\nFROM   ownership_tree\nORDER  BY depth, child_entity;",
+   "simple": "Think of water flowing through connected pipes. If a main tank pours eighty percent into a drum, and that drum feeds half its water into a tap, the tap gets forty percent of the original water. The recursive query follows each connection and multiplies the shares.",
+   "remember": "Recursive WITH joins the anchor results repeatedly until no child rows remain.",
+   "why": "A recursive CTE allows path accumulation, such as computing compounding percentages down an arbitrary-depth organizational hierarchy. Each recursive step links parent entities to intermediate holding companies.",
+   "tip": "Always specify column aliases in recursive CTE headers to maintain clear typing and reference scoping during self-joins.",
+   "steps": [
+    {
+     "say": "Step one. Define the recursive anchor row starting with direct investments of Apex Global.",
+     "find": "WITH ownership_tree (parent_entity, child_entity, depth, effective_pct) AS (",
+     "to": "WHERE  parent_entity = 'Apex Global'"
+    },
+    {
+     "say": "Step two. Recursively join child entities to calculate cumulative ownership percentage across tiers.",
+     "find": "UNION ALL",
+     "to": "JOIN   ownership_chain c ON t.child_entity = c.parent_entity"
+    },
+    {
+     "say": "Finally, return all cascaded holdings ordered by corporate hierarchy depth.",
+     "find": "SELECT child_entity,",
+     "to": "ORDER  BY depth, child_entity;"
+    }
+   ],
+   "trend": {
+    "topic": "Sensex Bank Rally",
+    "hook": "Sensex rallies past 25800 as foreign investors flood private banks, triggering beneficial ownership compliance checks.",
+    "hashtags": [
+     "sensex",
+     "nifty",
+     "bankingstocks"
+    ]
+   }
+  },
+  {
+   "id": "f20261220-24",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Sessionization with LAG and running window SUM",
+   "domain": "Streaming and social media",
+   "title": "Segment streaming logs into distinct sessions",
+   "scenario": "An OTT video streaming platform in Mumbai analyzes viewer engagement patterns. Viewing logs record the minute of the day when each stream started. An inactivity gap greater than 30 minutes between events initiates a new session.",
+   "schema": "VIEW_LOG(\n  log_id       NUMBER,\n  user_id      NUMBER,\n  watch_minute NUMBER,\n  content_id   VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "VIEW_LOG",
+     "cols": [
+      "log_id",
+      "user_id",
+      "watch_minute",
+      "content_id"
+     ],
+     "rows": [
+      [
+       "1",
+       "501",
+       "10",
+       "MOV-901"
+      ],
+      [
+       "2",
+       "501",
+       "25",
+       "MOV-902"
+      ],
+      [
+       "3",
+       "501",
+       "70",
+       "MOV-903"
+      ],
+      [
+       "4",
+       "501",
+       "85",
+       "MOV-904"
+      ],
+      [
+       "5",
+       "501",
+       "180",
+       "MOV-905"
+      ],
+      [
+       "6",
+       "602",
+       "40",
+       "MOV-901"
+      ],
+      [
+       "7",
+       "602",
+       "55",
+       "MOV-902"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "session_id",
+     "event_count",
+     "start_minute",
+     "end_minute"
+    ],
+    "rows": [
+     [
+      "501",
+      "1",
+      "2",
+      "10",
+      "25"
+     ],
+     [
+      "501",
+      "2",
+      "2",
+      "70",
+      "85"
+     ],
+     [
+      "501",
+      "3",
+      "1",
+      "180",
+      "180"
+     ],
+     [
+      "602",
+      "1",
+      "2",
+      "40",
+      "55"
+     ]
+    ]
+   },
+   "output_note": "User 501 has 3 sessions: gap from 25 to 70 is 45 mins (>30), and gap from 85 to 180 is 95 mins (>30). User 602 has 1 session spanning 40 to 55.",
+   "task": "Identify user sessions using a 30-minute inactivity threshold, then aggregate each session's event count, start minute, and end minute.",
+   "hint": "Flag new sessions when watch_minute minus LAG(watch_minute) > 30 or LAG is NULL, then apply a running SUM over that flag.",
+   "solution": "WITH session_flags AS (\n    SELECT user_id,\n           watch_minute,\n           CASE\n               WHEN watch_minute - LAG(watch_minute) OVER (\n                   PARTITION BY user_id\n                   ORDER BY watch_minute\n               ) > 30 OR LAG(watch_minute) OVER (\n                   PARTITION BY user_id\n                   ORDER BY watch_minute\n               ) IS NULL THEN 1\n               ELSE 0\n           END AS is_new_session\n    FROM   view_log\n),\nsession_groups AS (\n    SELECT user_id,\n           watch_minute,\n           SUM(is_new_session) OVER (\n               PARTITION BY user_id\n               ORDER BY watch_minute\n           ) AS session_id\n    FROM   session_flags\n)\nSELECT user_id,\n       session_id,\n       COUNT(*) AS event_count,\n       MIN(watch_minute) AS start_minute,\n       MAX(watch_minute) AS end_minute\nFROM   session_groups\nGROUP  BY user_id, session_id\nORDER  BY user_id, session_id;",
+   "simple": "Think of a stopwatch that resets to a new lap whenever you pause for more than half an hour. We check the time gap since the previous movie. If it has been over thirty minutes, we mark a one; otherwise, a zero. Adding up those ones gives each session its own number.",
+   "remember": "Cumulative sum of step-change indicator flags generates dynamic session identifiers.",
+   "why": "Sessionization is a classic gaps-and-islands problem. Evaluating LAG identifies boundary breaks, and a running SUM of boolean indicator flags converts event streams into groupable session keys.",
+   "tip": "Explain that running SUM without an explicit frame clause defaults to RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW.",
+   "steps": [
+    {
+     "say": "Step one. Flag rows that exceed thirty minutes of inactivity using the LAG analytic function.",
+     "find": "WITH session_flags AS (",
+     "to": "END AS is_new_session"
+    },
+    {
+     "say": "Step two. Generate unique session identifiers using a cumulative window sum of new session flags.",
+     "find": "session_groups AS (",
+     "to": ") AS session_id"
+    },
+    {
+     "say": "Finally, group by user and session to compute total streams, start minute, and end minute.",
+     "find": "SELECT user_id,",
+     "to": "ORDER  BY user_id, session_id;"
+    }
+   ]
   }
  ],
  "lessons": [
@@ -46401,6 +47950,17 @@
    "example": "DECLARE\n  TYPE num_tab IS TABLE OF NUMBER;\n  v_data num_tab := num_tab(10, 20, 30);\n  PROCEDURE double_all(p_arr IN OUT NOCOPY num_tab) IS\n  BEGIN\n    FOR i IN 1..p_arr.COUNT LOOP\n      p_arr(i) := p_arr(i) * 2;\n    END LOOP;\n  END;\nBEGIN\n  double_all(v_data);\n  DBMS_OUTPUT.PUT_LINE('First element: ' || v_data(1));\nEND;",
    "gotcha": "Because NOCOPY skips internal buffer copies, any parameter modification made before an unhandled exception remains in the caller's variable rather than rolling back.",
    "line": "Always consider NOCOPY for large collections and record types in PL/SQL to avoid buffer copy overhead, but design defensive exception handlers."
+  },
+  {
+   "id": "fl20261220",
+   "concept": "Direct-path INSERT with APPEND hint",
+   "why": "Direct-path INSERT bypasses the buffer cache and formats blocks directly above the high-water mark for high-speed bulk migration.",
+   "simple": "Imagine pouring sand directly into an empty bucket instead of measuring it spoonful by spoonful into a cup first. It fills the bucket much faster, but locks the bucket completely so no one else can touch it until you are finished.",
+   "remember": "APPEND writes directly above high-water mark, bypassing buffer cache.",
+   "explain": "A direct-path insert using the /*+ APPEND */ hint writes data blocks directly to data files above the existing high-water mark (HWM), completely bypassing the database buffer cache. Because memory buffers are skipped, undo generation for table blocks is avoided, and redo can also be suppressed if the target table is set to NOLOGGING. However, Oracle places an exclusive table lock (enqueue TM mode 6) on the target table for the entire transaction. Furthermore, the inserting session cannot perform any query or DML on the table until a COMMIT or ROLLBACK is issued.",
+   "example": "WITH staging_data AS (\n  SELECT LEVEL AS emp_id, 'STAFF_' || LEVEL AS emp_name\n  FROM   dual\n  CONNECT BY LEVEL <= 3\n)\nSELECT emp_id, emp_name\nFROM   staging_data;",
+   "gotcha": "Executing any SELECT or DML on the modified table before committing raises ORA-12838: cannot read/modify an object after modifying it in parallel or direct path.",
+   "line": "Interviewers frequently ask why ORA-12838 occurs right after an APPEND insert—explain that uncommitted direct-path blocks above the high-water mark cannot be read through the buffer cache."
   }
  ]
 }
