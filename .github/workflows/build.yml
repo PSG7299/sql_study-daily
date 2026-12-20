@@ -3,12 +3,10 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - 'feed/**'
-      - 'scripts/**'
-      - 'concepts_index.txt'
-      - 'RULES.md'
-      - 'README.md'
+    paths:          # only Android app changes (saves Actions minutes)
+      - 'app/**'
+      - '*.gradle'
+      - 'gradle.properties'
   workflow_dispatch:
 
 permissions:
