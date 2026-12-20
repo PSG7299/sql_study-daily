@@ -17,19 +17,25 @@ jobs:
     steps:
       # Paused until 1 Jan 2027 (Actions minutes nearly used up; the pool holds ~3 months); manual runs still work.
       - name: Pause check
-        if: github.event_name == 'schedule'
+        id: pause
         run: |
-          if [ "$(TZ=Asia/Kolkata date +%F)" \< "2027-01-01" ]; then echo "Paused until 1 Jan"; exit 1; fi
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Asia/Kolkata date +%F)" \< "2027-01-01" ]; then
+            echo "Paused until 1 Jan"; echo "go=no" >> "$GITHUB_OUTPUT"; else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
+        if: steps.pause.outputs.go == 'yes'
       - uses: actions/setup-python@v5
+        if: steps.pause.outputs.go == 'yes'
         with: {python-version: '3.11'}
       - run: pip install -q duckdb pandas
+        if: steps.pause.outputs.go == 'yes'
       - name: Write today's questions
+        if: steps.pause.outputs.go == 'yes'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DAY: ${{ inputs.day }}
         run: python scripts/gemini_day.py
       - name: Save
+        if: steps.pause.outputs.go == 'yes'
         run: |
           git config user.name "sql-study-bot"
           git config user.email "actions@users.noreply.github.com"
