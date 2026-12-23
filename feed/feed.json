@@ -71554,6 +71554,3367 @@
    ],
    "kind": "sql",
    "by": "claude"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Scalar subquery in SELECT list",
+   "domain": "Retail/Supermarket billing",
+   "title": "Each counter's share of day sales",
+   "scenario": "A Nagpur supermarket has four billing counters. The manager wants each counter's sales and its percentage of the whole day's sales on one screen.",
+   "schema": "COUNTER_SALES(\n  counter_no NUMBER,\n  amount     NUMBER  -- rupees billed today\n)",
+   "data": [
+    {
+     "name": "COUNTER_SALES",
+     "cols": [
+      "counter_no",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "12000"
+      ],
+      [
+       "2",
+       "8000"
+      ],
+      [
+       "3",
+       "20000"
+      ],
+      [
+       "4",
+       "10000"
+      ]
+     ]
+    }
+   ],
+   "task": "Show every counter with its amount and its share of the total as a percentage rounded to 1 decimal, by counter number.",
+   "hint": "Put (SELECT SUM(amount) FROM counter_sales) right inside the percentage formula.",
+   "solution": "SELECT counter_no, amount,\n       ROUND(amount * 100 / (SELECT SUM(amount) FROM counter_sales), 1) AS pct_of_total\nFROM   counter_sales\nORDER  BY counter_no;",
+   "simple": "Think of a class that collected 50,000 rupees for a trip. To know your share, you first need the class total. The small query in brackets finds that total once, and every row divides by it.",
+   "remember": "Scalar subquery = one value, usable like a column.",
+   "why": "A scalar subquery returns exactly one row and one column, so it can sit anywhere an expression can, including the SELECT list. It is not correlated here, so Oracle evaluates it once and reuses the total for every row.",
+   "tip": "Mention SUM(amount) OVER () gives the same total without a second scan of the table.",
+   "steps": [
+    {
+     "say": "Step one. The bracket query adds up all counters once.",
+     "find": "(SELECT SUM(amount) FROM counter_sales)"
+    },
+    {
+     "say": "Step two. Each amount times one hundred is divided by that total and rounded.",
+     "find": "ROUND(amount * 100"
+    },
+    {
+     "say": "Finally, counter three has forty percent of the day's sales.",
+     "find": "ORDER  BY counter_no;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "counter_no",
+     "amount",
+     "pct_of_total"
+    ],
+    "rows": [
+     [
+      "1",
+      "12000",
+      "24"
+     ],
+     [
+      "2",
+      "8000",
+      "16"
+     ],
+     [
+      "3",
+      "20000",
+      "40"
+     ],
+     [
+      "4",
+      "10000",
+      "20"
+     ]
+    ]
+   },
+   "id": "f20261223-801",
+   "by": "claude"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "EXISTS with SELECT 1",
+   "domain": "Education/Online courses",
+   "title": "Students who submitted any assignment",
+   "scenario": "An online coaching portal wants to remind students who have not started. First it needs the list of students who submitted at least one assignment.",
+   "schema": "STUDENTS(\n  student_id VARCHAR2(5),\n  name       VARCHAR2(30)\n)\nSUBMISSIONS(\n  sub_id     NUMBER,\n  student_id VARCHAR2(5),\n  assignment VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "STUDENTS",
+     "cols": [
+      "student_id",
+      "name"
+     ],
+     "rows": [
+      [
+       "S1",
+       "Pooja"
+      ],
+      [
+       "S2",
+       "Rahul"
+      ],
+      [
+       "S3",
+       "Sana"
+      ],
+      [
+       "S4",
+       "Tarun"
+      ]
+     ]
+    },
+    {
+     "name": "SUBMISSIONS",
+     "cols": [
+      "sub_id",
+      "student_id",
+      "assignment"
+     ],
+     "rows": [
+      [
+       "1",
+       "S1",
+       "Algebra-1"
+      ],
+      [
+       "2",
+       "S1",
+       "Algebra-2"
+      ],
+      [
+       "3",
+       "S3",
+       "Algebra-1"
+      ],
+      [
+       "4",
+       "S1",
+       "Geometry-1"
+      ]
+     ]
+    }
+   ],
+   "task": "List each student who has at least one submission, once each, by student id.",
+   "hint": "EXISTS only asks 'is there any row?', so SELECT 1 inside is enough.",
+   "solution": "SELECT s.student_id, s.name\nFROM   students s\nWHERE  EXISTS (SELECT 1\n               FROM   submissions b\n               WHERE  b.student_id = s.student_id)\nORDER  BY s.student_id;",
+   "simple": "Think of a teacher checking a homework tray. She only needs to see one sheet with your name to tick you. EXISTS looks for just one matching row and then stops.",
+   "remember": "EXISTS asks yes or no, not how many.",
+   "why": "EXISTS is true as soon as the correlated subquery finds one row, so the select list inside is ignored and SELECT 1 is the convention. Each student row is tested once, so S1 appears once even with three submissions.",
+   "tip": "Say EXISTS can stop at the first match, which is why it is a natural fit for 'has at least one'.",
+   "steps": [
+    {
+     "say": "Step one. Take each student from the students table.",
+     "find": "FROM   students s"
+    },
+    {
+     "say": "Step two. Look for any submission with the same student id.",
+     "find": "WHERE  EXISTS (SELECT 1",
+     "to": "WHERE  b.student_id = s.student_id)"
+    },
+    {
+     "say": "Finally, Pooja and Sana are listed once each. Rahul and Tarun have nothing.",
+     "find": "ORDER  BY s.student_id;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "student_id",
+     "name"
+    ],
+    "rows": [
+     [
+      "S1",
+      "Pooja"
+     ],
+     [
+      "S3",
+      "Sana"
+     ]
+    ]
+   },
+   "id": "f20261223-802",
+   "by": "claude"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Inline view to filter an alias",
+   "domain": "Food delivery/Order bills",
+   "title": "Orders with a bill above 500",
+   "scenario": "A food delivery app adds a delivery fee to the item total. Support wants orders where the final bill crossed 500 rupees.",
+   "schema": "ORDERS(\n  order_id     NUMBER,\n  item_total   NUMBER,  -- rupees\n  delivery_fee NUMBER   -- rupees\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "item_total",
+      "delivery_fee"
+     ],
+     "rows": [
+      [
+       "101",
+       "450",
+       "40"
+      ],
+      [
+       "102",
+       "480",
+       "30"
+      ],
+      [
+       "103",
+       "620",
+       "0"
+      ],
+      [
+       "104",
+       "300",
+       "49"
+      ],
+      [
+       "105",
+       "470",
+       "35"
+      ]
+     ]
+    }
+   ],
+   "task": "Return order id and bill (item_total + delivery_fee) for orders whose bill is more than 500, using the alias bill in the filter.",
+   "hint": "WHERE cannot see a SELECT alias, so compute bill in an inline view first.",
+   "solution": "SELECT order_id, bill\nFROM  (SELECT order_id, item_total + delivery_fee AS bill\n       FROM   orders)\nWHERE  bill > 500\nORDER  BY order_id;",
+   "simple": "Think of writing a total on a sticky note before you can sort by it. The inner query writes the bill on each order. The outer query can then read that note and keep bills above 500.",
+   "remember": "Name it inside, filter it outside.",
+   "why": "Oracle evaluates WHERE before the SELECT list, so an alias defined in SELECT is unknown in the same query's WHERE (ORA-00904). An inline view turns the alias into a real column for the outer query.",
+   "tip": "Mention you could repeat the expression in WHERE, but the inline view keeps the formula in one place.",
+   "steps": [
+    {
+     "say": "Step one. The inner query adds the fee and calls the result bill.",
+     "find": "(SELECT order_id, item_total + delivery_fee AS bill"
+    },
+    {
+     "say": "Step two. The outer query can now filter on bill.",
+     "find": "WHERE  bill > 500"
+    },
+    {
+     "say": "Finally, orders one oh two, one oh three and one oh five crossed five hundred.",
+     "find": "ORDER  BY order_id;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "bill"
+    ],
+    "rows": [
+     [
+      "102",
+      "510"
+     ],
+     [
+      "103",
+      "620"
+     ],
+     [
+      "105",
+      "505"
+     ]
+    ]
+   },
+   "id": "f20261223-803",
+   "by": "claude"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "MINUS also removes duplicates",
+   "domain": "Telecom/SIM inventory",
+   "title": "Issued SIMs never activated",
+   "scenario": "A telecom distributor scans SIM cards when giving them to stores. One SIM was scanned twice by mistake. Find the SIMs that were issued but never activated.",
+   "schema": "ISSUED_SIMS(\n  sim_no NUMBER,\n  store  VARCHAR2(20)\n)\nACTIVATIONS(\n  sim_no NUMBER\n)",
+   "data": [
+    {
+     "name": "ISSUED_SIMS",
+     "cols": [
+      "sim_no",
+      "store"
+     ],
+     "rows": [
+      [
+       "9001",
+       "Pune"
+      ],
+      [
+       "9002",
+       "Pune"
+      ],
+      [
+       "9002",
+       "Pune"
+      ],
+      [
+       "9003",
+       "Nagpur"
+      ],
+      [
+       "9004",
+       "Nagpur"
+      ]
+     ]
+    },
+    {
+     "name": "ACTIVATIONS",
+     "cols": [
+      "sim_no"
+     ],
+     "rows": [
+      [
+       "9001"
+      ],
+      [
+       "9004"
+      ]
+     ]
+    }
+   ],
+   "output_note": "9002 was scanned twice but appears once, because MINUS returns distinct rows.",
+   "task": "List the SIM numbers that were issued but have no activation, each once, by SIM number.",
+   "hint": "SELECT from the issued list MINUS SELECT from the activation list.",
+   "solution": "SELECT sim_no FROM issued_sims\nMINUS\nSELECT sim_no FROM activations\nORDER  BY sim_no;",
+   "simple": "Think of two attendance lists: who got a ticket and who entered. Cross out everyone who entered, and the names left did not come. MINUS does the crossing out, and it writes each leftover name only once.",
+   "remember": "MINUS = first list minus second, duplicates gone.",
+   "why": "MINUS returns distinct rows from the first query that do not appear in the second. Like UNION, it removes duplicates, so the double-scanned 9002 is listed once.",
+   "tip": "Mention NOT EXISTS keeps duplicate rows, while MINUS always returns distinct rows.",
+   "steps": [
+    {
+     "say": "Step one. Take every issued SIM number.",
+     "find": "SELECT sim_no FROM issued_sims"
+    },
+    {
+     "say": "Step two. Remove every SIM that was activated.",
+     "find": "MINUS",
+     "to": "SELECT sim_no FROM activations"
+    },
+    {
+     "say": "Finally, nine zero zero two and nine zero zero three are left, each only once.",
+     "find": "ORDER  BY sim_no;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "sim_no"
+    ],
+    "rows": [
+     [
+      "9002"
+     ],
+     [
+      "9003"
+     ]
+    ]
+   },
+   "id": "f20261223-804",
+   "by": "claude"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "WITH clause names a subquery",
+   "domain": "Hotels/Bookings",
+   "title": "Hotels with five or more nights",
+   "scenario": "A travel site wants hotels that sold at least 5 room nights this week. Each booking row has the number of nights.",
+   "schema": "BOOKINGS(\n  booking_id NUMBER,\n  hotel      VARCHAR2(20),\n  nights     NUMBER\n)",
+   "data": [
+    {
+     "name": "BOOKINGS",
+     "cols": [
+      "booking_id",
+      "hotel",
+      "nights"
+     ],
+     "rows": [
+      [
+       "1",
+       "Goa Palms",
+       "3"
+      ],
+      [
+       "2",
+       "Ooty Inn",
+       "2"
+      ],
+      [
+       "3",
+       "Goa Palms",
+       "4"
+      ],
+      [
+       "4",
+       "Jaipur Haveli",
+       "5"
+      ],
+      [
+       "5",
+       "Kochi Bay",
+       "1"
+      ],
+      [
+       "6",
+       "Ooty Inn",
+       "1"
+      ],
+      [
+       "7",
+       "Kochi Bay",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "task": "Using a WITH clause, find hotels whose total nights are 5 or more, highest first.",
+   "hint": "Name the per-hotel totals in WITH, then filter that name like a table.",
+   "solution": "WITH hotel_nights AS (\n  SELECT hotel, SUM(nights) AS total_nights\n  FROM   bookings\n  GROUP  BY hotel\n)\nSELECT hotel, total_nights\nFROM   hotel_nights\nWHERE  total_nights >= 5\nORDER  BY total_nights DESC;",
+   "simple": "Think of doing rough work on the side of your notebook and giving it a name. The WITH part does the adding per hotel and calls it hotel_nights. The main query then just reads that named result.",
+   "remember": "WITH = give a subquery a name, use it below.",
+   "why": "The WITH clause (subquery factoring) defines a named result that the main query reads like a table. It makes the query read top to bottom and lets you filter on total_nights without HAVING.",
+   "tip": "Say WITH improves readability and lets one subquery be referenced several times.",
+   "steps": [
+    {
+     "say": "Step one. The WITH block totals nights for each hotel.",
+     "find": "WITH hotel_nights AS (",
+     "to": "GROUP  BY hotel"
+    },
+    {
+     "say": "Step two. Read that named result and keep five or more.",
+     "find": "FROM   hotel_nights",
+     "to": "WHERE  total_nights >= 5"
+    },
+    {
+     "say": "Finally, Goa Palms has seven nights and Jaipur Haveli five.",
+     "find": "ORDER  BY total_nights DESC;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "hotel",
+     "total_nights"
+    ],
+    "rows": [
+     [
+      "Goa Palms",
+      "7"
+     ],
+     [
+      "Jaipur Haveli",
+      "5"
+     ]
+    ]
+   },
+   "id": "f20261223-805",
+   "by": "claude"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "IN with a grouped subquery",
+   "domain": "E-commerce/Returns",
+   "title": "Customers with two or more returns",
+   "scenario": "An online fashion store watches customers who return often. List customers who made at least two returns.",
+   "schema": "CUSTOMERS(\n  cust_id VARCHAR2(5),\n  name    VARCHAR2(30)\n)\nRETURNS_LOG(\n  return_id NUMBER,\n  cust_id   VARCHAR2(5)\n)",
+   "data": [
+    {
+     "name": "CUSTOMERS",
+     "cols": [
+      "cust_id",
+      "name"
+     ],
+     "rows": [
+      [
+       "C1",
+       "Isha"
+      ],
+      [
+       "C2",
+       "Karan"
+      ],
+      [
+       "C3",
+       "Lata"
+      ],
+      [
+       "C4",
+       "Mohit"
+      ]
+     ]
+    },
+    {
+     "name": "RETURNS_LOG",
+     "cols": [
+      "return_id",
+      "cust_id"
+     ],
+     "rows": [
+      [
+       "1",
+       "C2"
+      ],
+      [
+       "2",
+       "C4"
+      ],
+      [
+       "3",
+       "C2"
+      ],
+      [
+       "4",
+       "C3"
+      ],
+      [
+       "5",
+       "C4"
+      ],
+      [
+       "6",
+       "C2"
+      ]
+     ]
+    }
+   ],
+   "task": "Show the id and name of customers with 2 or more rows in RETURNS_LOG, by customer id.",
+   "hint": "Inside IN, GROUP BY cust_id and keep groups with HAVING COUNT(*) >= 2.",
+   "solution": "SELECT cust_id, name\nFROM   customers\nWHERE  cust_id IN (SELECT cust_id\n                   FROM   returns_log\n                   GROUP  BY cust_id\n                   HAVING COUNT(*) >= 2)\nORDER  BY cust_id;",
+   "simple": "Think of a shopkeeper's notebook of returns. First he counts returns per customer and circles those with two or more. Then he looks up the names of only the circled customers.",
+   "remember": "Group inside IN, then match the ids outside.",
+   "why": "The subquery returns the set of cust_id values with at least two returns. IN keeps customer rows whose id is in that set, so names come from CUSTOMERS without joining and re-grouping.",
+   "tip": "Mention IN with a subquery never duplicates outer rows, unlike a join to the detail table.",
+   "steps": [
+    {
+     "say": "Step one. Count returns per customer and keep two or more.",
+     "find": "GROUP  BY cust_id",
+     "to": "HAVING COUNT(*) >= 2)"
+    },
+    {
+     "say": "Step two. Keep customers whose id is in that list.",
+     "find": "WHERE  cust_id IN (SELECT cust_id"
+    },
+    {
+     "say": "Finally, Karan has three returns and Mohit has two.",
+     "find": "ORDER  BY cust_id;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "cust_id",
+     "name"
+    ],
+    "rows": [
+     [
+      "C2",
+      "Karan"
+     ],
+     [
+      "C4",
+      "Mohit"
+     ]
+    ]
+   },
+   "id": "f20261223-806",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "NOT IN drops NULL outer rows",
+   "domain": "Cards/Card controls",
+   "title": "Cards not tied to a blocked account",
+   "scenario": "A bank blocks some savings accounts. Debit cards linked to a blocked account must be stopped. One prepaid card has no linked account at all, and it must stay in the safe list.",
+   "schema": "CARDS(\n  card_no     VARCHAR2(5),\n  linked_acct VARCHAR2(5)  -- NULL for prepaid\n)\nBLOCKED_ACCTS(\n  acct_no VARCHAR2(5)\n)",
+   "data": [
+    {
+     "name": "CARDS",
+     "cols": [
+      "card_no",
+      "linked_acct"
+     ],
+     "rows": [
+      [
+       "C1",
+       "A10"
+      ],
+      [
+       "C2",
+       "A11"
+      ],
+      [
+       "C3",
+       "A12"
+      ],
+      [
+       "C4",
+       "NULL"
+      ],
+      [
+       "C5",
+       "A13"
+      ]
+     ]
+    },
+    {
+     "name": "BLOCKED_ACCTS",
+     "cols": [
+      "acct_no"
+     ],
+     "rows": [
+      [
+       "A11"
+      ],
+      [
+       "A13"
+      ]
+     ]
+    }
+   ],
+   "output_note": "Without the IS NULL check, C4 disappears: NULL NOT IN (...) is unknown, not true.",
+   "task": "List cards that are not linked to a blocked account, including cards with no linked account, by card number.",
+   "hint": "NULL NOT IN (list) is never true, so add OR linked_acct IS NULL.",
+   "solution": "SELECT card_no, linked_acct\nFROM   cards\nWHERE  linked_acct IS NULL\n   OR  linked_acct NOT IN (SELECT acct_no FROM blocked_accts)\nORDER  BY card_no;",
+   "simple": "Think of a guard with a list of banned names. A visitor with a blank name card is not on the list, but the guard cannot say 'not banned' either, so he stops them. You must tell the guard blank names are fine.",
+   "remember": "NULL is never IN and never NOT IN.",
+   "why": "NOT IN compares linked_acct with each value; when linked_acct is NULL every comparison is UNKNOWN, so the row is filtered out even though the blocked list has no NULLs. The explicit IS NULL branch keeps the prepaid card.",
+   "tip": "Say the classic NOT IN trap is a NULL inside the list, but a NULL on the outer side also silently drops rows.",
+   "steps": [
+    {
+     "say": "Step one. Keep cards with no linked account on purpose.",
+     "find": "WHERE  linked_acct IS NULL"
+    },
+    {
+     "say": "Step two. Or keep cards whose account is not in the blocked list.",
+     "find": "OR  linked_acct NOT IN (SELECT acct_no FROM blocked_accts)"
+    },
+    {
+     "say": "Finally, C1, C3 and the prepaid C4 are safe.",
+     "find": "ORDER  BY card_no;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "card_no",
+     "linked_acct"
+    ],
+    "rows": [
+     [
+      "C1",
+      "A10"
+     ],
+     [
+      "C3",
+      "A12"
+     ],
+     [
+      "C4",
+      "NULL"
+     ]
+    ]
+   },
+   "id": "f20261223-807",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Correlated MAX for latest per key",
+   "domain": "Healthcare/Patient vitals",
+   "title": "Latest BP reading of each patient",
+   "scenario": "Ward nurses record blood pressure several times a day. The doctor's screen shows only each patient's most recent reading.",
+   "schema": "VITALS(\n  patient_id   VARCHAR2(5),\n  reading_time DATE,  -- with time\n  bp_sys       NUMBER\n)",
+   "data": [
+    {
+     "name": "VITALS",
+     "cols": [
+      "patient_id",
+      "reading_time",
+      "bp_sys"
+     ],
+     "rows": [
+      [
+       "P1",
+       "22-12-2026 08:00",
+       "130"
+      ],
+      [
+       "P1",
+       "22-12-2026 20:00",
+       "142"
+      ],
+      [
+       "P2",
+       "22-12-2026 09:30",
+       "118"
+      ],
+      [
+       "P3",
+       "21-12-2026 22:00",
+       "150"
+      ],
+      [
+       "P3",
+       "22-12-2026 06:15",
+       "136"
+      ],
+      [
+       "P2",
+       "21-12-2026 10:00",
+       "121"
+      ]
+     ]
+    }
+   ],
+   "task": "Using a correlated subquery, return each patient's latest reading time and BP, by patient id.",
+   "hint": "Compare reading_time with MAX(reading_time) for the same patient_id.",
+   "solution": "SELECT v.patient_id, v.reading_time, v.bp_sys\nFROM   vitals v\nWHERE  v.reading_time = (SELECT MAX(x.reading_time)\n                         FROM   vitals x\n                         WHERE  x.patient_id = v.patient_id)\nORDER  BY v.patient_id;",
+   "simple": "Think of each patient's chart pinned to the bed. For every reading, the nurse flips that same patient's chart to the last entry and checks if this is it. Only the last entry of each chart is kept.",
+   "remember": "Correlate on the key, compare with that key's MAX.",
+   "why": "The subquery runs per outer row and uses v.patient_id, so it returns that patient's latest time, not the ward's latest. Without the correlation, only P1's 20:00 reading would match the single overall MAX.",
+   "tip": "Mention ROW_NUMBER is the alternative, and the correlated MAX returns all rows on a tie.",
+   "steps": [
+    {
+     "say": "Step one. For each reading, find the latest time for the same patient.",
+     "find": "WHERE  v.reading_time = (SELECT MAX(x.reading_time)",
+     "to": "WHERE  x.patient_id = v.patient_id)"
+    },
+    {
+     "say": "Step two. Keep the reading only if its time equals that latest time.",
+     "find": "WHERE  v.reading_time ="
+    },
+    {
+     "say": "Finally, P1 shows one forty two at eight in the evening.",
+     "find": "ORDER  BY v.patient_id;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "patient_id",
+     "reading_time",
+     "bp_sys"
+    ],
+    "rows": [
+     [
+      "P1",
+      "22-12-2026 20:00",
+      "142"
+     ],
+     [
+      "P2",
+      "22-12-2026 09:30",
+      "118"
+     ],
+     [
+      "P3",
+      "22-12-2026 06:15",
+      "136"
+     ]
+    ]
+   },
+   "id": "f20261223-808",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Empty scalar subquery gives NULL",
+   "domain": "Loans/EMI collection",
+   "title": "Total EMI paid for every loan",
+   "scenario": "A small finance bank lists every loan with the total EMI received so far. A brand-new loan has no payments yet and must show 0, not blank.",
+   "schema": "LOANS(\n  loan_id  VARCHAR2(5),\n  borrower VARCHAR2(30)\n)\nEMI_PAYMENTS(\n  loan_id VARCHAR2(5),\n  paid_on DATE,\n  amount  NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "LOANS",
+     "cols": [
+      "loan_id",
+      "borrower"
+     ],
+     "rows": [
+      [
+       "L1",
+       "Ravi"
+      ],
+      [
+       "L2",
+       "Meena"
+      ],
+      [
+       "L3",
+       "Arjun"
+      ],
+      [
+       "L4",
+       "Fatima"
+      ]
+     ]
+    },
+    {
+     "name": "EMI_PAYMENTS",
+     "cols": [
+      "loan_id",
+      "paid_on",
+      "amount"
+     ],
+     "rows": [
+      [
+       "L1",
+       "05-11-2026",
+       "12500"
+      ],
+      [
+       "L1",
+       "05-12-2026",
+       "12500"
+      ],
+      [
+       "L3",
+       "10-12-2026",
+       "8400"
+      ],
+      [
+       "L4",
+       "07-12-2026",
+       "9100"
+      ]
+     ]
+    }
+   ],
+   "task": "Show every loan with its borrower and total EMI paid using a scalar subquery; loans with no payment show 0. Order by loan id.",
+   "hint": "SUM over no rows is NULL, so wrap the scalar subquery in NVL(..., 0).",
+   "solution": "SELECT l.loan_id, l.borrower,\n       NVL((SELECT SUM(e.amount)\n            FROM   emi_payments e\n            WHERE  e.loan_id = l.loan_id), 0) AS total_paid\nFROM   loans l\nORDER  BY l.loan_id;",
+   "simple": "Think of an empty piggy bank. If you ask how much is inside, the honest answer is zero, but SQL says 'no idea'. NVL turns that 'no idea' into 0.",
+   "remember": "No rows inside? Scalar subquery says NULL.",
+   "why": "A scalar subquery that finds no rows returns NULL, and SUM over an empty set is also NULL. NVL converts it to 0, and every loan still appears because the subquery sits in the SELECT list, not in a join.",
+   "tip": "Say COUNT(*) in a scalar subquery gives 0 by itself, but SUM, MAX and AVG give NULL.",
+   "steps": [
+    {
+     "say": "Step one. For each loan, add up its EMI payments.",
+     "find": "NVL((SELECT SUM(e.amount)",
+     "to": "WHERE  e.loan_id = l.loan_id), 0)"
+    },
+    {
+     "say": "Step two. When no payment exists, NVL turns the blank into zero.",
+     "find": "WHERE  e.loan_id = l.loan_id), 0) AS total_paid"
+    },
+    {
+     "say": "Finally, Meena's new loan shows zero, and Ravi's shows twenty five thousand.",
+     "find": "ORDER  BY l.loan_id;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "loan_id",
+     "borrower",
+     "total_paid"
+    ],
+    "rows": [
+     [
+      "L1",
+      "Ravi",
+      "25000"
+     ],
+     [
+      "L2",
+      "Meena",
+      "0"
+     ],
+     [
+      "L3",
+      "Arjun",
+      "8400"
+     ],
+     [
+      "L4",
+      "Fatima",
+      "9100"
+     ]
+    ]
+   },
+   "id": "f20261223-809",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Correlated COUNT returns zero",
+   "domain": "Ride-hailing/Driver trips",
+   "title": "Trips per driver on one day",
+   "scenario": "A ride-hailing app shows every driver's trip count for 22-12-2026 on the ops dashboard. Drivers who did no trips that day must still appear.",
+   "schema": "DRIVERS(\n  driver_id VARCHAR2(5),\n  name      VARCHAR2(30)\n)\nTRIPS(\n  trip_id   NUMBER,\n  driver_id VARCHAR2(5),\n  trip_date DATE\n)",
+   "data": [
+    {
+     "name": "DRIVERS",
+     "cols": [
+      "driver_id",
+      "name"
+     ],
+     "rows": [
+      [
+       "D1",
+       "Suresh"
+      ],
+      [
+       "D2",
+       "Imran"
+      ],
+      [
+       "D3",
+       "Kavya"
+      ]
+     ]
+    },
+    {
+     "name": "TRIPS",
+     "cols": [
+      "trip_id",
+      "driver_id",
+      "trip_date"
+     ],
+     "rows": [
+      [
+       "1",
+       "D1",
+       "22-12-2026"
+      ],
+      [
+       "2",
+       "D1",
+       "22-12-2026"
+      ],
+      [
+       "3",
+       "D2",
+       "21-12-2026"
+      ],
+      [
+       "4",
+       "D3",
+       "22-12-2026"
+      ],
+      [
+       "5",
+       "D1",
+       "21-12-2026"
+      ]
+     ]
+    }
+   ],
+   "task": "Show every driver with the number of trips on 22-12-2026, using a correlated subquery, by driver id.",
+   "hint": "COUNT(*) inside a correlated subquery returns 0 when nothing matches.",
+   "solution": "SELECT d.driver_id, d.name,\n       (SELECT COUNT(*)\n        FROM   trips t\n        WHERE  t.driver_id = d.driver_id\n        AND    t.trip_date = DATE '2026-12-22') AS trips_today\nFROM   drivers d\nORDER  BY d.driver_id;",
+   "simple": "Think of a teacher counting each student's gold stars for today only. A student with no stars today gets a clear 0. The small query counts per driver, and an empty count is still 0.",
+   "remember": "COUNT never says NULL, it says 0.",
+   "why": "COUNT(*) over zero rows returns 0, so the correlated scalar subquery gives Imran 0 rather than NULL. Putting the date filter inside the subquery keeps every driver, which a plain join with WHERE trip_date = ... would lose.",
+   "tip": "Mention a LEFT JOIN with the date in the ON clause plus GROUP BY gives the same result.",
+   "steps": [
+    {
+     "say": "Step one. Start from every driver.",
+     "find": "FROM   drivers d"
+    },
+    {
+     "say": "Step two. Count that driver's trips on the twenty second only.",
+     "find": "(SELECT COUNT(*)",
+     "to": "AND    t.trip_date = DATE '2026-12-22') AS trips_today"
+    },
+    {
+     "say": "Finally, Imran's trip was on the twenty first, so he shows zero.",
+     "find": "ORDER  BY d.driver_id;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "driver_id",
+     "name",
+     "trips_today"
+    ],
+    "rows": [
+     [
+      "D1",
+      "Suresh",
+      "2"
+     ],
+     [
+      "D2",
+      "Imran",
+      "0"
+     ],
+     [
+      "D3",
+      "Kavya",
+      "1"
+     ]
+    ]
+   },
+   "id": "f20261223-810",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Fix ORA-01427 with IN",
+   "domain": "HR/Payroll",
+   "title": "Employees in Pune departments",
+   "scenario": "HR wants everyone working in Pune departments. A colleague wrote dept_id = (SELECT dept_id FROM depts WHERE city = 'Pune') and it failed, because Pune has two departments.",
+   "schema": "DEPTS(\n  dept_id   NUMBER,\n  dept_name VARCHAR2(20),\n  city      VARCHAR2(20)\n)\nEMPLOYEES(\n  emp_id  NUMBER,\n  name    VARCHAR2(30),\n  dept_id NUMBER\n)",
+   "data": [
+    {
+     "name": "DEPTS",
+     "cols": [
+      "dept_id",
+      "dept_name",
+      "city"
+     ],
+     "rows": [
+      [
+       "10",
+       "Finance",
+       "Pune"
+      ],
+      [
+       "20",
+       "IT",
+       "Pune"
+      ],
+      [
+       "30",
+       "Sales",
+       "Chennai"
+      ]
+     ]
+    },
+    {
+     "name": "EMPLOYEES",
+     "cols": [
+      "emp_id",
+      "name",
+      "dept_id"
+     ],
+     "rows": [
+      [
+       "1",
+       "Anil",
+       "10"
+      ],
+      [
+       "2",
+       "Bhavna",
+       "20"
+      ],
+      [
+       "3",
+       "Chetan",
+       "30"
+      ],
+      [
+       "4",
+       "Deepa",
+       "20"
+      ],
+      [
+       "5",
+       "Esha",
+       "30"
+      ]
+     ]
+    }
+   ],
+   "output_note": "With = the query raises ORA-01427: single-row subquery returns more than one row.",
+   "task": "Fix the query so it lists every employee in any Pune department (emp_id, name, dept_id), by emp_id.",
+   "hint": "A subquery that can return many rows needs IN, not =.",
+   "solution": "SELECT emp_id, name, dept_id\nFROM   employees\nWHERE  dept_id IN (SELECT dept_id\n                   FROM   depts\n                   WHERE  city = 'Pune')\nORDER  BY emp_id;",
+   "simple": "Think of asking 'which one class is in Pune?' when there are two. Nobody can answer with one. Asking 'which classes are in Pune?' lets you accept both. IN asks the second question.",
+   "remember": "Many rows back? Use IN, not =.",
+   "why": "= expects the subquery to return at most one row; two Pune departments make Oracle raise ORA-01427 at run time. IN compares dept_id with every returned value, so departments 10 and 20 both match.",
+   "tip": "Say the error depends on data, so a query that worked yesterday can fail after one new row.",
+   "steps": [
+    {
+     "say": "Step one. The subquery finds all department ids in Pune.",
+     "find": "WHERE  dept_id IN (SELECT dept_id",
+     "to": "WHERE  city = 'Pune')"
+    },
+    {
+     "say": "Step two. IN accepts both ten and twenty, where equals would fail.",
+     "find": "WHERE  dept_id IN"
+    },
+    {
+     "say": "Finally, Anil, Bhavna and Deepa work in Pune.",
+     "find": "ORDER  BY emp_id;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "name",
+     "dept_id"
+    ],
+    "rows": [
+     [
+      "1",
+      "Anil",
+      "10"
+     ],
+     [
+      "2",
+      "Bhavna",
+      "20"
+     ],
+     [
+      "4",
+      "Deepa",
+      "20"
+     ]
+    ]
+   },
+   "id": "f20261223-811",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Tagged UNION ALL then aggregate",
+   "domain": "Retail/Store and online sales",
+   "title": "Total sales across store and app",
+   "scenario": "A kirana chain sells in its store and on its app. Some sale rows are identical in both channels, like 5 kg rice. Management wants total quantity per product and how many channels sold it.",
+   "schema": "STORE_SALES(\n  product VARCHAR2(20),\n  qty     NUMBER\n)\nONLINE_SALES(\n  product VARCHAR2(20),\n  qty     NUMBER\n)",
+   "data": [
+    {
+     "name": "STORE_SALES",
+     "cols": [
+      "product",
+      "qty"
+     ],
+     "rows": [
+      [
+       "Rice",
+       "5"
+      ],
+      [
+       "Atta",
+       "10"
+      ],
+      [
+       "Oil",
+       "3"
+      ],
+      [
+       "Rice",
+       "2"
+      ]
+     ]
+    },
+    {
+     "name": "ONLINE_SALES",
+     "cols": [
+      "product",
+      "qty"
+     ],
+     "rows": [
+      [
+       "Rice",
+       "5"
+      ],
+      [
+       "Sugar",
+       "4"
+      ],
+      [
+       "Oil",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "output_note": "A plain UNION of (product, qty) would merge Rice 5 and Oil 3 into one row each and undercount.",
+   "task": "Combine both tables in an inline view tagged with a channel, then show total qty and number of channels per product, by product.",
+   "hint": "UNION ALL keeps identical rows; add a literal 'STORE' or 'ONLINE' column.",
+   "solution": "SELECT product, SUM(qty) AS total_qty, COUNT(DISTINCT channel) AS channels\nFROM  (SELECT product, qty, 'STORE' AS channel FROM store_sales\n       UNION ALL\n       SELECT product, qty, 'ONLINE' FROM online_sales)\nGROUP  BY product\nORDER  BY product;",
+   "simple": "Think of pouring two bags of receipts into one box. Each receipt gets a sticker saying shop or app first. Then you add up quantities per product and count the sticker colours.",
+   "remember": "Stack with UNION ALL, label the source, then group.",
+   "why": "UNION ALL appends both result sets without removing duplicates, so identical sales from both channels are both counted. The literal channel column records the source so COUNT(DISTINCT channel) can tell one channel from two.",
+   "tip": "Mention UNION ALL is also cheaper because it skips the sort or hash needed to remove duplicates.",
+   "steps": [
+    {
+     "say": "Step one. Stack store and app rows, each with a channel label.",
+     "find": "FROM  (SELECT product, qty, 'STORE' AS channel FROM store_sales",
+     "to": "SELECT product, qty, 'ONLINE' FROM online_sales)"
+    },
+    {
+     "say": "Step two. Add quantity and count channels for each product.",
+     "find": "SELECT product, SUM(qty) AS total_qty",
+     "to": "GROUP  BY product"
+    },
+    {
+     "say": "Finally, rice sold twelve across both channels.",
+     "find": "ORDER  BY product;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "product",
+     "total_qty",
+     "channels"
+    ],
+    "rows": [
+     [
+      "Atta",
+      "10",
+      "1"
+     ],
+     [
+      "Oil",
+      "6",
+      "2"
+     ],
+     [
+      "Rice",
+      "12",
+      "2"
+     ],
+     [
+      "Sugar",
+      "4",
+      "1"
+     ]
+    ]
+   },
+   "id": "f20261223-812",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "INTERSECT treats NULLs as equal",
+   "domain": "KYC/Central KYC match",
+   "title": "KYC records that agree in both",
+   "scenario": "A bank compares customer mobiles in its own KYC table with the central KYC copy. A customer with no mobile in either place counts as a match. A join on mobile would miss that customer.",
+   "schema": "CKYC_RECORDS(\n  cust_id VARCHAR2(5),\n  mobile  VARCHAR2(10)  -- NULL if not given\n)\nBANK_KYC(\n  cust_id VARCHAR2(5),\n  mobile  VARCHAR2(10)\n)",
+   "data": [
+    {
+     "name": "CKYC_RECORDS",
+     "cols": [
+      "cust_id",
+      "mobile"
+     ],
+     "rows": [
+      [
+       "C101",
+       "9876500001"
+      ],
+      [
+       "C102",
+       "NULL"
+      ],
+      [
+       "C103",
+       "9876500003"
+      ],
+      [
+       "C104",
+       "9876500004"
+      ]
+     ]
+    },
+    {
+     "name": "BANK_KYC",
+     "cols": [
+      "cust_id",
+      "mobile"
+     ],
+     "rows": [
+      [
+       "C101",
+       "9876500001"
+      ],
+      [
+       "C102",
+       "NULL"
+      ],
+      [
+       "C103",
+       "9876500099"
+      ],
+      [
+       "C104",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output_note": "An inner join ON cust_id AND mobile would return only C101, because NULL = NULL is not true.",
+   "task": "Return customers whose cust_id and mobile are the same in both tables, treating two missing mobiles as equal, by cust_id.",
+   "hint": "Set operators compare NULLs as equal, unlike = in a join.",
+   "solution": "SELECT cust_id, mobile FROM ckyc_records\nINTERSECT\nSELECT cust_id, mobile FROM bank_kyc\nORDER  BY cust_id;",
+   "simple": "Think of two friends comparing answer sheets. If both left question 5 blank, a set check says 'same'. A join says 'blank is unknown, cannot match'. INTERSECT is the friend who counts two blanks as the same.",
+   "remember": "Set operators: NULL matches NULL.",
+   "why": "INTERSECT, MINUS and UNION compare rows as whole values where two NULLs are treated as duplicates, so C102 matches. Join conditions use =, and NULL = NULL is UNKNOWN, so the join would drop it.",
+   "tip": "Mention C104 is not returned because NULL and a real number are different.",
+   "steps": [
+    {
+     "say": "Step one. Take each customer and mobile from central KYC.",
+     "find": "SELECT cust_id, mobile FROM ckyc_records"
+    },
+    {
+     "say": "Step two. Keep only pairs that also exist in the bank table.",
+     "find": "INTERSECT",
+     "to": "SELECT cust_id, mobile FROM bank_kyc"
+    },
+    {
+     "say": "Finally, C one zero two matches because both mobiles are blank.",
+     "find": "ORDER  BY cust_id;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "cust_id",
+     "mobile"
+    ],
+    "rows": [
+     [
+      "C101",
+      "9876500001"
+     ],
+     [
+      "C102",
+      "NULL"
+     ]
+    ]
+   },
+   "id": "f20261223-813",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Two-way MINUS with side label",
+   "domain": "Payments/ATM reconciliation",
+   "title": "Two-way ATM switch reconciliation",
+   "scenario": "Every morning a bank matches ATM transactions in core banking with the ATM switch file. Ops wants rows found only on one side, labelled with that side. An amount mismatch should show up on both sides.",
+   "schema": "CORE_TXNS(\n  txn_ref VARCHAR2(5),\n  amount  NUMBER\n)\nSWITCH_TXNS(\n  txn_ref VARCHAR2(5),\n  amount  NUMBER\n)",
+   "data": [
+    {
+     "name": "CORE_TXNS",
+     "cols": [
+      "txn_ref",
+      "amount"
+     ],
+     "rows": [
+      [
+       "T1",
+       "500"
+      ],
+      [
+       "T2",
+       "1200"
+      ],
+      [
+       "T3",
+       "2000"
+      ],
+      [
+       "T4",
+       "750"
+      ]
+     ]
+    },
+    {
+     "name": "SWITCH_TXNS",
+     "cols": [
+      "txn_ref",
+      "amount"
+     ],
+     "rows": [
+      [
+       "T1",
+       "500"
+      ],
+      [
+       "T2",
+       "1200"
+      ],
+      [
+       "T3",
+       "2100"
+      ],
+      [
+       "T5",
+       "300"
+      ]
+     ]
+    }
+   ],
+   "task": "Show side ('CORE_ONLY' or 'SWITCH_ONLY'), txn_ref and amount for rows present on one side only, ordered by txn_ref then side.",
+   "hint": "Run MINUS in both directions in inline views and stack them with UNION ALL.",
+   "solution": "SELECT 'CORE_ONLY' AS side, d.*\nFROM  (SELECT txn_ref, amount FROM core_txns\n       MINUS\n       SELECT txn_ref, amount FROM switch_txns) d\nUNION ALL\nSELECT 'SWITCH_ONLY', d.*\nFROM  (SELECT txn_ref, amount FROM switch_txns\n       MINUS\n       SELECT txn_ref, amount FROM core_txns) d\nORDER  BY txn_ref, side;",
+   "simple": "Think of comparing your diary with a friend's. First you find lines only in your diary, then lines only in theirs. If you wrote 2000 and they wrote 2100, that line shows up in both lists.",
+   "remember": "MINUS both ways, label each side, UNION ALL.",
+   "why": "One MINUS only shows rows missing from the second table, so a full reconciliation needs both directions. Because whole rows are compared, T3 with different amounts appears once per side, which is exactly what ops must investigate.",
+   "tip": "Mention a FULL OUTER JOIN on txn_ref is the alternative when you need both amounts in one row.",
+   "steps": [
+    {
+     "say": "Step one. Rows in core banking but not in the switch file.",
+     "find": "FROM  (SELECT txn_ref, amount FROM core_txns",
+     "to": "SELECT txn_ref, amount FROM switch_txns) d"
+    },
+    {
+     "say": "Step two. Rows in the switch file but not in core, stacked below.",
+     "find": "UNION ALL",
+     "to": "SELECT txn_ref, amount FROM core_txns) d"
+    },
+    {
+     "say": "Finally, T3 appears on both sides because the amounts differ.",
+     "find": "ORDER  BY txn_ref, side;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "side",
+     "txn_ref",
+     "amount"
+    ],
+    "rows": [
+     [
+      "CORE_ONLY",
+      "T3",
+      "2000"
+     ],
+     [
+      "SWITCH_ONLY",
+      "T3",
+      "2100"
+     ],
+     [
+      "CORE_ONLY",
+      "T4",
+      "750"
+     ],
+     [
+      "SWITCH_ONLY",
+      "T5",
+      "300"
+     ]
+    ]
+   },
+   "id": "f20261223-814",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "WITH reused for average of totals",
+   "domain": "Streaming/Watch time",
+   "title": "Users above average weekly watch time",
+   "scenario": "An OTT app logs each viewing session in minutes. The growth team wants users whose weekly total is above the average user total, not above the average session.",
+   "schema": "WATCH_LOG(\n  user_id VARCHAR2(5),\n  minutes NUMBER  -- one session\n)",
+   "data": [
+    {
+     "name": "WATCH_LOG",
+     "cols": [
+      "user_id",
+      "minutes"
+     ],
+     "rows": [
+      [
+       "U1",
+       "120"
+      ],
+      [
+       "U1",
+       "60"
+      ],
+      [
+       "U2",
+       "30"
+      ],
+      [
+       "U3",
+       "200"
+      ],
+      [
+       "U4",
+       "40"
+      ],
+      [
+       "U4",
+       "20"
+      ],
+      [
+       "U4",
+       "30"
+      ]
+     ]
+    }
+   ],
+   "output_note": "Average of user totals is 125. Average per session is about 71, which would wrongly add U4 (90).",
+   "task": "Build per-user totals once in a WITH clause and return users whose total is above the average of those totals, highest first.",
+   "hint": "Reference the WITH name twice: once in FROM and once in the AVG subquery.",
+   "solution": "WITH user_totals AS (\n  SELECT user_id, SUM(minutes) AS total_min\n  FROM   watch_log\n  GROUP  BY user_id\n)\nSELECT user_id, total_min\nFROM   user_totals\nWHERE  total_min > (SELECT AVG(total_min) FROM user_totals)\nORDER  BY total_min DESC;",
+   "simple": "Think of four kids reading books all week. First add each kid's pages. Then find the average of those four totals. A kid is above average only against other kids' totals, not against one reading session.",
+   "remember": "Total first, then average the totals.",
+   "why": "The WITH clause computes the per-user totals once, and both the main query and the AVG subquery read the same named result. Averaging raw sessions would mix levels and give 71 instead of 125.",
+   "tip": "Say Oracle may materialize a WITH subquery that is referenced more than once, so it is not recalculated.",
+   "steps": [
+    {
+     "say": "Step one. Add up minutes for each user in the WITH block.",
+     "find": "WITH user_totals AS (",
+     "to": "GROUP  BY user_id"
+    },
+    {
+     "say": "Step two. Compare each total with the average of all totals.",
+     "find": "WHERE  total_min > (SELECT AVG(total_min) FROM user_totals)"
+    },
+    {
+     "say": "Finally, U3 and U1 beat the average of one hundred twenty five.",
+     "find": "ORDER  BY total_min DESC;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "total_min"
+    ],
+    "rows": [
+     [
+      "U3",
+      "200"
+     ],
+     [
+      "U1",
+      "180"
+     ]
+    ]
+   },
+   "id": "f20261223-815",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "< ALL is true for an empty subquery",
+   "domain": "Airlines/Fare comparison",
+   "title": "Cheapest carrier on each route",
+   "scenario": "A fare-comparison site badges a flight 'Lowest fare' when it is cheaper than every other carrier's flight on the same route. A route with only one carrier should also get the badge.",
+   "schema": "FLIGHTS(\n  flight_no VARCHAR2(6),\n  carrier   VARCHAR2(15),\n  route     VARCHAR2(10),\n  fare      NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "FLIGHTS",
+     "cols": [
+      "flight_no",
+      "carrier",
+      "route",
+      "fare"
+     ],
+     "rows": [
+      [
+       "SJ101",
+       "SkyJet",
+       "DEL-BOM",
+       "5200"
+      ],
+      [
+       "AV201",
+       "AirVayu",
+       "DEL-BOM",
+       "4800"
+      ],
+      [
+       "IW301",
+       "IndoWings",
+       "DEL-BOM",
+       "5000"
+      ],
+      [
+       "AV402",
+       "AirVayu",
+       "BLR-GOI",
+       "3100"
+      ],
+      [
+       "SJ502",
+       "SkyJet",
+       "BLR-GOI",
+       "3300"
+      ],
+      [
+       "IW777",
+       "IndoWings",
+       "IXZ-MAA",
+       "6900"
+      ]
+     ]
+    }
+   ],
+   "output_note": "IW777 has no competitor on IXZ-MAA; < ALL over an empty set is true, so it gets the badge.",
+   "task": "Return flight_no, route and fare of flights cheaper than all other carriers' fares on the same route, by route then flight_no.",
+   "hint": "fare < ALL (correlated subquery of other carriers on the route).",
+   "solution": "SELECT f.flight_no, f.route, f.fare\nFROM   flights f\nWHERE  f.fare < ALL (SELECT x.fare\n                     FROM   flights x\n                     WHERE  x.route   = f.route\n                     AND    x.carrier <> f.carrier)\nORDER  BY f.route, f.flight_no;",
+   "simple": "Think of a race where you win if you beat every other runner. If you run alone, nobody beat you, so you win. < ALL works the same: with nobody to compare, the answer is yes.",
+   "remember": "ALL over nothing is always true.",
+   "why": "< ALL is true only if the fare is lower than every value returned; with zero rows there is no counter-example, so it is true. That is why the single-carrier route IW777 qualifies, while > ANY over an empty set would be false.",
+   "tip": "Mention < ALL behaves like < MIN(...) except when the subquery is empty, where MIN gives NULL and filters the row out.",
+   "steps": [
+    {
+     "say": "Step one. For each flight, list fares of other carriers on its route.",
+     "find": "WHERE  f.fare < ALL (SELECT x.fare",
+     "to": "AND    x.carrier <> f.carrier)"
+    },
+    {
+     "say": "Step two. Keep the flight only if it is cheaper than all of them.",
+     "find": "WHERE  f.fare < ALL"
+    },
+    {
+     "say": "Finally, IW seven seven seven wins alone, because nobody competes on its route.",
+     "find": "ORDER  BY f.route, f.flight_no;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "flight_no",
+     "route",
+     "fare"
+    ],
+    "rows": [
+     [
+      "AV402",
+      "BLR-GOI",
+      "3100"
+     ],
+     [
+      "AV201",
+      "DEL-BOM",
+      "4800"
+     ],
+     [
+      "IW777",
+      "IXZ-MAA",
+      "6900"
+     ]
+    ]
+   },
+   "id": "f20261223-816",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Correlated subquery for own-group average",
+   "domain": "Real estate/Property listings",
+   "title": "Flats priced above their locality average",
+   "scenario": "A Pune property portal highlights flats priced above the average of their own locality. A locality with a single listing should never be highlighted.",
+   "schema": "LISTINGS(\n  listing_id VARCHAR2(5),\n  locality   VARCHAR2(20),\n  price_lakh NUMBER\n)",
+   "data": [
+    {
+     "name": "LISTINGS",
+     "cols": [
+      "listing_id",
+      "locality",
+      "price_lakh"
+     ],
+     "rows": [
+      [
+       "L1",
+       "Baner",
+       "80"
+      ],
+      [
+       "L2",
+       "Baner",
+       "95"
+      ],
+      [
+       "L3",
+       "Baner",
+       "110"
+      ],
+      [
+       "L4",
+       "Wakad",
+       "60"
+      ],
+      [
+       "L5",
+       "Wakad",
+       "70"
+      ],
+      [
+       "L6",
+       "Kharadi",
+       "120"
+      ],
+      [
+       "L7",
+       "Aundh",
+       "90"
+      ]
+     ]
+    }
+   ],
+   "output_note": "Kharadi and Aundh each have one listing, which equals its own average, so neither is above it.",
+   "task": "Return listings whose price is greater than the average price of the same locality, by locality then listing id.",
+   "hint": "The subquery averages only rows with x.locality = l.locality.",
+   "solution": "SELECT l.listing_id, l.locality, l.price_lakh\nFROM   listings l\nWHERE  l.price_lakh > (SELECT AVG(x.price_lakh)\n                       FROM   listings x\n                       WHERE  x.locality = l.locality)\nORDER  BY l.locality, l.listing_id;",
+   "simple": "Think of comparing your height only with kids in your own class. Each class has its own average. If you are the only kid in a class, you are exactly the average, so you are not taller than it.",
+   "remember": "Correlate on the group, compare with its AVG.",
+   "why": "The correlated subquery recomputes the average for the outer row's locality, so Baner is compared with 95 and Wakad with 65. A one-row locality's average equals its own price, and > fails.",
+   "tip": "Mention AVG(price_lakh) OVER (PARTITION BY locality) in an inline view avoids re-reading the table per row.",
+   "steps": [
+    {
+     "say": "Step one. For each flat, average the prices in its own locality.",
+     "find": "WHERE  l.price_lakh > (SELECT AVG(x.price_lakh)",
+     "to": "WHERE  x.locality = l.locality)"
+    },
+    {
+     "say": "Step two. Keep flats priced above that average.",
+     "find": "WHERE  l.price_lakh >"
+    },
+    {
+     "say": "Finally, L3 in Baner and L5 in Wakad are highlighted.",
+     "find": "ORDER  BY l.locality, l.listing_id;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "listing_id",
+     "locality",
+     "price_lakh"
+    ],
+    "rows": [
+     [
+      "L3",
+      "Baner",
+      "110"
+     ],
+     [
+      "L5",
+      "Wakad",
+      "70"
+     ]
+    ]
+   },
+   "id": "f20261223-817",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "ROWNUM after ORDER BY in inline view",
+   "domain": "Gaming/Leaderboard",
+   "title": "Top three scores with ROWNUM",
+   "scenario": "A mobile quiz game shows the top 3 scores on its home screen. The old query put ROWNUM <= 3 and ORDER BY in the same SELECT and showed the wrong players.",
+   "schema": "SCORES(\n  player VARCHAR2(20),\n  score  NUMBER\n)",
+   "data": [
+    {
+     "name": "SCORES",
+     "cols": [
+      "player",
+      "score"
+     ],
+     "rows": [
+      [
+       "Arjun",
+       "450"
+      ],
+      [
+       "Zoya",
+       "980"
+      ],
+      [
+       "Kabir",
+       "720"
+      ],
+      [
+       "Riya",
+       "1100"
+      ],
+      [
+       "Dev",
+       "300"
+      ],
+      [
+       "Neha",
+       "860"
+      ]
+     ]
+    }
+   ],
+   "output_note": "WHERE ROWNUM <= 3 ORDER BY score DESC in one query would sort only the first 3 rows read (Arjun, Zoya, Kabir).",
+   "task": "Fix the query using ROWNUM so it returns the 3 highest scores, highest first.",
+   "hint": "Sort in an inline view first, then apply ROWNUM <= 3 outside.",
+   "solution": "SELECT player, score\nFROM  (SELECT player, score\n       FROM   scores\n       ORDER  BY score DESC)\nWHERE  ROWNUM <= 3;",
+   "simple": "Think of picking the first three kids in a line and then sorting them by height. You get the tallest of those three, not the tallest three. You must line everyone up by height first, then take three.",
+   "remember": "Sort inside, ROWNUM outside.",
+   "why": "ROWNUM is assigned as rows are fetched, before ORDER BY runs, so one query sorts only the first three rows read. Sorting in the inline view makes the outer ROWNUM number rows in score order.",
+   "tip": "Mention FETCH FIRST 3 ROWS ONLY in 12c and later avoids this trap entirely.",
+   "steps": [
+    {
+     "say": "Step one. The inline view sorts every player by score, highest first.",
+     "find": "FROM  (SELECT player, score",
+     "to": "ORDER  BY score DESC)"
+    },
+    {
+     "say": "Step two. The outer query numbers rows as they come out, already sorted.",
+     "find": "SELECT player, score"
+    },
+    {
+     "say": "Finally, ROWNUM keeps the first three sorted rows: Riya, Zoya and Neha.",
+     "find": "WHERE  ROWNUM <= 3;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "player",
+     "score"
+    ],
+    "rows": [
+     [
+      "Riya",
+      "1100"
+     ],
+     [
+      "Zoya",
+      "980"
+     ],
+     [
+      "Neha",
+      "860"
+     ]
+    ]
+   },
+   "id": "f20261223-818",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Delete duplicates with correlated EXISTS",
+   "domain": "Electricity/Meter readings",
+   "title": "Remove duplicate meter readings",
+   "scenario": "A power distributor's handheld devices sometimes upload the same meter reading two or three times. Before billing, keep only the first uploaded copy of each meter-date reading.",
+   "schema": "METER_READINGS(\n  reading_id NUMBER,       -- upload order\n  meter_id   VARCHAR2(5),\n  read_date  DATE,\n  units      NUMBER\n)",
+   "data": [
+    {
+     "name": "METER_READINGS",
+     "cols": [
+      "reading_id",
+      "meter_id",
+      "read_date",
+      "units"
+     ],
+     "rows": [
+      [
+       "1",
+       "M1",
+       "01-12-2026",
+       "120"
+      ],
+      [
+       "2",
+       "M1",
+       "01-12-2026",
+       "120"
+      ],
+      [
+       "3",
+       "M2",
+       "01-12-2026",
+       "98"
+      ],
+      [
+       "4",
+       "M1",
+       "01-12-2026",
+       "120"
+      ],
+      [
+       "5",
+       "M2",
+       "02-12-2026",
+       "101"
+      ],
+      [
+       "6",
+       "M2",
+       "01-12-2026",
+       "98"
+      ]
+     ]
+    }
+   ],
+   "output_note": "METER_READINGS after the DELETE: rows 2, 4 and 6 are removed (3 rows deleted).",
+   "task": "Delete every reading for which an earlier reading_id exists with the same meter_id and read_date, keeping the first copy.",
+   "hint": "Delete r when EXISTS a row x with the same meter and date and a smaller reading_id.",
+   "solution": "DELETE FROM meter_readings r\nWHERE  EXISTS (SELECT 1\n               FROM   meter_readings x\n               WHERE  x.meter_id   = r.meter_id\n               AND    x.read_date  = r.read_date\n               AND    x.reading_id < r.reading_id);",
+   "simple": "Think of a stack of photocopies of the same page. You keep the first one and throw away any page that has an older copy below it. Each row checks: is there an earlier twin? If yes, it goes.",
+   "remember": "Has an older twin? Delete me.",
+   "why": "The correlated EXISTS is true for every row that has a same-key row with a smaller reading_id, so for three copies it deletes the second and third. Oracle evaluates the subquery against the table as it was when the statement started, so deleting row 2 does not save row 4.",
+   "tip": "Mention the ROW_NUMBER alternative: DELETE WHERE rowid IN (rows with rn > 1).",
+   "steps": [
+    {
+     "say": "Step one. Look at each reading in the table.",
+     "find": "DELETE FROM meter_readings r"
+    },
+    {
+     "say": "Step two. Check for an earlier reading of the same meter on the same date.",
+     "find": "WHERE  EXISTS (SELECT 1",
+     "to": "AND    x.reading_id < r.reading_id);"
+    },
+    {
+     "say": "Finally, rows two, four and six have an older twin, so they are deleted.",
+     "find": "AND    x.reading_id < r.reading_id);"
+    }
+   ],
+   "output": {
+    "cols": [
+     "reading_id",
+     "meter_id",
+     "read_date",
+     "units"
+    ],
+    "rows": [
+     [
+      "1",
+      "M1",
+      "01-12-2026",
+      "120"
+     ],
+     [
+      "3",
+      "M2",
+      "01-12-2026",
+      "98"
+     ],
+     [
+      "5",
+      "M2",
+      "02-12-2026",
+      "101"
+     ]
+    ]
+   },
+   "id": "f20261223-819",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "First free number with NOT EXISTS",
+   "domain": "Railways/Berth allocation",
+   "title": "Lowest free berth in each coach",
+   "scenario": "A railway booking system gives the lowest free berth number in a coach to the next passenger. Berths are numbered from 1, and berth 1 itself may be free.",
+   "schema": "BOOKED_BERTHS(\n  coach    VARCHAR2(3),\n  berth_no NUMBER\n)",
+   "data": [
+    {
+     "name": "BOOKED_BERTHS",
+     "cols": [
+      "coach",
+      "berth_no"
+     ],
+     "rows": [
+      [
+       "S1",
+       "1"
+      ],
+      [
+       "S1",
+       "2"
+      ],
+      [
+       "S1",
+       "3"
+      ],
+      [
+       "S1",
+       "5"
+      ],
+      [
+       "S2",
+       "2"
+      ],
+      [
+       "S2",
+       "3"
+      ],
+      [
+       "S3",
+       "1"
+      ]
+     ]
+    }
+   ],
+   "output_note": "S2 gets berth 1 because the candidate list also includes 1 for every coach.",
+   "task": "For each coach in BOOKED_BERTHS, return the lowest berth number that is not booked, by coach.",
+   "hint": "Candidates are 1 and every booked berth + 1; keep those with NOT EXISTS in the booked list, then take MIN.",
+   "solution": "SELECT coach, MIN(cand) AS first_free\nFROM  (SELECT coach, berth_no + 1 AS cand FROM booked_berths\n       UNION\n       SELECT coach, 1 FROM booked_berths) c\nWHERE  NOT EXISTS (SELECT 1\n                   FROM   booked_berths b\n                   WHERE  b.coach    = c.coach\n                   AND    b.berth_no = c.cand)\nGROUP  BY coach\nORDER  BY coach;",
+   "simple": "Think of a row of numbered chairs. The first empty chair is either chair 1 or the chair right after someone sitting. You check those chairs, throw out the taken ones, and pick the smallest left.",
+   "remember": "Free = (1 or taken + 1) and NOT EXISTS taken.",
+   "why": "The lowest gap is always 1 or just after a booked berth, so only those candidates need checking. NOT EXISTS removes candidates already booked, and MIN picks the lowest; adding 1 as a candidate handles a free first berth.",
+   "tip": "Say forgetting the '1' candidate is the usual bug, because a gap at the very start has no booked berth before it.",
+   "steps": [
+    {
+     "say": "Step one. Build candidates: berth one, and every booked berth plus one.",
+     "find": "FROM  (SELECT coach, berth_no + 1 AS cand FROM booked_berths",
+     "to": "SELECT coach, 1 FROM booked_berths) c"
+    },
+    {
+     "say": "Step two. Throw away candidates that are already booked.",
+     "find": "WHERE  NOT EXISTS (SELECT 1",
+     "to": "AND    b.berth_no = c.cand)"
+    },
+    {
+     "say": "Step three. Take the smallest candidate left for each coach.",
+     "find": "SELECT coach, MIN(cand) AS first_free"
+    },
+    {
+     "say": "Finally, S1 gets four, S2 gets one and S3 gets two.",
+     "find": "ORDER  BY coach;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "coach",
+     "first_free"
+    ],
+    "rows": [
+     [
+      "S1",
+      "4"
+     ],
+     [
+      "S2",
+      "1"
+     ],
+     [
+      "S3",
+      "2"
+     ]
+    ]
+   },
+   "id": "f20261223-820",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "WITH clause joined to itself",
+   "domain": "Telecom/Data usage",
+   "title": "Data usage spike versus previous month",
+   "scenario": "A telecom operator flags SIMs whose monthly data use jumped more than 50 percent over the previous calendar month. A SIM that skipped a month has nothing to compare.",
+   "schema": "DATA_USAGE(\n  sim_no     VARCHAR2(5),\n  usage_date DATE,\n  mb         NUMBER\n)",
+   "data": [
+    {
+     "name": "DATA_USAGE",
+     "cols": [
+      "sim_no",
+      "usage_date",
+      "mb"
+     ],
+     "rows": [
+      [
+       "SIM1",
+       "10-11-2026",
+       "2500"
+      ],
+      [
+       "SIM1",
+       "22-11-2026",
+       "1500"
+      ],
+      [
+       "SIM1",
+       "03-12-2026",
+       "7000"
+      ],
+      [
+       "SIM2",
+       "08-10-2026",
+       "2000"
+      ],
+      [
+       "SIM2",
+       "15-12-2026",
+       "9000"
+      ],
+      [
+       "SIM3",
+       "01-11-2026",
+       "2000"
+      ],
+      [
+       "SIM3",
+       "12-12-2026",
+       "3500"
+      ]
+     ]
+    }
+   ],
+   "output_note": "SIM2 jumped from October to December, but there is no November row to compare, so it is not flagged.",
+   "task": "Build monthly totals per SIM once in a WITH clause, join it to itself for the previous month, and return rises above 50 percent.",
+   "hint": "Join monthly cur to monthly prev ON prev.mon = ADD_MONTHS(cur.mon, -1).",
+   "solution": "WITH monthly AS (\n  SELECT sim_no, TRUNC(usage_date, 'MM') AS mon, SUM(mb) AS total_mb\n  FROM   data_usage\n  GROUP  BY sim_no, TRUNC(usage_date, 'MM')\n)\nSELECT cur.sim_no, TO_CHAR(cur.mon, 'MON-YYYY') AS mon,\n       prev.total_mb AS prev_mb, cur.total_mb AS cur_mb\nFROM   monthly cur\nJOIN   monthly prev\n  ON   prev.sim_no = cur.sim_no\n AND   prev.mon    = ADD_MONTHS(cur.mon, -1)\nWHERE  cur.total_mb > prev.total_mb * 1.5\nORDER  BY cur.sim_no, cur.mon;",
+   "simple": "Think of a monthly report card kept in one folder. You pull this month's card and last month's card from the same folder and put them side by side. If this month is more than one and a half times last month, you flag it.",
+   "remember": "One WITH, two aliases: this month and last month.",
+   "why": "The WITH clause is defined once and referenced twice under different aliases, which acts like a self-join on an aggregated result. Joining on ADD_MONTHS(cur.mon, -1) compares only true calendar neighbours, which LAG would not guarantee when a month is missing.",
+   "tip": "Mention LAG would compare SIM2's December with October, which is why the date-based self-join is safer here.",
+   "steps": [
+    {
+     "say": "Step one. Total the data per SIM per month in the WITH block.",
+     "find": "WITH monthly AS (",
+     "to": "GROUP  BY sim_no, TRUNC(usage_date, 'MM')"
+    },
+    {
+     "say": "Step two. Join this month to the same SIM's previous calendar month.",
+     "find": "FROM   monthly cur",
+     "to": "AND   prev.mon    = ADD_MONTHS(cur.mon, -1)"
+    },
+    {
+     "say": "Step three. Keep months more than one and a half times the previous one.",
+     "find": "WHERE  cur.total_mb > prev.total_mb * 1.5"
+    },
+    {
+     "say": "Finally, SIM one and SIM three spiked in December.",
+     "find": "ORDER  BY cur.sim_no, cur.mon;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "sim_no",
+     "mon",
+     "prev_mb",
+     "cur_mb"
+    ],
+    "rows": [
+     [
+      "SIM1",
+      "DEC-2026",
+      "4000",
+      "7000"
+     ],
+     [
+      "SIM3",
+      "DEC-2026",
+      "2000",
+      "3500"
+     ]
+    ]
+   },
+   "id": "f20261223-821",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Running balance with correlated SUM and ties",
+   "domain": "Core banking/Savings passbook",
+   "title": "Passbook balance without window functions",
+   "scenario": "An interviewer asks for a passbook running balance without analytic functions. Two transactions happen on the same date, and each line must still show its own balance.",
+   "schema": "PASSBOOK(\n  txn_id   NUMBER,  -- posting order\n  txn_date DATE,\n  amount   NUMBER   -- + credit, - debit\n)",
+   "data": [
+    {
+     "name": "PASSBOOK",
+     "cols": [
+      "txn_id",
+      "txn_date",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "01-12-2026",
+       "5000"
+      ],
+      [
+       "2",
+       "03-12-2026",
+       "-1200"
+      ],
+      [
+       "3",
+       "03-12-2026",
+       "-800"
+      ],
+      [
+       "4",
+       "07-12-2026",
+       "2500"
+      ],
+      [
+       "5",
+       "10-12-2026",
+       "-300"
+      ]
+     ]
+    }
+   ],
+   "output_note": "Using only x.txn_date <= t.txn_date would show 3000 on both 03-12 lines.",
+   "task": "Without window functions, show each transaction with its running balance in date then txn_id order.",
+   "hint": "Sum rows with an earlier date, or the same date and txn_id <= the current one.",
+   "solution": "SELECT t.txn_id, t.txn_date, t.amount,\n       (SELECT SUM(x.amount)\n        FROM   passbook x\n        WHERE  x.txn_date < t.txn_date\n           OR (x.txn_date = t.txn_date AND x.txn_id <= t.txn_id)) AS running_bal\nFROM   passbook t\nORDER  BY t.txn_date, t.txn_id;",
+   "simple": "Think of a passbook where each line adds up everything above it. If two lines share a date, you still add them one at a time, top line first. The txn_id decides which same-day line is on top.",
+   "remember": "Ties need a tie-breaker in the correlated condition.",
+   "why": "The correlated SUM adds every row that comes before or at the current row in (txn_date, txn_id) order. With only txn_date <= t.txn_date, same-day rows include each other and both show the day-end balance.",
+   "tip": "Say this is O(n squared), so in real code you use SUM() OVER (ORDER BY txn_date, txn_id).",
+   "steps": [
+    {
+     "say": "Step one. For each line, add amounts from earlier dates.",
+     "find": "(SELECT SUM(x.amount)",
+     "to": "WHERE  x.txn_date < t.txn_date"
+    },
+    {
+     "say": "Step two. On the same date, add only lines up to this transaction id.",
+     "find": "OR (x.txn_date = t.txn_date AND x.txn_id <= t.txn_id)) AS running_bal"
+    },
+    {
+     "say": "Finally, the two lines on the third show thirty eight hundred, then three thousand.",
+     "find": "ORDER  BY t.txn_date, t.txn_id;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "txn_id",
+     "txn_date",
+     "amount",
+     "running_bal"
+    ],
+    "rows": [
+     [
+      "1",
+      "01-12-2026",
+      "5000",
+      "5000"
+     ],
+     [
+      "2",
+      "03-12-2026",
+      "-1200",
+      "3800"
+     ],
+     [
+      "3",
+      "03-12-2026",
+      "-800",
+      "3000"
+     ],
+     [
+      "4",
+      "07-12-2026",
+      "2500",
+      "5500"
+     ],
+     [
+      "5",
+      "10-12-2026",
+      "-300",
+      "5200"
+     ]
+    ]
+   },
+   "id": "f20261223-822",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Top 3 distinct salaries with correlated COUNT",
+   "domain": "HR/Payroll",
+   "title": "Top three salary levels per department",
+   "scenario": "HR wants everyone earning one of the top three distinct salaries in their department, without analytic functions. Two engineers share the top salary, so a department can return more than three people.",
+   "schema": "EMP(\n  emp_id NUMBER,\n  name   VARCHAR2(30),\n  dept   VARCHAR2(15),\n  salary NUMBER  -- monthly rupees\n)",
+   "data": [
+    {
+     "name": "EMP",
+     "cols": [
+      "emp_id",
+      "name",
+      "dept",
+      "salary"
+     ],
+     "rows": [
+      [
+       "1",
+       "Asha",
+       "Engineering",
+       "150000"
+      ],
+      [
+       "2",
+       "Bala",
+       "Engineering",
+       "150000"
+      ],
+      [
+       "3",
+       "Chirag",
+       "Engineering",
+       "120000"
+      ],
+      [
+       "4",
+       "Divya",
+       "Engineering",
+       "110000"
+      ],
+      [
+       "5",
+       "Ehsan",
+       "Engineering",
+       "90000"
+      ],
+      [
+       "6",
+       "Farah",
+       "Support",
+       "60000"
+      ],
+      [
+       "7",
+       "Gopal",
+       "Support",
+       "55000"
+      ]
+     ]
+    }
+   ],
+   "task": "Without window functions, return dept, name and salary of employees in their department's top 3 distinct salaries, by dept, salary desc, name.",
+   "hint": "Count distinct higher salaries in the same department; keep rows where that count is below 3.",
+   "solution": "SELECT e.dept, e.name, e.salary\nFROM   emp e\nWHERE  (SELECT COUNT(DISTINCT x.salary)\n        FROM   emp x\n        WHERE  x.dept   = e.dept\n        AND    x.salary > e.salary) < 3\nORDER  BY e.dept, e.salary DESC, e.name;",
+   "simple": "Think of a podium with gold, silver and bronze steps. Two kids can share gold. For each person you ask: how many different scores are higher than mine? If fewer than 3, you stand on the podium.",
+   "remember": "Fewer than 3 higher salaries = top 3.",
+   "why": "For each employee, the correlated subquery counts distinct salaries above theirs in the same department, which equals their DENSE_RANK minus one. Keeping counts below 3 returns ranks 1 to 3, so ties at 150000 both stay and Ehsan drops.",
+   "tip": "Mention DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) <= 3 is the faster modern answer.",
+   "steps": [
+    {
+     "say": "Step one. For each employee, count distinct higher salaries in the same department.",
+     "find": "WHERE  (SELECT COUNT(DISTINCT x.salary)",
+     "to": "AND    x.salary > e.salary) < 3"
+    },
+    {
+     "say": "Step two. Keep people with fewer than three higher salary levels.",
+     "find": "AND    x.salary > e.salary) < 3"
+    },
+    {
+     "say": "Finally, Engineering returns four people because Asha and Bala tie at the top.",
+     "find": "ORDER  BY e.dept, e.salary DESC, e.name;"
+    }
+   ],
+   "tech": {
+    "pattern": "Department Top Three Salaries",
+    "company": "Amazon",
+    "source": "LeetCode",
+    "url": "https://leetcode.com/studyplan/top-sql-50/"
+   },
+   "output": {
+    "cols": [
+     "dept",
+     "name",
+     "salary"
+    ],
+    "rows": [
+     [
+      "Engineering",
+      "Asha",
+      "150000"
+     ],
+     [
+      "Engineering",
+      "Bala",
+      "150000"
+     ],
+     [
+      "Engineering",
+      "Chirag",
+      "120000"
+     ],
+     [
+      "Engineering",
+      "Divya",
+      "110000"
+     ],
+     [
+      "Support",
+      "Farah",
+      "60000"
+     ],
+     [
+      "Support",
+      "Gopal",
+      "55000"
+     ]
+    ]
+   },
+   "id": "f20261223-823",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Set operator order needs parentheses",
+   "domain": "Ed-tech/Course refunds",
+   "title": "Learners list after SQL course refunds",
+   "scenario": "An ed-tech company runs Python and SQL batches. Refunds were given only for the SQL batch. The certificate list should include every Python learner plus SQL learners who were not refunded.",
+   "schema": "PYTHON_BATCH(\n  learner VARCHAR2(20)\n)\nSQL_BATCH(\n  learner VARCHAR2(20)\n)\nSQL_REFUNDS(\n  learner VARCHAR2(20)  -- refunded from SQL batch\n)",
+   "data": [
+    {
+     "name": "PYTHON_BATCH",
+     "cols": [
+      "learner"
+     ],
+     "rows": [
+      [
+       "Aman"
+      ],
+      [
+       "Bina"
+      ],
+      [
+       "Chetna"
+      ]
+     ]
+    },
+    {
+     "name": "SQL_BATCH",
+     "cols": [
+      "learner"
+     ],
+     "rows": [
+      [
+       "Bina"
+      ],
+      [
+       "Dhruv"
+      ],
+      [
+       "Ekta"
+      ],
+      [
+       "Farhan"
+      ]
+     ]
+    },
+    {
+     "name": "SQL_REFUNDS",
+     "cols": [
+      "learner"
+     ],
+     "rows": [
+      [
+       "Bina"
+      ],
+      [
+       "Ekta"
+      ]
+     ]
+    }
+   ],
+   "output_note": "Without parentheses Oracle runs UNION first, then MINUS, and wrongly drops Bina, who is a Python learner.",
+   "task": "Return all Python learners plus SQL learners not in SQL_REFUNDS, each once, alphabetically. Make the evaluation order explicit.",
+   "hint": "Oracle runs set operators left to right, so wrap sql_batch MINUS sql_refunds in parentheses.",
+   "solution": "SELECT learner FROM python_batch\nUNION\n(SELECT learner FROM sql_batch\n MINUS\n SELECT learner FROM sql_refunds)\nORDER  BY learner;",
+   "simple": "Think of 2 + 3 - 1 versus 2 + (3 - 1) with names instead of numbers. Without brackets you remove refunded names from everyone, even Python kids. With brackets you remove them from the SQL list only.",
+   "remember": "Set operators run left to right; brackets change it.",
+   "why": "In Oracle, UNION, UNION ALL, INTERSECT and MINUS have equal precedence and are evaluated left to right. A UNION B MINUS C means (A UNION B) MINUS C, which removes Bina even though she qualifies through Python.",
+   "tip": "Mention the SQL standard gives INTERSECT higher precedence, but Oracle 19c does not, so always use parentheses.",
+   "steps": [
+    {
+     "say": "Step one. Take every Python learner.",
+     "find": "SELECT learner FROM python_batch"
+    },
+    {
+     "say": "Step two. In brackets, SQL learners minus the refunded ones.",
+     "find": "(SELECT learner FROM sql_batch",
+     "to": "SELECT learner FROM sql_refunds)"
+    },
+    {
+     "say": "Step three. Union the two lists, removing duplicates.",
+     "find": "UNION"
+    },
+    {
+     "say": "Finally, Bina stays because she is a Python learner. Ekta is dropped.",
+     "find": "ORDER  BY learner;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "learner"
+    ],
+    "rows": [
+     [
+      "Aman"
+     ],
+     [
+      "Bina"
+     ],
+     [
+      "Chetna"
+     ],
+     [
+      "Dhruv"
+     ],
+     [
+      "Farhan"
+     ]
+    ]
+   },
+   "id": "f20261223-824",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "INTERSECT with ROW_NUMBER keeps duplicate counts",
+   "domain": "Payments/UPI settlement",
+   "title": "Match duplicate UPI payments copy by copy",
+   "scenario": "A bank matches its UPI debit file with the NPCI file. A customer paid the same merchant 250 rupees three times, but NPCI shows two. Plain INTERSECT would say 'matched' once and hide the gap.",
+   "schema": "BANK_FILE(\n  payee_vpa VARCHAR2(20),\n  amount    NUMBER\n)\nNPCI_FILE(\n  payee_vpa VARCHAR2(20),\n  amount    NUMBER\n)",
+   "data": [
+    {
+     "name": "BANK_FILE",
+     "cols": [
+      "payee_vpa",
+      "amount"
+     ],
+     "rows": [
+      [
+       "ravi@upi",
+       "250"
+      ],
+      [
+       "ravi@upi",
+       "250"
+      ],
+      [
+       "ravi@upi",
+       "250"
+      ],
+      [
+       "tea@upi",
+       "40"
+      ],
+      [
+       "meena@upi",
+       "1200"
+      ]
+     ]
+    },
+    {
+     "name": "NPCI_FILE",
+     "cols": [
+      "payee_vpa",
+      "amount"
+     ],
+     "rows": [
+      [
+       "ravi@upi",
+       "250"
+      ],
+      [
+       "ravi@upi",
+       "250"
+      ],
+      [
+       "tea@upi",
+       "40"
+      ],
+      [
+       "tea@upi",
+       "40"
+      ],
+      [
+       "meena@upi",
+       "1500"
+      ]
+     ]
+    }
+   ],
+   "output_note": "Three matched copies. The third ravi@upi 250 in the bank file has no partner, so it is not returned.",
+   "task": "Number identical (payee_vpa, amount) rows in each file and INTERSECT on the numbered rows, so matches are counted copy by copy.",
+   "hint": "ROW_NUMBER() OVER (PARTITION BY payee_vpa, amount) makes each copy unique before INTERSECT.",
+   "solution": "SELECT payee_vpa, amount,\n       ROW_NUMBER() OVER (PARTITION BY payee_vpa, amount ORDER BY payee_vpa) AS copy_no\nFROM   bank_file\nINTERSECT\nSELECT payee_vpa, amount,\n       ROW_NUMBER() OVER (PARTITION BY payee_vpa, amount ORDER BY payee_vpa)\nFROM   npci_file\nORDER  BY payee_vpa, copy_no;",
+   "simple": "Think of matching socks from two baskets. If one basket has three red socks and the other has two, you can make only two pairs. Numbering the socks 1, 2, 3 lets you pair red-1 with red-1 and red-2 with red-2.",
+   "remember": "Number the copies, then INTERSECT.",
+   "why": "INTERSECT returns distinct rows, so three versus two identical payments would collapse into one 'match'. Adding a per-key ROW_NUMBER makes each copy distinct, giving a multiset intersection: min(3, 2) = 2 rows for ravi@upi.",
+   "tip": "Mention Oracle 21c adds INTERSECT ALL, but in 19c the ROW_NUMBER trick is the standard way.",
+   "steps": [
+    {
+     "say": "Step one. Number identical payee and amount rows in the bank file.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY payee_vpa, amount ORDER BY payee_vpa) AS copy_no",
+     "to": "FROM   bank_file"
+    },
+    {
+     "say": "Step two. Do the same numbering in the NPCI file.",
+     "find": "FROM   npci_file"
+    },
+    {
+     "say": "Step three. INTERSECT keeps only copies present in both files.",
+     "find": "INTERSECT"
+    },
+    {
+     "say": "Finally, ravi matches twice, not three times, so one debit needs a check.",
+     "find": "ORDER  BY payee_vpa, copy_no;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "payee_vpa",
+     "amount",
+     "copy_no"
+    ],
+    "rows": [
+     [
+      "ravi@upi",
+      "250",
+      "1"
+     ],
+     [
+      "ravi@upi",
+      "250",
+      "2"
+     ],
+     [
+      "tea@upi",
+      "40",
+      "1"
+     ]
+    ]
+   },
+   "id": "f20261223-825",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Self EXISTS within a time window",
+   "domain": "Cards/Fraud monitoring",
+   "title": "Same card, two cities, one hour",
+   "scenario": "A card fraud team flags swipes when the same card was used in a different city within 60 minutes either side. Exactly 60 minutes apart still counts. Two swipes in the same city are normal.",
+   "schema": "CARD_SWIPES(\n  swipe_id   NUMBER,\n  card_no    VARCHAR2(5),\n  city       VARCHAR2(15),\n  swipe_time DATE  -- with time\n)",
+   "data": [
+    {
+     "name": "CARD_SWIPES",
+     "cols": [
+      "swipe_id",
+      "card_no",
+      "city",
+      "swipe_time"
+     ],
+     "rows": [
+      [
+       "1",
+       "C1",
+       "Mumbai",
+       "22-12-2026 10:00"
+      ],
+      [
+       "2",
+       "C1",
+       "Delhi",
+       "22-12-2026 10:45"
+      ],
+      [
+       "3",
+       "C1",
+       "Mumbai",
+       "22-12-2026 13:00"
+      ],
+      [
+       "4",
+       "C2",
+       "Pune",
+       "22-12-2026 09:00"
+      ],
+      [
+       "5",
+       "C2",
+       "Pune",
+       "22-12-2026 09:20"
+      ],
+      [
+       "6",
+       "C3",
+       "Chennai",
+       "22-12-2026 18:00"
+      ],
+      [
+       "7",
+       "C3",
+       "Kochi",
+       "22-12-2026 19:00"
+      ]
+     ]
+    }
+   ],
+   "task": "Return every swipe for which the same card has another swipe in a different city within 60 minutes before or after (inclusive), by swipe_id.",
+   "hint": "Correlate the table to itself in EXISTS with card_no =, city <> and BETWEEN time - 60 min AND time + 60 min.",
+   "solution": "SELECT s.swipe_id, s.card_no, s.city, s.swipe_time\nFROM   card_swipes s\nWHERE  EXISTS (SELECT 1\n               FROM   card_swipes o\n               WHERE  o.card_no = s.card_no\n               AND    o.city   <> s.city\n               AND    o.swipe_time BETWEEN s.swipe_time - INTERVAL '60' MINUTE\n                                       AND s.swipe_time + INTERVAL '60' MINUTE)\nORDER  BY s.swipe_id;",
+   "simple": "Think of a friend who says she was in Mumbai at 10 and Delhi at 10:45. Nobody can travel that fast, so something is wrong. For each swipe, SQL asks: was this card in another city within one hour? If yes, flag it.",
+   "remember": "Same card, other city, within the window: EXISTS.",
+   "why": "The self-correlated EXISTS checks the same table for a partner swipe of the same card in another city inside a symmetric time window. BETWEEN is inclusive, so swipes 6 and 7, exactly 60 minutes apart, are both flagged, while same-city swipes 4 and 5 are not.",
+   "tip": "Mention EXISTS returns each flagged swipe once even if it has several partner swipes, unlike a self-join.",
+   "steps": [
+    {
+     "say": "Step one. For each swipe, look at other swipes of the same card.",
+     "find": "WHERE  EXISTS (SELECT 1",
+     "to": "WHERE  o.card_no = s.card_no"
+    },
+    {
+     "say": "Step two. The other swipe must be in a different city.",
+     "find": "AND    o.city   <> s.city"
+    },
+    {
+     "say": "Step three. And within sixty minutes before or after.",
+     "find": "AND    o.swipe_time BETWEEN s.swipe_time - INTERVAL '60' MINUTE",
+     "to": "AND s.swipe_time + INTERVAL '60' MINUTE)"
+    },
+    {
+     "say": "Finally, swipes one, two, six and seven are flagged.",
+     "find": "ORDER  BY s.swipe_id;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "swipe_id",
+     "card_no",
+     "city",
+     "swipe_time"
+    ],
+    "rows": [
+     [
+      "1",
+      "C1",
+      "Mumbai",
+      "22-12-2026 10:00"
+     ],
+     [
+      "2",
+      "C1",
+      "Delhi",
+      "22-12-2026 10:45"
+     ],
+     [
+      "6",
+      "C3",
+      "Chennai",
+      "22-12-2026 18:00"
+     ],
+     [
+      "7",
+      "C3",
+      "Kochi",
+      "22-12-2026 19:00"
+     ]
+    ]
+   },
+   "id": "f20261223-826",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "CROSS APPLY for top-N per row",
+   "domain": "Food delivery/Restaurant menus",
+   "title": "Top two dishes of every restaurant",
+   "scenario": "A food delivery app shows each restaurant's two best-selling dishes on its card. A new restaurant with no sales yet should not get a card.",
+   "schema": "RESTAURANTS(\n  rest_id VARCHAR2(5),\n  name    VARCHAR2(30)\n)\nDISH_SALES(\n  rest_id VARCHAR2(5),\n  dish    VARCHAR2(30),\n  orders  NUMBER  -- this month\n)",
+   "data": [
+    {
+     "name": "RESTAURANTS",
+     "cols": [
+      "rest_id",
+      "name"
+     ],
+     "rows": [
+      [
+       "R1",
+       "Biryani House"
+      ],
+      [
+       "R2",
+       "Dosa Corner"
+      ],
+      [
+       "R3",
+       "Chai Point"
+      ]
+     ]
+    },
+    {
+     "name": "DISH_SALES",
+     "cols": [
+      "rest_id",
+      "dish",
+      "orders"
+     ],
+     "rows": [
+      [
+       "R1",
+       "Chicken Biryani",
+       "120"
+      ],
+      [
+       "R1",
+       "Veg Biryani",
+       "45"
+      ],
+      [
+       "R1",
+       "Raita",
+       "60"
+      ],
+      [
+       "R2",
+       "Masala Dosa",
+       "200"
+      ],
+      [
+       "R2",
+       "Idli",
+       "150"
+      ],
+      [
+       "R2",
+       "Vada",
+       "90"
+      ]
+     ]
+    }
+   ],
+   "output_note": "Chai Point has no rows in the applied subquery, so CROSS APPLY drops it. OUTER APPLY would keep it with NULLs.",
+   "task": "Using CROSS APPLY with a correlated inline view and FETCH FIRST, return each restaurant's top 2 dishes by orders, by name then orders desc.",
+   "hint": "The applied subquery can reference r.rest_id and use ORDER BY ... FETCH FIRST 2 ROWS ONLY.",
+   "solution": "SELECT r.name, d.dish, d.orders\nFROM   restaurants r\nCROSS  APPLY (SELECT s.dish, s.orders\n              FROM   dish_sales s\n              WHERE  s.rest_id = r.rest_id\n              ORDER  BY s.orders DESC\n              FETCH  FIRST 2 ROWS ONLY) d\nORDER  BY r.name, d.orders DESC;",
+   "simple": "Think of a waiter visiting each restaurant table one by one. At each table he asks for the two most popular dishes and writes them down. If a table has nothing to show, he skips it.",
+   "remember": "APPLY = run this subquery once per outer row.",
+   "why": "CROSS APPLY (or LATERAL) lets an inline view reference columns of tables to its left, so FETCH FIRST 2 runs per restaurant. Rows of the outer table with no applied rows are removed, like an inner join.",
+   "tip": "Mention OUTER APPLY keeps restaurants with no dishes, just like a LEFT JOIN.",
+   "steps": [
+    {
+     "say": "Step one. Go through each restaurant.",
+     "find": "FROM   restaurants r"
+    },
+    {
+     "say": "Step two. For that restaurant, sort its dishes by orders and take two.",
+     "find": "CROSS  APPLY (SELECT s.dish, s.orders",
+     "to": "FETCH  FIRST 2 ROWS ONLY) d"
+    },
+    {
+     "say": "Finally, Biryani House shows chicken biryani and raita. Chai Point gets no card.",
+     "find": "ORDER  BY r.name, d.orders DESC;"
+    }
+   ],
+   "output": {
+    "cols": [
+     "name",
+     "dish",
+     "orders"
+    ],
+    "rows": [
+     [
+      "Biryani House",
+      "Chicken Biryani",
+      "120"
+     ],
+     [
+      "Biryani House",
+      "Raita",
+      "60"
+     ],
+     [
+      "Dosa Corner",
+      "Masala Dosa",
+      "200"
+     ],
+     [
+      "Dosa Corner",
+      "Idli",
+      "150"
+     ]
+    ]
+   },
+   "id": "f20261223-827",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "MERGE with aggregated USING subquery",
+   "domain": "Logistics/Warehouse stock",
+   "title": "Add today's receipts to warehouse stock",
+   "scenario": "A warehouse adds goods received today to stock. One SKU arrived in two trucks, so it has two receipt rows. A MERGE straight from RECEIPTS fails with ORA-30926.",
+   "schema": "STOCK(\n  sku VARCHAR2(6),\n  qty NUMBER\n)\nRECEIPTS(\n  sku VARCHAR2(6),\n  qty NUMBER  -- one truck\n)",
+   "data": [
+    {
+     "name": "STOCK",
+     "cols": [
+      "sku",
+      "qty"
+     ],
+     "rows": [
+      [
+       "SKU1",
+       "100"
+      ],
+      [
+       "SKU2",
+       "40"
+      ],
+      [
+       "SKU3",
+       "0"
+      ]
+     ]
+    },
+    {
+     "name": "RECEIPTS",
+     "cols": [
+      "sku",
+      "qty"
+     ],
+     "rows": [
+      [
+       "SKU1",
+       "20"
+      ],
+      [
+       "SKU1",
+       "30"
+      ],
+      [
+       "SKU3",
+       "15"
+      ],
+      [
+       "SKU4",
+       "60"
+      ]
+     ]
+    }
+   ],
+   "output_note": "STOCK after the MERGE: SKU1 gets 50 in one update, SKU4 is inserted.",
+   "task": "Write one MERGE that adds receipt quantities to STOCK and inserts new SKUs, avoiding ORA-30926 caused by two receipt rows for SKU1.",
+   "hint": "Aggregate RECEIPTS by sku in the USING inline view so each target row matches once.",
+   "solution": "MERGE INTO stock s\nUSING (SELECT sku, SUM(qty) AS qty\n       FROM   receipts\n       GROUP  BY sku) r\nON    (s.sku = r.sku)\nWHEN MATCHED THEN\n  UPDATE SET s.qty = s.qty + r.qty\nWHEN NOT MATCHED THEN\n  INSERT (sku, qty) VALUES (r.sku, r.qty);",
+   "simple": "Think of two delivery slips for the same box type. If the clerk tries to update the shelf twice at once, he gets confused. So you add both slips first, then update the shelf once.",
+   "remember": "One source row per target row: aggregate in USING.",
+   "why": "MERGE refuses to update the same target row twice in one statement and raises ORA-30926 when the source has duplicate keys. Grouping in the USING inline view makes sku unique, so SKU1 gets one update of +50 and SKU4 is inserted.",
+   "tip": "Mention the same inline view trick fixes MERGE when the source is a join that fans out rows.",
+   "steps": [
+    {
+     "say": "Step one. Add up receipts per SKU so each SKU appears once.",
+     "find": "USING (SELECT sku, SUM(qty) AS qty",
+     "to": "GROUP  BY sku) r"
+    },
+    {
+     "say": "Step two. Matching SKUs get the received quantity added.",
+     "find": "WHEN MATCHED THEN",
+     "to": "UPDATE SET s.qty = s.qty + r.qty"
+    },
+    {
+     "say": "Step three. New SKUs are inserted.",
+     "find": "WHEN NOT MATCHED THEN",
+     "to": "INSERT (sku, qty) VALUES (r.sku, r.qty);"
+    },
+    {
+     "say": "Finally, SKU one becomes one fifty and SKU four is added with sixty.",
+     "find": "ON    (s.sku = r.sku)",
+     "to": "INSERT (sku, qty) VALUES (r.sku, r.qty);"
+    }
+   ],
+   "output": {
+    "cols": [
+     "sku",
+     "qty"
+    ],
+    "rows": [
+     [
+      "SKU1",
+      "150"
+     ],
+     [
+      "SKU2",
+      "40"
+     ],
+     [
+      "SKU3",
+      "15"
+     ],
+     [
+      "SKU4",
+      "60"
+     ]
+    ]
+   },
+   "id": "f20261223-828",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "CASE WHEN EXISTS existence check",
+   "domain": "E-commerce/Coupons",
+   "title": "Reject coupons already used once",
+   "scenario": "A shopping app allows the NEWYEAR coupon once per customer. C1 already used it twice because of an old bug, so a SELECT 1 INTO check would raise TOO_MANY_ROWS. The check must work for zero, one or many past uses.",
+   "schema": "COUPON_USES(\n  cust_id     VARCHAR2(5),\n  coupon_code VARCHAR2(10),\n  used_on     DATE\n)\nCOUPON_REQUESTS(\n  cust_id     VARCHAR2(5),\n  coupon_code VARCHAR2(10)\n)\nCOUPON_LOG(\n  cust_id VARCHAR2(5),\n  result  VARCHAR2(30)\n)",
+   "data": [
+    {
+     "name": "COUPON_USES",
+     "cols": [
+      "cust_id",
+      "coupon_code",
+      "used_on"
+     ],
+     "rows": [
+      [
+       "C1",
+       "NEWYEAR",
+       "01-12-2026"
+      ],
+      [
+       "C1",
+       "NEWYEAR",
+       "15-12-2026"
+      ],
+      [
+       "C2",
+       "DIWALI",
+       "01-11-2026"
+      ]
+     ]
+    },
+    {
+     "name": "COUPON_REQUESTS",
+     "cols": [
+      "cust_id",
+      "coupon_code"
+     ],
+     "rows": [
+      [
+       "C1",
+       "NEWYEAR"
+      ],
+      [
+       "C2",
+       "NEWYEAR"
+      ],
+      [
+       "C3",
+       "NEWYEAR"
+      ]
+     ]
+    },
+    {
+     "name": "COUPON_LOG",
+     "cols": [
+      "cust_id",
+      "result"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "cust_id",
+     "result"
+    ],
+    "rows": [
+     [
+      "C1",
+      "REJECTED: already used"
+     ],
+     [
+      "C2",
+      "APPLIED"
+     ],
+     [
+      "C3",
+      "APPLIED"
+     ]
+    ]
+   },
+   "output_note": "COUPON_LOG after the block. C2 used a different coupon, so NEWYEAR is applied; no exception is raised for C1 or C3.",
+   "task": "Write a block that, for each request, sets v_used to 'Y' or 'N' with SELECT CASE WHEN EXISTS ... INTO from dual, then logs 'REJECTED: already used' or 'APPLIED'.",
+   "hint": "SELECT CASE WHEN EXISTS (...) THEN 'Y' ELSE 'N' END INTO v FROM dual always returns exactly one row.",
+   "solution": "DECLARE\n  v_used CHAR(1);\nBEGIN\n  FOR r IN (SELECT cust_id, coupon_code FROM coupon_requests ORDER BY cust_id) LOOP\n    SELECT CASE WHEN EXISTS (SELECT 1\n                             FROM   coupon_uses u\n                             WHERE  u.cust_id     = r.cust_id\n                             AND    u.coupon_code = r.coupon_code)\n                THEN 'Y' ELSE 'N' END\n    INTO   v_used\n    FROM   dual;\n    IF v_used = 'Y' THEN\n      INSERT INTO coupon_log VALUES (r.cust_id, 'REJECTED: already used');\n    ELSE\n      INSERT INTO coupon_log VALUES (r.cust_id, 'APPLIED');\n    END IF;\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of a guard who only asks 'have I seen you before, yes or no?'. He never needs to count your visits. CASE WHEN EXISTS gives one clear yes or no answer every time.",
+   "remember": "Existence check: CASE WHEN EXISTS from dual.",
+   "why": "Selecting from dual always returns one row, so SELECT INTO never raises NO_DATA_FOUND or TOO_MANY_ROWS. EXISTS stops at the first matching use, which is cheaper than COUNT(*) over every past use.",
+   "tip": "Say SELECT COUNT(*) INTO also avoids exceptions, but EXISTS stops early and states the intent.",
+   "steps": [
+    {
+     "say": "Step one. Loop through each coupon request.",
+     "find": "FOR r IN (SELECT cust_id, coupon_code FROM coupon_requests ORDER BY cust_id) LOOP"
+    },
+    {
+     "say": "Step two. Ask from dual: does a past use of this coupon exist? The answer is Y or N.",
+     "find": "SELECT CASE WHEN EXISTS (SELECT 1",
+     "to": "FROM   dual;"
+    },
+    {
+     "say": "Step three. Log rejected or applied based on that answer.",
+     "find": "IF v_used = 'Y' THEN",
+     "to": "END IF;"
+    },
+    {
+     "say": "Finally, C1 is rejected, while C2 and C3 get the coupon, with no exceptions.",
+     "find": "COMMIT;"
+    }
+   ],
+   "id": "f20261223-829",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "PLS-00405 fixed with SELECT INTO",
+   "domain": "Insurance/Policy premiums",
+   "title": "Active premium per customer in PL/SQL",
+   "scenario": "An insurer stores each customer's total active premium in a summary table. A developer wrote v_total := (SELECT SUM(premium) ...) and the block would not compile with PLS-00405. C2 has only lapsed policies.",
+   "schema": "POLICIES(\n  policy_no VARCHAR2(5),\n  cust_id   VARCHAR2(5),\n  premium   NUMBER,  -- yearly rupees\n  status    VARCHAR2(10)\n)\nPREMIUM_SUMMARY(\n  cust_id       VARCHAR2(5),\n  total_premium NUMBER\n)",
+   "data": [
+    {
+     "name": "POLICIES",
+     "cols": [
+      "policy_no",
+      "cust_id",
+      "premium",
+      "status"
+     ],
+     "rows": [
+      [
+       "P1",
+       "C1",
+       "12000",
+       "ACTIVE"
+      ],
+      [
+       "P2",
+       "C1",
+       "8000",
+       "LAPSED"
+      ],
+      [
+       "P3",
+       "C2",
+       "15000",
+       "LAPSED"
+      ],
+      [
+       "P4",
+       "C3",
+       "9500",
+       "ACTIVE"
+      ],
+      [
+       "P5",
+       "C3",
+       "4500",
+       "ACTIVE"
+      ]
+     ]
+    },
+    {
+     "name": "PREMIUM_SUMMARY",
+     "cols": [
+      "cust_id",
+      "total_premium"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "cust_id",
+     "total_premium"
+    ],
+    "rows": [
+     [
+      "C1",
+      "12000"
+     ],
+     [
+      "C2",
+      "0"
+     ],
+     [
+      "C3",
+      "14000"
+     ]
+    ]
+   },
+   "output_note": "PREMIUM_SUMMARY after the block. C2's SUM over no active rows is NULL, not NO_DATA_FOUND, and NVL makes it 0.",
+   "task": "Rewrite the assignment as SELECT ... INTO so it compiles, and insert each customer's total ACTIVE premium (0 if none) into PREMIUM_SUMMARY.",
+   "hint": "PL/SQL expressions cannot contain subqueries; use SELECT NVL(SUM(premium), 0) INTO v_total.",
+   "solution": "DECLARE\n  v_total NUMBER;\nBEGIN\n  FOR c IN (SELECT DISTINCT cust_id FROM policies ORDER BY cust_id) LOOP\n    SELECT NVL(SUM(premium), 0)\n    INTO   v_total\n    FROM   policies\n    WHERE  cust_id = c.cust_id\n    AND    status  = 'ACTIVE';\n    INSERT INTO premium_summary VALUES (c.cust_id, v_total);\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of asking a shopkeeper for a total. In PL/SQL you cannot shout the question in the middle of a sentence. You must ask it properly with SELECT and write the answer INTO your notebook. If nothing is active, the answer is 0.",
+   "remember": "Subquery in PL/SQL? SELECT ... INTO instead.",
+   "why": "PL/SQL expressions do not allow a SQL subquery, so v_total := (SELECT ...) raises PLS-00405 at compile time. An aggregate SELECT INTO always returns one row, so C2 gets NULL from SUM rather than NO_DATA_FOUND, and NVL turns it into 0.",
+   "tip": "Mention a subquery is allowed inside SQL statements in PL/SQL, such as INSERT ... SELECT, just not in a PL/SQL expression.",
+   "steps": [
+    {
+     "say": "Step one. Loop over each customer once.",
+     "find": "FOR c IN (SELECT DISTINCT cust_id FROM policies ORDER BY cust_id) LOOP"
+    },
+    {
+     "say": "Step two. Total active premium with select into, turning blank into zero.",
+     "find": "SELECT NVL(SUM(premium), 0)",
+     "to": "AND    status  = 'ACTIVE';"
+    },
+    {
+     "say": "Step three. Save the total in the summary table.",
+     "find": "INSERT INTO premium_summary VALUES (c.cust_id, v_total);"
+    },
+    {
+     "say": "Finally, C2 gets zero because all its policies lapsed.",
+     "find": "COMMIT;"
+    }
+   ],
+   "id": "f20261223-830",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "BULK COLLECT from a MINUS subquery",
+   "domain": "Education/School attendance",
+   "title": "Log absentees from roster minus present",
+   "scenario": "A school's attendance tablet sometimes records a student twice. Class 8A's absentees for 22-12-2026 must be logged once each, in one bulk step.",
+   "schema": "ROSTER(\n  class_id   VARCHAR2(3),\n  student_id VARCHAR2(5)\n)\nPRESENT(\n  class_id   VARCHAR2(3),\n  student_id VARCHAR2(5),\n  att_date   DATE\n)\nABSENT_LOG(\n  student_id VARCHAR2(5),\n  att_date   DATE\n)",
+   "data": [
+    {
+     "name": "ROSTER",
+     "cols": [
+      "class_id",
+      "student_id"
+     ],
+     "rows": [
+      [
+       "8A",
+       "S1"
+      ],
+      [
+       "8A",
+       "S2"
+      ],
+      [
+       "8A",
+       "S3"
+      ],
+      [
+       "8A",
+       "S4"
+      ],
+      [
+       "8B",
+       "S5"
+      ]
+     ]
+    },
+    {
+     "name": "PRESENT",
+     "cols": [
+      "class_id",
+      "student_id",
+      "att_date"
+     ],
+     "rows": [
+      [
+       "8A",
+       "S1",
+       "22-12-2026"
+      ],
+      [
+       "8A",
+       "S1",
+       "22-12-2026"
+      ],
+      [
+       "8A",
+       "S3",
+       "22-12-2026"
+      ],
+      [
+       "8A",
+       "S2",
+       "21-12-2026"
+      ],
+      [
+       "8B",
+       "S5",
+       "22-12-2026"
+      ]
+     ]
+    },
+    {
+     "name": "ABSENT_LOG",
+     "cols": [
+      "student_id",
+      "att_date"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "student_id",
+     "att_date"
+    ],
+    "rows": [
+     [
+      "S2",
+      "22-12-2026"
+     ],
+     [
+      "S4",
+      "22-12-2026"
+     ]
+    ]
+   },
+   "output_note": "ABSENT_LOG after the block; it prints '2 absent'. S2 was present only on 21-12, so S2 is absent today.",
+   "task": "BULK COLLECT 8A's roster MINUS 8A's present list for 22-12-2026 into a collection, FORALL-insert it into ABSENT_LOG, and print the count.",
+   "hint": "Put the MINUS in an inline view in the SELECT ... BULK COLLECT INTO.",
+   "solution": "DECLARE\n  TYPE t_ids IS TABLE OF roster.student_id%TYPE;\n  v_ids t_ids;\nBEGIN\n  SELECT student_id BULK COLLECT INTO v_ids\n  FROM  (SELECT student_id FROM roster  WHERE class_id = '8A'\n         MINUS\n         SELECT student_id FROM present\n         WHERE  class_id = '8A' AND att_date = DATE '2026-12-22');\n  FORALL i IN 1 .. v_ids.COUNT\n    INSERT INTO absent_log VALUES (v_ids(i), DATE '2026-12-22');\n  DBMS_OUTPUT.PUT_LINE(v_ids.COUNT || ' absent');\n  COMMIT;\nEND;",
+   "simple": "Think of the class register and today's sign-in sheet. Cross out everyone who signed in, and the leftover names are absent. The whole leftover list is picked up in one go and written down in one go.",
+   "remember": "MINUS finds who is missing; BULK COLLECT grabs them all.",
+   "why": "The MINUS inline view returns distinct roster students with no presence row for that class and date, so the duplicate S1 tap and S2's old date do not matter. BULK COLLECT fetches all ids in one context switch and FORALL inserts them in one more.",
+   "tip": "Mention FORALL over 1 .. COUNT is safe even when nobody is absent, because the loop simply runs zero times.",
+   "steps": [
+    {
+     "say": "Step one. Roster of class eight A minus today's present list.",
+     "find": "FROM  (SELECT student_id FROM roster  WHERE class_id = '8A'",
+     "to": "WHERE  class_id = '8A' AND att_date = DATE '2026-12-22');"
+    },
+    {
+     "say": "Step two. Collect all those student ids in one go.",
+     "find": "SELECT student_id BULK COLLECT INTO v_ids"
+    },
+    {
+     "say": "Step three. Insert every absentee in one bulk statement.",
+     "find": "FORALL i IN 1 .. v_ids.COUNT",
+     "to": "INSERT INTO absent_log VALUES (v_ids(i), DATE '2026-12-22');"
+    },
+    {
+     "say": "Finally, it prints two absent: S2 and S4.",
+     "find": "DBMS_OUTPUT.PUT_LINE(v_ids.COUNT || ' absent');"
+    }
+   ],
+   "id": "f20261223-831",
+   "by": "claude"
   }
  ],
  "lessons": [

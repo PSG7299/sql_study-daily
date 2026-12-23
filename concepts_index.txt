@@ -711,6 +711,37 @@ f20261223-728|A|sql|TRANSLATE leftover-character check|Healthcare/Patient regist
 f20261223-729|A|sql|Initials with global backreference replace|HR/Payroll login codes
 f20261223-730|A|plsql|Parse delimited lines with INSTR|Payments/UPI settlement
 f20261223-731|A|sql|Indian FY quarter with ADD_MONTHS|Retail/Store sales
+f20261223-801|E|sql|Scalar subquery in SELECT list|Retail/Supermarket billing
+f20261223-802|E|sql|EXISTS with SELECT 1|Education/Online courses
+f20261223-803|E|sql|Inline view to filter an alias|Food delivery/Order bills
+f20261223-804|E|sql|MINUS also removes duplicates|Telecom/SIM inventory
+f20261223-805|E|sql|WITH clause names a subquery|Hotels/Bookings
+f20261223-806|E|sql|IN with a grouped subquery|E-commerce/Returns
+f20261223-807|M|sql|NOT IN drops NULL outer rows|Cards/Card controls
+f20261223-808|M|sql|Correlated MAX for latest per key|Healthcare/Patient vitals
+f20261223-809|M|sql|Empty scalar subquery gives NULL|Loans/EMI collection
+f20261223-810|M|sql|Correlated COUNT returns zero|Ride-hailing/Driver trips
+f20261223-811|M|sql|Fix ORA-01427 with IN|HR/Payroll
+f20261223-812|M|sql|Tagged UNION ALL then aggregate|Retail/Store and online sales
+f20261223-813|M|sql|INTERSECT treats NULLs as equal|KYC/Central KYC match
+f20261223-814|M|sql|Two-way MINUS with side label|Payments/ATM reconciliation
+f20261223-815|M|sql|WITH reused for average of totals|Streaming/Watch time
+f20261223-816|M|sql|< ALL is true for an empty subquery|Airlines/Fare comparison
+f20261223-817|M|sql|Correlated subquery for own-group average|Real estate/Property listings
+f20261223-818|M|sql|ROWNUM after ORDER BY in inline view|Gaming/Leaderboard
+f20261223-819|A|sql|Delete duplicates with correlated EXISTS|Electricity/Meter readings
+f20261223-820|A|sql|First free number with NOT EXISTS|Railways/Berth allocation
+f20261223-821|A|sql|WITH clause joined to itself|Telecom/Data usage
+f20261223-822|A|sql|Running balance with correlated SUM and ties|Core banking/Savings passbook
+f20261223-823|A|sql|Top 3 distinct salaries with correlated COUNT|HR/Payroll TECH:Department Top Three Salaries
+f20261223-824|A|sql|Set operator order needs parentheses|Ed-tech/Course refunds
+f20261223-825|A|sql|INTERSECT with ROW_NUMBER keeps duplicate counts|Payments/UPI settlement
+f20261223-826|A|sql|Self EXISTS within a time window|Cards/Fraud monitoring
+f20261223-827|A|sql|CROSS APPLY for top-N per row|Food delivery/Restaurant menus
+f20261223-828|A|sql|MERGE with aggregated USING subquery|Logistics/Warehouse stock
+f20261223-829|A|plsql|CASE WHEN EXISTS existence check|E-commerce/Coupons
+f20261223-830|A|plsql|PLS-00405 fixed with SELECT INTO|Insurance/Policy premiums
+f20261223-831|A|plsql|BULK COLLECT from a MINUS subquery|Education/School attendance
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
