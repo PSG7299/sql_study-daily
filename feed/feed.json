@@ -58776,6 +58776,3276 @@
     }
    ],
    "by": "claude"
+  },
+  {
+   "id": "f20261223-401",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "ROW_NUMBER without PARTITION BY",
+   "domain": "Healthcare/OPD queue",
+   "title": "Give OPD token numbers by arrival",
+   "scenario": "A clinic in Hyderabad gives each walk-in patient a token number. The receptionist typed the names in random order, so tokens must follow the arrival time.",
+   "schema": "OPD_VISITS(\n  patient_name VARCHAR2(30),\n  arrived_at   DATE  -- date and time of arrival\n)",
+   "data": [
+    {
+     "name": "OPD_VISITS",
+     "cols": [
+      "patient_name",
+      "arrived_at"
+     ],
+     "rows": [
+      [
+       "Meena",
+       "23-12-2026 09:12"
+      ],
+      [
+       "Ravi",
+       "23-12-2026 08:47"
+      ],
+      [
+       "Farhan",
+       "23-12-2026 09:30"
+      ],
+      [
+       "Lakshmi",
+       "23-12-2026 08:55"
+      ],
+      [
+       "Gopal",
+       "23-12-2026 09:05"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "patient_name",
+     "arrived_at",
+     "token_no"
+    ],
+    "rows": [
+     [
+      "Ravi",
+      "23-12-2026 08:47",
+      "1"
+     ],
+     [
+      "Lakshmi",
+      "23-12-2026 08:55",
+      "2"
+     ],
+     [
+      "Gopal",
+      "23-12-2026 09:05",
+      "3"
+     ],
+     [
+      "Meena",
+      "23-12-2026 09:12",
+      "4"
+     ],
+     [
+      "Farhan",
+      "23-12-2026 09:30",
+      "5"
+     ]
+    ]
+   },
+   "task": "Show each patient with a token number 1, 2, 3 in order of arrival time, sorted by token number.",
+   "hint": "ROW_NUMBER() OVER (ORDER BY arrived_at) numbers the whole table in one sequence.",
+   "solution": "SELECT patient_name, arrived_at,\n       ROW_NUMBER() OVER (ORDER BY arrived_at) AS token_no\nFROM   opd_visits\nORDER  BY token_no;",
+   "simple": "Think of the token machine at a clinic: whoever comes first gets token 1, the next gets token 2. ROW_NUMBER does the same. It lines everyone up by arrival time and hands out 1, 2, 3 down the line.",
+   "remember": "No PARTITION BY = one queue for everybody.",
+   "why": "Without PARTITION BY the whole result is one window, so ROW_NUMBER gives one running sequence. The ORDER BY inside OVER decides who gets 1, independent of the order rows were inserted.",
+   "tip": "Say the ORDER BY inside OVER sets the numbering, while the outer ORDER BY only sets display order.",
+   "steps": [
+    {
+     "say": "Step one. Pick each patient and their arrival time.",
+     "find": "SELECT patient_name, arrived_at,"
+    },
+    {
+     "say": "Step two. Line up all patients by arrival time.",
+     "find": "ROW_NUMBER() OVER (ORDER BY arrived_at) AS token_no"
+    },
+    {
+     "say": "Finally, Ravi came at eight forty seven, so he gets token one.",
+     "find": "ORDER  BY token_no;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-402",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "RANK leaves a gap after ties",
+   "domain": "Education/School exams",
+   "title": "Class rank with tied marks",
+   "scenario": "A school in Lucknow prints class ranks on report cards. Two students scored the same marks and must share a rank.",
+   "schema": "EXAM_MARKS(\n  student VARCHAR2(20),\n  marks   NUMBER  -- out of 100\n)",
+   "data": [
+    {
+     "name": "EXAM_MARKS",
+     "cols": [
+      "student",
+      "marks"
+     ],
+     "rows": [
+      [
+       "Aarav",
+       "91"
+      ],
+      [
+       "Diya",
+       "86"
+      ],
+      [
+       "Kabir",
+       "86"
+      ],
+      [
+       "Isha",
+       "78"
+      ],
+      [
+       "Rohan",
+       "72"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "student",
+     "marks",
+     "class_rank"
+    ],
+    "rows": [
+     [
+      "Aarav",
+      "91",
+      "1"
+     ],
+     [
+      "Diya",
+      "86",
+      "2"
+     ],
+     [
+      "Kabir",
+      "86",
+      "2"
+     ],
+     [
+      "Isha",
+      "78",
+      "4"
+     ],
+     [
+      "Rohan",
+      "72",
+      "5"
+     ]
+    ]
+   },
+   "task": "Show each student with marks and a class rank, highest marks first. Tied marks share a rank. Sort by rank, then student.",
+   "hint": "RANK() OVER (ORDER BY marks DESC) gives ties the same number and skips the next one.",
+   "solution": "SELECT student, marks,\n       RANK() OVER (ORDER BY marks DESC) AS class_rank\nFROM   exam_marks\nORDER  BY class_rank, student;",
+   "simple": "Think of a race where two runners cross the line together. Both get silver, and the next runner gets fourth, not third, because three people finished ahead. RANK works exactly like that race.",
+   "remember": "RANK: tie shares, next number jumps.",
+   "why": "RANK gives equal ORDER BY values the same rank, then adds the number of tied rows to get the next rank. So 1, 2, 2, 4 instead of 1, 2, 2, 3.",
+   "tip": "Mention DENSE_RANK if the interviewer wants 1, 2, 2, 3 with no gap.",
+   "steps": [
+    {
+     "say": "Step one. Pick each student and their marks.",
+     "find": "SELECT student, marks,"
+    },
+    {
+     "say": "Step two. Rank students by marks, highest first.",
+     "find": "RANK() OVER (ORDER BY marks DESC) AS class_rank"
+    },
+    {
+     "say": "Finally, Diya and Kabir share rank two, and Isha gets rank four.",
+     "find": "ORDER  BY class_rank, student;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-403",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "LAG for previous day value",
+   "domain": "Fitness/Step tracker",
+   "title": "Compare today's steps with yesterday",
+   "scenario": "A fitness app shows each day’s step count next to the previous day’s count, so users can see if they walked more.",
+   "schema": "DAILY_STEPS(\n  walk_date DATE,\n  steps     NUMBER\n)",
+   "data": [
+    {
+     "name": "DAILY_STEPS",
+     "cols": [
+      "walk_date",
+      "steps"
+     ],
+     "rows": [
+      [
+       "18-12-2026",
+       "6200"
+      ],
+      [
+       "19-12-2026",
+       "8100"
+      ],
+      [
+       "20-12-2026",
+       "4500"
+      ],
+      [
+       "21-12-2026",
+       "9300"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "walk_date",
+     "steps",
+     "prev_day_steps"
+    ],
+    "rows": [
+     [
+      "18-12-2026",
+      "6200",
+      "NULL"
+     ],
+     [
+      "19-12-2026",
+      "8100",
+      "6200"
+     ],
+     [
+      "20-12-2026",
+      "4500",
+      "8100"
+     ],
+     [
+      "21-12-2026",
+      "9300",
+      "4500"
+     ]
+    ]
+   },
+   "task": "Show each date, its steps and the previous day’s steps, oldest date first.",
+   "hint": "LAG(steps) OVER (ORDER BY walk_date) reads the row just before.",
+   "solution": "SELECT walk_date, steps,\n       LAG(steps) OVER (ORDER BY walk_date) AS prev_day_steps\nFROM   daily_steps\nORDER  BY walk_date;",
+   "simple": "Think of a diary where you look at yesterday’s page before writing today’s. LAG peeks at the row just before the current one. The first day has no page before it, so it shows nothing.",
+   "remember": "LAG = peek at the row before me.",
+   "why": "LAG returns a column value from an earlier row in the window ordering, one row back by default. The first row has no earlier row, so it returns NULL.",
+   "tip": "Say LAG avoids a self-join on date minus one.",
+   "steps": [
+    {
+     "say": "Step one. Pick each day and its step count.",
+     "find": "SELECT walk_date, steps,"
+    },
+    {
+     "say": "Step two. Order the days by date.",
+     "find": "LAG(steps) OVER (ORDER BY walk_date) AS prev_day_steps"
+    },
+    {
+     "say": "Finally, the first day shows null because nothing came before it.",
+     "find": "ORDER  BY walk_date;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-404",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "LEAD for the next row",
+   "domain": "Railways/Local trains",
+   "title": "Show the next station for each stop",
+   "scenario": "A Mumbai local train app shows each stop with the station that comes after it. The last stop has no next station.",
+   "schema": "TRAIN_STOPS(\n  stop_no NUMBER,       -- order on the route\n  station VARCHAR2(30),\n  arrival VARCHAR2(5)   -- HH24:MI\n)",
+   "data": [
+    {
+     "name": "TRAIN_STOPS",
+     "cols": [
+      "stop_no",
+      "station",
+      "arrival"
+     ],
+     "rows": [
+      [
+       "1",
+       "Mumbai CSMT",
+       "06:10"
+      ],
+      [
+       "2",
+       "Dadar",
+       "06:22"
+      ],
+      [
+       "3",
+       "Thane",
+       "06:45"
+      ],
+      [
+       "4",
+       "Kalyan",
+       "07:05"
+      ],
+      [
+       "5",
+       "Kasara",
+       "08:00"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "stop_no",
+     "station",
+     "next_station"
+    ],
+    "rows": [
+     [
+      "1",
+      "Mumbai CSMT",
+      "Dadar"
+     ],
+     [
+      "2",
+      "Dadar",
+      "Thane"
+     ],
+     [
+      "3",
+      "Thane",
+      "Kalyan"
+     ],
+     [
+      "4",
+      "Kalyan",
+      "Kasara"
+     ],
+     [
+      "5",
+      "Kasara",
+      "NULL"
+     ]
+    ]
+   },
+   "task": "Show each stop number, station and the next station on the route, by stop number.",
+   "hint": "LEAD(station) OVER (ORDER BY stop_no) reads the row just after.",
+   "solution": "SELECT stop_no, station,\n       LEAD(station) OVER (ORDER BY stop_no) AS next_station\nFROM   train_stops\nORDER  BY stop_no;",
+   "simple": "Think of a queue where you look at the person standing behind you. LEAD peeks at the next row. The last person in the queue has nobody behind, so it shows nothing.",
+   "remember": "LEAD = peek at the row after me.",
+   "why": "LEAD returns a value from a later row in the window ordering, one row ahead by default. The last row has no later row, so LEAD returns NULL.",
+   "tip": "Say LEAD and LAG are mirror images: LEAD looks forward, LAG looks back.",
+   "steps": [
+    {
+     "say": "Step one. Pick each stop and its station.",
+     "find": "SELECT stop_no, station,"
+    },
+    {
+     "say": "Step two. Order stops along the route.",
+     "find": "LEAD(station) OVER (ORDER BY stop_no) AS next_station"
+    },
+    {
+     "say": "Finally, Kasara is the last stop, so its next station is null.",
+     "find": "ORDER  BY stop_no;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-405",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "NTILE to split into two groups",
+   "domain": "Ed-tech/Batches",
+   "title": "Split learners into two batches",
+   "scenario": "An ed-tech company in Bengaluru splits six learners into two equal batches by test score, so the top half and bottom half get different classes.",
+   "schema": "LEARNERS(\n  learner VARCHAR2(20),\n  score   NUMBER\n)",
+   "data": [
+    {
+     "name": "LEARNERS",
+     "cols": [
+      "learner",
+      "score"
+     ],
+     "rows": [
+      [
+       "Anika",
+       "88"
+      ],
+      [
+       "Varun",
+       "64"
+      ],
+      [
+       "Sana",
+       "92"
+      ],
+      [
+       "Manav",
+       "71"
+      ],
+      [
+       "Tara",
+       "55"
+      ],
+      [
+       "Neil",
+       "79"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "learner",
+     "score",
+     "batch_no"
+    ],
+    "rows": [
+     [
+      "Sana",
+      "92",
+      "1"
+     ],
+     [
+      "Anika",
+      "88",
+      "1"
+     ],
+     [
+      "Neil",
+      "79",
+      "1"
+     ],
+     [
+      "Manav",
+      "71",
+      "2"
+     ],
+     [
+      "Varun",
+      "64",
+      "2"
+     ],
+     [
+      "Tara",
+      "55",
+      "2"
+     ]
+    ]
+   },
+   "task": "Show each learner with a batch number: 1 for the top half by score, 2 for the bottom half. Highest score first.",
+   "hint": "NTILE(2) OVER (ORDER BY score DESC) cuts the sorted list into two parts.",
+   "solution": "SELECT learner, score,\n       NTILE(2) OVER (ORDER BY score DESC) AS batch_no\nFROM   learners\nORDER  BY score DESC;",
+   "simple": "Think of a teacher lining up students by marks and cutting the line in the middle. The front half is batch 1 and the back half is batch 2. NTILE(2) makes that cut for you.",
+   "remember": "NTILE(n) = cut the sorted line into n groups.",
+   "why": "NTILE(n) sorts rows by the ORDER BY and deals them into n buckets of nearly equal size. Six rows into 2 buckets gives three per bucket.",
+   "tip": "Mention that with an odd count, the earlier buckets get the extra row.",
+   "steps": [
+    {
+     "say": "Step one. Pick each learner and their score.",
+     "find": "SELECT learner, score,"
+    },
+    {
+     "say": "Step two. Sort learners by score, highest first, and cut into two batches.",
+     "find": "NTILE(2) OVER (ORDER BY score DESC) AS batch_no"
+    },
+    {
+     "say": "Finally, Sana, Anika and Neil land in batch one.",
+     "find": "ORDER  BY score DESC;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-406",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "FIRST_VALUE for cheapest item",
+   "domain": "Retail/Supermarket",
+   "title": "Cheapest item in each category",
+   "scenario": "A supermarket in Chennai shows every product with the cheapest product of its category, so staff can suggest a budget option.",
+   "schema": "PRODUCTS(\n  product  VARCHAR2(30),\n  category VARCHAR2(15),\n  price    NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "PRODUCTS",
+     "cols": [
+      "product",
+      "category",
+      "price"
+     ],
+     "rows": [
+      [
+       "Amul Butter 500g",
+       "Dairy",
+       "285"
+      ],
+      [
+       "Mother Dairy Paneer",
+       "Dairy",
+       "95"
+      ],
+      [
+       "Nestle Dahi",
+       "Dairy",
+       "60"
+      ],
+      [
+       "Basmati Rice 5kg",
+       "Grains",
+       "620"
+      ],
+      [
+       "Sona Masoori 5kg",
+       "Grains",
+       "410"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "product",
+     "category",
+     "price",
+     "cheapest_item"
+    ],
+    "rows": [
+     [
+      "Nestle Dahi",
+      "Dairy",
+      "60",
+      "Nestle Dahi"
+     ],
+     [
+      "Mother Dairy Paneer",
+      "Dairy",
+      "95",
+      "Nestle Dahi"
+     ],
+     [
+      "Amul Butter 500g",
+      "Dairy",
+      "285",
+      "Nestle Dahi"
+     ],
+     [
+      "Sona Masoori 5kg",
+      "Grains",
+      "410",
+      "Sona Masoori 5kg"
+     ],
+     [
+      "Basmati Rice 5kg",
+      "Grains",
+      "620",
+      "Sona Masoori 5kg"
+     ]
+    ]
+   },
+   "task": "Show each product, its category, price and the name of the cheapest product in that category. Sort by category, then price.",
+   "hint": "FIRST_VALUE(product) with PARTITION BY category ORDER BY price picks the top row.",
+   "solution": "SELECT product, category, price,\n       FIRST_VALUE(product) OVER (PARTITION BY category\n                                  ORDER BY price) AS cheapest_item\nFROM   products\nORDER  BY category, price;",
+   "simple": "Think of each shelf sorted from cheapest to costliest. FIRST_VALUE looks at the first item on the shelf and writes its name next to every item on that shelf.",
+   "remember": "FIRST_VALUE = first item on my sorted shelf.",
+   "why": "FIRST_VALUE returns the value from the first row of the window. PARTITION BY category makes a separate window per category, and ORDER BY price puts the cheapest first.",
+   "tip": "Say FIRST_VALUE is safe with the default frame, unlike LAST_VALUE.",
+   "steps": [
+    {
+     "say": "Step one. Pick each product with its category and price.",
+     "find": "SELECT product, category, price,"
+    },
+    {
+     "say": "Step two. Make a group for each category, sorted by price.",
+     "find": "FIRST_VALUE(product) OVER (PARTITION BY category",
+     "to": "ORDER BY price) AS cheapest_item"
+    },
+    {
+     "say": "Finally, every dairy item shows Nestle Dahi as the cheapest.",
+     "find": "ORDER  BY category, price;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-407",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Three ranking functions on a three-way tie",
+   "domain": "Sports/IPL fantasy",
+   "title": "Three ways to rank fantasy points",
+   "scenario": "An IPL fantasy app wants to compare ranking styles for its leaderboard. Three players have the same points this week.",
+   "schema": "FANTASY_POINTS(\n  player VARCHAR2(20),\n  points NUMBER\n)",
+   "data": [
+    {
+     "name": "FANTASY_POINTS",
+     "cols": [
+      "player",
+      "points"
+     ],
+     "rows": [
+      [
+       "Arjun",
+       "112"
+      ],
+      [
+       "Bhavesh",
+       "98"
+      ],
+      [
+       "Chetan",
+       "98"
+      ],
+      [
+       "Dev",
+       "98"
+      ],
+      [
+       "Eshan",
+       "85"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player",
+     "points",
+     "rn",
+     "rnk",
+     "drnk"
+    ],
+    "rows": [
+     [
+      "Arjun",
+      "112",
+      "1",
+      "1",
+      "1"
+     ],
+     [
+      "Bhavesh",
+      "98",
+      "2",
+      "2",
+      "2"
+     ],
+     [
+      "Chetan",
+      "98",
+      "3",
+      "2",
+      "2"
+     ],
+     [
+      "Dev",
+      "98",
+      "4",
+      "2",
+      "2"
+     ],
+     [
+      "Eshan",
+      "85",
+      "5",
+      "5",
+      "3"
+     ]
+    ]
+   },
+   "task": "Show each player with ROW_NUMBER (ties broken by player name), RANK and DENSE_RANK, highest points first. Sort by the row number.",
+   "hint": "Use the same ORDER BY points DESC in all three OVER clauses; add player only for ROW_NUMBER.",
+   "solution": "SELECT player, points,\n       ROW_NUMBER() OVER (ORDER BY points DESC, player) AS rn,\n       RANK()       OVER (ORDER BY points DESC)         AS rnk,\n       DENSE_RANK() OVER (ORDER BY points DESC)         AS drnk\nFROM   fantasy_points\nORDER  BY rn;",
+   "simple": "Think of a race where three runners finish together. One judge still gives them 2, 3, 4. Another gives all three silver and the next runner fifth. A third gives all silver and the next runner third. Those are ROW_NUMBER, RANK and DENSE_RANK.",
+   "remember": "ROW_NUMBER unique, RANK skips, DENSE_RANK never skips.",
+   "why": "ROW_NUMBER always gives distinct numbers, so ties need a tie-breaker to be repeatable. RANK jumps by the size of the tie (2, 2, 2, 5); DENSE_RANK goes to the next integer (2, 2, 2, 3).",
+   "tip": "Say ROW_NUMBER without a tie-breaker is non-deterministic on ties.",
+   "steps": [
+    {
+     "say": "Step one. Row number gives every player a unique number, using the name to break ties.",
+     "find": "ROW_NUMBER() OVER (ORDER BY points DESC, player) AS rn"
+    },
+    {
+     "say": "Step two. Rank and dense rank let tied players share a number.",
+     "find": "RANK()       OVER (ORDER BY points DESC)",
+     "to": "DENSE_RANK() OVER (ORDER BY points DESC)"
+    },
+    {
+     "say": "Finally, Eshan is fifth by rank but third by dense rank.",
+     "find": "ORDER  BY rn;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-408",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "LAG IGNORE NULLS last known value",
+   "domain": "Logistics/Truck tracking",
+   "title": "Last known city for GPS gaps",
+   "scenario": "A logistics company tracks trucks every three hours. When GPS is lost the city is NULL, and the dashboard should show the last city that was known.",
+   "schema": "TRUCK_PINGS(\n  truck_id  VARCHAR2(5),\n  ping_time DATE,\n  city      VARCHAR2(20)  -- NULL when GPS lost\n)",
+   "data": [
+    {
+     "name": "TRUCK_PINGS",
+     "cols": [
+      "truck_id",
+      "ping_time",
+      "city"
+     ],
+     "rows": [
+      [
+       "TR1",
+       "22-12-2026 06:00",
+       "Nagpur"
+      ],
+      [
+       "TR1",
+       "22-12-2026 09:00",
+       "NULL"
+      ],
+      [
+       "TR1",
+       "22-12-2026 12:00",
+       "NULL"
+      ],
+      [
+       "TR1",
+       "22-12-2026 15:00",
+       "Raipur"
+      ],
+      [
+       "TR2",
+       "22-12-2026 07:00",
+       "NULL"
+      ],
+      [
+       "TR2",
+       "22-12-2026 10:00",
+       "Indore"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "truck_id",
+     "ping_time",
+     "last_known_city"
+    ],
+    "rows": [
+     [
+      "TR1",
+      "22-12-2026 06:00",
+      "Nagpur"
+     ],
+     [
+      "TR1",
+      "22-12-2026 09:00",
+      "Nagpur"
+     ],
+     [
+      "TR1",
+      "22-12-2026 12:00",
+      "Nagpur"
+     ],
+     [
+      "TR1",
+      "22-12-2026 15:00",
+      "Raipur"
+     ],
+     [
+      "TR2",
+      "22-12-2026 07:00",
+      "NULL"
+     ],
+     [
+      "TR2",
+      "22-12-2026 10:00",
+      "Indore"
+     ]
+    ]
+   },
+   "output_note": "The 12:00 ping of TR1 gets Nagpur even though the row before it is also NULL.",
+   "task": "Show each ping with the city, or the last known non-NULL city of that truck when the city is NULL. Sort by truck and time.",
+   "hint": "LAG(city) IGNORE NULLS skips empty rows until it finds a real city.",
+   "solution": "SELECT truck_id, ping_time,\n       NVL(city, LAG(city) IGNORE NULLS\n                   OVER (PARTITION BY truck_id ORDER BY ping_time)) AS last_known_city\nFROM   truck_pings\nORDER  BY truck_id, ping_time;",
+   "simple": "Think of a phone that loses signal on a highway. The map keeps showing the last town it knew until signal comes back. LAG IGNORE NULLS looks back past the empty rows to the last real city.",
+   "remember": "IGNORE NULLS = skip blanks, find the last real value.",
+   "why": "Plain LAG looks exactly one row back, so two NULLs in a row leave the second one NULL. LAG ... IGNORE NULLS skips NULL rows and returns the nearest earlier non-NULL value in the partition.",
+   "tip": "Mention a truck whose first ping is NULL still shows NULL, since nothing is known before it.",
+   "steps": [
+    {
+     "say": "Step one. Keep the city when GPS gave one.",
+     "find": "NVL(city, LAG(city) IGNORE NULLS"
+    },
+    {
+     "say": "Step two. Otherwise look back within the same truck, skipping empty rows.",
+     "find": "OVER (PARTITION BY truck_id ORDER BY ping_time)) AS last_known_city"
+    },
+    {
+     "say": "Finally, both gaps of TR1 show Nagpur.",
+     "find": "ORDER  BY truck_id, ping_time;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-409",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "LEAD with offset 2",
+   "domain": "Telecom/Recharges",
+   "title": "Three recharges within 30 days",
+   "scenario": "A telecom company in Delhi rewards users who recharge three times within 30 days. It wants the first and third recharge date of each such run.",
+   "schema": "RECHARGES(\n  user_id       VARCHAR2(5),\n  recharge_date DATE\n)",
+   "data": [
+    {
+     "name": "RECHARGES",
+     "cols": [
+      "user_id",
+      "recharge_date"
+     ],
+     "rows": [
+      [
+       "U1",
+       "02-11-2026"
+      ],
+      [
+       "U1",
+       "15-11-2026"
+      ],
+      [
+       "U1",
+       "28-11-2026"
+      ],
+      [
+       "U2",
+       "01-11-2026"
+      ],
+      [
+       "U2",
+       "20-11-2026"
+      ],
+      [
+       "U2",
+       "05-12-2026"
+      ],
+      [
+       "U3",
+       "10-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "first_date",
+     "third_date"
+    ],
+    "rows": [
+     [
+      "U1",
+      "02-11-2026",
+      "28-11-2026"
+     ]
+    ]
+   },
+   "output_note": "U2 recharged three times but over 34 days, so it is not returned.",
+   "task": "Find users whose third recharge came within 30 days of a recharge, counting that one as the first. Show user, first date and third date.",
+   "hint": "LEAD(recharge_date, 2) jumps two rows ahead to the third recharge.",
+   "solution": "SELECT user_id, recharge_date AS first_date, third_date\nFROM  (SELECT user_id, recharge_date,\n              LEAD(recharge_date, 2) OVER (PARTITION BY user_id\n                                           ORDER BY recharge_date) AS third_date\n       FROM   recharges)\nWHERE  third_date - recharge_date <= 30\nORDER  BY user_id, first_date;",
+   "simple": "Think of a bus stop where you want to know when the bus two stops ahead arrives. LEAD with 2 skips one row and reads the next one. If the third recharge is within 30 days of the first, the user wins.",
+   "remember": "LEAD(x, 2) = look two rows ahead.",
+   "why": "The second argument of LEAD is the offset, so LEAD(date, 2) returns the date two rows later in the same partition. Subtracting two Oracle DATEs gives days, so the 30-day check is a simple comparison.",
+   "tip": "Say the same idea with offset N-1 finds N events within a window without a self-join.",
+   "steps": [
+    {
+     "say": "Step one. For each recharge, read the date two recharges later.",
+     "find": "LEAD(recharge_date, 2) OVER (PARTITION BY user_id",
+     "to": "ORDER BY recharge_date) AS third_date"
+    },
+    {
+     "say": "Step two. Keep it when the gap is thirty days or less.",
+     "find": "WHERE  third_date - recharge_date <= 30"
+    },
+    {
+     "say": "Finally, only U1 made three recharges inside thirty days.",
+     "find": "ORDER  BY user_id, first_date;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-410",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "NTILE ignores ties at boundaries",
+   "domain": "Gaming/Leaderboard tiers",
+   "title": "Gold, silver and bronze tiers",
+   "scenario": "A mobile game in India puts players into three tiers by score. Three players have the same score, and the team wants to check whether NTILE keeps them together.",
+   "schema": "PLAYER_SCORES(\n  player VARCHAR2(20),\n  score  NUMBER\n)",
+   "data": [
+    {
+     "name": "PLAYER_SCORES",
+     "cols": [
+      "player",
+      "score"
+     ],
+     "rows": [
+      [
+       "Aditi",
+       "950"
+      ],
+      [
+       "Bilal",
+       "820"
+      ],
+      [
+       "Chirag",
+       "820"
+      ],
+      [
+       "Deepa",
+       "820"
+      ],
+      [
+       "Eklavya",
+       "760"
+      ],
+      [
+       "Fatima",
+       "700"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player",
+     "score",
+     "tier"
+    ],
+    "rows": [
+     [
+      "Aditi",
+      "950",
+      "1"
+     ],
+     [
+      "Bilal",
+      "820",
+      "1"
+     ],
+     [
+      "Chirag",
+      "820",
+      "2"
+     ],
+     [
+      "Deepa",
+      "820",
+      "2"
+     ],
+     [
+      "Eklavya",
+      "760",
+      "3"
+     ],
+     [
+      "Fatima",
+      "700",
+      "3"
+     ]
+    ]
+   },
+   "output_note": "Bilal, Chirag and Deepa all have 820, but the name tie-breaker puts Bilal in tier 1 and the other two in tier 2.",
+   "task": "Show each player with a tier 1 to 3 using NTILE, highest score first, ties broken by player name.",
+   "hint": "NTILE(3) OVER (ORDER BY score DESC, player) deals six rows two per tier.",
+   "solution": "SELECT player, score,\n       NTILE(3) OVER (ORDER BY score DESC, player) AS tier\nFROM   player_scores\nORDER  BY score DESC, player;",
+   "simple": "Think of dealing cards into three piles, two cards each, in order. The dealer does not care if two cards look the same; they just go to the next pile when it is full. NTILE deals rows the same way.",
+   "remember": "NTILE counts rows, not values.",
+   "why": "NTILE splits by row count only, so tied values can land in different buckets if a boundary falls between them. Here the boundary falls after two rows, so Bilal goes to tier 1 while Chirag and Deepa, with the same 820, go to tier 2.",
+   "tip": "Say if ties must stay together, use RANK or CUME_DIST based bands instead of NTILE.",
+   "steps": [
+    {
+     "say": "Step one. Pick each player and their score.",
+     "find": "SELECT player, score,"
+    },
+    {
+     "say": "Step two. Sort players by score, using the name to break ties.",
+     "find": "NTILE(3) OVER (ORDER BY score DESC, player) AS tier"
+    },
+    {
+     "say": "Finally, Bilal is tier one but Chirag and Deepa are tier two, with the same score.",
+     "find": "ORDER  BY score DESC, player;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-411",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "KEEP DENSE_RANK FIRST on tied minimum",
+   "domain": "Hotels/Room rates",
+   "title": "Cheapest room type per hotel",
+   "scenario": "A hotel booking site shows each hotel’s cheapest rate and room type. In Goa, two room types share the lowest rate.",
+   "schema": "ROOM_RATES(\n  hotel     VARCHAR2(20),\n  room_type VARCHAR2(15),\n  rate      NUMBER  -- rupees per night\n)",
+   "data": [
+    {
+     "name": "ROOM_RATES",
+     "cols": [
+      "hotel",
+      "room_type",
+      "rate"
+     ],
+     "rows": [
+      [
+       "Sea Breeze Goa",
+       "Deluxe",
+       "4200"
+      ],
+      [
+       "Sea Breeze Goa",
+       "Standard",
+       "3100"
+      ],
+      [
+       "Sea Breeze Goa",
+       "Garden",
+       "3100"
+      ],
+      [
+       "Hill View Ooty",
+       "Cottage",
+       "5200"
+      ],
+      [
+       "Hill View Ooty",
+       "Standard",
+       "3800"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "hotel",
+     "cheapest_rate",
+     "room_type"
+    ],
+    "rows": [
+     [
+      "Hill View Ooty",
+      "3800",
+      "Standard"
+     ],
+     [
+      "Sea Breeze Goa",
+      "3100",
+      "Garden"
+     ]
+    ]
+   },
+   "task": "Show each hotel with its cheapest rate and the room type at that rate. If types tie, pick the alphabetically first. One row per hotel.",
+   "hint": "MIN(room_type) KEEP (DENSE_RANK FIRST ORDER BY rate) looks only at the cheapest rows.",
+   "solution": "SELECT hotel,\n       MIN(rate) AS cheapest_rate,\n       MIN(room_type) KEEP (DENSE_RANK FIRST ORDER BY rate) AS room_type\nFROM   room_rates\nGROUP  BY hotel\nORDER  BY hotel;",
+   "simple": "Think of a price list where you circle the lowest price. If two rooms are circled, you pick the one that comes first in the alphabet. KEEP FIRST circles the cheapest rows, and MIN picks one name among them.",
+   "remember": "KEEP FIRST keeps the top rows; MIN breaks the tie.",
+   "why": "KEEP (DENSE_RANK FIRST ORDER BY rate) restricts the aggregate to rows with the lowest rate in the group. The outer MIN then chooses among those tied rows, so the result is one row per hotel in a single GROUP BY.",
+   "tip": "Say KEEP avoids a subquery with ROW_NUMBER and a join back.",
+   "steps": [
+    {
+     "say": "Step one. Group rows by hotel and take the lowest rate.",
+     "find": "MIN(rate) AS cheapest_rate"
+    },
+    {
+     "say": "Step two. Keep only the cheapest rows and take the first room name.",
+     "find": "MIN(room_type) KEEP (DENSE_RANK FIRST ORDER BY rate) AS room_type"
+    },
+    {
+     "say": "Finally, Goa shows Garden, because it beats Standard alphabetically.",
+     "find": "ORDER  BY hotel;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-412",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "FIRST_VALUE IGNORE NULLS first used",
+   "domain": "E-commerce/Coupons",
+   "title": "First coupon each customer used",
+   "scenario": "A shopping app in Kolkata wants the first coupon each customer ever applied. Many orders have no coupon, stored as NULL.",
+   "schema": "ORDERS(\n  customer    VARCHAR2(20),\n  order_date  DATE,\n  coupon_code VARCHAR2(15)  -- NULL if none\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "customer",
+      "order_date",
+      "coupon_code"
+     ],
+     "rows": [
+      [
+       "Pooja",
+       "03-12-2026",
+       "NULL"
+      ],
+      [
+       "Pooja",
+       "08-12-2026",
+       "WELCOME50"
+      ],
+      [
+       "Pooja",
+       "15-12-2026",
+       "XMAS20"
+      ],
+      [
+       "Imran",
+       "05-12-2026",
+       "NULL"
+      ],
+      [
+       "Imran",
+       "12-12-2026",
+       "NULL"
+      ],
+      [
+       "Kavya",
+       "10-12-2026",
+       "XMAS20"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "customer",
+     "first_coupon"
+    ],
+    "rows": [
+     [
+      "Imran",
+      "NULL"
+     ],
+     [
+      "Kavya",
+      "XMAS20"
+     ],
+     [
+      "Pooja",
+      "WELCOME50"
+     ]
+    ]
+   },
+   "task": "Show each customer once with the first non-NULL coupon code by order date, or NULL if they never used one. Sort by customer.",
+   "hint": "FIRST_VALUE(coupon_code IGNORE NULLS) with a full frame skips orders without coupons.",
+   "solution": "SELECT DISTINCT customer,\n       FIRST_VALUE(coupon_code IGNORE NULLS)\n         OVER (PARTITION BY customer ORDER BY order_date\n               ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS first_coupon\nFROM   orders\nORDER  BY customer;",
+   "simple": "Think of flipping through old bills to find the first one with a discount stamp. You skip the plain bills until you hit a stamp. IGNORE NULLS skips the empty rows and FIRST_VALUE gives the first stamp.",
+   "remember": "FIRST_VALUE IGNORE NULLS = first real value, blanks skipped.",
+   "why": "Without IGNORE NULLS, Pooja’s first order has no coupon and FIRST_VALUE would return NULL. IGNORE NULLS skips NULL rows; the full frame makes every row see the whole partition, so DISTINCT collapses to one row each.",
+   "tip": "Mention KEEP DENSE_RANK FIRST with a WHERE coupon_code IS NOT NULL as another way, but it drops customers with no coupon.",
+   "steps": [
+    {
+     "say": "Step one. Take the first coupon, skipping orders with none.",
+     "find": "FIRST_VALUE(coupon_code IGNORE NULLS)"
+    },
+    {
+     "say": "Step two. Look at all orders of the customer, oldest first.",
+     "find": "OVER (PARTITION BY customer ORDER BY order_date",
+     "to": "ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS first_coupon"
+    },
+    {
+     "say": "Finally, Pooja gets WELCOME50, and Imran stays null.",
+     "find": "ORDER  BY customer;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-413",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "LAST_VALUE needs UNBOUNDED FOLLOWING",
+   "domain": "Ed-tech/Course modules",
+   "title": "Final module score on every row",
+   "scenario": "An online course platform shows each module score next to the learner’s final module score, so learners can see how far they came.",
+   "schema": "MODULE_SCORES(\n  learner   VARCHAR2(20),\n  module_no NUMBER,\n  score     NUMBER\n)",
+   "data": [
+    {
+     "name": "MODULE_SCORES",
+     "cols": [
+      "learner",
+      "module_no",
+      "score"
+     ],
+     "rows": [
+      [
+       "Riya",
+       "1",
+       "62"
+      ],
+      [
+       "Riya",
+       "2",
+       "70"
+      ],
+      [
+       "Riya",
+       "3",
+       "81"
+      ],
+      [
+       "Om",
+       "1",
+       "75"
+      ],
+      [
+       "Om",
+       "2",
+       "68"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "learner",
+     "module_no",
+     "score",
+     "final_score"
+    ],
+    "rows": [
+     [
+      "Om",
+      "1",
+      "75",
+      "68"
+     ],
+     [
+      "Om",
+      "2",
+      "68",
+      "68"
+     ],
+     [
+      "Riya",
+      "1",
+      "62",
+      "81"
+     ],
+     [
+      "Riya",
+      "2",
+      "70",
+      "81"
+     ],
+     [
+      "Riya",
+      "3",
+      "81",
+      "81"
+     ]
+    ]
+   },
+   "task": "Show every row with the learner’s score in their last module as final_score. Sort by learner and module.",
+   "hint": "LAST_VALUE needs ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING.",
+   "solution": "SELECT learner, module_no, score,\n       LAST_VALUE(score) OVER (PARTITION BY learner ORDER BY module_no\n                               ROWS BETWEEN UNBOUNDED PRECEDING\n                                        AND UNBOUNDED FOLLOWING) AS final_score\nFROM   module_scores\nORDER  BY learner, module_no;",
+   "simple": "Think of reading a storybook one page at a time. If you only look at pages up to where you are, the \"last page\" is always your current page. Opening the full frame lets every row see the real last page.",
+   "remember": "LAST_VALUE? Open the frame to UNBOUNDED FOLLOWING.",
+   "why": "With ORDER BY, the default frame ends at the current row, so LAST_VALUE just returns the current row’s score. Extending the frame to UNBOUNDED FOLLOWING lets it reach the true last module of the partition.",
+   "tip": "Say FIRST_VALUE with ORDER BY ... DESC is an easy alternative to LAST_VALUE.",
+   "steps": [
+    {
+     "say": "Step one. Group rows per learner in module order.",
+     "find": "LAST_VALUE(score) OVER (PARTITION BY learner ORDER BY module_no"
+    },
+    {
+     "say": "Step two. Open the frame to the end, so the last module is visible.",
+     "find": "ROWS BETWEEN UNBOUNDED PRECEDING",
+     "to": "AND UNBOUNDED FOLLOWING) AS final_score"
+    },
+    {
+     "say": "Finally, every Riya row shows eighty one.",
+     "find": "ORDER  BY learner, module_no;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-414",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Second latest row with tie-breaker",
+   "domain": "Banking/KYC",
+   "title": "Previous address for KYC review",
+   "scenario": "A bank’s KYC team in Mumbai checks each customer’s previous city before the latest change. One customer updated twice on the same day.",
+   "schema": "ADDRESS_HISTORY(\n  update_id  NUMBER,        -- increases with each update\n  cust_id    VARCHAR2(5),\n  city       VARCHAR2(20),\n  updated_on DATE\n)",
+   "data": [
+    {
+     "name": "ADDRESS_HISTORY",
+     "cols": [
+      "update_id",
+      "cust_id",
+      "city",
+      "updated_on"
+     ],
+     "rows": [
+      [
+       "1",
+       "C101",
+       "Lucknow",
+       "10-01-2025"
+      ],
+      [
+       "2",
+       "C101",
+       "Noida",
+       "05-06-2026"
+      ],
+      [
+       "3",
+       "C102",
+       "Kochi",
+       "12-03-2024"
+      ],
+      [
+       "4",
+       "C102",
+       "Chennai",
+       "20-11-2026"
+      ],
+      [
+       "5",
+       "C102",
+       "Coimbatore",
+       "20-11-2026"
+      ],
+      [
+       "6",
+       "C103",
+       "Surat",
+       "01-02-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "cust_id",
+     "previous_city"
+    ],
+    "rows": [
+     [
+      "C101",
+      "Lucknow"
+     ],
+     [
+      "C102",
+      "Chennai"
+     ]
+    ]
+   },
+   "output_note": "C103 has only one address, so it does not appear.",
+   "task": "For customers with at least two updates, show the city just before the latest one. Same-day updates are ordered by update_id. Sort by customer.",
+   "hint": "ROW_NUMBER newest first with update_id as tie-breaker, then keep rn = 2.",
+   "solution": "SELECT cust_id, city AS previous_city\nFROM  (SELECT cust_id, city,\n              ROW_NUMBER() OVER (PARTITION BY cust_id\n                                 ORDER BY updated_on DESC, update_id DESC) AS rn\n       FROM   address_history)\nWHERE  rn = 2\nORDER  BY cust_id;",
+   "simple": "Think of a passbook where the newest entry is on top. The previous address is the second entry from the top. If two entries have the same date, the one written later is on top.",
+   "remember": "Previous = rn 2, newest first, with a tie-breaker.",
+   "why": "Ordering by updated_on DESC alone is ambiguous for C102’s two same-day rows, so rn could flip between runs. Adding update_id DESC makes the order deterministic; customers with one row have no rn = 2 and drop out.",
+   "tip": "Say every ROW_NUMBER on non-unique keys needs a unique tie-breaker.",
+   "steps": [
+    {
+     "say": "Step one. Number each customer’s updates, newest first, using update id to break same-day ties.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY cust_id",
+     "to": "ORDER BY updated_on DESC, update_id DESC) AS rn"
+    },
+    {
+     "say": "Step two. Keep the second newest row.",
+     "find": "WHERE  rn = 2"
+    },
+    {
+     "say": "Finally, C102’s previous city is Chennai, not Kochi.",
+     "find": "ORDER  BY cust_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-415",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "LEAD minus one for end date",
+   "domain": "Banking/Fixed deposits",
+   "title": "Build FD rate validity periods",
+   "scenario": "A bank stores only the start date of each fixed deposit rate. The rate card must show from and to dates, with an open end for the current rate.",
+   "schema": "FD_RATES(\n  tenure         VARCHAR2(3),  -- 1Y, 3Y\n  effective_from DATE,\n  rate_pct       NUMBER\n)",
+   "data": [
+    {
+     "name": "FD_RATES",
+     "cols": [
+      "tenure",
+      "effective_from",
+      "rate_pct"
+     ],
+     "rows": [
+      [
+       "1Y",
+       "01-04-2026",
+       "6.8"
+      ],
+      [
+       "1Y",
+       "15-08-2026",
+       "7.1"
+      ],
+      [
+       "1Y",
+       "01-12-2026",
+       "6.9"
+      ],
+      [
+       "3Y",
+       "01-04-2026",
+       "7"
+      ],
+      [
+       "3Y",
+       "10-10-2026",
+       "7.25"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "tenure",
+     "effective_from",
+     "effective_to",
+     "rate_pct"
+    ],
+    "rows": [
+     [
+      "1Y",
+      "01-04-2026",
+      "14-08-2026",
+      "6.8"
+     ],
+     [
+      "1Y",
+      "15-08-2026",
+      "30-11-2026",
+      "7.1"
+     ],
+     [
+      "1Y",
+      "01-12-2026",
+      "NULL",
+      "6.9"
+     ],
+     [
+      "3Y",
+      "01-04-2026",
+      "09-10-2026",
+      "7"
+     ],
+     [
+      "3Y",
+      "10-10-2026",
+      "NULL",
+      "7.25"
+     ]
+    ]
+   },
+   "task": "Show each tenure’s rate with effective_from and effective_to, where effective_to is the day before the next rate starts, NULL for the current rate.",
+   "hint": "LEAD(effective_from) per tenure, then subtract 1 day.",
+   "solution": "SELECT tenure, effective_from,\n       LEAD(effective_from) OVER (PARTITION BY tenure\n                                  ORDER BY effective_from) - 1 AS effective_to,\n       rate_pct\nFROM   fd_rates\nORDER  BY tenure, effective_from;",
+   "simple": "Think of a school timetable that only says when each period starts. A period ends one minute before the next one starts. Here a rate ends one day before the next rate starts.",
+   "remember": "End date = next start minus one.",
+   "why": "LEAD reads the next start date in the same tenure; subtracting 1 from an Oracle DATE goes back one day. The latest rate has no next row, so LEAD returns NULL and NULL - 1 stays NULL.",
+   "tip": "Mention this turns a start-only table into SCD Type 2 style ranges.",
+   "steps": [
+    {
+     "say": "Step one. Read the next start date within the same tenure.",
+     "find": "LEAD(effective_from) OVER (PARTITION BY tenure"
+    },
+    {
+     "say": "Step two. Subtract one day to get the end date.",
+     "find": "ORDER BY effective_from) - 1 AS effective_to"
+    },
+    {
+     "say": "Finally, the current rates have no end date.",
+     "find": "ORDER  BY tenure, effective_from;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-416",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "DENSE_RANK on TRUNC date",
+   "domain": "Fitness/Gym check-ins",
+   "title": "Number the days each member visited",
+   "scenario": "A gym in Ahmedabad counts visit days, not check-ins. A member who comes morning and evening on one day should get the same day number.",
+   "schema": "GYM_CHECKINS(\n  member       VARCHAR2(20),\n  checkin_time DATE  -- date and time\n)",
+   "data": [
+    {
+     "name": "GYM_CHECKINS",
+     "cols": [
+      "member",
+      "checkin_time"
+     ],
+     "rows": [
+      [
+       "Nikhil",
+       "01-12-2026 06:30"
+      ],
+      [
+       "Nikhil",
+       "01-12-2026 19:10"
+      ],
+      [
+       "Nikhil",
+       "03-12-2026 07:00"
+      ],
+      [
+       "Nikhil",
+       "04-12-2026 06:45"
+      ],
+      [
+       "Shreya",
+       "02-12-2026 18:00"
+      ],
+      [
+       "Shreya",
+       "05-12-2026 18:20"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "member",
+     "checkin_time",
+     "visit_day_no"
+    ],
+    "rows": [
+     [
+      "Nikhil",
+      "01-12-2026 06:30",
+      "1"
+     ],
+     [
+      "Nikhil",
+      "01-12-2026 19:10",
+      "1"
+     ],
+     [
+      "Nikhil",
+      "03-12-2026 07:00",
+      "2"
+     ],
+     [
+      "Nikhil",
+      "04-12-2026 06:45",
+      "3"
+     ],
+     [
+      "Shreya",
+      "02-12-2026 18:00",
+      "1"
+     ],
+     [
+      "Shreya",
+      "05-12-2026 18:20",
+      "2"
+     ]
+    ]
+   },
+   "task": "Show each check-in with a visit day number per member: 1 for their first visit day, 2 for the second, and so on. Sort by member and time.",
+   "hint": "DENSE_RANK over TRUNC(checkin_time) ignores the time part.",
+   "solution": "SELECT member, checkin_time,\n       DENSE_RANK() OVER (PARTITION BY member\n                          ORDER BY TRUNC(checkin_time)) AS visit_day_no\nFROM   gym_checkins\nORDER  BY member, checkin_time;",
+   "simple": "Think of a school attendance register: you get one tick per day, even if you walk in twice. TRUNC removes the time, and DENSE_RANK gives the same number to the same day, then the next number for a new day.",
+   "remember": "Same day, same number: DENSE_RANK on TRUNC.",
+   "why": "TRUNC(date) sets the time to midnight, so check-ins on one day compare equal. DENSE_RANK gives equal values the same number without gaps, while ROW_NUMBER would count each check-in separately.",
+   "tip": "Say MAX(visit_day_no) per member gives the number of distinct visit days.",
+   "steps": [
+    {
+     "say": "Step one. Pick each member and their check-in time.",
+     "find": "SELECT member, checkin_time,"
+    },
+    {
+     "say": "Step two. Drop the time so both visits on the first fall on the same day.",
+     "find": "DENSE_RANK() OVER (PARTITION BY member",
+     "to": "ORDER BY TRUNC(checkin_time)) AS visit_day_no"
+    },
+    {
+     "say": "Finally, Nikhil’s two check-ins on the first are both day one.",
+     "find": "ORDER  BY member, checkin_time;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-417",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "RANK over GROUP BY totals",
+   "domain": "Retail/Store sales",
+   "title": "Rank cities by total sales",
+   "scenario": "A retail chain ranks its cities by total bill amount. Two cities ended with the same total.",
+   "schema": "BILLS(\n  bill_id     NUMBER,\n  store_city  VARCHAR2(15),\n  bill_amount NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "BILLS",
+     "cols": [
+      "bill_id",
+      "store_city",
+      "bill_amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "Pune",
+       "1200"
+      ],
+      [
+       "2",
+       "Pune",
+       "800"
+      ],
+      [
+       "3",
+       "Indore",
+       "2000"
+      ],
+      [
+       "4",
+       "Bhopal",
+       "1500"
+      ],
+      [
+       "5",
+       "Bhopal",
+       "300"
+      ],
+      [
+       "6",
+       "Surat",
+       "900"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "store_city",
+     "total_sales",
+     "sales_rank"
+    ],
+    "rows": [
+     [
+      "Indore",
+      "2000",
+      "1"
+     ],
+     [
+      "Pune",
+      "2000",
+      "1"
+     ],
+     [
+      "Bhopal",
+      "1800",
+      "3"
+     ],
+     [
+      "Surat",
+      "900",
+      "4"
+     ]
+    ]
+   },
+   "task": "Show each city with its total sales and a rank, highest total first, ties sharing a rank. Sort by rank, then city. Use one SELECT.",
+   "hint": "RANK() OVER (ORDER BY SUM(bill_amount) DESC) works in the same SELECT as GROUP BY.",
+   "solution": "SELECT store_city,\n       SUM(bill_amount) AS total_sales,\n       RANK() OVER (ORDER BY SUM(bill_amount) DESC) AS sales_rank\nFROM   bills\nGROUP  BY store_city\nORDER  BY sales_rank, store_city;",
+   "simple": "Think of adding up each shop’s receipts first, then giving medals by the totals. Window functions run after GROUP BY, so RANK can sort by the sums directly.",
+   "remember": "GROUP BY first, then RANK the sums.",
+   "why": "Analytic functions are evaluated after GROUP BY and HAVING, so they can use aggregate expressions like SUM(bill_amount). This avoids wrapping the GROUP BY in an inline view.",
+   "tip": "Say analytic functions run just before the final ORDER BY.",
+   "steps": [
+    {
+     "say": "Step one. Add up the bills of each city.",
+     "find": "SUM(bill_amount) AS total_sales"
+    },
+    {
+     "say": "Step two. Rank cities by those totals.",
+     "find": "RANK() OVER (ORDER BY SUM(bill_amount) DESC) AS sales_rank"
+    },
+    {
+     "say": "Finally, Indore and Pune tie for first, and Bhopal is third.",
+     "find": "ORDER  BY sales_rank, store_city;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-418",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "LAG partitioned by weekday",
+   "domain": "Food delivery/Daily orders",
+   "title": "Same weekday last week",
+   "scenario": "A food delivery app compares each day’s orders with the same weekday of the previous week. One day of data is missing, so LAG(orders, 7) would be wrong.",
+   "schema": "DAILY_ORDERS(\n  order_date DATE,\n  orders     NUMBER\n)",
+   "data": [
+    {
+     "name": "DAILY_ORDERS",
+     "cols": [
+      "order_date",
+      "orders"
+     ],
+     "rows": [
+      [
+       "14-12-2026",
+       "410"
+      ],
+      [
+       "15-12-2026",
+       "385"
+      ],
+      [
+       "16-12-2026",
+       "402"
+      ],
+      [
+       "21-12-2026",
+       "455"
+      ],
+      [
+       "23-12-2026",
+       "430"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_date",
+     "orders",
+     "same_day_last_week"
+    ],
+    "rows": [
+     [
+      "14-12-2026",
+      "410",
+      "NULL"
+     ],
+     [
+      "15-12-2026",
+      "385",
+      "NULL"
+     ],
+     [
+      "16-12-2026",
+      "402",
+      "NULL"
+     ],
+     [
+      "21-12-2026",
+      "455",
+      "410"
+     ],
+     [
+      "23-12-2026",
+      "430",
+      "402"
+     ]
+    ]
+   },
+   "output_note": "14-12-2026 and 21-12-2026 are Mondays; 22-12-2026 is missing, so Tuesday 15-12 has no match.",
+   "task": "Show each date, its orders and the orders on the previous same weekday that has data, oldest date first.",
+   "hint": "PARTITION BY TO_CHAR(order_date, 'DY') groups Mondays with Mondays.",
+   "solution": "SELECT order_date, orders,\n       LAG(orders) OVER (PARTITION BY TO_CHAR(order_date, 'DY')\n                         ORDER BY order_date) AS same_day_last_week\nFROM   daily_orders\nORDER  BY order_date;",
+   "simple": "Think of keeping a separate notebook for each weekday. To compare this Monday, you open the Monday notebook and read the line above. PARTITION BY the weekday makes those notebooks.",
+   "remember": "Same weekday? Partition by the day name.",
+   "why": "LAG(orders, 7) counts rows, not days, so a missing date shifts every comparison. Partitioning by the weekday name makes LAG(orders) return the previous row with the same weekday.",
+   "tip": "Mention a calendar table is needed if missing days must show as zero.",
+   "steps": [
+    {
+     "say": "Step one. Make a separate group for each weekday.",
+     "find": "LAG(orders) OVER (PARTITION BY TO_CHAR(order_date, 'DY')"
+    },
+    {
+     "say": "Step two. Read the previous row in that weekday group.",
+     "find": "ORDER BY order_date) AS same_day_last_week"
+    },
+    {
+     "say": "Finally, Monday the twenty first is compared with four hundred ten.",
+     "find": "ORDER  BY order_date;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-419",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Collapse runs with LAG flag and SUM",
+   "domain": "Insurance/Premium history",
+   "title": "Premium history as date ranges",
+   "scenario": "An insurer stores one row per month with the premium. Auditors want ranges where the premium stayed the same. A premium can go back to an old value later.",
+   "schema": "PREMIUM_HISTORY(\n  policy_id   VARCHAR2(5),\n  month_start DATE,\n  premium     NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "PREMIUM_HISTORY",
+     "cols": [
+      "policy_id",
+      "month_start",
+      "premium"
+     ],
+     "rows": [
+      [
+       "P1",
+       "01-01-2026",
+       "1000"
+      ],
+      [
+       "P1",
+       "01-02-2026",
+       "1000"
+      ],
+      [
+       "P1",
+       "01-03-2026",
+       "1200"
+      ],
+      [
+       "P1",
+       "01-04-2026",
+       "1000"
+      ],
+      [
+       "P2",
+       "01-01-2026",
+       "800"
+      ],
+      [
+       "P2",
+       "01-02-2026",
+       "800"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "policy_id",
+     "from_month",
+     "to_month",
+     "premium"
+    ],
+    "rows": [
+     [
+      "P1",
+      "01-01-2026",
+      "01-02-2026",
+      "1000"
+     ],
+     [
+      "P1",
+      "01-03-2026",
+      "01-03-2026",
+      "1200"
+     ],
+     [
+      "P1",
+      "01-04-2026",
+      "01-04-2026",
+      "1000"
+     ],
+     [
+      "P2",
+      "01-01-2026",
+      "01-02-2026",
+      "800"
+     ]
+    ]
+   },
+   "output_note": "P1 has two separate runs of 1000 because 1200 broke the run in March.",
+   "task": "Collapse consecutive months with the same premium into one row per run: policy, from month, to month, premium. Sort by policy and from month.",
+   "hint": "Flag 1 when the premium differs from LAG, running SUM of the flag gives a run id.",
+   "solution": "SELECT policy_id, MIN(month_start) AS from_month,\n       MAX(month_start) AS to_month, premium\nFROM  (SELECT policy_id, month_start, premium,\n              SUM(chg) OVER (PARTITION BY policy_id ORDER BY month_start) AS grp\n       FROM  (SELECT policy_id, month_start, premium,\n                     CASE WHEN premium = LAG(premium) OVER (PARTITION BY policy_id\n                                                            ORDER BY month_start)\n                          THEN 0 ELSE 1 END AS chg\n              FROM   premium_history))\nGROUP  BY policy_id, grp, premium\nORDER  BY policy_id, from_month;",
+   "simple": "Think of a bus ticket roll where the colour changes now and then. Each time the colour changes, you start a new pile. LAG spots the change, the running SUM numbers the piles, and GROUP BY gives each pile’s first and last ticket.",
+   "remember": "Change flag, running SUM, group by the run.",
+   "why": "Grouping by premium alone would merge P1’s January–February and April runs of 1000. The LAG flag marks each change, the running SUM turns flags into a run number, and grouping by that number keeps separate runs apart.",
+   "tip": "Say this is the gaps-and-islands pattern for values instead of dates.",
+   "steps": [
+    {
+     "say": "Step one. Flag one when the premium changes from the previous month.",
+     "find": "CASE WHEN premium = LAG(premium) OVER (PARTITION BY policy_id",
+     "to": "THEN 0 ELSE 1 END AS chg"
+    },
+    {
+     "say": "Step two. A running total of flags gives each run its own number.",
+     "find": "SUM(chg) OVER (PARTITION BY policy_id ORDER BY month_start) AS grp"
+    },
+    {
+     "say": "Step three. Group by that run number and take the first and last month.",
+     "find": "SELECT policy_id, MIN(month_start) AS from_month",
+     "to": "GROUP  BY policy_id, grp, premium"
+    },
+    {
+     "say": "Finally, P1 shows two separate thousand-rupee runs.",
+     "find": "ORDER  BY policy_id, from_month;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-420",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Launch month value with FIRST_VALUE",
+   "domain": "Banking/Credit cards",
+   "title": "Cards issued in the launch month",
+   "scenario": "A bank launched three credit cards in different months of 2026. Product wants the number issued in each card’s own launch month to judge launch success. Rows are stored out of date order.",
+   "schema": "CARD_ISSUES(\n  card_name    VARCHAR2(20),\n  issue_month  DATE,   -- first day of month\n  cards_issued NUMBER\n)",
+   "data": [
+    {
+     "name": "CARD_ISSUES",
+     "cols": [
+      "card_name",
+      "issue_month",
+      "cards_issued"
+     ],
+     "rows": [
+      [
+       "Cashback Plus",
+       "01-03-2026",
+       "5400"
+      ],
+      [
+       "Travel Signature",
+       "01-05-2026",
+       "2100"
+      ],
+      [
+       "Cashback Plus",
+       "01-02-2026",
+       "3200"
+      ],
+      [
+       "RuPay Platinum",
+       "01-04-2026",
+       "6100"
+      ],
+      [
+       "Travel Signature",
+       "01-06-2026",
+       "3900"
+      ],
+      [
+       "RuPay Platinum",
+       "01-05-2026",
+       "4800"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "card_name",
+     "launch_month_issued"
+    ],
+    "rows": [
+     [
+      "RuPay Platinum",
+      "6100"
+     ],
+     [
+      "Cashback Plus",
+      "3200"
+     ],
+     [
+      "Travel Signature",
+      "2100"
+     ]
+    ]
+   },
+   "task": "Show each card once with the cards issued in its first month, biggest launch first.",
+   "hint": "FIRST_VALUE(cards_issued) OVER (PARTITION BY card_name ORDER BY issue_month), then DISTINCT.",
+   "solution": "SELECT DISTINCT card_name,\n       FIRST_VALUE(cards_issued) OVER (PARTITION BY card_name\n                                       ORDER BY issue_month) AS launch_month_issued\nFROM   card_issues\nORDER  BY launch_month_issued DESC;",
+   "simple": "Think of a shop’s first-day sales written on a calendar. For each card you turn to its very first month and read the number. FIRST_VALUE does that turn for each card, no matter how the rows were stored.",
+   "remember": "Launch value = FIRST_VALUE ordered by month.",
+   "why": "Each card launched in a different month, so filtering one fixed month is wrong. FIRST_VALUE per card ordered by issue_month picks each card’s earliest row; DISTINCT collapses the repeated values to one row per card.",
+   "tip": "Say MIN(issue_month) gives the month but not the count, which is why you need FIRST_VALUE or KEEP FIRST.",
+   "steps": [
+    {
+     "say": "Step one. For each card, sort its months, oldest first.",
+     "find": "FIRST_VALUE(cards_issued) OVER (PARTITION BY card_name",
+     "to": "ORDER BY issue_month) AS launch_month_issued"
+    },
+    {
+     "say": "Step two. Distinct keeps one row per card.",
+     "find": "SELECT DISTINCT card_name,"
+    },
+    {
+     "say": "Finally, RuPay Platinum had the biggest launch with six thousand one hundred cards.",
+     "find": "ORDER  BY launch_month_issued DESC;"
+    }
+   ],
+   "tech": {
+    "pattern": "Card Launch Success",
+    "company": "JPMorgan Chase",
+    "source": "DataLemur",
+    "url": "https://datalemur.com/questions"
+   },
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-421",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "KEEP FIRST and LAST in one GROUP BY",
+   "domain": "Healthcare/Patient visits",
+   "title": "First doctor and latest diagnosis",
+   "scenario": "A hospital in Kochi builds a patient summary: who saw them first, the latest diagnosis and total visits. PT2 had two visits on the latest day.",
+   "schema": "PATIENT_VISITS(\n  patient_id VARCHAR2(5),\n  visit_date DATE,\n  doctor     VARCHAR2(20),\n  diagnosis  VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "PATIENT_VISITS",
+     "cols": [
+      "patient_id",
+      "visit_date",
+      "doctor",
+      "diagnosis"
+     ],
+     "rows": [
+      [
+       "PT1",
+       "02-10-2026",
+       "Dr Rao",
+       "Fever"
+      ],
+      [
+       "PT1",
+       "15-11-2026",
+       "Dr Iyer",
+       "Dengue"
+      ],
+      [
+       "PT1",
+       "20-11-2026",
+       "Dr Iyer",
+       "Recovery"
+      ],
+      [
+       "PT2",
+       "05-09-2026",
+       "Dr Shah",
+       "Back pain"
+      ],
+      [
+       "PT2",
+       "12-12-2026",
+       "Dr Shah",
+       "Sciatica"
+      ],
+      [
+       "PT2",
+       "12-12-2026",
+       "Dr Bose",
+       "Disc bulge"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "patient_id",
+     "first_doctor",
+     "latest_diagnosis",
+     "visits"
+    ],
+    "rows": [
+     [
+      "PT1",
+      "Dr Rao",
+      "Recovery",
+      "3"
+     ],
+     [
+      "PT2",
+      "Dr Shah",
+      "Sciatica",
+      "3"
+     ]
+    ]
+   },
+   "output_note": "PT2 had Sciatica and Disc bulge on 12-12-2026; MAX returns Sciatica.",
+   "task": "One row per patient: the doctor at the earliest visit, the diagnosis at the latest visit (alphabetically last if tied), and the visit count.",
+   "hint": "MIN(doctor) KEEP (DENSE_RANK FIRST ...) and MAX(diagnosis) KEEP (DENSE_RANK LAST ...).",
+   "solution": "SELECT patient_id,\n       MIN(doctor)    KEEP (DENSE_RANK FIRST ORDER BY visit_date) AS first_doctor,\n       MAX(diagnosis) KEEP (DENSE_RANK LAST  ORDER BY visit_date) AS latest_diagnosis,\n       COUNT(*) AS visits\nFROM   patient_visits\nGROUP  BY patient_id\nORDER  BY patient_id;",
+   "simple": "Think of a patient file with visit slips in date order. You read the doctor on the first slip and the diagnosis on the last slip. If two slips share the last date, MAX picks the one later in the alphabet.",
+   "remember": "KEEP FIRST = earliest rows, KEEP LAST = latest rows.",
+   "why": "KEEP (DENSE_RANK FIRST/LAST ORDER BY visit_date) narrows each aggregate to the earliest or latest date rows of the group. Different KEEP clauses can sit in one SELECT with COUNT(*), so a single GROUP BY builds the summary.",
+   "tip": "Say KEEP aggregates run in one pass, unlike two ROW_NUMBER subqueries joined back.",
+   "steps": [
+    {
+     "say": "Step one. From the earliest visit rows, take the doctor.",
+     "find": "MIN(doctor)    KEEP (DENSE_RANK FIRST ORDER BY visit_date) AS first_doctor"
+    },
+    {
+     "say": "Step two. From the latest visit rows, take the diagnosis.",
+     "find": "MAX(diagnosis) KEEP (DENSE_RANK LAST  ORDER BY visit_date) AS latest_diagnosis"
+    },
+    {
+     "say": "Step three. Count all visits in the same group.",
+     "find": "COUNT(*) AS visits",
+     "to": "GROUP  BY patient_id"
+    },
+    {
+     "say": "Finally, PT2’s latest diagnosis is Sciatica.",
+     "find": "ORDER  BY patient_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-422",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "NTILE per partition then aggregate",
+   "domain": "E-commerce/Customer spend",
+   "title": "Top half versus bottom half spend",
+   "scenario": "A shopping app compares the average spend of the top half and bottom half of customers in each city. Jaipur has an odd number of customers.",
+   "schema": "CUSTOMER_SPEND(\n  city     VARCHAR2(15),\n  customer VARCHAR2(20),\n  spend    NUMBER  -- rupees this year\n)",
+   "data": [
+    {
+     "name": "CUSTOMER_SPEND",
+     "cols": [
+      "city",
+      "customer",
+      "spend"
+     ],
+     "rows": [
+      [
+       "Jaipur",
+       "Arti",
+       "9000"
+      ],
+      [
+       "Jaipur",
+       "Badal",
+       "4000"
+      ],
+      [
+       "Jaipur",
+       "Charu",
+       "7000"
+      ],
+      [
+       "Kanpur",
+       "Dinesh",
+       "3000"
+      ],
+      [
+       "Kanpur",
+       "Ekta",
+       "8000"
+      ],
+      [
+       "Kanpur",
+       "Faiz",
+       "2000"
+      ],
+      [
+       "Kanpur",
+       "Gauri",
+       "6000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city",
+     "half",
+     "customers",
+     "avg_spend"
+    ],
+    "rows": [
+     [
+      "Jaipur",
+      "1",
+      "2",
+      "8000"
+     ],
+     [
+      "Jaipur",
+      "2",
+      "1",
+      "4000"
+     ],
+     [
+      "Kanpur",
+      "1",
+      "2",
+      "7000"
+     ],
+     [
+      "Kanpur",
+      "2",
+      "2",
+      "2500"
+     ]
+    ]
+   },
+   "task": "Split each city’s customers into two halves by spend (1 = top half). Show city, half, customer count and average spend. Sort by city and half.",
+   "hint": "NTILE(2) with PARTITION BY city in an inline view, then GROUP BY city, half.",
+   "solution": "SELECT city, half, COUNT(*) AS customers, AVG(spend) AS avg_spend\nFROM  (SELECT city, spend,\n              NTILE(2) OVER (PARTITION BY city ORDER BY spend DESC) AS half\n       FROM   customer_spend)\nGROUP  BY city, half\nORDER  BY city, half;",
+   "simple": "Think of lining up customers in each city by spend and cutting the line in two. If the count is odd, the front half gets one extra. Then you find the average of each half.",
+   "remember": "NTILE inside, GROUP BY outside.",
+   "why": "NTILE(2) with PARTITION BY city restarts bucketing for every city. With three Jaipur customers, the first bucket gets the extra row, so bucket 1 has 2 and bucket 2 has 1. The outer GROUP BY then aggregates each bucket.",
+   "tip": "Say analytic results cannot be grouped in the same SELECT, so wrap them in an inline view.",
+   "steps": [
+    {
+     "say": "Step one. In each city, cut customers into two halves by spend.",
+     "find": "NTILE(2) OVER (PARTITION BY city ORDER BY spend DESC) AS half"
+    },
+    {
+     "say": "Step two. Count and average each half.",
+     "find": "SELECT city, half, COUNT(*) AS customers, AVG(spend) AS avg_spend",
+     "to": "GROUP  BY city, half"
+    },
+    {
+     "say": "Finally, Jaipur’s top half has two customers, because the extra one goes to bucket one.",
+     "find": "ORDER  BY city, half;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-423",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "LEAD IGNORE NULLS to next event",
+   "domain": "Logistics/Parcel delivery",
+   "title": "Minutes from dispatch to delivery",
+   "scenario": "A courier company measures how long each out-for-delivery scan took to reach a DELIVERED scan. Some parcels had a failed attempt in between, and one is not delivered yet.",
+   "schema": "PARCEL_SCANS(\n  parcel_id VARCHAR2(5),\n  scan_time DATE,\n  status    VARCHAR2(20)  -- OUT_FOR_DELIVERY, ATTEMPT_FAILED, DELIVERED\n)",
+   "data": [
+    {
+     "name": "PARCEL_SCANS",
+     "cols": [
+      "parcel_id",
+      "scan_time",
+      "status"
+     ],
+     "rows": [
+      [
+       "PX1",
+       "21-12-2026 09:00",
+       "OUT_FOR_DELIVERY"
+      ],
+      [
+       "PX1",
+       "21-12-2026 11:30",
+       "ATTEMPT_FAILED"
+      ],
+      [
+       "PX1",
+       "22-12-2026 09:15",
+       "OUT_FOR_DELIVERY"
+      ],
+      [
+       "PX1",
+       "22-12-2026 10:05",
+       "DELIVERED"
+      ],
+      [
+       "PX2",
+       "22-12-2026 08:40",
+       "OUT_FOR_DELIVERY"
+      ],
+      [
+       "PX3",
+       "22-12-2026 10:00",
+       "OUT_FOR_DELIVERY"
+      ],
+      [
+       "PX3",
+       "22-12-2026 10:45",
+       "DELIVERED"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "parcel_id",
+     "scan_time",
+     "minutes_to_deliver"
+    ],
+    "rows": [
+     [
+      "PX1",
+      "21-12-2026 09:00",
+      "1505"
+     ],
+     [
+      "PX1",
+      "22-12-2026 09:15",
+      "50"
+     ],
+     [
+      "PX2",
+      "22-12-2026 08:40",
+      "NULL"
+     ],
+     [
+      "PX3",
+      "22-12-2026 10:00",
+      "45"
+     ]
+    ]
+   },
+   "output_note": "PX1’s first dispatch counts until the next day’s delivery, 1505 minutes. PX2 is not delivered yet.",
+   "task": "For each OUT_FOR_DELIVERY scan, show the minutes until the next DELIVERED scan of that parcel, or NULL if none. Sort by parcel and time.",
+   "hint": "LEAD of a CASE that keeps only DELIVERED times, with IGNORE NULLS.",
+   "solution": "SELECT parcel_id, scan_time,\n       ROUND((next_delivered - scan_time) * 24 * 60) AS minutes_to_deliver\nFROM  (SELECT parcel_id, scan_time, status,\n              LEAD(CASE WHEN status = 'DELIVERED' THEN scan_time END) IGNORE NULLS\n                OVER (PARTITION BY parcel_id ORDER BY scan_time) AS next_delivered\n       FROM   parcel_scans)\nWHERE  status = 'OUT_FOR_DELIVERY'\nORDER  BY parcel_id, scan_time;",
+   "simple": "Think of a train journey where you only care about the next station with a food stall. You skip the other stations and stop at the first one with a stall. The CASE marks delivered scans, and LEAD IGNORE NULLS skips everything else.",
+   "remember": "CASE keeps the target, LEAD IGNORE NULLS finds it.",
+   "why": "The CASE returns scan_time only for DELIVERED rows and NULL otherwise. LEAD ... IGNORE NULLS then skips non-delivered rows and returns the next delivered time; date difference times 1440 gives minutes.",
+   "tip": "Say plain LEAD would hit ATTEMPT_FAILED and give the wrong gap.",
+   "steps": [
+    {
+     "say": "Step one. Keep the time only on delivered scans.",
+     "find": "LEAD(CASE WHEN status = 'DELIVERED' THEN scan_time END) IGNORE NULLS"
+    },
+    {
+     "say": "Step two. Within each parcel, skip blanks to the next delivered time.",
+     "find": "OVER (PARTITION BY parcel_id ORDER BY scan_time) AS next_delivered"
+    },
+    {
+     "say": "Step three. Keep dispatch rows and turn the gap into minutes.",
+     "find": "ROUND((next_delivered - scan_time) * 24 * 60) AS minutes_to_deliver",
+     "to": "WHERE  status = 'OUT_FOR_DELIVERY'"
+    },
+    {
+     "say": "Finally, PX2 shows null because it is still on the way.",
+     "find": "ORDER  BY parcel_id, scan_time;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-424",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Median with ROW_NUMBER and COUNT",
+   "domain": "Real estate/Flat sales",
+   "title": "Median flat price without MEDIAN",
+   "scenario": "A property portal in Pune shows the median flat price per locality. The interviewer asks you to do it without MEDIAN or PERCENTILE_CONT. Wakad has an even number of sales.",
+   "schema": "FLAT_SALES(\n  sale_id    NUMBER,\n  locality   VARCHAR2(15),\n  price_lakh NUMBER  -- rupees in lakh\n)",
+   "data": [
+    {
+     "name": "FLAT_SALES",
+     "cols": [
+      "sale_id",
+      "locality",
+      "price_lakh"
+     ],
+     "rows": [
+      [
+       "1",
+       "Baner",
+       "95"
+      ],
+      [
+       "2",
+       "Baner",
+       "120"
+      ],
+      [
+       "3",
+       "Baner",
+       "80"
+      ],
+      [
+       "4",
+       "Wakad",
+       "70"
+      ],
+      [
+       "5",
+       "Wakad",
+       "64"
+      ],
+      [
+       "6",
+       "Wakad",
+       "90"
+      ],
+      [
+       "7",
+       "Wakad",
+       "76"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "locality",
+     "median_price"
+    ],
+    "rows": [
+     [
+      "Baner",
+      "95"
+     ],
+     [
+      "Wakad",
+      "73"
+     ]
+    ]
+   },
+   "task": "Show each locality’s median price using ROW_NUMBER and COUNT. With an even count, average the two middle prices.",
+   "hint": "Keep rows where rn is FLOOR((cnt+1)/2) or CEIL((cnt+1)/2), then AVG.",
+   "solution": "SELECT locality, AVG(price_lakh) AS median_price\nFROM  (SELECT locality, price_lakh,\n              ROW_NUMBER() OVER (PARTITION BY locality ORDER BY price_lakh) AS rn,\n              COUNT(*)     OVER (PARTITION BY locality)                     AS cnt\n       FROM   flat_sales)\nWHERE  rn IN (FLOOR((cnt + 1) / 2), CEIL((cnt + 1) / 2))\nGROUP  BY locality\nORDER  BY locality;",
+   "simple": "Think of kids lined up by height. The middle kid is the median. If there are four kids, there are two middle kids, so you take the average of those two.",
+   "remember": "Middle rows: FLOOR and CEIL of (cnt+1)/2.",
+   "why": "ROW_NUMBER sorts prices within a locality and COUNT OVER gives the total in the same row. For odd cnt both formulas give the same middle row; for even cnt they give the two middle rows, and AVG returns the median.",
+   "tip": "Mention MEDIAN() and PERCENTILE_CONT(0.5) give the same result in Oracle.",
+   "steps": [
+    {
+     "say": "Step one. Number each locality’s prices from low to high, and count them.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY locality ORDER BY price_lakh) AS rn",
+     "to": "COUNT(*)     OVER (PARTITION BY locality)"
+    },
+    {
+     "say": "Step two. Keep the one or two middle rows.",
+     "find": "WHERE  rn IN (FLOOR((cnt + 1) / 2), CEIL((cnt + 1) / 2))"
+    },
+    {
+     "say": "Step three. Average them per locality.",
+     "find": "SELECT locality, AVG(price_lakh) AS median_price",
+     "to": "GROUP  BY locality"
+    },
+    {
+     "say": "Finally, Wakad’s median is seventy three lakh, the average of seventy and seventy six.",
+     "find": "ORDER  BY locality;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-425",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Swap adjacent rows with LEAD and LAG",
+   "domain": "Airlines/Seat swaps",
+   "title": "Swap passengers in seat pairs",
+   "scenario": "An airline lets passengers in seat pairs 1-2, 3-4 swap seats. The last seat has no partner and keeps its passenger. Seats are numbered without gaps.",
+   "schema": "SEAT_MAP(\n  seat_no   NUMBER,\n  passenger VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "SEAT_MAP",
+     "cols": [
+      "seat_no",
+      "passenger"
+     ],
+     "rows": [
+      [
+       "1",
+       "Harsh"
+      ],
+      [
+       "2",
+       "Jaya"
+      ],
+      [
+       "3",
+       "Kunal"
+      ],
+      [
+       "4",
+       "Leela"
+      ],
+      [
+       "5",
+       "Mohan"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "seat_no",
+     "passenger"
+    ],
+    "rows": [
+     [
+      "1",
+      "Jaya"
+     ],
+     [
+      "2",
+      "Harsh"
+     ],
+     [
+      "3",
+      "Leela"
+     ],
+     [
+      "4",
+      "Kunal"
+     ],
+     [
+      "5",
+      "Mohan"
+     ]
+    ]
+   },
+   "task": "Show each seat with the passenger after swapping each odd seat with the next even seat. A last odd seat keeps its passenger.",
+   "hint": "Odd seats take LEAD(passenger), even seats take LAG(passenger); NVL handles the last odd seat.",
+   "solution": "SELECT seat_no,\n       CASE WHEN MOD(seat_no, 2) = 1\n            THEN NVL(LEAD(passenger) OVER (ORDER BY seat_no), passenger)\n            ELSE LAG(passenger) OVER (ORDER BY seat_no)\n       END AS passenger\nFROM   seat_map\nORDER  BY seat_no;",
+   "simple": "Think of friends sitting in pairs on a bench who swap places. The one on the left takes the right friend’s spot, and the other way round. If one person sits alone at the end, they stay put.",
+   "remember": "Odd takes LEAD, even takes LAG.",
+   "why": "For odd seats, LEAD returns the passenger of the next seat; for even seats LAG returns the previous one. The last odd seat has no next row, so LEAD returns NULL and NVL keeps the original passenger.",
+   "tip": "Say the gap-free seat numbers are an assumption; with gaps, use ROW_NUMBER first.",
+   "steps": [
+    {
+     "say": "Step one. Odd seats take the passenger from the next seat.",
+     "find": "CASE WHEN MOD(seat_no, 2) = 1",
+     "to": "THEN NVL(LEAD(passenger) OVER (ORDER BY seat_no), passenger)"
+    },
+    {
+     "say": "Step two. Even seats take the passenger from the seat before.",
+     "find": "ELSE LAG(passenger) OVER (ORDER BY seat_no)"
+    },
+    {
+     "say": "Finally, Mohan in seat five has no partner and stays.",
+     "find": "ORDER  BY seat_no;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-426",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Overlap check with running MAX not LAG",
+   "domain": "Hotels/Room bookings",
+   "title": "Find double-booked hotel rooms",
+   "scenario": "A hotel in Jaipur found double bookings. One long booking covers two shorter ones, so comparing with only the previous booking misses a clash.",
+   "schema": "BOOKINGS(\n  booking_id VARCHAR2(5),\n  room_no    NUMBER,\n  check_in   DATE,\n  check_out  DATE  -- room free from this date\n)",
+   "data": [
+    {
+     "name": "BOOKINGS",
+     "cols": [
+      "booking_id",
+      "room_no",
+      "check_in",
+      "check_out"
+     ],
+     "rows": [
+      [
+       "B1",
+       "101",
+       "01-12-2026",
+       "10-12-2026"
+      ],
+      [
+       "B2",
+       "101",
+       "03-12-2026",
+       "04-12-2026"
+      ],
+      [
+       "B3",
+       "101",
+       "06-12-2026",
+       "08-12-2026"
+      ],
+      [
+       "B4",
+       "101",
+       "10-12-2026",
+       "12-12-2026"
+      ],
+      [
+       "B5",
+       "102",
+       "02-12-2026",
+       "05-12-2026"
+      ],
+      [
+       "B6",
+       "102",
+       "04-12-2026",
+       "06-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "booking_id",
+     "room_no",
+     "check_in",
+     "check_out"
+    ],
+    "rows": [
+     [
+      "B2",
+      "101",
+      "03-12-2026",
+      "04-12-2026"
+     ],
+     [
+      "B3",
+      "101",
+      "06-12-2026",
+      "08-12-2026"
+     ],
+     [
+      "B6",
+      "102",
+      "04-12-2026",
+      "06-12-2026"
+     ]
+    ]
+   },
+   "output_note": "B4 checks in on 10-12-2026, the day B1 checks out, so it is not a clash.",
+   "task": "List bookings whose check-in is before the check-out of any earlier booking of the same room. Sort by room and check-in.",
+   "hint": "Use MAX(check_out) over all earlier rows, not LAG(check_out).",
+   "solution": "SELECT booking_id, room_no, check_in, check_out\nFROM  (SELECT b.*,\n              MAX(check_out) OVER (PARTITION BY room_no ORDER BY check_in, booking_id\n                                   ROWS BETWEEN UNBOUNDED PRECEDING\n                                            AND 1 PRECEDING) AS max_prev_out\n       FROM   bookings b)\nWHERE  check_in < max_prev_out\nORDER  BY room_no, check_in;",
+   "simple": "Think of a room key. If anyone before you still holds the key past your arrival, there is a clash. LAG only asks the person just before you, but MAX asks everyone before you who leaves last.",
+   "remember": "Overlap? Compare with the MAX of all earlier check-outs.",
+   "why": "LAG(check_out) would compare B3 only with B2, which ends on 4 December, and miss that B1 runs until 10 December. MAX over ROWS UNBOUNDED PRECEDING to 1 PRECEDING returns the latest check-out among all earlier bookings.",
+   "tip": "Say check_in equal to an earlier check_out is not a clash, which is why the test is strictly less than.",
+   "steps": [
+    {
+     "say": "Step one. For each booking, find the latest check-out among all earlier bookings of that room.",
+     "find": "MAX(check_out) OVER (PARTITION BY room_no ORDER BY check_in, booking_id",
+     "to": "AND 1 PRECEDING) AS max_prev_out"
+    },
+    {
+     "say": "Step two. It is a clash if check-in comes before that.",
+     "find": "WHERE  check_in < max_prev_out"
+    },
+    {
+     "say": "Finally, B3 is caught because B1 still holds the room.",
+     "find": "ORDER  BY room_no, check_in;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-427",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "BULK COLLECT from DENSE_RANK then FORALL",
+   "domain": "HR/Payroll bonus",
+   "title": "Bonus for top two salaries per department",
+   "scenario": "An HR team gives a ₹5,000 bonus to employees with the top two distinct salaries in each department. Two IT employees share the highest salary.",
+   "schema": "EMPLOYEES(\n  emp_id NUMBER,\n  dept   VARCHAR2(5),\n  salary NUMBER,  -- rupees per month\n  bonus  NUMBER\n)",
+   "data": [
+    {
+     "name": "EMPLOYEES",
+     "cols": [
+      "emp_id",
+      "dept",
+      "salary",
+      "bonus"
+     ],
+     "rows": [
+      [
+       "1",
+       "IT",
+       "95000",
+       "0"
+      ],
+      [
+       "2",
+       "IT",
+       "95000",
+       "0"
+      ],
+      [
+       "3",
+       "IT",
+       "82000",
+       "0"
+      ],
+      [
+       "4",
+       "IT",
+       "70000",
+       "0"
+      ],
+      [
+       "5",
+       "HR",
+       "60000",
+       "0"
+      ],
+      [
+       "6",
+       "HR",
+       "52000",
+       "0"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "dept",
+     "salary",
+     "bonus"
+    ],
+    "rows": [
+     [
+      "1",
+      "IT",
+      "95000",
+      "5000"
+     ],
+     [
+      "2",
+      "IT",
+      "95000",
+      "5000"
+     ],
+     [
+      "3",
+      "IT",
+      "82000",
+      "5000"
+     ],
+     [
+      "4",
+      "IT",
+      "70000",
+      "0"
+     ],
+     [
+      "5",
+      "HR",
+      "60000",
+      "5000"
+     ],
+     [
+      "6",
+      "HR",
+      "52000",
+      "5000"
+     ]
+    ]
+   },
+   "output_note": "EMPLOYEES after the block. It prints \"5 employees got a bonus\": three in IT and both in HR.",
+   "task": "Write a block that collects ids of the top two distinct salaries per department with DENSE_RANK, sets bonus = 5000 for them with FORALL, and prints how many rows changed.",
+   "hint": "BULK COLLECT the ids from a DENSE_RANK inline view, then FORALL UPDATE.",
+   "solution": "DECLARE\n  TYPE t_ids IS TABLE OF employees.emp_id%TYPE;\n  v_ids t_ids;\nBEGIN\n  SELECT emp_id BULK COLLECT INTO v_ids\n  FROM  (SELECT emp_id,\n                DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS dr\n         FROM   employees)\n  WHERE  dr <= 2;\n\n  FORALL i IN 1 .. v_ids.COUNT\n    UPDATE employees SET bonus = 5000 WHERE emp_id = v_ids(i);\n\n  DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' employees got a bonus');\n  COMMIT;\nEND;",
+   "simple": "Think of a teacher who first writes the names of prize winners on a list, then gives all the prizes in one go. BULK COLLECT writes the list, and FORALL hands out the bonus to everyone on it at once.",
+   "remember": "Collect the winners once, update them in one FORALL.",
+   "why": "DENSE_RANK gives both 95,000 earners rank 1 and the 82,000 earner rank 2, so three IT staff qualify. BULK COLLECT fetches ids in one round trip and FORALL sends all updates in one batch; SQL%ROWCOUNT then holds the total updated rows.",
+   "tip": "Mention SQL%BULK_ROWCOUNT(i) gives the rows changed by each FORALL element.",
+   "steps": [
+    {
+     "say": "Step one. Collect ids of the top two distinct salaries in each department.",
+     "find": "SELECT emp_id BULK COLLECT INTO v_ids",
+     "to": "WHERE  dr <= 2;"
+    },
+    {
+     "say": "Step two. Update all of them in one batch.",
+     "find": "FORALL i IN 1 .. v_ids.COUNT",
+     "to": "UPDATE employees SET bonus = 5000 WHERE emp_id = v_ids(i);"
+    },
+    {
+     "say": "Finally, it prints five. Both IT toppers tie, so three IT staff get the bonus.",
+     "find": "DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' employees got a bonus');"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-428",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Cursor loop previous row like LAG",
+   "domain": "Utilities/Electricity meters",
+   "title": "Alert when a meter reading goes down",
+   "scenario": "An electricity board flags meters whose reading drops, which means a faulty or tampered meter. The check runs in a PL/SQL loop and must not compare one meter with another.",
+   "schema": "METER_READINGS(\n  meter_id  VARCHAR2(5),\n  read_date DATE,\n  units     NUMBER  -- cumulative reading\n)\nMETER_ALERTS(\n  meter_id   VARCHAR2(5),\n  read_date  DATE,\n  prev_units NUMBER,\n  units      NUMBER\n)",
+   "data": [
+    {
+     "name": "METER_READINGS",
+     "cols": [
+      "meter_id",
+      "read_date",
+      "units"
+     ],
+     "rows": [
+      [
+       "M1",
+       "01-09-2026",
+       "1200"
+      ],
+      [
+       "M1",
+       "01-10-2026",
+       "1350"
+      ],
+      [
+       "M1",
+       "01-11-2026",
+       "1310"
+      ],
+      [
+       "M1",
+       "01-12-2026",
+       "1400"
+      ],
+      [
+       "M2",
+       "01-11-2026",
+       "500"
+      ],
+      [
+       "M2",
+       "01-12-2026",
+       "620"
+      ]
+     ]
+    },
+    {
+     "name": "METER_ALERTS",
+     "cols": [
+      "meter_id",
+      "read_date",
+      "prev_units",
+      "units"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "meter_id",
+     "read_date",
+     "prev_units",
+     "units"
+    ],
+    "rows": [
+     [
+      "M1",
+      "01-11-2026",
+      "1350",
+      "1310"
+     ]
+    ]
+   },
+   "output_note": "METER_ALERTS after the block: one alert for M1 on 01-11-2026. M2’s first reading is lower than M1’s last but belongs to a different meter.",
+   "task": "Loop over readings by meter and date. Insert an alert when a reading is lower than the previous reading of the same meter.",
+   "hint": "Keep the previous meter and units in variables and compare only when the meter is the same.",
+   "solution": "DECLARE\n  v_prev_meter meter_readings.meter_id%TYPE;\n  v_prev_units meter_readings.units%TYPE;\nBEGIN\n  FOR r IN (SELECT meter_id, read_date, units\n            FROM   meter_readings\n            ORDER  BY meter_id, read_date) LOOP\n    IF r.meter_id = v_prev_meter AND r.units < v_prev_units THEN\n      INSERT INTO meter_alerts VALUES (r.meter_id, r.read_date, v_prev_units, r.units);\n    END IF;\n    v_prev_meter := r.meter_id;\n    v_prev_units := r.units;\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of a car odometer: it should only go up. You remember the last number you saw for each car. If the new number is smaller, something is wrong, but you never compare one car’s number with another car’s.",
+   "remember": "Track previous row, reset when the key changes.",
+   "why": "The first row compares with NULL variables, so the IF is not true. When the meter changes, r.meter_id = v_prev_meter is false, so M2’s 500 is not compared with M1’s 1400; this mimics LAG with PARTITION BY meter_id.",
+   "tip": "Say a single INSERT ... SELECT with LAG does the same set-based and faster.",
+   "steps": [
+    {
+     "say": "Step one. Read readings in meter and date order.",
+     "find": "FOR r IN (SELECT meter_id, read_date, units",
+     "to": "ORDER  BY meter_id, read_date) LOOP"
+    },
+    {
+     "say": "Step two. Alert only if it is the same meter and the reading went down.",
+     "find": "IF r.meter_id = v_prev_meter AND r.units < v_prev_units THEN",
+     "to": "INSERT INTO meter_alerts"
+    },
+    {
+     "say": "Step three. Remember this row for the next turn.",
+     "find": "v_prev_meter := r.meter_id;",
+     "to": "v_prev_units := r.units;"
+    },
+    {
+     "say": "Finally, only M1 on the first of November is flagged.",
+     "find": "COMMIT;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-429",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Nth highest function with DISTINCT",
+   "domain": "Banking/Loans",
+   "title": "Nth highest loan per branch",
+   "scenario": "A bank’s loan desk needs a function for the Nth highest distinct loan amount in a branch. Two Pune loans share an amount, and some requests ask for an N that does not exist.",
+   "schema": "LOANS(\n  loan_id NUMBER,\n  branch  VARCHAR2(15),\n  amount  NUMBER  -- rupees\n)\nLOAN_QUERIES(\n  branch VARCHAR2(15),\n  n      NUMBER\n)",
+   "data": [
+    {
+     "name": "LOANS",
+     "cols": [
+      "loan_id",
+      "branch",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "Pune",
+       "900000"
+      ],
+      [
+       "2",
+       "Pune",
+       "750000"
+      ],
+      [
+       "3",
+       "Pune",
+       "750000"
+      ],
+      [
+       "4",
+       "Pune",
+       "500000"
+      ],
+      [
+       "5",
+       "Nashik",
+       "650000"
+      ]
+     ]
+    },
+    {
+     "name": "LOAN_QUERIES",
+     "cols": [
+      "branch",
+      "n"
+     ],
+     "rows": [
+      [
+       "Pune",
+       "2"
+      ],
+      [
+       "Pune",
+       "3"
+      ],
+      [
+       "Pune",
+       "5"
+      ],
+      [
+       "Nashik",
+       "1"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "branch",
+     "n",
+     "nth_amount"
+    ],
+    "rows": [
+     [
+      "Nashik",
+      "1",
+      "650000"
+     ],
+     [
+      "Pune",
+      "2",
+      "750000"
+     ],
+     [
+      "Pune",
+      "3",
+      "500000"
+     ],
+     [
+      "Pune",
+      "5",
+      "NULL"
+     ]
+    ]
+   },
+   "output_note": "Pune has only three distinct amounts, so N = 5 returns NULL.",
+   "task": "Write nth_loan(p_branch, p_n) returning the Nth highest distinct amount, or NULL if there is none. Call it for every row of LOAN_QUERIES.",
+   "hint": "DENSE_RANK for distinct amounts, DISTINCT to avoid TOO_MANY_ROWS, NO_DATA_FOUND returns NULL.",
+   "solution": "CREATE OR REPLACE FUNCTION nth_loan (p_branch VARCHAR2, p_n NUMBER)\n  RETURN NUMBER IS\n  v_amt loans.amount%TYPE;\nBEGIN\n  SELECT DISTINCT amount INTO v_amt\n  FROM  (SELECT amount,\n                DENSE_RANK() OVER (ORDER BY amount DESC) AS dr\n         FROM   loans\n         WHERE  branch = p_branch)\n  WHERE  dr = p_n;\n  RETURN v_amt;\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN\n    RETURN NULL;\nEND;\n/\nSELECT branch, n, nth_loan(branch, n) AS nth_amount\nFROM   loan_queries\nORDER  BY branch, n;",
+   "simple": "Think of a podium where people with the same score stand on the same step. DENSE_RANK finds the Nth step. DISTINCT makes sure you read one score even if two people stand there. If there is no such step, the answer is empty.",
+   "remember": "DENSE_RANK + DISTINCT + NO_DATA_FOUND = safe Nth highest.",
+   "why": "Two Pune loans of 750,000 both get rank 2, so SELECT INTO without DISTINCT raises TOO_MANY_ROWS. When N is larger than the number of distinct amounts, no row matches and the NO_DATA_FOUND handler returns NULL.",
+   "tip": "Mention NO_DATA_FOUND from a function called in SQL silently becomes NULL, so handle it explicitly for clarity.",
+   "steps": [
+    {
+     "say": "Step one. Rank the branch’s loan amounts, biggest first, with no gaps.",
+     "find": "DENSE_RANK() OVER (ORDER BY amount DESC) AS dr",
+     "to": "WHERE  branch = p_branch)"
+    },
+    {
+     "say": "Step two. Distinct keeps one row when two loans share the Nth amount.",
+     "find": "SELECT DISTINCT amount INTO v_amt",
+     "to": "WHERE  dr = p_n;"
+    },
+    {
+     "say": "Step three. If there is no Nth amount, return null.",
+     "find": "WHEN NO_DATA_FOUND THEN",
+     "to": "RETURN NULL;"
+    },
+    {
+     "say": "Finally, Pune’s second highest is seven lakh fifty thousand, and the fifth is null.",
+     "find": "SELECT branch, n, nth_loan(branch, n) AS nth_amount"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-430",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Calendar fill before LAG",
+   "domain": "Telecom/Data usage",
+   "title": "Daily data change with missing days",
+   "scenario": "A telecom app shows daily mobile data use and the change from the previous day. On days with no usage there is no row, and those days must count as 0 GB.",
+   "schema": "DATA_USAGE(\n  usage_date DATE,\n  gb         NUMBER  -- data used that day\n)",
+   "data": [
+    {
+     "name": "DATA_USAGE",
+     "cols": [
+      "usage_date",
+      "gb"
+     ],
+     "rows": [
+      [
+       "01-12-2026",
+       "2.5"
+      ],
+      [
+       "02-12-2026",
+       "3.1"
+      ],
+      [
+       "04-12-2026",
+       "1.8"
+      ],
+      [
+       "05-12-2026",
+       "2.2"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "usage_date",
+     "gb",
+     "change_gb"
+    ],
+    "rows": [
+     [
+      "01-12-2026",
+      "2.5",
+      "NULL"
+     ],
+     [
+      "02-12-2026",
+      "3.1",
+      "0.6"
+     ],
+     [
+      "03-12-2026",
+      "0",
+      "-3.1"
+     ],
+     [
+      "04-12-2026",
+      "1.8",
+      "1.8"
+     ],
+     [
+      "05-12-2026",
+      "2.2",
+      "0.4"
+     ]
+    ]
+   },
+   "task": "For 01-12-2026 to 05-12-2026, show each date, GB used (0 if no row) and the change from the previous calendar day.",
+   "hint": "Generate the dates with CONNECT BY LEVEL, LEFT JOIN, then LAG on NVL(gb, 0).",
+   "solution": "WITH cal AS (\n  SELECT DATE '2026-12-01' + LEVEL - 1 AS d\n  FROM   dual\n  CONNECT BY LEVEL <= 5\n)\nSELECT c.d AS usage_date,\n       NVL(u.gb, 0) AS gb,\n       NVL(u.gb, 0) - LAG(NVL(u.gb, 0)) OVER (ORDER BY c.d) AS change_gb\nFROM   cal c\nLEFT   JOIN data_usage u ON u.usage_date = c.d\nORDER  BY c.d;",
+   "simple": "Think of a diary where you skipped a day. Before comparing days, you add a blank page for the missing day and write zero. Then each page can be compared with the page right before it.",
+   "remember": "Fill the calendar first, then LAG.",
+   "why": "LAG works on rows, so without 3 December it would compare 4 December with 2 December. Generating every date and LEFT JOINing adds the missing day with NVL(gb, 0), so LAG compares true neighbouring days.",
+   "tip": "Say a calendar table or row generator is the standard fix for gaps before window functions.",
+   "steps": [
+    {
+     "say": "Step one. Make one row for each of the five days.",
+     "find": "SELECT DATE '2026-12-01' + LEVEL - 1 AS d",
+     "to": "CONNECT BY LEVEL <= 5"
+    },
+    {
+     "say": "Step two. Join usage to the calendar, so the missing day shows zero.",
+     "find": "FROM   cal c",
+     "to": "LEFT   JOIN data_usage u ON u.usage_date = c.d"
+    },
+    {
+     "say": "Step three. Compare each day with the day before.",
+     "find": "NVL(u.gb, 0) - LAG(NVL(u.gb, 0)) OVER (ORDER BY c.d) AS change_gb"
+    },
+    {
+     "say": "Finally, the third shows zero and a drop of three point one.",
+     "find": "ORDER  BY c.d;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-431",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Second purchase within 7 days",
+   "domain": "Gaming/In-app purchases",
+   "title": "Quick second in-app purchase",
+   "scenario": "A mobile game studio in Bengaluru wants players whose second in-app purchase came within 7 days of their first. Exactly 7 days counts.",
+   "schema": "PURCHASES(\n  purchase_id   NUMBER,\n  player_id     VARCHAR2(5),\n  purchase_date DATE,\n  amount        NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "PURCHASES",
+     "cols": [
+      "purchase_id",
+      "player_id",
+      "purchase_date",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "PL1",
+       "01-12-2026",
+       "99"
+      ],
+      [
+       "2",
+       "PL1",
+       "05-12-2026",
+       "199"
+      ],
+      [
+       "3",
+       "PL2",
+       "02-12-2026",
+       "49"
+      ],
+      [
+       "4",
+       "PL2",
+       "09-12-2026",
+       "49"
+      ],
+      [
+       "5",
+       "PL3",
+       "03-12-2026",
+       "299"
+      ],
+      [
+       "6",
+       "PL3",
+       "11-12-2026",
+       "99"
+      ],
+      [
+       "7",
+       "PL4",
+       "04-12-2026",
+       "149"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player_id",
+     "first_date",
+     "second_date",
+     "days_gap"
+    ],
+    "rows": [
+     [
+      "PL1",
+      "01-12-2026",
+      "05-12-2026",
+      "4"
+     ],
+     [
+      "PL2",
+      "02-12-2026",
+      "09-12-2026",
+      "7"
+     ]
+    ]
+   },
+   "output_note": "PL3’s gap is 8 days and PL4 bought only once, so neither appears.",
+   "task": "Show players whose second purchase was within 7 days of the first: player, first date, second date and days gap. Sort by player.",
+   "hint": "ROW_NUMBER = 1 marks the first purchase; LEAD on the same ordering gives the second.",
+   "solution": "SELECT player_id, purchase_date AS first_date, second_date,\n       second_date - purchase_date AS days_gap\nFROM  (SELECT player_id, purchase_date,\n              ROW_NUMBER() OVER (PARTITION BY player_id\n                                 ORDER BY purchase_date, purchase_id) AS rn,\n              LEAD(purchase_date) OVER (PARTITION BY player_id\n                                        ORDER BY purchase_date, purchase_id) AS second_date\n       FROM   purchases)\nWHERE  rn = 1\nAND    second_date - purchase_date <= 7\nORDER  BY player_id;",
+   "simple": "Think of a shop noting a customer’s first visit and checking if they came back within a week. ROW_NUMBER finds the first visit, and LEAD peeks at the next visit to measure the gap.",
+   "remember": "rn = 1 plus LEAD = first and second together.",
+   "why": "Using the same ORDER BY in ROW_NUMBER and LEAD means that on the rn = 1 row, LEAD returns exactly the second purchase. Players with one purchase get NULL from LEAD and fail the filter; the <= 7 keeps the exact-7 case.",
+   "tip": "Say both window functions need the same tie-breaker, here purchase_id, or first and second can mismatch.",
+   "steps": [
+    {
+     "say": "Step one. Number each player’s purchases, oldest first.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY player_id",
+     "to": "ORDER BY purchase_date, purchase_id) AS rn"
+    },
+    {
+     "say": "Step two. Peek at the next purchase date.",
+     "find": "LEAD(purchase_date) OVER (PARTITION BY player_id",
+     "to": "ORDER BY purchase_date, purchase_id) AS second_date"
+    },
+    {
+     "say": "Step three. Keep the first purchase when the second came within seven days.",
+     "find": "WHERE  rn = 1",
+     "to": "AND    second_date - purchase_date <= 7"
+    },
+    {
+     "say": "Finally, PL2 makes it at exactly seven days.",
+     "find": "ORDER  BY player_id;"
+    }
+   ],
+   "by": "claude"
   }
  ],
  "lessons": [

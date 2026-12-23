@@ -587,6 +587,37 @@ f20261223-328|A|sql|ROLLUP column order picks subtotals|HR and payroll/Salary MI
 f20261223-329|A|plsql|GROUP BY breaks aggregate SELECT INTO|Banking/Deposits
 f20261223-330|A|plsql|Report lines from ROLLUP in a cursor|Electricity/Zone billing
 f20261223-331|A|plsql|Associative array as GROUP BY|Telecom/SIM data usage
+f20261223-401|E|sql|ROW_NUMBER without PARTITION BY|Healthcare/OPD queue
+f20261223-402|E|sql|RANK leaves a gap after ties|Education/School exams
+f20261223-403|E|sql|LAG for previous day value|Fitness/Step tracker
+f20261223-404|E|sql|LEAD for the next row|Railways/Local trains
+f20261223-405|E|sql|NTILE to split into two groups|Ed-tech/Batches
+f20261223-406|E|sql|FIRST_VALUE for cheapest item|Retail/Supermarket
+f20261223-407|M|sql|Three ranking functions on a three-way tie|Sports/IPL fantasy
+f20261223-408|M|sql|LAG IGNORE NULLS last known value|Logistics/Truck tracking
+f20261223-409|M|sql|LEAD with offset 2|Telecom/Recharges
+f20261223-410|M|sql|NTILE ignores ties at boundaries|Gaming/Leaderboard tiers
+f20261223-411|M|sql|KEEP DENSE_RANK FIRST on tied minimum|Hotels/Room rates
+f20261223-412|M|sql|FIRST_VALUE IGNORE NULLS first used|E-commerce/Coupons
+f20261223-413|M|sql|LAST_VALUE needs UNBOUNDED FOLLOWING|Ed-tech/Course modules
+f20261223-414|M|sql|Second latest row with tie-breaker|Banking/KYC
+f20261223-415|M|sql|LEAD minus one for end date|Banking/Fixed deposits
+f20261223-416|M|sql|DENSE_RANK on TRUNC date|Fitness/Gym check-ins
+f20261223-417|M|sql|RANK over GROUP BY totals|Retail/Store sales
+f20261223-418|M|sql|LAG partitioned by weekday|Food delivery/Daily orders
+f20261223-419|A|sql|Collapse runs with LAG flag and SUM|Insurance/Premium history
+f20261223-420|A|sql|Launch month value with FIRST_VALUE|Banking/Credit cards TECH:Card Launch Success
+f20261223-421|A|sql|KEEP FIRST and LAST in one GROUP BY|Healthcare/Patient visits
+f20261223-422|A|sql|NTILE per partition then aggregate|E-commerce/Customer spend
+f20261223-423|A|sql|LEAD IGNORE NULLS to next event|Logistics/Parcel delivery
+f20261223-424|A|sql|Median with ROW_NUMBER and COUNT|Real estate/Flat sales
+f20261223-425|A|sql|Swap adjacent rows with LEAD and LAG|Airlines/Seat swaps
+f20261223-426|A|sql|Overlap check with running MAX not LAG|Hotels/Room bookings
+f20261223-427|A|plsql|BULK COLLECT from DENSE_RANK then FORALL|HR/Payroll bonus
+f20261223-428|A|plsql|Cursor loop previous row like LAG|Utilities/Electricity meters
+f20261223-429|A|plsql|Nth highest function with DISTINCT|Banking/Loans
+f20261223-430|A|sql|Calendar fill before LAG|Telecom/Data usage
+f20261223-431|A|sql|Second purchase within 7 days|Gaming/In-app purchases
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
