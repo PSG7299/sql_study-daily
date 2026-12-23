@@ -804,6 +804,37 @@ f20261223-1028|A|plsql|DELETE RETURNING an aggregate|Logistics/Hub parcels
 f20261223-1029|A|plsql|Exception skips the remaining statements|Airlines/Seat selection
 f20261223-1030|A|plsql|Autonomous txn cannot see caller rows|Education/Online exams
 f20261223-1031|A|plsql|DML in a function called from SELECT|Sports/IPL auction
+f20261223-1101|E|plsql|Cursor FOR loop basics|Retail/Supermarket
+f20261223-1102|E|plsql|Explicit cursor OPEN FETCH CLOSE|Education/Ed-tech
+f20261223-1103|E|plsql|%ROWTYPE record with SELECT INTO|Healthcare/Doctors
+f20261223-1104|E|plsql|Associative array by PLS_INTEGER|Sports/IPL
+f20261223-1105|E|plsql|BULK COLLECT into a nested table|Food delivery/Orders
+f20261223-1106|E|plsql|VARRAY loop with COUNT|Airlines/Seat selection
+f20261223-1107|M|plsql|Cursor parameter DEFAULT value|Ride-hailing/Trips
+f20261223-1108|M|plsql|Priming FETCH before WHILE %FOUND|Telecom/Recharges
+f20261223-1109|M|plsql|Cursor attribute inside FOR loop only|Hotels/Room bookings
+f20261223-1110|M|plsql|Record copy is by value|Gaming/Player profiles
+f20261223-1111|M|plsql|Same key overwrites array entry|Electricity/Meter readings
+f20261223-1112|M|plsql|TRIM versus DELETE on nested table|E-commerce/Carts
+f20261223-1113|M|plsql|Initialise a nested table before EXTEND|Logistics/Deliveries
+f20261223-1114|M|plsql|BULK COLLECT into parallel collections|Streaming/Watch time
+f20261223-1115|M|plsql|OPEN FOR picks the query at runtime|Education/Exam results
+f20261223-1116|M|plsql|Close cursor in handler with %ISOPEN|Food delivery/Restaurant payouts
+f20261223-1117|M|plsql|FORALL INSERT from a collection|HR/Payroll attendance
+f20261223-1118|M|plsql|Cursor %ROWTYPE needs column alias|Real estate/Rent collection
+f20261223-1119|A|plsql|%ROWCOUNT cumulative across LIMIT batches|Telecom/Recharges
+f20261223-1120|A|plsql|FORALL VALUES OF for chosen rows|Ride-hailing/Driver incentives
+f20261223-1121|A|plsql|SUBMULTISET OF stock check|Healthcare/Pharmacy
+f20261223-1122|A|plsql|Nested table equality ignores order|Sports/IPL
+f20261223-1123|A|plsql|Pass SYS_REFCURSOR to a procedure|Airlines/Flight delays
+f20261223-1124|A|plsql|Strong REF CURSOR type|Hotels/Guests
+f20261223-1125|A|plsql|Reopening an open cursor ORA-06511|Logistics/Warehouses
+f20261223-1126|A|plsql|Cursor variables fixed at OPEN|Retail/Supermarket
+f20261223-1127|A|plsql|Rows inserted after OPEN not fetched|E-commerce/Orders
+f20261223-1128|A|plsql|Associative array of nested tables|Food delivery/Riders
+f20261223-1129|A|plsql|FORALL UPDATE using record fields|Banking/Loans
+f20261223-1130|A|plsql|LAST and PRIOR for top spends|Cards/Reward spends
+f20261223-1131|A|plsql|NULL-safe record field comparison|Banking/KYC
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED

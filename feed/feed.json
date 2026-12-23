@@ -81315,6 +81315,2784 @@
    ],
    "id": "f20261223-1031",
    "by": "claude"
+  },
+  {
+   "id": "f20261223-1101",
+   "lvl": "E",
+   "kind": "plsql",
+   "concept": "Cursor FOR loop basics",
+   "domain": "Retail/Supermarket",
+   "title": "Print items running low on stock",
+   "scenario": "A Nagpur supermarket wants a quick list of items with fewer than 10 units left, so the manager can reorder before the weekend.",
+   "schema": "STOCK(\n  item_id   NUMBER,\n  item_name VARCHAR2(30),\n  qty       NUMBER  -- units on shelf\n)",
+   "data": [
+    {
+     "name": "STOCK",
+     "cols": [
+      "item_id",
+      "item_name",
+      "qty"
+     ],
+     "rows": [
+      [
+       "1",
+       "Toor Dal",
+       "4"
+      ],
+      [
+       "2",
+       "Basmati Rice",
+       "25"
+      ],
+      [
+       "3",
+       "Sunflower Oil",
+       "8"
+      ],
+      [
+       "4",
+       "Atta",
+       "40"
+      ],
+      [
+       "5",
+       "Sugar",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Sugar: 2"
+     ],
+     [
+      "Toor Dal: 4"
+     ],
+     [
+      "Sunflower Oil: 8"
+     ]
+    ]
+   },
+   "task": "Write a PL/SQL block that prints 'name: qty' for every item with qty below 10, lowest qty first.",
+   "hint": "A cursor FOR loop opens, fetches and closes the cursor for you.",
+   "solution": "BEGIN\n  FOR r IN (SELECT item_name, qty\n            FROM   stock\n            WHERE  qty < 10\n            ORDER  BY qty) LOOP\n    DBMS_OUTPUT.PUT_LINE(r.item_name || ': ' || r.qty);\n  END LOOP;\nEND;",
+   "simple": "Think of a teacher reading the attendance register one name at a time. The FOR loop picks up one row, lets you use it, then moves to the next. When the rows run out, the loop stops by itself.",
+   "remember": "Cursor FOR loop = open, fetch, close done for you.",
+   "why": "A cursor FOR loop implicitly declares the record r, opens the query, fetches each row and closes the cursor when the loop ends or fails. Oracle also array-fetches 100 rows at a time behind the scenes.",
+   "tip": "Say you prefer the cursor FOR loop for simple reads because it can never leave a cursor open.",
+   "steps": [
+    {
+     "say": "Step one. The loop runs over items with fewer than ten units.",
+     "find": "FOR r IN (SELECT item_name, qty",
+     "to": "WHERE  qty < 10"
+    },
+    {
+     "say": "Step two. Lowest quantity comes first.",
+     "find": "ORDER  BY qty) LOOP"
+    },
+    {
+     "say": "Finally, each row prints its name and quantity. Sugar, with two, is first.",
+     "find": "DBMS_OUTPUT.PUT_LINE(r.item_name"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1102",
+   "lvl": "E",
+   "kind": "plsql",
+   "concept": "Explicit cursor OPEN FETCH CLOSE",
+   "domain": "Education/Ed-tech",
+   "title": "Fetch only the cheapest course",
+   "scenario": "An ed-tech app shows a 'Start learning from' banner with its cheapest course. Only the first row of a sorted list is needed.",
+   "schema": "COURSES(\n  course_id VARCHAR2(5),\n  title     VARCHAR2(30),\n  fee       NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "COURSES",
+     "cols": [
+      "course_id",
+      "title",
+      "fee"
+     ],
+     "rows": [
+      [
+       "C1",
+       "Python Basics",
+       "4999"
+      ],
+      [
+       "C2",
+       "SQL for Analysts",
+       "2999"
+      ],
+      [
+       "C3",
+       "Data Science",
+       "14999"
+      ],
+      [
+       "C4",
+       "Excel Pro",
+       "3499"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Cheapest: SQL for Analysts Rs 2999"
+     ]
+    ]
+   },
+   "task": "Use an explicit cursor sorted by fee, fetch just one row and print the cheapest course with its fee.",
+   "hint": "OPEN, one FETCH, then CLOSE.",
+   "solution": "DECLARE\n  CURSOR c_course IS\n    SELECT title, fee FROM courses ORDER BY fee;\n  v_title courses.title%TYPE;\n  v_fee   courses.fee%TYPE;\nBEGIN\n  OPEN c_course;\n  FETCH c_course INTO v_title, v_fee;\n  CLOSE c_course;\n  DBMS_OUTPUT.PUT_LINE('Cheapest: ' || v_title || ' Rs ' || v_fee);\nEND;",
+   "simple": "Think of a queue sorted by price, cheapest at the front. OPEN makes the queue, FETCH takes the person at the front, and CLOSE sends the rest home. You only needed the first one.",
+   "remember": "OPEN, FETCH, CLOSE: you control every step.",
+   "why": "An explicit cursor lets you decide how many rows to fetch; here only the first sorted row is read. Variables declared with %TYPE follow the column types, so a column change does not break the block.",
+   "tip": "Mention you always CLOSE an explicit cursor, or use a FOR loop that closes it for you.",
+   "steps": [
+    {
+     "say": "Step one. Declare a cursor sorted by fee, cheapest first.",
+     "find": "CURSOR c_course IS",
+     "to": "SELECT title, fee FROM courses ORDER BY fee;"
+    },
+    {
+     "say": "Step two. Open it, fetch one row, and close it.",
+     "find": "OPEN c_course;",
+     "to": "CLOSE c_course;"
+    },
+    {
+     "say": "Finally, print it. SQL for Analysts at two thousand nine hundred ninety nine rupees.",
+     "find": "DBMS_OUTPUT.PUT_LINE('Cheapest: '"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1103",
+   "lvl": "E",
+   "kind": "plsql",
+   "concept": "%ROWTYPE record with SELECT INTO",
+   "domain": "Healthcare/Doctors",
+   "title": "Load one doctor into a record",
+   "scenario": "A clinic's front desk screen shows a doctor's name, speciality and fee when the receptionist types a doctor id.",
+   "schema": "DOCTORS(\n  doc_id     NUMBER,\n  doc_name   VARCHAR2(30),\n  speciality VARCHAR2(20),\n  fee        NUMBER  -- consultation fee, rupees\n)",
+   "data": [
+    {
+     "name": "DOCTORS",
+     "cols": [
+      "doc_id",
+      "doc_name",
+      "speciality",
+      "fee"
+     ],
+     "rows": [
+      [
+       "101",
+       "Dr. Mehta",
+       "Cardiology",
+       "800"
+      ],
+      [
+       "102",
+       "Dr. Iyer",
+       "Dermatology",
+       "600"
+      ],
+      [
+       "103",
+       "Dr. Khan",
+       "Paediatrics",
+       "500"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Dr. Iyer - Dermatology - Rs 600"
+     ]
+    ]
+   },
+   "task": "Read doctor 102 into one %ROWTYPE record and print name, speciality and fee separated by ' - '.",
+   "hint": "doctors%ROWTYPE has one field per column.",
+   "solution": "DECLARE\n  r_doc doctors%ROWTYPE;\nBEGIN\n  SELECT * INTO r_doc FROM doctors WHERE doc_id = 102;\n  DBMS_OUTPUT.PUT_LINE(r_doc.doc_name || ' - ' || r_doc.speciality\n                       || ' - Rs ' || r_doc.fee);\nEND;",
+   "simple": "Think of a visiting card with boxes for name, speciality and fee. %ROWTYPE makes an empty card with the same boxes as the table. SELECT INTO fills every box from one row.",
+   "remember": "%ROWTYPE = a ready-made box for one whole row.",
+   "why": "doctors%ROWTYPE declares a record whose fields match every column name and type. SELECT * INTO fills it from exactly one row; zero rows would raise NO_DATA_FOUND.",
+   "tip": "Say %ROWTYPE keeps code working when a column is added to the table.",
+   "steps": [
+    {
+     "say": "Step one. Declare a record shaped like a doctors row.",
+     "find": "r_doc doctors%ROWTYPE;"
+    },
+    {
+     "say": "Step two. Fill it with doctor one hundred two.",
+     "find": "SELECT * INTO r_doc FROM doctors WHERE doc_id = 102;"
+    },
+    {
+     "say": "Finally, print the fields. Dr. Iyer, dermatology, six hundred rupees.",
+     "find": "DBMS_OUTPUT.PUT_LINE(r_doc.doc_name",
+     "to": "' - Rs ' || r_doc.fee);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1104",
+   "lvl": "E",
+   "kind": "plsql",
+   "concept": "Associative array by PLS_INTEGER",
+   "domain": "Sports/IPL",
+   "title": "Store runs per over in an array",
+   "scenario": "A cricket scoring app keeps the runs of each over in memory so the commentator can ask for any over instantly.",
+   "schema": "OVER_RUNS(\n  over_no NUMBER,\n  runs    NUMBER\n)",
+   "data": [
+    {
+     "name": "OVER_RUNS",
+     "cols": [
+      "over_no",
+      "runs"
+     ],
+     "rows": [
+      [
+       "1",
+       "6"
+      ],
+      [
+       "2",
+       "12"
+      ],
+      [
+       "3",
+       "4"
+      ],
+      [
+       "4",
+       "15"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Overs stored: 4"
+     ],
+     [
+      "Over 4 runs: 15"
+     ]
+    ]
+   },
+   "task": "Load every over into an associative array indexed by over_no, then print how many overs are stored and the runs in over 4.",
+   "hint": "Use the over number as the array index.",
+   "solution": "DECLARE\n  TYPE t_runs IS TABLE OF NUMBER INDEX BY PLS_INTEGER;\n  v_runs t_runs;\nBEGIN\n  FOR r IN (SELECT over_no, runs FROM over_runs) LOOP\n    v_runs(r.over_no) := r.runs;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE('Overs stored: ' || v_runs.COUNT);\n  DBMS_OUTPUT.PUT_LINE('Over 4 runs: ' || v_runs(4));\nEND;",
+   "simple": "Think of a row of numbered pigeonholes, one per over. You drop each over's runs into its own numbered hole. Later you can open hole 4 directly without searching.",
+   "remember": "Associative array = numbered pigeonholes in memory.",
+   "why": "An INDEX BY PLS_INTEGER table needs no constructor or EXTEND; assigning v_runs(n) creates element n. COUNT returns how many elements exist and v_runs(4) is a direct lookup.",
+   "tip": "Mention associative arrays live only in PL/SQL memory and cannot be stored in a table column.",
+   "steps": [
+    {
+     "say": "Step one. Declare an array of numbers indexed by an integer.",
+     "find": "TYPE t_runs IS TABLE OF NUMBER INDEX BY PLS_INTEGER;"
+    },
+    {
+     "say": "Step two. Put each over's runs into its own slot.",
+     "find": "v_runs(r.over_no) := r.runs;"
+    },
+    {
+     "say": "Finally, four overs stored, and over four gave fifteen runs.",
+     "find": "'Overs stored: '",
+     "to": "'Over 4 runs: '"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1105",
+   "lvl": "E",
+   "kind": "plsql",
+   "concept": "BULK COLLECT into a nested table",
+   "domain": "Food delivery/Orders",
+   "title": "Collect all dishes of one order",
+   "scenario": "A food delivery app prints the kitchen ticket for order 501. It needs how many dishes there are and the first and last dish.",
+   "schema": "ORDER_ITEMS(\n  order_id NUMBER,\n  line_no  NUMBER,\n  dish     VARCHAR2(30)\n)",
+   "data": [
+    {
+     "name": "ORDER_ITEMS",
+     "cols": [
+      "order_id",
+      "line_no",
+      "dish"
+     ],
+     "rows": [
+      [
+       "501",
+       "1",
+       "Paneer Tikka"
+      ],
+      [
+       "501",
+       "2",
+       "Butter Naan"
+      ],
+      [
+       "501",
+       "3",
+       "Dal Makhani"
+      ],
+      [
+       "502",
+       "1",
+       "Masala Dosa"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Dishes: 3"
+     ],
+     [
+      "First: Paneer Tikka"
+     ],
+     [
+      "Last: Dal Makhani"
+     ]
+    ]
+   },
+   "task": "BULK COLLECT the dishes of order 501 in line order into a nested table, then print the count, first dish and last dish.",
+   "hint": "Use v(v.FIRST) and v(v.LAST).",
+   "solution": "DECLARE\n  TYPE t_dishes IS TABLE OF order_items.dish%TYPE;\n  v_dishes t_dishes;\nBEGIN\n  SELECT dish BULK COLLECT INTO v_dishes\n  FROM   order_items\n  WHERE  order_id = 501\n  ORDER  BY line_no;\n  DBMS_OUTPUT.PUT_LINE('Dishes: ' || v_dishes.COUNT);\n  DBMS_OUTPUT.PUT_LINE('First: ' || v_dishes(v_dishes.FIRST));\n  DBMS_OUTPUT.PUT_LINE('Last: ' || v_dishes(v_dishes.LAST));\nEND;",
+   "simple": "Think of a waiter writing every dish of one table on a single slip in one go. BULK COLLECT is that one trip to the kitchen instead of one trip per dish. Then you can count the dishes and read the first and last line.",
+   "remember": "BULK COLLECT = fetch all rows in one trip.",
+   "why": "BULK COLLECT fills the whole collection in one context switch and initialises it, so no constructor is needed. Elements are numbered 1..COUNT in the ORDER BY order, so FIRST and LAST give the first and last dish.",
+   "tip": "Say BULK COLLECT without LIMIT is fine for small sets but can use lots of memory for millions of rows.",
+   "steps": [
+    {
+     "say": "Step one. Declare a nested table of dish names.",
+     "find": "TYPE t_dishes IS TABLE OF order_items.dish%TYPE;"
+    },
+    {
+     "say": "Step two. Fetch all dishes of order five oh one at once, in line order.",
+     "find": "SELECT dish BULK COLLECT INTO v_dishes",
+     "to": "ORDER  BY line_no;"
+    },
+    {
+     "say": "Finally, three dishes. Paneer tikka first, dal makhani last.",
+     "find": "'Dishes: '",
+     "to": "'Last: '"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1106",
+   "lvl": "E",
+   "kind": "plsql",
+   "concept": "VARRAY loop with COUNT",
+   "domain": "Airlines/Seat selection",
+   "title": "Check three preferred seats",
+   "scenario": "A passenger picks three preferred seats in order. The airline app checks each one and shows whether it is booked or free.",
+   "schema": "SEATS(\n  seat_no VARCHAR2(4),\n  status  VARCHAR2(10)  -- BOOKED / FREE\n)",
+   "data": [
+    {
+     "name": "SEATS",
+     "cols": [
+      "seat_no",
+      "status"
+     ],
+     "rows": [
+      [
+       "12A",
+       "BOOKED"
+      ],
+      [
+       "12B",
+       "FREE"
+      ],
+      [
+       "12C",
+       "FREE"
+      ],
+      [
+       "14D",
+       "BOOKED"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "12A: BOOKED"
+     ],
+     [
+      "12B: FREE"
+     ],
+     [
+      "12C: FREE"
+     ]
+    ]
+   },
+   "task": "Store the preferences 12A, 12B, 12C in a VARRAY(3) and print each seat's status in that order.",
+   "hint": "Loop i from 1 to v_seats.COUNT.",
+   "solution": "DECLARE\n  TYPE t_seats IS VARRAY(3) OF VARCHAR2(4);\n  v_seats  t_seats := t_seats('12A', '12B', '12C');\n  v_status seats.status%TYPE;\nBEGIN\n  FOR i IN 1 .. v_seats.COUNT LOOP\n    SELECT status INTO v_status FROM seats WHERE seat_no = v_seats(i);\n    DBMS_OUTPUT.PUT_LINE(v_seats(i) || ': ' || v_status);\n  END LOOP;\nEND;",
+   "simple": "Think of an egg tray with exactly three cups. You put your three seat choices in the cups, in order. Then you check each cup from first to last.",
+   "remember": "VARRAY = fixed-size tray, kept in order.",
+   "why": "A VARRAY has a maximum size and is always dense, numbered 1..COUNT. The constructor t_seats(...) initialises it, so the loop can read v_seats(i) safely.",
+   "tip": "Mention a VARRAY suits small fixed lists like top 3 choices; nested tables suit open-ended lists.",
+   "steps": [
+    {
+     "say": "Step one. A tray of at most three seats, filled with the passenger's choices.",
+     "find": "TYPE t_seats IS VARRAY(3) OF VARCHAR2(4);",
+     "to": "v_seats  t_seats := t_seats('12A', '12B', '12C');"
+    },
+    {
+     "say": "Step two. Loop over each seat and read its status.",
+     "find": "FOR i IN 1 .. v_seats.COUNT LOOP",
+     "to": "SELECT status INTO v_status"
+    },
+    {
+     "say": "Finally, 12A is booked, 12B and 12C are free.",
+     "find": "DBMS_OUTPUT.PUT_LINE(v_seats(i)"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1107",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "Cursor parameter DEFAULT value",
+   "domain": "Ride-hailing/Trips",
+   "title": "City trip totals with a default city",
+   "scenario": "A ride-hailing ops team checks trip counts and fares per city. Pune is the home city, so the report uses Pune when no city is given.",
+   "schema": "TRIPS(\n  trip_id NUMBER,\n  city    VARCHAR2(20),\n  fare    NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "TRIPS",
+     "cols": [
+      "trip_id",
+      "city",
+      "fare"
+     ],
+     "rows": [
+      [
+       "1",
+       "Pune",
+       "220"
+      ],
+      [
+       "2",
+       "Pune",
+       "180"
+      ],
+      [
+       "3",
+       "Kochi",
+       "310"
+      ],
+      [
+       "4",
+       "Pune",
+       "95"
+      ],
+      [
+       "5",
+       "Indore",
+       "150"
+      ],
+      [
+       "6",
+       "Kochi",
+       "260"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Pune: 3 trips, Rs 495"
+     ],
+     [
+      "Kochi: 2 trips, Rs 570"
+     ]
+    ]
+   },
+   "task": "Write one parameterised cursor with p_city defaulting to 'Pune'. Open it once with no argument and once for 'Kochi', printing trips and total fare.",
+   "hint": "A cursor parameter can have DEFAULT, just like a procedure parameter.",
+   "solution": "DECLARE\n  CURSOR c_city (p_city VARCHAR2 DEFAULT 'Pune') IS\n    SELECT p_city AS city, COUNT(*) AS trips, SUM(fare) AS total\n    FROM   trips\n    WHERE  city = p_city;\nBEGIN\n  FOR r IN c_city LOOP\n    DBMS_OUTPUT.PUT_LINE(r.city || ': ' || r.trips || ' trips, Rs ' || r.total);\n  END LOOP;\n  FOR r IN c_city('Kochi') LOOP\n    DBMS_OUTPUT.PUT_LINE(r.city || ': ' || r.trips || ' trips, Rs ' || r.total);\n  END LOOP;\nEND;",
+   "simple": "Think of a form where the city box is already filled with 'Pune'. If you do not write anything, Pune is used. If you write Kochi, Kochi is used. The cursor parameter works the same way.",
+   "remember": "Cursor parameters can default, just like procedures.",
+   "why": "Cursor parameters are IN-only and may have DEFAULT values; opening c_city with no argument binds 'Pune'. The parameter can also be selected, so each result row carries its own city label.",
+   "tip": "Say parameterised cursors are reused with different values instead of copying the same query.",
+   "steps": [
+    {
+     "say": "Step one. The cursor takes a city, and uses Pune if none is given.",
+     "find": "CURSOR c_city (p_city VARCHAR2 DEFAULT 'Pune') IS"
+    },
+    {
+     "say": "Step two. Open it with no argument, so Pune is counted.",
+     "find": "FOR r IN c_city LOOP"
+    },
+    {
+     "say": "Finally, open it for Kochi. Two trips, five hundred seventy rupees.",
+     "find": "FOR r IN c_city('Kochi') LOOP"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1108",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "Priming FETCH before WHILE %FOUND",
+   "domain": "Telecom/Recharges",
+   "title": "Why WHILE %FOUND counted zero",
+   "scenario": "A telecom developer wrote WHILE c%FOUND LOOP right after OPEN to count big recharges. It printed 0, though three recharges are above Rs 500.",
+   "schema": "RECHARGES(\n  user_id VARCHAR2(5),\n  amount  NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "RECHARGES",
+     "cols": [
+      "user_id",
+      "amount"
+     ],
+     "rows": [
+      [
+       "R1",
+       "239"
+      ],
+      [
+       "R2",
+       "719"
+      ],
+      [
+       "R3",
+       "599"
+      ],
+      [
+       "R4",
+       "199"
+      ],
+      [
+       "R5",
+       "1199"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Big recharges: 3"
+     ]
+    ]
+   },
+   "output_note": "The original WHILE c%FOUND right after OPEN printed Big recharges: 0, because %FOUND is NULL before any FETCH.",
+   "task": "Rewrite the WHILE loop so it counts recharges above 500 correctly, keeping an explicit cursor.",
+   "hint": "%FOUND is NULL until the first FETCH.",
+   "solution": "DECLARE\n  CURSOR c IS SELECT amount FROM recharges WHERE amount > 500;\n  v_amt recharges.amount%TYPE;\n  v_cnt PLS_INTEGER := 0;\nBEGIN\n  OPEN c;\n  FETCH c INTO v_amt;          -- priming fetch sets %FOUND\n  WHILE c%FOUND LOOP\n    v_cnt := v_cnt + 1;\n    FETCH c INTO v_amt;\n  END LOOP;\n  CLOSE c;\n  DBMS_OUTPUT.PUT_LINE('Big recharges: ' || v_cnt);\nEND;",
+   "simple": "Think of asking 'is there anyone in the queue?' before even looking. Nobody has looked yet, so the answer is 'don't know', and you walk away. You must look once first. The first FETCH is that first look.",
+   "remember": "%FOUND is NULL before the first FETCH.",
+   "why": "Right after OPEN, c%FOUND and c%NOTFOUND are NULL, and WHILE NULL does not run, so the original loop ran zero times. A priming FETCH before the loop and a FETCH at the end of each pass fixes it.",
+   "tip": "Mention a basic LOOP with FETCH then EXIT WHEN c%NOTFOUND avoids this trap.",
+   "steps": [
+    {
+     "say": "Step one. Open the cursor and fetch once before the loop.",
+     "find": "OPEN c;",
+     "to": "FETCH c INTO v_amt;          -- priming fetch"
+    },
+    {
+     "say": "Step two. Now found is true, so the loop runs, counts, and fetches the next row.",
+     "find": "WHILE c%FOUND LOOP",
+     "to": "END LOOP;"
+    },
+    {
+     "say": "Finally, three big recharges. Without the first fetch, it printed zero.",
+     "find": "'Big recharges: '"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1109",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "Cursor attribute inside FOR loop only",
+   "domain": "Hotels/Room bookings",
+   "title": "Number the New Year's Eve bookings",
+   "scenario": "A Goa hotel prints a numbered list of rooms booked for 31 December and the total. Reading c%ROWCOUNT after the FOR loop failed with ORA-01001.",
+   "schema": "BOOKINGS(\n  room_no   NUMBER,\n  guest     VARCHAR2(20),\n  stay_date DATE\n)",
+   "data": [
+    {
+     "name": "BOOKINGS",
+     "cols": [
+      "room_no",
+      "guest",
+      "stay_date"
+     ],
+     "rows": [
+      [
+       "204",
+       "Anand",
+       "31-12-2026"
+      ],
+      [
+       "101",
+       "Fatima",
+       "31-12-2026"
+      ],
+      [
+       "305",
+       "Rohit",
+       "30-12-2026"
+      ],
+      [
+       "110",
+       "Kavya",
+       "31-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "1. Room 101 - Fatima"
+     ],
+     [
+      "2. Room 110 - Kavya"
+     ],
+     [
+      "3. Room 204 - Anand"
+     ],
+     [
+      "Rooms booked: 3"
+     ]
+    ]
+   },
+   "task": "Number each 31-12-2026 booking by room using c%ROWCOUNT, then print the total without touching the cursor after the loop.",
+   "hint": "Copy c%ROWCOUNT into a variable while the loop is still running.",
+   "solution": "DECLARE\n  CURSOR c IS\n    SELECT room_no, guest FROM bookings\n    WHERE  stay_date = DATE '2026-12-31' ORDER BY room_no;\n  v_total PLS_INTEGER := 0;\nBEGIN\n  FOR r IN c LOOP\n    DBMS_OUTPUT.PUT_LINE(c%ROWCOUNT || '. Room ' || r.room_no || ' - ' || r.guest);\n    v_total := c%ROWCOUNT;\n  END LOOP;\n  -- c%ROWCOUNT here would raise ORA-01001: invalid cursor\n  DBMS_OUTPUT.PUT_LINE('Rooms booked: ' || v_total);\nEND;",
+   "simple": "Think of a ticket counter that shows 'tokens given' on a screen. When the counter shuts, the screen goes dark. You must write the number down before it closes. The FOR loop closes the cursor at its end.",
+   "remember": "FOR loop closes the cursor: save %ROWCOUNT inside.",
+   "why": "A cursor FOR loop closes the cursor when the loop ends, so any attribute except %ISOPEN raises INVALID_CURSOR (ORA-01001) afterwards. Inside the loop, c%ROWCOUNT is the number of rows fetched so far.",
+   "tip": "Say %ISOPEN is the only attribute safe to read on a closed explicit cursor.",
+   "steps": [
+    {
+     "say": "Step one. Inside the loop, rowcount numbers each room, one, two, three.",
+     "find": "DBMS_OUTPUT.PUT_LINE(c%ROWCOUNT"
+    },
+    {
+     "say": "Step two. Save the count in a variable while the cursor is open.",
+     "find": "v_total := c%ROWCOUNT;"
+    },
+    {
+     "say": "Finally, after the loop the cursor is closed, so print the saved total. Three rooms.",
+     "find": "'Rooms booked: '"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1110",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "Record copy is by value",
+   "domain": "Gaming/Player profiles",
+   "title": "Give bonus coins via a record copy",
+   "scenario": "A gaming app gives player 7 a 500-coin festive bonus. The developer copies the row into a second record, changes it, and saves it back with UPDATE SET ROW.",
+   "schema": "PLAYERS(\n  player_id NUMBER,\n  nick      VARCHAR2(20),\n  coins     NUMBER\n)",
+   "data": [
+    {
+     "name": "PLAYERS",
+     "cols": [
+      "player_id",
+      "nick",
+      "coins"
+     ],
+     "rows": [
+      [
+       "5",
+       "ninja_raj",
+       "1200"
+      ],
+      [
+       "7",
+       "desi_gamer",
+       "800"
+      ],
+      [
+       "9",
+       "pixelpriya",
+       "2500"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Old: 800"
+     ],
+     [
+      "New: 1300"
+     ]
+    ]
+   },
+   "output_note": "PLAYERS row 7 now has coins = 1300; r_old was not changed by editing r_new.",
+   "task": "Copy player 7 into r_new, add 500 coins, print both records' coins, then save r_new with UPDATE ... SET ROW.",
+   "hint": "Assigning one record to another copies the values.",
+   "solution": "DECLARE\n  r_old players%ROWTYPE;\n  r_new players%ROWTYPE;\nBEGIN\n  SELECT * INTO r_old FROM players WHERE player_id = 7;\n  r_new := r_old;\n  r_new.coins := r_new.coins + 500;\n  DBMS_OUTPUT.PUT_LINE('Old: ' || r_old.coins);\n  DBMS_OUTPUT.PUT_LINE('New: ' || r_new.coins);\n  UPDATE players SET ROW = r_new WHERE player_id = 7;\nEND;",
+   "simple": "Think of photocopying a report card and writing on the copy. The original stays clean. r_new := r_old makes a photocopy, so changing r_new never changes r_old.",
+   "remember": "Record := record makes a photocopy, not a link.",
+   "why": "Record assignment copies every field, so r_old keeps 800 while r_new becomes 1300. UPDATE ... SET ROW = record writes all columns from a %ROWTYPE record in one statement.",
+   "tip": "Mention SET ROW updates every column, including the key, so the record must be complete.",
+   "steps": [
+    {
+     "say": "Step one. Read player seven, then copy the record.",
+     "find": "SELECT * INTO r_old",
+     "to": "r_new := r_old;"
+    },
+    {
+     "say": "Step two. Add five hundred coins to the copy only.",
+     "find": "r_new.coins := r_new.coins + 500;"
+    },
+    {
+     "say": "Finally, old stays eight hundred, new is thirteen hundred, and the row is saved.",
+     "find": "'Old: '",
+     "to": "UPDATE players SET ROW = r_new"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1111",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "Same key overwrites array entry",
+   "domain": "Electricity/Meter readings",
+   "title": "Keep only the latest meter reading",
+   "scenario": "An electricity board loads meter readings in date order into an array keyed by meter id. Each meter should end up with only its latest reading.",
+   "schema": "METER_READINGS(\n  meter_id  VARCHAR2(5),\n  read_date DATE,\n  units     NUMBER  -- cumulative kWh\n)",
+   "data": [
+    {
+     "name": "METER_READINGS",
+     "cols": [
+      "meter_id",
+      "read_date",
+      "units"
+     ],
+     "rows": [
+      [
+       "M2",
+       "01-12-2026",
+       "410"
+      ],
+      [
+       "M1",
+       "01-12-2026",
+       "1220"
+      ],
+      [
+       "M2",
+       "15-12-2026",
+       "455"
+      ],
+      [
+       "M1",
+       "15-12-2026",
+       "1290"
+      ],
+      [
+       "M3",
+       "15-12-2026",
+       "75"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Meters: 3"
+     ],
+     [
+      "M1 = 1290"
+     ],
+     [
+      "M2 = 455"
+     ],
+     [
+      "M3 = 75"
+     ]
+    ]
+   },
+   "task": "Load readings oldest first into an array indexed by meter_id, then print the element count and each meter's stored units.",
+   "hint": "Assigning to an existing key replaces its value.",
+   "solution": "DECLARE\n  TYPE t_units IS TABLE OF NUMBER INDEX BY VARCHAR2(5);\n  v_last t_units;\n  k      VARCHAR2(5);\nBEGIN\n  FOR r IN (SELECT meter_id, units FROM meter_readings ORDER BY read_date) LOOP\n    v_last(r.meter_id) := r.units;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE('Meters: ' || v_last.COUNT);\n  k := v_last.FIRST;\n  WHILE k IS NOT NULL LOOP\n    DBMS_OUTPUT.PUT_LINE(k || ' = ' || v_last(k));\n    k := v_last.NEXT(k);\n  END LOOP;\nEND;",
+   "simple": "Think of a whiteboard with one box per meter. Each new reading is written over the old one in that box. After all readings, every box shows the newest number.",
+   "remember": "Same key again? The old value is overwritten.",
+   "why": "Assigning v_last(key) for an existing key replaces the value instead of adding an element, so COUNT is 3 for five rows. Because rows come in read_date order, the last write per meter is its latest reading.",
+   "tip": "Say this is a cheap in-memory 'latest per key' when the data is already sorted.",
+   "steps": [
+    {
+     "say": "Step one. An array keyed by meter id.",
+     "find": "TYPE t_units IS TABLE OF NUMBER INDEX BY VARCHAR2(5);"
+    },
+    {
+     "say": "Step two. Load oldest first. A later reading overwrites the same meter's box.",
+     "find": "FOR r IN (SELECT meter_id, units FROM meter_readings ORDER BY read_date) LOOP",
+     "to": "v_last(r.meter_id) := r.units;"
+    },
+    {
+     "say": "Finally, three meters, with M1 at twelve ninety, its latest reading.",
+     "find": "'Meters: '",
+     "to": "k := v_last.NEXT(k);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1112",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "TRIM versus DELETE on nested table",
+   "domain": "E-commerce/Carts",
+   "title": "Remove cart items with TRIM and DELETE",
+   "scenario": "A shopping app holds a cart in a nested table. The user removes the last two items added, then the very first item.",
+   "schema": "CART_ITEMS(\n  cart_id  VARCHAR2(5),\n  item     VARCHAR2(20),\n  added_at DATE\n)",
+   "data": [
+    {
+     "name": "CART_ITEMS",
+     "cols": [
+      "cart_id",
+      "item",
+      "added_at"
+     ],
+     "rows": [
+      [
+       "C9",
+       "Earbuds",
+       "20-12-2026 10:01"
+      ],
+      [
+       "C9",
+       "Phone Cover",
+       "20-12-2026 10:03"
+      ],
+      [
+       "C9",
+       "Charger",
+       "20-12-2026 10:05"
+      ],
+      [
+       "C9",
+       "Screen Guard",
+       "20-12-2026 10:07"
+      ],
+      [
+       "C9",
+       "Power Bank",
+       "20-12-2026 10:09"
+      ],
+      [
+       "C4",
+       "Kettle",
+       "20-12-2026 09:00"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "After TRIM: 3 items, last = Charger"
+     ],
+     [
+      "After DELETE: 2 items, first = Phone Cover at index 2"
+     ]
+    ]
+   },
+   "task": "Load cart C9 by added_at, TRIM(2), print count and last item; then DELETE(1), print count, first item and its index.",
+   "hint": "TRIM cuts from the end; DELETE(n) leaves a hole at n.",
+   "solution": "DECLARE\n  TYPE t_cart IS TABLE OF cart_items.item%TYPE;\n  v_cart t_cart;\nBEGIN\n  SELECT item BULK COLLECT INTO v_cart\n  FROM   cart_items WHERE cart_id = 'C9' ORDER BY added_at;\n  v_cart.TRIM(2);\n  DBMS_OUTPUT.PUT_LINE('After TRIM: ' || v_cart.COUNT || ' items, last = ' || v_cart(v_cart.LAST));\n  v_cart.DELETE(1);\n  DBMS_OUTPUT.PUT_LINE('After DELETE: ' || v_cart.COUNT || ' items, first = '\n                       || v_cart(v_cart.FIRST) || ' at index ' || v_cart.FIRST);\nEND;",
+   "simple": "Think of a stack of plates. TRIM takes plates off the top. DELETE pulls one plate out from anywhere and leaves its empty spot. After pulling plate 1, the first plate left is plate 2.",
+   "remember": "TRIM chops the end; DELETE leaves a gap.",
+   "why": "TRIM(n) removes n elements from the end and keeps the table dense. DELETE(1) removes element 1 but keeps the other subscripts, so FIRST becomes 2 and the table is now sparse.",
+   "tip": "Mention you loop FIRST..NEXT, not 1..COUNT, after DELETE.",
+   "steps": [
+    {
+     "say": "Step one. Load the cart in the order items were added.",
+     "find": "SELECT item BULK COLLECT INTO v_cart"
+    },
+    {
+     "say": "Step two. Trim two from the end. Three left, last is the charger.",
+     "find": "v_cart.TRIM(2);",
+     "to": "'After TRIM: '"
+    },
+    {
+     "say": "Finally, delete item one. Two left, and the first is now at index two.",
+     "find": "v_cart.DELETE(1);",
+     "to": "' at index ' || v_cart.FIRST);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1113",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "Initialise a nested table before EXTEND",
+   "domain": "Logistics/Deliveries",
+   "title": "Collect delayed parcels without ORA-06531",
+   "scenario": "A logistics hub collects delayed parcel ids into a nested table. The first version declared v_ids t_ids; and failed on EXTEND with ORA-06531.",
+   "schema": "PARCELS(\n  parcel_id VARCHAR2(5),\n  hub       VARCHAR2(20),\n  status    VARCHAR2(12)\n)",
+   "data": [
+    {
+     "name": "PARCELS",
+     "cols": [
+      "parcel_id",
+      "hub",
+      "status"
+     ],
+     "rows": [
+      [
+       "P11",
+       "Nagpur",
+       "DELAYED"
+      ],
+      [
+       "P12",
+       "Nagpur",
+       "DELIVERED"
+      ],
+      [
+       "P13",
+       "Surat",
+       "DELAYED"
+      ],
+      [
+       "P14",
+       "Surat",
+       "IN_TRANSIT"
+      ],
+      [
+       "P15",
+       "Nagpur",
+       "DELAYED"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Delayed parcels: 3"
+     ],
+     [
+      "P11"
+     ],
+     [
+      "P13"
+     ],
+     [
+      "P15"
+     ]
+    ]
+   },
+   "output_note": "Without := t_ids(), the first EXTEND raises ORA-06531: Reference to uninitialized collection.",
+   "task": "Fill a nested table with DELAYED parcel ids one by one using EXTEND, then print the count and each id.",
+   "hint": "A nested table is NULL until you call its constructor.",
+   "solution": "DECLARE\n  TYPE t_ids IS TABLE OF parcels.parcel_id%TYPE;\n  v_ids t_ids := t_ids();        -- empty, but not NULL\nBEGIN\n  FOR r IN (SELECT parcel_id FROM parcels WHERE status = 'DELAYED' ORDER BY parcel_id) LOOP\n    v_ids.EXTEND;\n    v_ids(v_ids.LAST) := r.parcel_id;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE('Delayed parcels: ' || v_ids.COUNT);\n  FOR i IN 1 .. v_ids.COUNT LOOP\n    DBMS_OUTPUT.PUT_LINE(v_ids(i));\n  END LOOP;\nEND;",
+   "simple": "Think of a notebook you have not bought yet. You cannot add a page to a notebook that does not exist. t_ids() buys an empty notebook, then EXTEND adds a page each time.",
+   "remember": "No constructor, no EXTEND: call t_ids() first.",
+   "why": "A declared nested table or VARRAY is atomically NULL, and calling EXTEND or reading an element raises ORA-06531: Reference to uninitialized collection. Initialising with the empty constructor t_ids() fixes it; associative arrays never need this.",
+   "tip": "Say BULK COLLECT initialises the collection for you, so this only bites with manual EXTEND.",
+   "steps": [
+    {
+     "say": "Step one. Initialise the nested table as empty, not null.",
+     "find": "v_ids t_ids := t_ids();"
+    },
+    {
+     "say": "Step two. For each delayed parcel, add a slot and fill it.",
+     "find": "v_ids.EXTEND;",
+     "to": "v_ids(v_ids.LAST) := r.parcel_id;"
+    },
+    {
+     "say": "Finally, three delayed parcels: P11, P13 and P15.",
+     "find": "'Delayed parcels: '"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1114",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "BULK COLLECT into parallel collections",
+   "domain": "Streaming/Watch time",
+   "title": "Rank shows by total watch minutes",
+   "scenario": "A streaming app wants a leaderboard of shows by total minutes watched. The developer fetches show names and totals into two collections in one go.",
+   "schema": "WATCH_LOG(\n  user_id VARCHAR2(5),\n  show    VARCHAR2(20),\n  minutes NUMBER\n)",
+   "data": [
+    {
+     "name": "WATCH_LOG",
+     "cols": [
+      "user_id",
+      "show",
+      "minutes"
+     ],
+     "rows": [
+      [
+       "U1",
+       "Campus Days",
+       "120"
+      ],
+      [
+       "U2",
+       "Campus Days",
+       "95"
+      ],
+      [
+       "U1",
+       "Cricket Live",
+       "240"
+      ],
+      [
+       "U3",
+       "Cooking Desi",
+       "45"
+      ],
+      [
+       "U2",
+       "Cricket Live",
+       "60"
+      ],
+      [
+       "U3",
+       "Campus Days",
+       "30"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "1. Cricket Live - 300 min"
+     ],
+     [
+      "2. Campus Days - 245 min"
+     ],
+     [
+      "3. Cooking Desi - 45 min"
+     ]
+    ]
+   },
+   "task": "BULK COLLECT show and SUM(minutes) per show, highest first, into two collections and print a numbered list.",
+   "hint": "Element i of both collections comes from the same row.",
+   "solution": "DECLARE\n  TYPE t_show IS TABLE OF watch_log.show%TYPE;\n  TYPE t_mins IS TABLE OF NUMBER;\n  v_show t_show;\n  v_mins t_mins;\nBEGIN\n  SELECT show, SUM(minutes)\n  BULK   COLLECT INTO v_show, v_mins\n  FROM   watch_log\n  GROUP  BY show\n  ORDER  BY SUM(minutes) DESC;\n  FOR i IN 1 .. v_show.COUNT LOOP\n    DBMS_OUTPUT.PUT_LINE(i || '. ' || v_show(i) || ' - ' || v_mins(i) || ' min');\n  END LOOP;\nEND;",
+   "simple": "Think of two columns on a scoreboard, names on the left and scores on the right. Line 1 on the left goes with line 1 on the right. BULK COLLECT fills both columns at once, row by row.",
+   "remember": "Many INTO collections: same index = same row.",
+   "why": "BULK COLLECT INTO several collections fills them in parallel, so v_show(i) and v_mins(i) belong to the same result row. The aggregate and ORDER BY run in SQL, and only the final three rows cross into PL/SQL.",
+   "tip": "Mention a single collection of records is often cleaner than parallel collections.",
+   "steps": [
+    {
+     "say": "Step one. Total minutes per show, highest first.",
+     "find": "SELECT show, SUM(minutes)",
+     "to": "ORDER  BY SUM(minutes) DESC;"
+    },
+    {
+     "say": "Step two. Names and totals land in two collections at once.",
+     "find": "BULK   COLLECT INTO v_show, v_mins"
+    },
+    {
+     "say": "Finally, cricket live leads with three hundred minutes.",
+     "find": "FOR i IN 1 .. v_show.COUNT LOOP",
+     "to": "' min');"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1115",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "OPEN FOR picks the query at runtime",
+   "domain": "Education/Exam results",
+   "title": "One cursor for toppers or failures",
+   "scenario": "A school portal shows either toppers (90 and above) or students below 40, depending on a button. One cursor variable should serve both lists.",
+   "schema": "EXAM_RESULTS(\n  roll_no NUMBER,\n  name    VARCHAR2(20),\n  marks   NUMBER\n)",
+   "data": [
+    {
+     "name": "EXAM_RESULTS",
+     "cols": [
+      "roll_no",
+      "name",
+      "marks"
+     ],
+     "rows": [
+      [
+       "1",
+       "Aditi",
+       "94"
+      ],
+      [
+       "2",
+       "Ravi",
+       "38"
+      ],
+      [
+       "3",
+       "Sneha",
+       "91"
+      ],
+      [
+       "4",
+       "Manoj",
+       "72"
+      ],
+      [
+       "5",
+       "Imran",
+       "25"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "TOP: Aditi 94"
+     ],
+     [
+      "TOP: Sneha 91"
+     ],
+     [
+      "FAIL: Imran 25"
+     ],
+     [
+      "FAIL: Ravi 38"
+     ]
+    ]
+   },
+   "task": "Write a local procedure show(p_mode) that opens a SYS_REFCURSOR for toppers ('TOP', marks desc) or below-40 ('FAIL', marks asc) and prints the rows. Call it for both.",
+   "hint": "OPEN rc FOR can take a different SELECT each time.",
+   "solution": "DECLARE\n  PROCEDURE show (p_mode VARCHAR2) IS\n    rc      SYS_REFCURSOR;\n    v_name  exam_results.name%TYPE;\n    v_marks exam_results.marks%TYPE;\n  BEGIN\n    IF p_mode = 'TOP' THEN\n      OPEN rc FOR SELECT name, marks FROM exam_results WHERE marks >= 90 ORDER BY marks DESC;\n    ELSE\n      OPEN rc FOR SELECT name, marks FROM exam_results WHERE marks < 40 ORDER BY marks;\n    END IF;\n    LOOP\n      FETCH rc INTO v_name, v_marks;\n      EXIT WHEN rc%NOTFOUND;\n      DBMS_OUTPUT.PUT_LINE(p_mode || ': ' || v_name || ' ' || v_marks);\n    END LOOP;\n    CLOSE rc;\n  END;\nBEGIN\n  show('TOP');\n  show('FAIL');\nEND;",
+   "simple": "Think of one TV remote that can switch between two channels. The cursor variable is the remote; OPEN FOR picks the channel. The loop that prints is the same for both.",
+   "remember": "REF CURSOR = one pointer, any query you choose.",
+   "why": "A SYS_REFCURSOR is a weak cursor variable, so OPEN FOR can attach different queries with the same column shape at runtime. The fetch loop is shared, and CLOSE frees it before the next call.",
+   "tip": "Say REF CURSORs are how procedures return result sets to Java or .NET callers.",
+   "steps": [
+    {
+     "say": "Step one. Pick the query by mode: toppers or below forty.",
+     "find": "IF p_mode = 'TOP' THEN",
+     "to": "OPEN rc FOR SELECT name, marks FROM exam_results WHERE marks < 40"
+    },
+    {
+     "say": "Step two. One shared loop fetches until no rows are left.",
+     "find": "FETCH rc INTO v_name, v_marks;",
+     "to": "EXIT WHEN rc%NOTFOUND;"
+    },
+    {
+     "say": "Finally, call it twice. Aditi and Sneha top, Imran and Ravi are below forty.",
+     "find": "show('TOP');",
+     "to": "show('FAIL');"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1116",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "Close cursor in handler with %ISOPEN",
+   "domain": "Food delivery/Restaurant payouts",
+   "title": "Close the cursor when the loop fails",
+   "scenario": "A food delivery payout job prints average order value per restaurant. A new restaurant with zero orders makes the division fail, and the cursor must not stay open.",
+   "schema": "RESTAURANTS(\n  rest_id VARCHAR2(5),\n  orders  NUMBER,\n  revenue NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "RESTAURANTS",
+     "cols": [
+      "rest_id",
+      "orders",
+      "revenue"
+     ],
+     "rows": [
+      [
+       "R1",
+       "40",
+       "12000"
+      ],
+      [
+       "R2",
+       "25",
+       "5000"
+      ],
+      [
+       "R3",
+       "0",
+       "0"
+      ],
+      [
+       "R4",
+       "10",
+       "4000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "R1 avg 300"
+     ],
+     [
+      "R2 avg 200"
+     ],
+     [
+      "Stopped: ORA-01476: divisor is equal to zero"
+     ],
+     [
+      "Cursor closed"
+     ]
+    ]
+   },
+   "task": "Loop with an explicit cursor by rest_id printing revenue/orders. In the exception handler print SQLERRM and close the cursor only if it is open.",
+   "hint": "c%ISOPEN is safe to check even when the cursor is closed.",
+   "solution": "DECLARE\n  CURSOR c IS SELECT rest_id, orders, revenue FROM restaurants ORDER BY rest_id;\n  r c%ROWTYPE;\nBEGIN\n  OPEN c;\n  LOOP\n    FETCH c INTO r;\n    EXIT WHEN c%NOTFOUND;\n    DBMS_OUTPUT.PUT_LINE(r.rest_id || ' avg ' || r.revenue / r.orders);\n  END LOOP;\n  CLOSE c;\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('Stopped: ' || SQLERRM);\n    IF c%ISOPEN THEN\n      CLOSE c;\n      DBMS_OUTPUT.PUT_LINE('Cursor closed');\n    END IF;\nEND;",
+   "simple": "Think of a water tap left running when you rush out after a fall. A good habit is to check the tap on the way out. %ISOPEN checks whether the cursor tap is still running, and CLOSE turns it off.",
+   "remember": "In handlers: IF c%ISOPEN THEN CLOSE c.",
+   "why": "The ZERO_DIVIDE at R3 jumps straight to the handler, skipping the CLOSE in the main body, so the cursor is still open. Checking %ISOPEN before CLOSE avoids INVALID_CURSOR if the error came before OPEN or after CLOSE.",
+   "tip": "Mention a cursor FOR loop closes itself on errors, which is one reason to prefer it.",
+   "steps": [
+    {
+     "say": "Step one. Fetch each restaurant and divide revenue by orders.",
+     "find": "FETCH c INTO r;",
+     "to": "r.revenue / r.orders);"
+    },
+    {
+     "say": "Step two. R3 has zero orders, so the division fails and jumps to the handler.",
+     "find": "WHEN OTHERS THEN",
+     "to": "'Stopped: '"
+    },
+    {
+     "say": "Finally, the cursor is still open, so close it safely.",
+     "find": "IF c%ISOPEN THEN",
+     "to": "'Cursor closed'"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1117",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "FORALL INSERT from a collection",
+   "domain": "HR/Payroll attendance",
+   "title": "Mark a holiday for one team",
+   "scenario": "An HR system must mark 24 December as HOLIDAY for every OPS employee. The developer collects their ids and inserts all attendance rows in one FORALL.",
+   "schema": "EMPLOYEES(\n  emp_id NUMBER,\n  name   VARCHAR2(20),\n  dept   VARCHAR2(5)\n)\nATTENDANCE(\n  emp_id   NUMBER,\n  att_date DATE,\n  status   VARCHAR2(10)\n)",
+   "data": [
+    {
+     "name": "EMPLOYEES",
+     "cols": [
+      "emp_id",
+      "name",
+      "dept"
+     ],
+     "rows": [
+      [
+       "1",
+       "Asha",
+       "OPS"
+      ],
+      [
+       "2",
+       "Vikram",
+       "HR"
+      ],
+      [
+       "3",
+       "Neha",
+       "OPS"
+      ],
+      [
+       "4",
+       "Arjun",
+       "OPS"
+      ],
+      [
+       "5",
+       "Divya",
+       "FIN"
+      ]
+     ]
+    },
+    {
+     "name": "ATTENDANCE",
+     "cols": [
+      "emp_id",
+      "att_date",
+      "status"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "att_date",
+     "status"
+    ],
+    "rows": [
+     [
+      "1",
+      "24-12-2026",
+      "HOLIDAY"
+     ],
+     [
+      "3",
+      "24-12-2026",
+      "HOLIDAY"
+     ],
+     [
+      "4",
+      "24-12-2026",
+      "HOLIDAY"
+     ]
+    ]
+   },
+   "output_note": "ATTENDANCE after the block. It also prints Rows inserted: 3.",
+   "task": "BULK COLLECT the OPS emp_ids, FORALL-insert a 24-12-2026 HOLIDAY row for each, and print SQL%ROWCOUNT.",
+   "hint": "FORALL sends all inserts to SQL in one call.",
+   "solution": "DECLARE\n  TYPE t_ids IS TABLE OF employees.emp_id%TYPE;\n  v_ids t_ids;\nBEGIN\n  SELECT emp_id BULK COLLECT INTO v_ids\n  FROM   employees WHERE dept = 'OPS' ORDER BY emp_id;\n  FORALL i IN 1 .. v_ids.COUNT\n    INSERT INTO attendance (emp_id, att_date, status)\n    VALUES (v_ids(i), DATE '2026-12-24', 'HOLIDAY');\n  DBMS_OUTPUT.PUT_LINE('Rows inserted: ' || SQL%ROWCOUNT);\n  COMMIT;\nEND;",
+   "simple": "Think of posting three letters. You can walk to the post box three times, or drop all three in one trip. FORALL is the one trip: all inserts go to the database together.",
+   "remember": "FORALL = one trip to SQL for many rows.",
+   "why": "FORALL binds the whole collection to one INSERT and runs it in a single context switch, which is much faster than a row-by-row loop. After FORALL, SQL%ROWCOUNT is the total across all iterations, here 3.",
+   "tip": "Say FORALL is not a loop: it takes exactly one DML statement.",
+   "steps": [
+    {
+     "say": "Step one. Collect the ids of the OPS team.",
+     "find": "SELECT emp_id BULK COLLECT INTO v_ids",
+     "to": "employees WHERE dept = 'OPS'"
+    },
+    {
+     "say": "Step two. One forall inserts a holiday row for every id.",
+     "find": "FORALL i IN 1 .. v_ids.COUNT",
+     "to": "VALUES (v_ids(i), DATE '2026-12-24', 'HOLIDAY');"
+    },
+    {
+     "say": "Finally, three rows inserted, for Asha, Neha and Arjun.",
+     "find": "'Rows inserted: '"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1118",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "Cursor %ROWTYPE needs column alias",
+   "domain": "Real estate/Rent collection",
+   "title": "Print flats with rent due",
+   "scenario": "A housing society lists flats with rent still due this month, biggest due first. The due amount is an expression in the cursor, read through a c%ROWTYPE record.",
+   "schema": "RENT(\n  flat_no VARCHAR2(6),\n  rent    NUMBER,  -- monthly rent, rupees\n  paid    NUMBER   -- paid so far\n)",
+   "data": [
+    {
+     "name": "RENT",
+     "cols": [
+      "flat_no",
+      "rent",
+      "paid"
+     ],
+     "rows": [
+      [
+       "A-101",
+       "25000",
+       "25000"
+      ],
+      [
+       "A-102",
+       "18000",
+       "12000"
+      ],
+      [
+       "B-201",
+       "30000",
+       "0"
+      ],
+      [
+       "B-202",
+       "22000",
+       "22000"
+      ],
+      [
+       "C-301",
+       "15000",
+       "5000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "B-201 due Rs 30000"
+     ],
+     [
+      "C-301 due Rs 10000"
+     ],
+     [
+      "A-102 due Rs 6000"
+     ]
+    ]
+   },
+   "task": "Use an explicit cursor computing rent - paid as due, fetch into a c%ROWTYPE record, and print flats with due above 0, largest first.",
+   "hint": "Give the expression an alias so the record has a field name for it.",
+   "solution": "DECLARE\n  CURSOR c IS\n    SELECT flat_no, rent - paid AS due\n    FROM   rent\n    WHERE  rent - paid > 0\n    ORDER  BY due DESC;\n  r c%ROWTYPE;\nBEGIN\n  OPEN c;\n  LOOP\n    FETCH c INTO r;\n    EXIT WHEN c%NOTFOUND;\n    DBMS_OUTPUT.PUT_LINE(r.flat_no || ' due Rs ' || r.due);\n  END LOOP;\n  CLOSE c;\nEND;",
+   "simple": "Think of a form where every box needs a label. If you calculate 'rent minus paid' but never label it, there is no box name to read it from. The alias 'due' is that label.",
+   "remember": "Expression in a cursor? Alias it to read it.",
+   "why": "c%ROWTYPE takes its field names from the cursor's select list, so an expression needs an alias (due) to be referenced as r.due. Without it there is no usable field name, and duplicate names raise PLS-00402.",
+   "tip": "Mention c%ROWTYPE follows the cursor, while table%ROWTYPE follows the table.",
+   "steps": [
+    {
+     "say": "Step one. The cursor calculates rent minus paid, named due.",
+     "find": "SELECT flat_no, rent - paid AS due",
+     "to": "ORDER  BY due DESC;"
+    },
+    {
+     "say": "Step two. A record shaped like the cursor, with a due field.",
+     "find": "r c%ROWTYPE;"
+    },
+    {
+     "say": "Finally, B-201 owes the most, thirty thousand rupees.",
+     "find": "FETCH c INTO r;",
+     "to": "' due Rs ' || r.due);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1119",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "%ROWCOUNT cumulative across LIMIT batches",
+   "domain": "Telecom/Recharges",
+   "title": "Batch totals with BULK COLLECT LIMIT",
+   "scenario": "A telecom archive job reads recharges in batches of 3 and logs each batch total. The developer expected c%ROWCOUNT to show the batch size.",
+   "schema": "RECHARGE_TXN(\n  txn_id NUMBER,\n  msisdn VARCHAR2(10),\n  amount NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "RECHARGE_TXN",
+     "cols": [
+      "txn_id",
+      "msisdn",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "9000000001",
+       "199"
+      ],
+      [
+       "2",
+       "9000000002",
+       "239"
+      ],
+      [
+       "3",
+       "9000000003",
+       "299"
+      ],
+      [
+       "4",
+       "9000000004",
+       "349"
+      ],
+      [
+       "5",
+       "9000000005",
+       "479"
+      ],
+      [
+       "6",
+       "9000000006",
+       "719"
+      ],
+      [
+       "7",
+       "9000000007",
+       "999"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Batch of 3, Rs 737, fetched so far 3"
+     ],
+     [
+      "Batch of 3, Rs 1547, fetched so far 6"
+     ],
+     [
+      "Batch of 1, Rs 999, fetched so far 7"
+     ]
+    ]
+   },
+   "task": "Fetch amounts by txn_id with LIMIT 3. For each batch print its size (COUNT), its total, and c%ROWCOUNT.",
+   "hint": "c%ROWCOUNT counts all rows fetched since OPEN, not this batch.",
+   "solution": "DECLARE\n  CURSOR c IS SELECT amount FROM recharge_txn ORDER BY txn_id;\n  TYPE t_amt IS TABLE OF NUMBER;\n  v_amt t_amt;\n  v_sum NUMBER;\nBEGIN\n  OPEN c;\n  LOOP\n    FETCH c BULK COLLECT INTO v_amt LIMIT 3;\n    EXIT WHEN v_amt.COUNT = 0;\n    v_sum := 0;\n    FOR i IN 1 .. v_amt.COUNT LOOP\n      v_sum := v_sum + v_amt(i);\n    END LOOP;\n    DBMS_OUTPUT.PUT_LINE('Batch of ' || v_amt.COUNT || ', Rs ' || v_sum\n                         || ', fetched so far ' || c%ROWCOUNT);\n  END LOOP;\n  CLOSE c;\nEND;",
+   "simple": "Think of carrying bricks three at a time. The bricks in your hands are this batch. The counter at the gate keeps adding up every brick that has passed. COUNT is your hands; %ROWCOUNT is the gate counter.",
+   "remember": "COUNT = this batch; %ROWCOUNT = running total.",
+   "why": "Each FETCH ... LIMIT replaces the collection, so v_amt.COUNT is the batch size (3, 3, 1). c%ROWCOUNT is cumulative since OPEN (3, 6, 7). Exiting on COUNT = 0 keeps the last partial batch.",
+   "tip": "Say you log %ROWCOUNT for progress and use COUNT for the FORALL bounds.",
+   "steps": [
+    {
+     "say": "Step one. Fetch at most three amounts per trip.",
+     "find": "FETCH c BULK COLLECT INTO v_amt LIMIT 3;"
+    },
+    {
+     "say": "Step two. Stop only when a fetch brings nothing, so the last single row is kept.",
+     "find": "EXIT WHEN v_amt.COUNT = 0;"
+    },
+    {
+     "say": "Finally, count shows three, three, one. Rowcount keeps adding: three, six, seven.",
+     "find": "'Batch of ' || v_amt.COUNT",
+     "to": "', fetched so far ' || c%ROWCOUNT);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1120",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "FORALL VALUES OF for chosen rows",
+   "domain": "Ride-hailing/Driver incentives",
+   "title": "Bonus only drivers with 50+ trips",
+   "scenario": "A ride-hailing app loads all drivers into a collection, then pays a Rs 1500 weekly bonus only to drivers with 50 or more trips, using one FORALL.",
+   "schema": "DRIVERS(\n  driver_id  VARCHAR2(5),\n  trips_week NUMBER,\n  bonus      NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "DRIVERS",
+     "cols": [
+      "driver_id",
+      "trips_week",
+      "bonus"
+     ],
+     "rows": [
+      [
+       "D1",
+       "62",
+       "0"
+      ],
+      [
+       "D2",
+       "35",
+       "0"
+      ],
+      [
+       "D3",
+       "50",
+       "0"
+      ],
+      [
+       "D4",
+       "12",
+       "0"
+      ],
+      [
+       "D5",
+       "71",
+       "0"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "driver_id",
+     "trips_week",
+     "bonus"
+    ],
+    "rows": [
+     [
+      "D1",
+      "62",
+      "1500"
+     ],
+     [
+      "D2",
+      "35",
+      "0"
+     ],
+     [
+      "D3",
+      "50",
+      "1500"
+     ],
+     [
+      "D4",
+      "12",
+      "0"
+     ],
+     [
+      "D5",
+      "71",
+      "1500"
+     ]
+    ]
+   },
+   "output_note": "DRIVERS after the block. It also prints Bonus rows: 3.",
+   "task": "BULK COLLECT all drivers, build an index collection of positions with trips_week >= 50, and FORALL ... VALUES OF it to set bonus = 1500.",
+   "hint": "VALUES OF uses the element values of an index collection as subscripts.",
+   "solution": "DECLARE\n  TYPE t_drv IS TABLE OF drivers%ROWTYPE;\n  TYPE t_idx IS TABLE OF PLS_INTEGER INDEX BY PLS_INTEGER;\n  v_drv t_drv;\n  v_idx t_idx;\nBEGIN\n  SELECT * BULK COLLECT INTO v_drv FROM drivers ORDER BY driver_id;\n  FOR i IN 1 .. v_drv.COUNT LOOP\n    IF v_drv(i).trips_week >= 50 THEN\n      v_idx(v_idx.COUNT + 1) := i;\n    END IF;\n  END LOOP;\n  FORALL j IN VALUES OF v_idx\n    UPDATE drivers SET bonus = 1500\n    WHERE  driver_id = v_drv(j).driver_id;\n  DBMS_OUTPUT.PUT_LINE('Bonus rows: ' || SQL%ROWCOUNT);\n  COMMIT;\nEND;",
+   "simple": "Think of a class list and a separate slip with roll numbers 1, 3 and 5 for prize winners. You call only the roll numbers on the slip. VALUES OF is that slip pointing into the full list.",
+   "remember": "VALUES OF = a list of positions to process.",
+   "why": "FORALL ... VALUES OF v_idx runs the UPDATE once for each element value of v_idx (1, 3, 5), used as subscripts into v_drv. The full collection stays untouched, and referencing record fields in FORALL is allowed since 11g.",
+   "tip": "Mention INDICES OF skips gaps, while VALUES OF picks any subset in any order.",
+   "steps": [
+    {
+     "say": "Step one. Load every driver into a collection of records.",
+     "find": "SELECT * BULK COLLECT INTO v_drv FROM drivers ORDER BY driver_id;"
+    },
+    {
+     "say": "Step two. Note the positions of drivers with fifty or more trips.",
+     "find": "IF v_drv(i).trips_week >= 50 THEN",
+     "to": "v_idx(v_idx.COUNT + 1) := i;"
+    },
+    {
+     "say": "Finally, forall values of updates only those positions. Three bonuses paid.",
+     "find": "FORALL j IN VALUES OF v_idx",
+     "to": "WHERE  driver_id = v_drv(j).driver_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1121",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "SUBMULTISET OF stock check",
+   "domain": "Healthcare/Pharmacy",
+   "title": "Which prescriptions can be filled now",
+   "scenario": "A pharmacy app checks each prescription against medicines in stock. A prescription is Ready only if every medicine on it is available.",
+   "schema": "PHARMACY_STOCK(\n  medicine VARCHAR2(30),\n  qty      NUMBER\n)\nPRESCRIPTION_ITEMS(\n  rx_id    VARCHAR2(5),\n  medicine VARCHAR2(30)\n)",
+   "data": [
+    {
+     "name": "PHARMACY_STOCK",
+     "cols": [
+      "medicine",
+      "qty"
+     ],
+     "rows": [
+      [
+       "Paracetamol",
+       "120"
+      ],
+      [
+       "Azithromycin",
+       "0"
+      ],
+      [
+       "Cetirizine",
+       "45"
+      ],
+      [
+       "Pantoprazole",
+       "30"
+      ]
+     ]
+    },
+    {
+     "name": "PRESCRIPTION_ITEMS",
+     "cols": [
+      "rx_id",
+      "medicine"
+     ],
+     "rows": [
+      [
+       "RX1",
+       "Paracetamol"
+      ],
+      [
+       "RX1",
+       "Cetirizine"
+      ],
+      [
+       "RX2",
+       "Azithromycin"
+      ],
+      [
+       "RX2",
+       "Paracetamol"
+      ],
+      [
+       "RX3",
+       "Pantoprazole"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "RX1: Ready"
+     ],
+     [
+      "RX2: Missing 1 item(s)"
+     ],
+     [
+      "RX3: Ready"
+     ]
+    ]
+   },
+   "task": "Load in-stock medicines (qty > 0) into a nested table. For each prescription, print Ready if its medicines are a SUBMULTISET of stock, else how many are missing.",
+   "hint": "MULTISET EXCEPT gives the missing items; CARDINALITY counts them.",
+   "solution": "DECLARE\n  TYPE t_meds IS TABLE OF VARCHAR2(30);\n  v_stock t_meds;\n  v_rx    t_meds;\nBEGIN\n  SELECT medicine BULK COLLECT INTO v_stock FROM pharmacy_stock WHERE qty > 0;\n  FOR r IN (SELECT DISTINCT rx_id FROM prescription_items ORDER BY rx_id) LOOP\n    SELECT medicine BULK COLLECT INTO v_rx\n    FROM   prescription_items WHERE rx_id = r.rx_id;\n    IF v_rx SUBMULTISET OF v_stock THEN\n      DBMS_OUTPUT.PUT_LINE(r.rx_id || ': Ready');\n    ELSE\n      DBMS_OUTPUT.PUT_LINE(r.rx_id || ': Missing '\n        || CARDINALITY(v_rx MULTISET EXCEPT v_stock) || ' item(s)');\n    END IF;\n  END LOOP;\nEND;",
+   "simple": "Think of a shopping list and the shelf in your kitchen. If everything on the list is already on the shelf, you can cook now. SUBMULTISET OF asks: is every item on my list also on the shelf?",
+   "remember": "SUBMULTISET OF = is every item of A inside B?",
+   "why": "v_rx SUBMULTISET OF v_stock is TRUE when every element of v_rx appears in v_stock, ignoring order. For RX2, MULTISET EXCEPT leaves Azithromycin (qty 0), so CARDINALITY returns 1.",
+   "tip": "Mention multiset conditions work only on nested tables, not VARRAYs or associative arrays.",
+   "steps": [
+    {
+     "say": "Step one. Collect the medicines that are in stock.",
+     "find": "SELECT medicine BULK COLLECT INTO v_stock FROM pharmacy_stock WHERE qty > 0;"
+    },
+    {
+     "say": "Step two. For each prescription, collect its medicines.",
+     "find": "SELECT medicine BULK COLLECT INTO v_rx"
+    },
+    {
+     "say": "Step three. If all of them are in stock, it is ready.",
+     "find": "IF v_rx SUBMULTISET OF v_stock THEN"
+    },
+    {
+     "say": "Finally, RX2 needs azithromycin, which is out, so one item is missing.",
+     "find": "CARDINALITY(v_rx MULTISET EXCEPT v_stock)"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1122",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Nested table equality ignores order",
+   "domain": "Sports/IPL",
+   "title": "Did the team change its lineup",
+   "scenario": "A cricket league app flags when Pune Panthers change players from one match to the next. The same players listed in a different order must count as unchanged.",
+   "schema": "TEAM_SHEETS(\n  match_no NUMBER,\n  team     VARCHAR2(20),\n  player   VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "TEAM_SHEETS",
+     "cols": [
+      "match_no",
+      "team",
+      "player"
+     ],
+     "rows": [
+      [
+       "1",
+       "Pune Panthers",
+       "Rahul"
+      ],
+      [
+       "1",
+       "Pune Panthers",
+       "Vijay"
+      ],
+      [
+       "2",
+       "Pune Panthers",
+       "Vijay"
+      ],
+      [
+       "2",
+       "Pune Panthers",
+       "Rahul"
+      ],
+      [
+       "3",
+       "Pune Panthers",
+       "Vijay"
+      ],
+      [
+       "3",
+       "Pune Panthers",
+       "Faiz"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Match 2: same lineup"
+     ],
+     [
+      "Match 3: lineup changed"
+     ]
+    ]
+   },
+   "task": "For matches 2 and 3, BULK COLLECT that match's and the previous match's players into two nested tables and compare them with = to print 'same lineup' or 'lineup changed'.",
+   "hint": "Nested table = compares contents like a bag, not position by position.",
+   "solution": "DECLARE\n  TYPE t_xi IS TABLE OF VARCHAR2(20);\n  v_prev t_xi;\n  v_curr t_xi;\nBEGIN\n  FOR m IN 2 .. 3 LOOP\n    SELECT player BULK COLLECT INTO v_prev\n    FROM   team_sheets WHERE team = 'Pune Panthers' AND match_no = m - 1;\n    SELECT player BULK COLLECT INTO v_curr\n    FROM   team_sheets WHERE team = 'Pune Panthers' AND match_no = m;\n    IF v_curr = v_prev THEN\n      DBMS_OUTPUT.PUT_LINE('Match ' || m || ': same lineup');\n    ELSE\n      DBMS_OUTPUT.PUT_LINE('Match ' || m || ': lineup changed');\n    END IF;\n  END LOOP;\nEND;",
+   "simple": "Think of two bags of marbles. If both bags hold exactly the same marbles, they are equal, no matter how they were dropped in. Nested table = checks the bags, not the order.",
+   "remember": "Nested table = is bag equality: order ignored.",
+   "why": "Equality on nested tables of scalars is multiset equality: same elements with the same counts, in any order. Match 2 only reordered Rahul and Vijay, so it is equal; match 3 swapped Rahul for Faiz, so it is not.",
+   "tip": "Mention = is not allowed on VARRAYs or associative arrays, and NULL elements can make the result NULL.",
+   "steps": [
+    {
+     "say": "Step one. For each match, collect the previous match's players.",
+     "find": "SELECT player BULK COLLECT INTO v_prev"
+    },
+    {
+     "say": "Step two. Collect this match's players.",
+     "find": "SELECT player BULK COLLECT INTO v_curr"
+    },
+    {
+     "say": "Step three. Compare the two collections, ignoring order.",
+     "find": "IF v_curr = v_prev THEN"
+    },
+    {
+     "say": "Finally, match two only reordered, so same. Match three brought in Faiz, so changed.",
+     "find": "': lineup changed'"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1123",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Pass SYS_REFCURSOR to a procedure",
+   "domain": "Airlines/Flight delays",
+   "title": "Print delays through a shared cursor",
+   "scenario": "An airline ops screen opens a cursor of late flights and hands it to a reusable print procedure. The procedure fetches and closes it.",
+   "schema": "FLIGHTS(\n  flight_no VARCHAR2(8),\n  route     VARCHAR2(8),\n  delay_min NUMBER\n)",
+   "data": [
+    {
+     "name": "FLIGHTS",
+     "cols": [
+      "flight_no",
+      "route",
+      "delay_min"
+     ],
+     "rows": [
+      [
+       "AB-201",
+       "DEL-BOM",
+       "45"
+      ],
+      [
+       "CD-506",
+       "BLR-CCU",
+       "0"
+      ],
+      [
+       "EF-811",
+       "HYD-DEL",
+       "90"
+      ],
+      [
+       "AB-334",
+       "MAA-PNQ",
+       "15"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "EF-811 late by 90 min"
+     ],
+     [
+      "AB-201 late by 45 min"
+     ],
+     [
+      "Caller sees cursor closed"
+     ]
+    ]
+   },
+   "task": "Write print_delays(p_rc IN SYS_REFCURSOR) that fetches, prints and closes. Open flights with delay over 30 (longest first), pass it, then check rc%ISOPEN in the caller.",
+   "hint": "An IN cursor variable can be fetched and closed, just not reopened.",
+   "solution": "CREATE OR REPLACE PROCEDURE print_delays (p_rc IN SYS_REFCURSOR) IS\n  v_flight flights.flight_no%TYPE;\n  v_delay  flights.delay_min%TYPE;\nBEGIN\n  LOOP\n    FETCH p_rc INTO v_flight, v_delay;\n    EXIT WHEN p_rc%NOTFOUND;\n    DBMS_OUTPUT.PUT_LINE(v_flight || ' late by ' || v_delay || ' min');\n  END LOOP;\n  CLOSE p_rc;\nEND;\n/\nDECLARE\n  rc SYS_REFCURSOR;\nBEGIN\n  OPEN rc FOR\n    SELECT flight_no, delay_min FROM flights\n    WHERE  delay_min > 30 ORDER BY delay_min DESC;\n  print_delays(rc);\n  IF rc%ISOPEN THEN\n    DBMS_OUTPUT.PUT_LINE('Caller sees cursor open');\n  ELSE\n    DBMS_OUTPUT.PUT_LINE('Caller sees cursor closed');\n  END IF;\nEND;",
+   "simple": "Think of lending a friend your library card. The card points to the same account. If your friend returns all the books and closes it, it is closed for you too. A cursor variable is that shared card.",
+   "remember": "Cursor variables are pointers: close it anywhere, closed everywhere.",
+   "why": "A SYS_REFCURSOR holds a pointer to one open work area, so the procedure and the caller share it. Closing it inside print_delays closes it for the caller, so rc%ISOPEN is FALSE afterwards.",
+   "tip": "Mention an IN-mode cursor variable can be fetched and closed but not opened by the procedure.",
+   "steps": [
+    {
+     "say": "Step one. The caller opens late flights, longest delay first.",
+     "find": "OPEN rc FOR",
+     "to": "WHERE  delay_min > 30 ORDER BY delay_min DESC;"
+    },
+    {
+     "say": "Step two. The procedure fetches each row and prints it.",
+     "find": "FETCH p_rc INTO v_flight, v_delay;",
+     "to": "' late by '"
+    },
+    {
+     "say": "Step three. It closes the cursor when done.",
+     "find": "CLOSE p_rc;"
+    },
+    {
+     "say": "Finally, the caller checks. It is closed there too, because both share one cursor.",
+     "find": "IF rc%ISOPEN THEN",
+     "to": "'Caller sees cursor closed'"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1124",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Strong REF CURSOR type",
+   "domain": "Hotels/Guests",
+   "title": "Long-stay guests via a typed cursor",
+   "scenario": "A hotel chain's code uses a REF CURSOR type tied to the GUESTS row shape, so a wrong query is caught at compile time instead of at fetch time.",
+   "schema": "GUESTS(\n  guest_id VARCHAR2(5),\n  name     VARCHAR2(20),\n  city     VARCHAR2(20),\n  nights   NUMBER\n)",
+   "data": [
+    {
+     "name": "GUESTS",
+     "cols": [
+      "guest_id",
+      "name",
+      "city",
+      "nights"
+     ],
+     "rows": [
+      [
+       "G1",
+       "Meera",
+       "Jaipur",
+       "2"
+      ],
+      [
+       "G2",
+       "Salman",
+       "Lucknow",
+       "5"
+      ],
+      [
+       "G3",
+       "Tanvi",
+       "Goa",
+       "1"
+      ],
+      [
+       "G4",
+       "Harish",
+       "Mysuru",
+       "4"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Salman (Lucknow) 5 nights"
+     ],
+     [
+      "Harish (Mysuru) 4 nights"
+     ]
+    ]
+   },
+   "task": "Declare TYPE t_guest_rc IS REF CURSOR RETURN guests%ROWTYPE. Open it for guests staying 4+ nights (longest first) and print name, city and nights.",
+   "hint": "A strong REF CURSOR only accepts queries matching its RETURN type.",
+   "solution": "DECLARE\n  TYPE t_guest_rc IS REF CURSOR RETURN guests%ROWTYPE;\n  rc t_guest_rc;\n  r  guests%ROWTYPE;\nBEGIN\n  OPEN rc FOR SELECT * FROM guests WHERE nights >= 4 ORDER BY nights DESC;\n  LOOP\n    FETCH rc INTO r;\n    EXIT WHEN rc%NOTFOUND;\n    DBMS_OUTPUT.PUT_LINE(r.name || ' (' || r.city || ') ' || r.nights || ' nights');\n  END LOOP;\n  CLOSE rc;\nEND;",
+   "simple": "Think of a socket that only fits one kind of plug. A strong REF CURSOR is a socket shaped like a GUESTS row. If you try a plug with fewer pins, it will not even go in, so the mistake shows up early.",
+   "remember": "Strong REF CURSOR = shape checked at compile time.",
+   "why": "A strong REF CURSOR has a RETURN type, so OPEN FOR is checked at compile time; SELECT guest_id, name would fail with PLS-00382. A weak SYS_REFCURSOR accepts any query and only fails at FETCH.",
+   "tip": "Say strong types catch mistakes early; weak SYS_REFCURSOR is more flexible for dynamic queries.",
+   "steps": [
+    {
+     "say": "Step one. A cursor type that must return full guests rows.",
+     "find": "TYPE t_guest_rc IS REF CURSOR RETURN guests%ROWTYPE;"
+    },
+    {
+     "say": "Step two. Open it for guests staying four nights or more.",
+     "find": "OPEN rc FOR SELECT * FROM guests WHERE nights >= 4 ORDER BY nights DESC;"
+    },
+    {
+     "say": "Finally, fetch into a matching record. Salman, five nights, then Harish, four.",
+     "find": "FETCH rc INTO r;",
+     "to": "' nights');"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1125",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Reopening an open cursor ORA-06511",
+   "domain": "Logistics/Warehouses",
+   "title": "Stock per warehouse stops after one",
+   "scenario": "A logistics team prints total stock per warehouse with a parameterised cursor opened inside a loop. The developer forgot to CLOSE it.",
+   "schema": "WAREHOUSES(\n  wh_id VARCHAR2(5),\n  city  VARCHAR2(20)\n)\nSTOCK(\n  wh_id VARCHAR2(5),\n  sku   VARCHAR2(5),\n  qty   NUMBER\n)",
+   "data": [
+    {
+     "name": "WAREHOUSES",
+     "cols": [
+      "wh_id",
+      "city"
+     ],
+     "rows": [
+      [
+       "WH1",
+       "Bhiwandi"
+      ],
+      [
+       "WH2",
+       "Hosur"
+      ],
+      [
+       "WH3",
+       "Kolkata"
+      ]
+     ]
+    },
+    {
+     "name": "STOCK",
+     "cols": [
+      "wh_id",
+      "sku",
+      "qty"
+     ],
+     "rows": [
+      [
+       "WH1",
+       "S1",
+       "120"
+      ],
+      [
+       "WH1",
+       "S2",
+       "80"
+      ],
+      [
+       "WH2",
+       "S1",
+       "60"
+      ],
+      [
+       "WH3",
+       "S3",
+       "40"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "WH1: 200"
+     ],
+     [
+      "Error: ORA-06511: PL/SQL: cursor already open"
+     ]
+    ]
+   },
+   "output_note": "With CLOSE c_stock; added, it would print WH1: 200, WH2: 60, WH3: 40.",
+   "task": "Predict what this block prints, and say which single line fixes it.",
+   "hint": "An explicit cursor must be closed before it is opened again, even with a new parameter.",
+   "solution": "DECLARE\n  CURSOR c_stock (p_wh VARCHAR2) IS\n    SELECT SUM(qty) FROM stock WHERE wh_id = p_wh;\n  v_qty NUMBER;\nBEGIN\n  FOR w IN (SELECT wh_id FROM warehouses ORDER BY wh_id) LOOP\n    OPEN c_stock(w.wh_id);\n    FETCH c_stock INTO v_qty;\n    DBMS_OUTPUT.PUT_LINE(w.wh_id || ': ' || v_qty);\n    -- missing: CLOSE c_stock;\n  END LOOP;\nEXCEPTION\n  WHEN CURSOR_ALREADY_OPEN THEN\n    DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);\nEND;",
+   "simple": "Think of a locker you opened and never shut. When you come back with a new key, the locker says 'I'm already open' and refuses. You must close it before opening it again for the next warehouse.",
+   "remember": "Open again before CLOSE = ORA-06511.",
+   "why": "The first OPEN works and WH1 prints 200. On the second iteration OPEN c_stock(...) finds it still open and raises CURSOR_ALREADY_OPEN (ORA-06511), ending the loop. Adding CLOSE c_stock; after the PUT_LINE fixes it.",
+   "tip": "Mention a REF CURSOR can be reopened without closing, but a static explicit cursor cannot.",
+   "steps": [
+    {
+     "say": "Step one. The first warehouse opens the cursor and prints two hundred.",
+     "find": "OPEN c_stock(w.wh_id);",
+     "to": "DBMS_OUTPUT.PUT_LINE(w.wh_id"
+    },
+    {
+     "say": "Step two. The cursor is never closed.",
+     "find": "-- missing: CLOSE c_stock;"
+    },
+    {
+     "say": "Finally, opening it again for WH2 raises cursor already open.",
+     "find": "WHEN CURSOR_ALREADY_OPEN THEN",
+     "to": "'Error: '"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1126",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Cursor variables fixed at OPEN",
+   "domain": "Retail/Supermarket",
+   "title": "Changing the filter after OPEN",
+   "scenario": "A supermarket counts premium products with a cursor that filters on a variable v_min. The developer changes v_min after OPEN and expects fewer rows.",
+   "schema": "PRODUCTS(\n  sku   VARCHAR2(5),\n  name  VARCHAR2(20),\n  price NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "PRODUCTS",
+     "cols": [
+      "sku",
+      "name",
+      "price"
+     ],
+     "rows": [
+      [
+       "P1",
+       "Ghee 1L",
+       "650"
+      ],
+      [
+       "P2",
+       "Biscuits",
+       "30"
+      ],
+      [
+       "P3",
+       "Dry Fruit Box",
+       "1200"
+      ],
+      [
+       "P4",
+       "Shampoo",
+       "240"
+      ],
+      [
+       "P5",
+       "Pressure Cooker",
+       "1850"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Pass 1: 3 items"
+     ],
+     [
+      "Pass 2: 2 items"
+     ]
+    ]
+   },
+   "task": "Predict both counts: v_min is 500 at the first OPEN and set to 1000 before fetching; the cursor is then closed and reopened.",
+   "hint": "The variable's value is bound when the cursor is opened.",
+   "solution": "DECLARE\n  v_min  NUMBER := 500;\n  CURSOR c IS SELECT name FROM products WHERE price >= v_min;\n  v_name products.name%TYPE;\nBEGIN\n  OPEN c;\n  v_min := 1000;                 -- too late for this OPEN\n  LOOP\n    FETCH c INTO v_name;\n    EXIT WHEN c%NOTFOUND;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE('Pass 1: ' || c%ROWCOUNT || ' items');\n  CLOSE c;\n  OPEN c;                        -- now binds 1000\n  LOOP\n    FETCH c INTO v_name;\n    EXIT WHEN c%NOTFOUND;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE('Pass 2: ' || c%ROWCOUNT || ' items');\n  CLOSE c;\nEND;",
+   "simple": "Think of a photo taken at a party. If more guests arrive after the click, they are not in the photo. OPEN takes the photo of the filter value, so changing v_min later does not change this photo.",
+   "remember": "Variables in a cursor are read at OPEN, not at FETCH.",
+   "why": "PL/SQL variables in a cursor query are bound when the cursor is opened, and the result set is fixed then. Pass 1 still uses 500 (Ghee, Dry Fruit Box, Pressure Cooker = 3); only the reopen binds 1000 (2 items).",
+   "tip": "Say this is why parameterised cursors are clearer: the value is passed explicitly at OPEN.",
+   "steps": [
+    {
+     "say": "Step one. Open the cursor while v_min is five hundred.",
+     "find": "OPEN c;",
+     "to": "v_min := 1000;"
+    },
+    {
+     "say": "Step two. Changing v_min after open does nothing. Three items still come back.",
+     "find": "'Pass 1: '"
+    },
+    {
+     "say": "Finally, close and reopen. Now one thousand is used, so two items.",
+     "find": "OPEN c;                        -- now binds 1000",
+     "to": "'Pass 2: '"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1127",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Rows inserted after OPEN not fetched",
+   "domain": "E-commerce/Orders",
+   "title": "Split pending orders without looping forever",
+   "scenario": "An e-commerce job splits every PENDING order: it inserts a new PENDING '-R' order and marks the original SPLIT, all inside a cursor loop on PENDING orders.",
+   "schema": "ORDERS(\n  order_id VARCHAR2(10),\n  status   VARCHAR2(10)  -- PENDING / SHIPPED / SPLIT\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "status"
+     ],
+     "rows": [
+      [
+       "O1",
+       "PENDING"
+      ],
+      [
+       "O2",
+       "SHIPPED"
+      ],
+      [
+       "O3",
+       "PENDING"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "status"
+    ],
+    "rows": [
+     [
+      "O1",
+      "SPLIT"
+     ],
+     [
+      "O1-R",
+      "PENDING"
+     ],
+     [
+      "O2",
+      "SHIPPED"
+     ],
+     [
+      "O3",
+      "SPLIT"
+     ],
+     [
+      "O3-R",
+      "PENDING"
+     ]
+    ]
+   },
+   "output_note": "ORDERS after the block, by order_id. It prints Processed: 2.",
+   "task": "Loop over PENDING orders; for each, insert order_id || '-R' as PENDING and set the original to SPLIT. Show the final table and how many orders the loop processed.",
+   "hint": "A cursor sees the data as it was at OPEN.",
+   "solution": "DECLARE\n  v_done PLS_INTEGER := 0;\nBEGIN\n  FOR r IN (SELECT order_id FROM orders WHERE status = 'PENDING') LOOP\n    INSERT INTO orders (order_id, status) VALUES (r.order_id || '-R', 'PENDING');\n    UPDATE orders SET status = 'SPLIT' WHERE order_id = r.order_id;\n    v_done := v_done + 1;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE('Processed: ' || v_done);\n  COMMIT;\nEND;",
+   "simple": "Think of a teacher reading out a list printed at 9 a.m. Students who join at 9:05 are not on that printed list. The cursor reads its own printed list, so the new '-R' orders are not picked up again.",
+   "remember": "A cursor reads a snapshot taken at OPEN.",
+   "why": "Oracle gives the cursor a read-consistent view as of OPEN, so the '-R' rows inserted during the loop are invisible to it. The loop processes only O1 and O3 and ends, instead of splitting its own new rows forever.",
+   "tip": "Mention read consistency comes from undo, and very long loops can hit ORA-01555 snapshot too old.",
+   "steps": [
+    {
+     "say": "Step one. The cursor picks pending orders as they are at open: O1 and O3.",
+     "find": "FOR r IN (SELECT order_id FROM orders WHERE status = 'PENDING') LOOP"
+    },
+    {
+     "say": "Step two. Insert a new pending order and mark the original split.",
+     "find": "INSERT INTO orders (order_id, status)",
+     "to": "UPDATE orders SET status = 'SPLIT'"
+    },
+    {
+     "say": "Finally, the new pending rows are not seen, so it processes two and stops.",
+     "find": "'Processed: '"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1128",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Associative array of nested tables",
+   "domain": "Food delivery/Riders",
+   "title": "Group riders by city in memory",
+   "scenario": "A food delivery app builds an in-memory map from city to the list of its riders, to show each city's riders on a dispatch screen.",
+   "schema": "RIDERS(\n  rider_id NUMBER,\n  name     VARCHAR2(20),\n  city     VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "RIDERS",
+     "cols": [
+      "rider_id",
+      "name",
+      "city"
+     ],
+     "rows": [
+      [
+       "1",
+       "Sunil",
+       "Pune"
+      ],
+      [
+       "2",
+       "Ayesha",
+       "Indore"
+      ],
+      [
+       "3",
+       "Gopal",
+       "Pune"
+      ],
+      [
+       "4",
+       "Rekha",
+       "Indore"
+      ],
+      [
+       "5",
+       "Tarun",
+       "Pune"
+      ],
+      [
+       "6",
+       "Zoya",
+       "Bhopal"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Bhopal (1): Zoya"
+     ],
+     [
+      "Indore (2): Ayesha, Rekha"
+     ],
+     [
+      "Pune (3): Gopal, Sunil, Tarun"
+     ]
+    ]
+   },
+   "task": "Build an associative array keyed by city whose values are nested tables of rider names. Print each city with its rider count and comma-separated names.",
+   "hint": "Create the inner nested table with its constructor the first time a city appears.",
+   "solution": "DECLARE\n  TYPE t_names   IS TABLE OF VARCHAR2(20);\n  TYPE t_by_city IS TABLE OF t_names INDEX BY VARCHAR2(20);\n  v_city t_by_city;\n  k      VARCHAR2(20);\n  v_line VARCHAR2(200);\nBEGIN\n  FOR r IN (SELECT name, city FROM riders ORDER BY city, name) LOOP\n    IF NOT v_city.EXISTS(r.city) THEN\n      v_city(r.city) := t_names();\n    END IF;\n    v_city(r.city).EXTEND;\n    v_city(r.city)(v_city(r.city).LAST) := r.name;\n  END LOOP;\n  k := v_city.FIRST;\n  WHILE k IS NOT NULL LOOP\n    v_line := NULL;\n    FOR i IN 1 .. v_city(k).COUNT LOOP\n      v_line := v_line || CASE WHEN i > 1 THEN ', ' END || v_city(k)(i);\n    END LOOP;\n    DBMS_OUTPUT.PUT_LINE(k || ' (' || v_city(k).COUNT || '): ' || v_line);\n    k := v_city.NEXT(k);\n  END LOOP;\nEND;",
+   "simple": "Think of a cupboard with one drawer per city, and inside each drawer a list of riders. When a new city shows up, you add an empty drawer first. Then you write the rider's name into that drawer's list.",
+   "remember": "Collection of collections: create the inner one before EXTEND.",
+   "why": "A multilevel collection stores a nested table per key; v_city(k)(i) reads element i of city k's list. The inner table must be initialised with t_names() before EXTEND, and FIRST/NEXT on a VARCHAR2 key walks cities alphabetically.",
+   "tip": "Mention this replaces a GROUP BY when you need the grouped lists inside PL/SQL logic.",
+   "steps": [
+    {
+     "say": "Step one. An array keyed by city, holding a list of names.",
+     "find": "TYPE t_by_city IS TABLE OF t_names INDEX BY VARCHAR2(20);"
+    },
+    {
+     "say": "Step two. A new city gets an empty list first.",
+     "find": "IF NOT v_city.EXISTS(r.city) THEN",
+     "to": "v_city(r.city) := t_names();"
+    },
+    {
+     "say": "Step three. Add a slot and write the rider's name.",
+     "find": "v_city(r.city).EXTEND;",
+     "to": "v_city(r.city)(v_city(r.city).LAST) := r.name;"
+    },
+    {
+     "say": "Finally, walk the cities. Pune has three riders: Gopal, Sunil and Tarun.",
+     "find": "k := v_city.FIRST;",
+     "to": "k := v_city.NEXT(k);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1129",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "FORALL UPDATE using record fields",
+   "domain": "Banking/Loans",
+   "title": "Reset floating home loan rates",
+   "scenario": "A bank resets floating-rate home loans after a policy rate change: new rate = policy rate 5.25 + each loan's spread. Fixed-rate loans stay as they are.",
+   "schema": "LOANS(\n  loan_id   VARCHAR2(5),\n  rate_type VARCHAR2(6),  -- FLOAT / FIXED\n  spread    NUMBER,       -- % over policy rate\n  rate      NUMBER        -- current % p.a.\n)",
+   "data": [
+    {
+     "name": "LOANS",
+     "cols": [
+      "loan_id",
+      "rate_type",
+      "spread",
+      "rate"
+     ],
+     "rows": [
+      [
+       "L1",
+       "FLOAT",
+       "2.50",
+       "9.00"
+      ],
+      [
+       "L2",
+       "FIXED",
+       "NULL",
+       "10.50"
+      ],
+      [
+       "L3",
+       "FLOAT",
+       "2.10",
+       "8.60"
+      ],
+      [
+       "L4",
+       "FLOAT",
+       "3.00",
+       "9.50"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "loan_id",
+     "rate_type",
+     "spread",
+     "rate"
+    ],
+    "rows": [
+     [
+      "L1",
+      "FLOAT",
+      "2.50",
+      "7.75"
+     ],
+     [
+      "L2",
+      "FIXED",
+      "NULL",
+      "10.50"
+     ],
+     [
+      "L3",
+      "FLOAT",
+      "2.10",
+      "7.35"
+     ],
+     [
+      "L4",
+      "FLOAT",
+      "3.00",
+      "8.25"
+     ]
+    ]
+   },
+   "output_note": "LOANS after the block. It also prints Rows updated: 3. Sample rates only.",
+   "task": "BULK COLLECT FLOAT loans' id and new rate (5.25 + spread) into a collection of records, then FORALL UPDATE the rate from the record fields. Print rows updated.",
+   "hint": "FORALL can use v(i).field in the DML since Oracle 11g.",
+   "solution": "DECLARE\n  c_policy CONSTANT NUMBER := 5.25;\n  TYPE t_rec IS RECORD (loan_id loans.loan_id%TYPE, new_rate NUMBER);\n  TYPE t_tab IS TABLE OF t_rec;\n  v_new t_tab;\nBEGIN\n  SELECT loan_id, c_policy + spread\n  BULK   COLLECT INTO v_new\n  FROM   loans\n  WHERE  rate_type = 'FLOAT';\n  FORALL i IN 1 .. v_new.COUNT\n    UPDATE loans SET rate = v_new(i).new_rate\n    WHERE  loan_id = v_new(i).loan_id;\n  DBMS_OUTPUT.PUT_LINE('Rows updated: ' || SQL%ROWCOUNT);\n  COMMIT;\nEND;",
+   "simple": "Think of a passbook where each line has a loan number and its new rate. You hand the whole passbook to the clerk in one go. The clerk updates each loan from its own line. FORALL is that one hand-over.",
+   "remember": "Collection of records + FORALL = bulk update by field.",
+   "why": "BULK COLLECT fills a collection of records whose fields match the select list. Since 11g FORALL may reference v_new(i).field, so one bulk UPDATE resets L1, L3 and L4; L2 is FIXED and is never collected.",
+   "tip": "Mention that before 11g this raised PLS-00436, so old code used parallel scalar collections.",
+   "steps": [
+    {
+     "say": "Step one. Collect each floating loan with its new rate, policy plus spread.",
+     "find": "SELECT loan_id, c_policy + spread",
+     "to": "WHERE  rate_type = 'FLOAT';"
+    },
+    {
+     "say": "Step two. One forall updates every loan from its record's fields.",
+     "find": "FORALL i IN 1 .. v_new.COUNT",
+     "to": "WHERE  loan_id = v_new(i).loan_id;"
+    },
+    {
+     "say": "Finally, three loans reset. L1 goes to seven point seven five. The fixed loan is untouched.",
+     "find": "'Rows updated: '"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1130",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "LAST and PRIOR for top spends",
+   "domain": "Cards/Reward spends",
+   "title": "Top three spends without ORDER BY",
+   "scenario": "A credit card app shows a customer's top 3 spends this month. The developer stores spends in an array keyed by amount and walks it from the highest key down.",
+   "schema": "CARD_TXNS(\n  txn_id   NUMBER,\n  card_id  VARCHAR2(5),\n  merchant VARCHAR2(20),\n  amount   NUMBER  -- whole rupees\n)",
+   "data": [
+    {
+     "name": "CARD_TXNS",
+     "cols": [
+      "txn_id",
+      "card_id",
+      "merchant",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "C1",
+       "Electronics Store",
+       "18999"
+      ],
+      [
+       "2",
+       "C1",
+       "Food Order",
+       "450"
+      ],
+      [
+       "3",
+       "C1",
+       "Train Tickets",
+       "2310"
+      ],
+      [
+       "4",
+       "C1",
+       "Groceries",
+       "3120"
+      ],
+      [
+       "5",
+       "C1",
+       "Fuel",
+       "1800"
+      ],
+      [
+       "6",
+       "C2",
+       "Pharmacy",
+       "900"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "1. Electronics Store Rs 18999"
+     ],
+     [
+      "2. Groceries Rs 3120"
+     ],
+     [
+      "3. Train Tickets Rs 2310"
+     ]
+    ]
+   },
+   "task": "Load card C1's spends into an associative array indexed by amount (no ORDER BY), then print the top 3 by walking from LAST with PRIOR.",
+   "hint": "PLS_INTEGER keys are always kept in ascending order.",
+   "solution": "DECLARE\n  TYPE t_spend IS TABLE OF card_txns.merchant%TYPE INDEX BY PLS_INTEGER;\n  v_spend t_spend;\n  k       PLS_INTEGER;\n  n       PLS_INTEGER := 0;\nBEGIN\n  FOR r IN (SELECT merchant, amount FROM card_txns WHERE card_id = 'C1') LOOP\n    v_spend(r.amount) := r.merchant;\n  END LOOP;\n  k := v_spend.LAST;\n  WHILE k IS NOT NULL AND n < 3 LOOP\n    n := n + 1;\n    DBMS_OUTPUT.PUT_LINE(n || '. ' || v_spend(k) || ' Rs ' || k);\n    k := v_spend.PRIOR(k);\n  END LOOP;\nEND;",
+   "simple": "Think of numbered parking spots where each car parks in the spot matching its bill amount. The spots are always in number order. Start at the highest spot and step backwards three times to find the biggest bills.",
+   "remember": "LAST then PRIOR = walk keys from biggest down.",
+   "why": "An associative array keeps its keys sorted, whatever order rows arrive in, so LAST is the biggest amount and PRIOR steps to the next smaller one. The trap: two spends with the same amount would share a key and the later one would overwrite the first.",
+   "tip": "Mention you would key by amount plus txn_id, or use SQL ORDER BY with FETCH FIRST, when amounts can tie.",
+   "steps": [
+    {
+     "say": "Step one. Store each merchant at the key equal to its amount.",
+     "find": "v_spend(r.amount) := r.merchant;"
+    },
+    {
+     "say": "Step two. Start from the largest key.",
+     "find": "k := v_spend.LAST;"
+    },
+    {
+     "say": "Step three. Print, then step back to the next smaller key, three times.",
+     "find": "WHILE k IS NOT NULL AND n < 3 LOOP",
+     "to": "k := v_spend.PRIOR(k);"
+    },
+    {
+     "say": "Finally, electronics at eighteen thousand nine hundred ninety nine is the top spend.",
+     "find": "DBMS_OUTPUT.PUT_LINE(n || '. '"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1131",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "NULL-safe record field comparison",
+   "domain": "Banking/KYC",
+   "title": "Flag customers whose KYC details changed",
+   "scenario": "A bank compares old and new KYC records and asks changed customers to re-verify. A naive old.email <> new.email missed customers whose email went from blank to filled.",
+   "schema": "KYC_OLD(\n  cust_id VARCHAR2(5),\n  mobile  VARCHAR2(10),\n  email   VARCHAR2(30)\n)\nKYC_NEW(\n  same columns as KYC_OLD\n)",
+   "data": [
+    {
+     "name": "KYC_OLD",
+     "cols": [
+      "cust_id",
+      "mobile",
+      "email"
+     ],
+     "rows": [
+      [
+       "K1",
+       "9000000001",
+       "asha@example.in"
+      ],
+      [
+       "K2",
+       "9000000002",
+       "NULL"
+      ],
+      [
+       "K3",
+       "9000000003",
+       "dev@example.in"
+      ],
+      [
+       "K4",
+       "9000000004",
+       "NULL"
+      ]
+     ]
+    },
+    {
+     "name": "KYC_NEW",
+     "cols": [
+      "cust_id",
+      "mobile",
+      "email"
+     ],
+     "rows": [
+      [
+       "K1",
+       "9000000001",
+       "asha@example.in"
+      ],
+      [
+       "K2",
+       "9000000002",
+       "ravi@example.in"
+      ],
+      [
+       "K3",
+       "9000000033",
+       "dev@example.in"
+      ],
+      [
+       "K4",
+       "9000000004",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "K2: re-verify KYC"
+     ],
+     [
+      "K3: re-verify KYC"
+     ]
+    ]
+   },
+   "task": "Read each customer into two %ROWTYPE records (old, new) and print those whose mobile or email changed, treating NULL to a value as a change.",
+   "hint": "Records cannot be compared with =; compare fields with a NULL-safe helper.",
+   "solution": "DECLARE\n  r_new kyc_new%ROWTYPE;\n  FUNCTION changed (a VARCHAR2, b VARCHAR2) RETURN BOOLEAN IS\n  BEGIN\n    IF a = b OR (a IS NULL AND b IS NULL) THEN\n      RETURN FALSE;\n    END IF;\n    RETURN TRUE;\n  END;\nBEGIN\n  FOR r_old IN (SELECT * FROM kyc_old ORDER BY cust_id) LOOP\n    SELECT * INTO r_new FROM kyc_new WHERE cust_id = r_old.cust_id;\n    IF changed(r_old.mobile, r_new.mobile) OR changed(r_old.email, r_new.email) THEN\n      DBMS_OUTPUT.PUT_LINE(r_old.cust_id || ': re-verify KYC');\n    END IF;\n  END LOOP;\nEND;",
+   "simple": "Think of comparing an old form and a new form box by box. A blank box is 'unknown', and 'unknown versus something' gives no clear yes or no. The helper says: same text, or both blank, means unchanged; anything else is a change.",
+   "remember": "Compare records field by field, and handle NULL yourself.",
+   "why": "IF r_old = r_new does not compile for records (PLS-00306), so fields must be compared one by one. NULL <> 'ravi@...' is NULL, not TRUE, so K2 was missed; the helper returns TRUE unless the values are equal or both NULL.",
+   "tip": "Say in SQL you would use DECODE(a, b, 0, 1) because DECODE treats two NULLs as equal.",
+   "steps": [
+    {
+     "say": "Step one. A helper: equal or both blank means unchanged, everything else is a change.",
+     "find": "IF a = b OR (a IS NULL AND b IS NULL) THEN",
+     "to": "RETURN TRUE;"
+    },
+    {
+     "say": "Step two. For each customer, load the old and new records.",
+     "find": "FOR r_old IN (SELECT * FROM kyc_old ORDER BY cust_id) LOOP",
+     "to": "SELECT * INTO r_new"
+    },
+    {
+     "say": "Step three. Check mobile and email with the helper.",
+     "find": "IF changed(r_old.mobile, r_new.mobile)"
+    },
+    {
+     "say": "Finally, K2's email went from blank to filled, and K3's mobile changed.",
+     "find": "': re-verify KYC'"
+    }
+   ],
+   "by": "claude"
   }
  ],
  "lessons": [
