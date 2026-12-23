@@ -62046,6 +62046,3586 @@
     }
    ],
    "by": "claude"
+  },
+  {
+   "id": "f20261223-501",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Running total per group",
+   "domain": "Education/Ed-tech",
+   "title": "Practice minutes so far per student",
+   "scenario": "An ed-tech app shows each student how many minutes they have practised so far this week. Every student has their own counter that starts from zero.",
+   "schema": "PRACTICE(\n  student       VARCHAR2(10),\n  practice_date DATE,\n  minutes       NUMBER  -- minutes practised that day\n)",
+   "data": [
+    {
+     "name": "PRACTICE",
+     "cols": [
+      "student",
+      "practice_date",
+      "minutes"
+     ],
+     "rows": [
+      [
+       "Asha",
+       "01-12-2026",
+       "30"
+      ],
+      [
+       "Asha",
+       "02-12-2026",
+       "20"
+      ],
+      [
+       "Asha",
+       "03-12-2026",
+       "25"
+      ],
+      [
+       "Ravi",
+       "01-12-2026",
+       "40"
+      ],
+      [
+       "Ravi",
+       "02-12-2026",
+       "15"
+      ],
+      [
+       "Ravi",
+       "04-12-2026",
+       "35"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "student",
+     "practice_date",
+     "minutes",
+     "total_so_far"
+    ],
+    "rows": [
+     [
+      "Asha",
+      "01-12-2026",
+      "30",
+      "30"
+     ],
+     [
+      "Asha",
+      "02-12-2026",
+      "20",
+      "50"
+     ],
+     [
+      "Asha",
+      "03-12-2026",
+      "25",
+      "75"
+     ],
+     [
+      "Ravi",
+      "01-12-2026",
+      "40",
+      "40"
+     ],
+     [
+      "Ravi",
+      "02-12-2026",
+      "15",
+      "55"
+     ],
+     [
+      "Ravi",
+      "04-12-2026",
+      "35",
+      "90"
+     ]
+    ]
+   },
+   "task": "For every practice row, show the student, date, minutes and the student’s running total of minutes up to that date, by student and date.",
+   "hint": "SUM(minutes) OVER (PARTITION BY student ORDER BY practice_date) restarts for each student.",
+   "solution": "SELECT student, practice_date, minutes,\n       SUM(minutes) OVER (PARTITION BY student\n                          ORDER BY practice_date) AS total_so_far\nFROM   practice\nORDER  BY student, practice_date;",
+   "simple": "Think of a piggy bank for each child. Every day they drop in some coins and count the total so far. PARTITION BY gives each student their own piggy bank, and ORDER BY date adds the days in order.",
+   "remember": "PARTITION BY = a separate counter for each person.",
+   "why": "SUM with ORDER BY inside OVER adds every row from the first one up to the current row. PARTITION BY student restarts that sum for each student, so Ravi does not inherit Asha’s minutes.",
+   "tip": "Say the GROUP BY version gives one row per student, while the window keeps every row.",
+   "steps": [
+    {
+     "say": "Step one. Give each student their own running counter.",
+     "find": "SUM(minutes) OVER (PARTITION BY student",
+     "to": "ORDER BY practice_date) AS total_so_far"
+    },
+    {
+     "say": "Finally, Asha reaches seventy-five minutes and Ravi reaches ninety.",
+     "find": "ORDER  BY student, practice_date;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-502",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "MEDIAN per group",
+   "domain": "Food delivery/Delivery times",
+   "title": "Typical delivery time per city",
+   "scenario": "A food delivery app reports the typical delivery time per city. One Pune order got stuck in rain for 90 minutes and pulls the average up.",
+   "schema": "DELIVERIES(\n  order_id NUMBER,\n  city     VARCHAR2(20),\n  minutes  NUMBER  -- delivery time\n)",
+   "data": [
+    {
+     "name": "DELIVERIES",
+     "cols": [
+      "order_id",
+      "city",
+      "minutes"
+     ],
+     "rows": [
+      [
+       "1",
+       "Pune",
+       "22"
+      ],
+      [
+       "2",
+       "Pune",
+       "25"
+      ],
+      [
+       "3",
+       "Pune",
+       "90"
+      ],
+      [
+       "4",
+       "Indore",
+       "18"
+      ],
+      [
+       "5",
+       "Indore",
+       "30"
+      ],
+      [
+       "6",
+       "Indore",
+       "21"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city",
+     "median_min",
+     "avg_min"
+    ],
+    "rows": [
+     [
+      "Indore",
+      "21",
+      "23"
+     ],
+     [
+      "Pune",
+      "25",
+      "45.7"
+     ]
+    ]
+   },
+   "task": "Show each city with its median delivery minutes and its average rounded to 1 decimal, by city.",
+   "hint": "MEDIAN(minutes) works like AVG with GROUP BY but picks the middle value.",
+   "solution": "SELECT city,\n       MEDIAN(minutes)        AS median_min,\n       ROUND(AVG(minutes), 1) AS avg_min\nFROM   deliveries\nGROUP  BY city\nORDER  BY city;",
+   "simple": "Line up three children by height and pick the one standing in the middle. That is the median. One very tall child changes the average a lot but does not change who is in the middle.",
+   "remember": "MEDIAN = the middle value; outliers cannot drag it.",
+   "why": "MEDIAN is an aggregate that sorts the values in each group and returns the middle one. Pune’s 90-minute order lifts the average to 45.7, but the median stays at 25.",
+   "tip": "Say you report median delivery time because one stuck order should not make a whole city look slow.",
+   "steps": [
+    {
+     "say": "Step one. Group the orders by city.",
+     "find": "GROUP  BY city"
+    },
+    {
+     "say": "Step two. Take the middle delivery time, and the average next to it.",
+     "find": "MEDIAN(minutes)        AS median_min,",
+     "to": "ROUND(AVG(minutes), 1) AS avg_min"
+    },
+    {
+     "say": "Finally, Pune’s median is twenty-five minutes, though its average is almost forty-six.",
+     "find": "ORDER  BY city;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-503",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Running count with COUNT OVER",
+   "domain": "Hotels/Check-ins",
+   "title": "Guests checked in so far",
+   "scenario": "A Goa hotel front desk wants each check-in to show how many guests have arrived so far today, like a token number.",
+   "schema": "CHECKINS(\n  booking_id   NUMBER,\n  guest        VARCHAR2(20),\n  checkin_time DATE\n)",
+   "data": [
+    {
+     "name": "CHECKINS",
+     "cols": [
+      "booking_id",
+      "guest",
+      "checkin_time"
+     ],
+     "rows": [
+      [
+       "301",
+       "Meera",
+       "24-12-2026 13:10"
+      ],
+      [
+       "302",
+       "Kabir",
+       "24-12-2026 11:45"
+      ],
+      [
+       "303",
+       "Farah",
+       "24-12-2026 14:30"
+      ],
+      [
+       "304",
+       "Dev",
+       "24-12-2026 12:20"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "booking_id",
+     "guest",
+     "checkin_time",
+     "checked_in_so_far"
+    ],
+    "rows": [
+     [
+      "302",
+      "Kabir",
+      "24-12-2026 11:45",
+      "1"
+     ],
+     [
+      "304",
+      "Dev",
+      "24-12-2026 12:20",
+      "2"
+     ],
+     [
+      "301",
+      "Meera",
+      "24-12-2026 13:10",
+      "3"
+     ],
+     [
+      "303",
+      "Farah",
+      "24-12-2026 14:30",
+      "4"
+     ]
+    ]
+   },
+   "task": "List each check-in with booking id, guest, time and the number of guests checked in up to and including that one, earliest first.",
+   "hint": "COUNT(*) OVER (ORDER BY checkin_time) counts rows from the first up to the current one.",
+   "solution": "SELECT booking_id, guest, checkin_time,\n       COUNT(*) OVER (ORDER BY checkin_time) AS checked_in_so_far\nFROM   checkins\nORDER  BY checkin_time;",
+   "simple": "Think of a queue at a clinic where everyone gets a token: 1, 2, 3. COUNT with ORDER BY time gives the same token by counting how many people arrived up to you.",
+   "remember": "COUNT(*) OVER (ORDER BY t) = token number so far.",
+   "why": "With ORDER BY inside OVER, COUNT(*) counts every row from the start of the ordered set up to the current row. The rows are counted in time order, not in booking id order.",
+   "tip": "Mention ROW_NUMBER gives the same numbers here, but COUNT OVER would give tied times the same count.",
+   "steps": [
+    {
+     "say": "Step one. Count the check-ins in time order, up to the current one.",
+     "find": "COUNT(*) OVER (ORDER BY checkin_time) AS checked_in_so_far"
+    },
+    {
+     "say": "Finally, Kabir came first at eleven forty-five, and Farah is guest number four.",
+     "find": "ORDER  BY checkin_time;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-504",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Group total beside each row",
+   "domain": "Retail/Supermarket billing",
+   "title": "Bill total next to every item",
+   "scenario": "A supermarket prints each bill line with the full bill total beside it, so the cashier can check large bills quickly.",
+   "schema": "BILL_ITEMS(\n  bill_no NUMBER,\n  item    VARCHAR2(20),\n  amount  NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "BILL_ITEMS",
+     "cols": [
+      "bill_no",
+      "item",
+      "amount"
+     ],
+     "rows": [
+      [
+       "9001",
+       "Rice 5kg",
+       "420"
+      ],
+      [
+       "9001",
+       "Toor dal",
+       "180"
+      ],
+      [
+       "9001",
+       "Ghee",
+       "350"
+      ],
+      [
+       "9002",
+       "Milk",
+       "60"
+      ],
+      [
+       "9002",
+       "Bread",
+       "45"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "bill_no",
+     "item",
+     "amount",
+     "bill_total"
+    ],
+    "rows": [
+     [
+      "9001",
+      "Ghee",
+      "350",
+      "950"
+     ],
+     [
+      "9001",
+      "Rice 5kg",
+      "420",
+      "950"
+     ],
+     [
+      "9001",
+      "Toor dal",
+      "180",
+      "950"
+     ],
+     [
+      "9002",
+      "Bread",
+      "45",
+      "105"
+     ],
+     [
+      "9002",
+      "Milk",
+      "60",
+      "105"
+     ]
+    ]
+   },
+   "task": "Show every bill line with bill_no, item, amount and the total of its bill, by bill_no and item.",
+   "hint": "SUM(amount) OVER (PARTITION BY bill_no) with no ORDER BY gives the whole bill’s total.",
+   "solution": "SELECT bill_no, item, amount,\n       SUM(amount) OVER (PARTITION BY bill_no) AS bill_total\nFROM   bill_items\nORDER  BY bill_no, item;",
+   "simple": "Imagine writing the total of a shopping bag on a sticker and putting that sticker on every item in the bag. PARTITION BY bill_no makes one bag per bill, and SUM puts the bag total on every line.",
+   "remember": "No ORDER BY in OVER = whole-group total on every row.",
+   "why": "A window SUM without ORDER BY covers the whole partition, so every row in bill 9001 gets 950. Unlike GROUP BY, the item rows are kept.",
+   "tip": "Say adding ORDER BY would turn this into a running total, which is a common slip.",
+   "steps": [
+    {
+     "say": "Step one. Add up each bill and put the total on every line.",
+     "find": "SUM(amount) OVER (PARTITION BY bill_no) AS bill_total"
+    },
+    {
+     "say": "Finally, all three lines of bill nine thousand one show nine hundred fifty rupees.",
+     "find": "ORDER  BY bill_no, item;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-505",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Cumulative average with AVG OVER",
+   "domain": "Streaming/Show ratings",
+   "title": "Average rating after each episode",
+   "scenario": "A streaming app shows a web series’ average rating as each new episode releases. Episode 3 got a poor rating.",
+   "schema": "EPISODE_RATINGS(\n  episode_no NUMBER,\n  rating     NUMBER  -- out of 10\n)",
+   "data": [
+    {
+     "name": "EPISODE_RATINGS",
+     "cols": [
+      "episode_no",
+      "rating"
+     ],
+     "rows": [
+      [
+       "1",
+       "8"
+      ],
+      [
+       "2",
+       "9"
+      ],
+      [
+       "3",
+       "6"
+      ],
+      [
+       "4",
+       "7"
+      ],
+      [
+       "5",
+       "10"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "episode_no",
+     "rating",
+     "avg_so_far"
+    ],
+    "rows": [
+     [
+      "1",
+      "8",
+      "8"
+     ],
+     [
+      "2",
+      "9",
+      "8.5"
+     ],
+     [
+      "3",
+      "6",
+      "7.67"
+     ],
+     [
+      "4",
+      "7",
+      "7.5"
+     ],
+     [
+      "5",
+      "10",
+      "8"
+     ]
+    ]
+   },
+   "task": "Show each episode, its rating and the average rating of all episodes up to it, rounded to 2 decimals, by episode.",
+   "hint": "AVG(rating) OVER (ORDER BY episode_no) averages from episode 1 to the current one.",
+   "solution": "SELECT episode_no, rating,\n       ROUND(AVG(rating) OVER (ORDER BY episode_no), 2) AS avg_so_far\nFROM   episode_ratings\nORDER  BY episode_no;",
+   "simple": "Think of your report card average after every test. After each new test you add it in and divide again. AVG with ORDER BY does exactly that, episode by episode.",
+   "remember": "AVG OVER (ORDER BY) = average so far.",
+   "why": "With ORDER BY, the window covers the first episode up to the current one, so AVG is recalculated over a growing set. The poor episode 3 pulls the average down from 8.5 to 7.67.",
+   "tip": "Mention ROUND goes outside the window function, wrapping AVG(...) OVER (...).",
+   "steps": [
+    {
+     "say": "Step one. Average all ratings from episode one up to this episode.",
+     "find": "ROUND(AVG(rating) OVER (ORDER BY episode_no), 2) AS avg_so_far"
+    },
+    {
+     "say": "Finally, after episode five the average climbs back to eight.",
+     "find": "ORDER  BY episode_no;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-506",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Reverse running total with DESC",
+   "domain": "Education/Online course",
+   "title": "Minutes left from each lesson",
+   "scenario": "An online course shows, on every lesson, how many minutes are left from that lesson to the end of the course.",
+   "schema": "LESSONS(\n  lesson_no NUMBER,\n  title     VARCHAR2(30),\n  minutes   NUMBER\n)",
+   "data": [
+    {
+     "name": "LESSONS",
+     "cols": [
+      "lesson_no",
+      "title",
+      "minutes"
+     ],
+     "rows": [
+      [
+       "1",
+       "SELECT basics",
+       "12"
+      ],
+      [
+       "2",
+       "Joins",
+       "20"
+      ],
+      [
+       "3",
+       "GROUP BY",
+       "15"
+      ],
+      [
+       "4",
+       "Windows",
+       "25"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "lesson_no",
+     "title",
+     "minutes",
+     "minutes_left"
+    ],
+    "rows": [
+     [
+      "1",
+      "SELECT basics",
+      "12",
+      "72"
+     ],
+     [
+      "2",
+      "Joins",
+      "20",
+      "60"
+     ],
+     [
+      "3",
+      "GROUP BY",
+      "15",
+      "40"
+     ],
+     [
+      "4",
+      "Windows",
+      "25",
+      "25"
+     ]
+    ]
+   },
+   "task": "Show each lesson with its minutes and the total minutes from that lesson to the last lesson, by lesson number.",
+   "hint": "Order the window by lesson_no DESC so the running total starts from the last lesson.",
+   "solution": "SELECT lesson_no, title, minutes,\n       SUM(minutes) OVER (ORDER BY lesson_no DESC) AS minutes_left\nFROM   lessons\nORDER  BY lesson_no;",
+   "simple": "Think of counting the stairs left to the top. You start counting from the top step and walk down. ORDER BY DESC makes the running total start at the last lesson and add backwards.",
+   "remember": "DESC inside OVER = running total from the end.",
+   "why": "The window ORDER BY decides the direction of the running sum, separately from the final ORDER BY. Sorting the window by lesson_no DESC adds the current lesson plus every later lesson.",
+   "tip": "Say the window order and the query’s ORDER BY are independent.",
+   "steps": [
+    {
+     "say": "Step one. Run the total backwards, from the last lesson.",
+     "find": "SUM(minutes) OVER (ORDER BY lesson_no DESC) AS minutes_left"
+    },
+    {
+     "say": "Finally, show lessons in normal order. Lesson one has seventy-two minutes left.",
+     "find": "ORDER  BY lesson_no;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-507",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Next-two-rows sum with FOLLOWING",
+   "domain": "Telecom/Data usage",
+   "title": "Data used in the next two days",
+   "scenario": "A telecom team checks how much data a user burns in the two days after each day, to time top-up offers. The last days have fewer days after them.",
+   "schema": "DATA_USAGE(\n  user_id    VARCHAR2(5),\n  usage_date DATE,\n  gb         NUMBER  -- data used that day\n)",
+   "data": [
+    {
+     "name": "DATA_USAGE",
+     "cols": [
+      "user_id",
+      "usage_date",
+      "gb"
+     ],
+     "rows": [
+      [
+       "U1",
+       "01-12-2026",
+       "1.5"
+      ],
+      [
+       "U1",
+       "02-12-2026",
+       "2.0"
+      ],
+      [
+       "U1",
+       "03-12-2026",
+       "0.5"
+      ],
+      [
+       "U1",
+       "04-12-2026",
+       "3.0"
+      ],
+      [
+       "U2",
+       "01-12-2026",
+       "1.0"
+      ],
+      [
+       "U2",
+       "02-12-2026",
+       "2.5"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "usage_date",
+     "gb",
+     "next_2_gb"
+    ],
+    "rows": [
+     [
+      "U1",
+      "01-12-2026",
+      "1.5",
+      "2.5"
+     ],
+     [
+      "U1",
+      "02-12-2026",
+      "2",
+      "3.5"
+     ],
+     [
+      "U1",
+      "03-12-2026",
+      "0.5",
+      "3"
+     ],
+     [
+      "U1",
+      "04-12-2026",
+      "3",
+      "NULL"
+     ],
+     [
+      "U2",
+      "01-12-2026",
+      "1",
+      "2.5"
+     ],
+     [
+      "U2",
+      "02-12-2026",
+      "2.5",
+      "NULL"
+     ]
+    ]
+   },
+   "output_note": "Each user’s last row has no rows after it, so SUM returns NULL, not 0.",
+   "task": "For each row show user, date, gb and the total gb of that user’s next two rows (not the current one), by user and date.",
+   "hint": "Use ROWS BETWEEN 1 FOLLOWING AND 2 FOLLOWING.",
+   "solution": "SELECT user_id, usage_date, gb,\n       SUM(gb) OVER (PARTITION BY user_id ORDER BY usage_date\n                     ROWS BETWEEN 1 FOLLOWING AND 2 FOLLOWING) AS next_2_gb\nFROM   data_usage\nORDER  BY user_id, usage_date;",
+   "simple": "Imagine looking at the next two pages of a diary, skipping today’s page. On the last page there is nothing ahead, so the answer is empty. ROWS 1 FOLLOWING to 2 FOLLOWING is that look-ahead.",
+   "remember": "FOLLOWING frames look ahead; an empty frame gives NULL.",
+   "why": "The frame starts one row after the current row and ends two rows after it, so the current day is excluded. Near the end of a partition the frame shrinks, and when it is empty SUM returns NULL.",
+   "tip": "Mention NVL(..., 0) if the report must show zero instead of NULL.",
+   "steps": [
+    {
+     "say": "Step one. For each user, order the days.",
+     "find": "SUM(gb) OVER (PARTITION BY user_id ORDER BY usage_date"
+    },
+    {
+     "say": "Step two. Add only the next two rows, skipping today.",
+     "find": "ROWS BETWEEN 1 FOLLOWING AND 2 FOLLOWING"
+    },
+    {
+     "say": "Finally, the last day of each user has nothing ahead, so it shows null.",
+     "find": "ORDER  BY user_id, usage_date;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-508",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Moving average per store with PARTITION",
+   "domain": "Retail/Store sales",
+   "title": "Three-day average sales per store",
+   "scenario": "A Mumbai retail chain tracks a 3-day moving average of sales for each store. The Andheri average must never mix in Bandra’s days.",
+   "schema": "STORE_SALES(\n  store     VARCHAR2(10),\n  sale_date DATE,\n  amount    NUMBER  -- rupees thousand\n)",
+   "data": [
+    {
+     "name": "STORE_SALES",
+     "cols": [
+      "store",
+      "sale_date",
+      "amount"
+     ],
+     "rows": [
+      [
+       "Andheri",
+       "01-12-2026",
+       "60"
+      ],
+      [
+       "Andheri",
+       "02-12-2026",
+       "90"
+      ],
+      [
+       "Andheri",
+       "03-12-2026",
+       "30"
+      ],
+      [
+       "Andheri",
+       "04-12-2026",
+       "120"
+      ],
+      [
+       "Bandra",
+       "01-12-2026",
+       "200"
+      ],
+      [
+       "Bandra",
+       "02-12-2026",
+       "100"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "store",
+     "sale_date",
+     "amount",
+     "avg_3day"
+    ],
+    "rows": [
+     [
+      "Andheri",
+      "01-12-2026",
+      "60",
+      "60"
+     ],
+     [
+      "Andheri",
+      "02-12-2026",
+      "90",
+      "75"
+     ],
+     [
+      "Andheri",
+      "03-12-2026",
+      "30",
+      "60"
+     ],
+     [
+      "Andheri",
+      "04-12-2026",
+      "120",
+      "80"
+     ],
+     [
+      "Bandra",
+      "01-12-2026",
+      "200",
+      "200"
+     ],
+     [
+      "Bandra",
+      "02-12-2026",
+      "100",
+      "150"
+     ]
+    ]
+   },
+   "task": "Show each store, date, amount and the average of that store’s current and two previous days, rounded to 1 decimal, by store and date.",
+   "hint": "PARTITION BY store plus ROWS BETWEEN 2 PRECEDING AND CURRENT ROW.",
+   "solution": "SELECT store, sale_date, amount,\n       ROUND(AVG(amount) OVER (PARTITION BY store ORDER BY sale_date\n                               ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_3day\nFROM   store_sales\nORDER  BY store, sale_date;",
+   "simple": "Think of two class registers kept in separate notebooks. You average the last three days in each notebook on its own. PARTITION BY store keeps the notebooks apart.",
+   "remember": "No PARTITION BY = stores bleed into each other.",
+   "why": "PARTITION BY restarts the window for every store, so Bandra’s first day averages only its own 200. Without it, the frame would slide across the sorted rows and mix Andheri and Bandra.",
+   "tip": "Say the first two days of each store average fewer than three rows, so mention that in the report.",
+   "steps": [
+    {
+     "say": "Step one. Keep each store in its own window, ordered by date.",
+     "find": "ROUND(AVG(amount) OVER (PARTITION BY store ORDER BY sale_date"
+    },
+    {
+     "say": "Step two. Average today and the two days before.",
+     "find": "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_3day"
+    },
+    {
+     "say": "Finally, Bandra starts fresh at two hundred, untouched by Andheri.",
+     "find": "ORDER  BY store, sale_date;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-509",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "RATIO_TO_REPORT with NULL rows",
+   "domain": "Electricity/Society meters",
+   "title": "Share of units with an unread meter",
+   "scenario": "A housing society splits the common electricity bill by each flat’s share of units. Flat C3’s meter was not read this month and is NULL.",
+   "schema": "METER_UNITS(\n  flat_no VARCHAR2(5),\n  units   NUMBER  -- NULL = not read\n)",
+   "data": [
+    {
+     "name": "METER_UNITS",
+     "cols": [
+      "flat_no",
+      "units"
+     ],
+     "rows": [
+      [
+       "A1",
+       "120"
+      ],
+      [
+       "B2",
+       "200"
+      ],
+      [
+       "C3",
+       "NULL"
+      ],
+      [
+       "D4",
+       "80"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "flat_no",
+     "units",
+     "pct_share"
+    ],
+    "rows": [
+     [
+      "A1",
+      "120",
+      "30"
+     ],
+     [
+      "B2",
+      "200",
+      "50"
+     ],
+     [
+      "C3",
+      "NULL",
+      "NULL"
+     ],
+     [
+      "D4",
+      "80",
+      "20"
+     ]
+    ]
+   },
+   "output_note": "C3 gets NULL, and the other shares add up to 100 because the total is 400, not counting C3.",
+   "task": "Show each flat with units and its percentage share of total units (RATIO_TO_REPORT × 100, rounded to 1 decimal), by flat.",
+   "hint": "RATIO_TO_REPORT ignores NULLs in the total and returns NULL for a NULL row.",
+   "solution": "SELECT flat_no, units,\n       ROUND(100 * RATIO_TO_REPORT(units) OVER (), 1) AS pct_share\nFROM   meter_units\nORDER  BY flat_no;",
+   "simple": "Imagine sharing a pizza only among friends who showed up. The friend who did not answer gets no slice, and the others share the whole pizza. RATIO_TO_REPORT skips the NULL flat the same way.",
+   "remember": "RATIO_TO_REPORT: NULL row gets NULL, total skips it.",
+   "why": "RATIO_TO_REPORT(x) OVER () is x divided by SUM(x) over the window, and SUM ignores NULLs. So C3’s share is NULL and the three read meters split 100 percent between them.",
+   "tip": "Say NVL(units, 0) would show C3 as 0 percent, which hides a missing reading.",
+   "steps": [
+    {
+     "say": "Step one. Divide each flat’s units by the total of all read meters.",
+     "find": "ROUND(100 * RATIO_TO_REPORT(units) OVER (), 1) AS pct_share"
+    },
+    {
+     "say": "Finally, B2 takes fifty percent, and C3 shows null because its meter was not read.",
+     "find": "ORDER  BY flat_no;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-510",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "MEDIAN of an even count",
+   "domain": "Healthcare/OPD wait times",
+   "title": "Median wait with four patients",
+   "scenario": "A hospital OPD reports the median waiting time per doctor. Dr Rao saw four patients, so there is no single middle patient.",
+   "schema": "OPD_VISITS(\n  visit_id NUMBER,\n  doctor   VARCHAR2(10),\n  wait_min NUMBER\n)",
+   "data": [
+    {
+     "name": "OPD_VISITS",
+     "cols": [
+      "visit_id",
+      "doctor",
+      "wait_min"
+     ],
+     "rows": [
+      [
+       "1",
+       "Dr Rao",
+       "10"
+      ],
+      [
+       "2",
+       "Dr Rao",
+       "40"
+      ],
+      [
+       "3",
+       "Dr Rao",
+       "20"
+      ],
+      [
+       "4",
+       "Dr Rao",
+       "30"
+      ],
+      [
+       "5",
+       "Dr Sen",
+       "15"
+      ],
+      [
+       "6",
+       "Dr Sen",
+       "5"
+      ],
+      [
+       "7",
+       "Dr Sen",
+       "50"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "doctor",
+     "visits",
+     "median_wait"
+    ],
+    "rows": [
+     [
+      "Dr Rao",
+      "4",
+      "25"
+     ],
+     [
+      "Dr Sen",
+      "3",
+      "15"
+     ]
+    ]
+   },
+   "output_note": "25 is not in Dr Rao’s data: it is the average of the middle values 20 and 30.",
+   "task": "Show each doctor with the number of visits and the median wait in minutes, by doctor.",
+   "hint": "With an even count, MEDIAN averages the two middle values.",
+   "solution": "SELECT doctor,\n       COUNT(*)         AS visits,\n       MEDIAN(wait_min) AS median_wait\nFROM   opd_visits\nGROUP  BY doctor\nORDER  BY doctor;",
+   "simple": "Line up four friends by height. Nobody stands exactly in the middle, so you take the two in the middle and find the height halfway between them. MEDIAN does that for an even count.",
+   "remember": "Even count: MEDIAN = average of the two middles.",
+   "why": "MEDIAN is PERCENTILE_CONT(0.5), which interpolates. With four sorted values 10, 20, 30, 40 it averages positions 2 and 3, giving 25, a value no patient actually waited.",
+   "tip": "Mention PERCENTILE_DISC(0.5) returns an actual value, 20, if the business wants a real data point.",
+   "steps": [
+    {
+     "say": "Step one. Group the visits by doctor.",
+     "find": "GROUP  BY doctor"
+    },
+    {
+     "say": "Step two. Take the median wait for each doctor.",
+     "find": "MEDIAN(wait_min) AS median_wait"
+    },
+    {
+     "say": "Finally, Dr Rao gets twenty-five, halfway between twenty and thirty.",
+     "find": "ORDER  BY doctor;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-511",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Row versus group median with OVER",
+   "domain": "Real estate/Flat prices",
+   "title": "Flat price against locality median",
+   "scenario": "A property portal tags each flat as costlier or cheaper than the typical flat in its locality. It uses the median because one luxury flat skews averages.",
+   "schema": "FLATS(\n  flat_id    VARCHAR2(5),\n  locality   VARCHAR2(15),\n  price_lakh NUMBER\n)",
+   "data": [
+    {
+     "name": "FLATS",
+     "cols": [
+      "flat_id",
+      "locality",
+      "price_lakh"
+     ],
+     "rows": [
+      [
+       "F1",
+       "Whitefield",
+       "80"
+      ],
+      [
+       "F2",
+       "Whitefield",
+       "95"
+      ],
+      [
+       "F3",
+       "Whitefield",
+       "300"
+      ],
+      [
+       "F4",
+       "Whitefield",
+       "70"
+      ],
+      [
+       "F5",
+       "Jayanagar",
+       "150"
+      ],
+      [
+       "F6",
+       "Jayanagar",
+       "120"
+      ],
+      [
+       "F7",
+       "Jayanagar",
+       "135"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "flat_id",
+     "locality",
+     "price_lakh",
+     "locality_median",
+     "diff"
+    ],
+    "rows": [
+     [
+      "F5",
+      "Jayanagar",
+      "150",
+      "135",
+      "15"
+     ],
+     [
+      "F6",
+      "Jayanagar",
+      "120",
+      "135",
+      "-15"
+     ],
+     [
+      "F7",
+      "Jayanagar",
+      "135",
+      "135",
+      "0"
+     ],
+     [
+      "F1",
+      "Whitefield",
+      "80",
+      "87.5",
+      "-7.5"
+     ],
+     [
+      "F2",
+      "Whitefield",
+      "95",
+      "87.5",
+      "7.5"
+     ],
+     [
+      "F3",
+      "Whitefield",
+      "300",
+      "87.5",
+      "212.5"
+     ],
+     [
+      "F4",
+      "Whitefield",
+      "70",
+      "87.5",
+      "-17.5"
+     ]
+    ]
+   },
+   "task": "Show each flat with locality, price, the locality median price and price minus median, by locality and flat.",
+   "hint": "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY price_lakh) OVER (PARTITION BY locality).",
+   "solution": "SELECT flat_id, locality, price_lakh,\n       PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY price_lakh)\n         OVER (PARTITION BY locality) AS locality_median,\n       price_lakh - PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY price_lakh)\n         OVER (PARTITION BY locality) AS diff\nFROM   flats\nORDER  BY locality, flat_id;",
+   "simple": "Think of comparing your height with the middle child in your own class, not the whole school. PARTITION BY locality makes each locality its own class, and the median is its middle flat.",
+   "remember": "PERCENTILE_CONT ... OVER (PARTITION BY) keeps every row.",
+   "why": "PERCENTILE_CONT used with OVER (PARTITION BY) returns the group median on every row, so no join back is needed. The OVER clause may only have PARTITION BY here; ORDER BY and frames are not allowed.",
+   "tip": "Say the 300-lakh flat would push Whitefield’s average to about 136, but the median stays at 87.5.",
+   "steps": [
+    {
+     "say": "Step one. Find the median price inside each locality and put it on every flat.",
+     "find": "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY price_lakh)",
+     "to": "OVER (PARTITION BY locality) AS locality_median"
+    },
+    {
+     "say": "Step two. Subtract that median from the flat’s own price.",
+     "find": "price_lakh - PERCENTILE_CONT(0.5)",
+     "to": "OVER (PARTITION BY locality) AS diff"
+    },
+    {
+     "say": "Finally, F3 is two hundred twelve and a half lakh above Whitefield’s median.",
+     "find": "ORDER  BY locality, flat_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-512",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Running percent of a target",
+   "domain": "E-commerce/Seller targets",
+   "title": "Progress towards monthly seller target",
+   "scenario": "An e-commerce marketplace shows sellers how much of their December sales target they have reached after each day. Targets live in a separate table.",
+   "schema": "SALES(\n  seller    VARCHAR2(10),\n  sale_date DATE,\n  amount    NUMBER  -- rupees thousand\n)\nTARGETS(\n  seller       VARCHAR2(10),\n  month_target NUMBER  -- rupees thousand\n)",
+   "data": [
+    {
+     "name": "SALES",
+     "cols": [
+      "seller",
+      "sale_date",
+      "amount"
+     ],
+     "rows": [
+      [
+       "Kiran",
+       "01-12-2026",
+       "40"
+      ],
+      [
+       "Kiran",
+       "05-12-2026",
+       "70"
+      ],
+      [
+       "Kiran",
+       "09-12-2026",
+       "90"
+      ],
+      [
+       "Noor",
+       "02-12-2026",
+       "30"
+      ],
+      [
+       "Noor",
+       "08-12-2026",
+       "45"
+      ]
+     ]
+    },
+    {
+     "name": "TARGETS",
+     "cols": [
+      "seller",
+      "month_target"
+     ],
+     "rows": [
+      [
+       "Kiran",
+       "160"
+      ],
+      [
+       "Noor",
+       "300"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "seller",
+     "sale_date",
+     "amount",
+     "pct_of_target"
+    ],
+    "rows": [
+     [
+      "Kiran",
+      "01-12-2026",
+      "40",
+      "25"
+     ],
+     [
+      "Kiran",
+      "05-12-2026",
+      "70",
+      "68.8"
+     ],
+     [
+      "Kiran",
+      "09-12-2026",
+      "90",
+      "125"
+     ],
+     [
+      "Noor",
+      "02-12-2026",
+      "30",
+      "10"
+     ],
+     [
+      "Noor",
+      "08-12-2026",
+      "45",
+      "25"
+     ]
+    ]
+   },
+   "output_note": "Kiran crosses 100 percent on 09-12-2026; the running percent can go above 100.",
+   "task": "For each sale show seller, date, amount and running sales as a percent of the seller’s month target, rounded to 1 decimal, by seller and date.",
+   "hint": "Join TARGETS, then divide a running SUM per seller by month_target.",
+   "solution": "SELECT s.seller, s.sale_date, s.amount,\n       ROUND(100 * SUM(s.amount) OVER (PARTITION BY s.seller ORDER BY s.sale_date)\n             / t.month_target, 1) AS pct_of_target\nFROM   sales s\nJOIN   targets t ON t.seller = s.seller\nORDER  BY s.seller, s.sale_date;",
+   "simple": "Think of filling a water bottle with cups of water and checking how full it is after each cup. The running total is the water so far, and the target is the bottle size.",
+   "remember": "Running SUM divided by target = progress bar.",
+   "why": "The join runs first, so month_target is available on every row. The window SUM then adds each seller’s sales by date, and dividing by the target turns it into a progress percent.",
+   "tip": "Mention a LEFT JOIN would keep sellers with no target row, giving NULL percent instead of dropping them.",
+   "steps": [
+    {
+     "say": "Step one. Bring each seller’s target onto their sales.",
+     "find": "JOIN   targets t ON t.seller = s.seller"
+    },
+    {
+     "say": "Step two. Keep a running total per seller and divide by the target.",
+     "find": "ROUND(100 * SUM(s.amount) OVER (PARTITION BY s.seller ORDER BY s.sale_date)",
+     "to": "/ t.month_target, 1) AS pct_of_target"
+    },
+    {
+     "say": "Finally, Kiran reaches one hundred twenty-five percent on the ninth.",
+     "find": "ORDER  BY s.seller, s.sale_date;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-513",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "LAST_VALUE needs a full frame",
+   "domain": "Airlines/Fare changes",
+   "title": "Final fare of the day",
+   "scenario": "An airline changes fares several times a day. A report must show every change next to the fare that was finally in force at day end.",
+   "schema": "FARE_CHANGES(\n  flight_no  VARCHAR2(6),\n  changed_at DATE,\n  fare       NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "FARE_CHANGES",
+     "cols": [
+      "flight_no",
+      "changed_at",
+      "fare"
+     ],
+     "rows": [
+      [
+       "AI202",
+       "24-12-2026 08:00",
+       "5200"
+      ],
+      [
+       "AI202",
+       "24-12-2026 13:00",
+       "5900"
+      ],
+      [
+       "AI202",
+       "24-12-2026 19:00",
+       "6400"
+      ],
+      [
+       "6E511",
+       "24-12-2026 09:30",
+       "3100"
+      ],
+      [
+       "6E511",
+       "24-12-2026 17:15",
+       "2800"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "flight_no",
+     "changed_at",
+     "fare",
+     "final_fare"
+    ],
+    "rows": [
+     [
+      "6E511",
+      "24-12-2026 09:30",
+      "3100",
+      "2800"
+     ],
+     [
+      "6E511",
+      "24-12-2026 17:15",
+      "2800",
+      "2800"
+     ],
+     [
+      "AI202",
+      "24-12-2026 08:00",
+      "5200",
+      "6400"
+     ],
+     [
+      "AI202",
+      "24-12-2026 13:00",
+      "5900",
+      "6400"
+     ],
+     [
+      "AI202",
+      "24-12-2026 19:00",
+      "6400",
+      "6400"
+     ]
+    ]
+   },
+   "task": "Show each fare change with flight, time, fare and that flight’s last fare of the day, by flight and time.",
+   "hint": "LAST_VALUE needs ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING.",
+   "solution": "SELECT flight_no, changed_at, fare,\n       LAST_VALUE(fare) OVER (PARTITION BY flight_no ORDER BY changed_at\n                              ROWS BETWEEN UNBOUNDED PRECEDING\n                                   AND UNBOUNDED FOLLOWING) AS final_fare\nFROM   fare_changes\nORDER  BY flight_no, changed_at;",
+   "simple": "Think of reading a story and wanting its last page. If you stop reading at the current page, the last page you see is the current one. The full frame lets every row see the whole day.",
+   "remember": "LAST_VALUE + default frame = current row. Extend to UNBOUNDED FOLLOWING.",
+   "why": "With ORDER BY, the default frame ends at the current row, so LAST_VALUE would just return each row’s own fare. Extending the frame to UNBOUNDED FOLLOWING makes the last row of the partition visible to all rows.",
+   "tip": "Say FIRST_VALUE with ORDER BY changed_at DESC is a shorter way to get the same answer.",
+   "steps": [
+    {
+     "say": "Step one. Order each flight’s changes by time.",
+     "find": "LAST_VALUE(fare) OVER (PARTITION BY flight_no ORDER BY changed_at"
+    },
+    {
+     "say": "Step two. Stretch the frame to the whole day, so the last change is visible.",
+     "find": "ROWS BETWEEN UNBOUNDED PRECEDING",
+     "to": "AND UNBOUNDED FOLLOWING) AS final_fare"
+    },
+    {
+     "say": "Finally, every AI202 row shows six thousand four hundred.",
+     "find": "ORDER  BY flight_no, changed_at;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-514",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "RANGE frame on a numeric column",
+   "domain": "E-commerce/Order values",
+   "title": "Orders in a similar price band",
+   "scenario": "A shopping app groups orders by value to plan coupons. For each order it counts orders worth within 100 rupees of it, either side.",
+   "schema": "ORDERS(\n  order_id NUMBER,\n  amount   NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "450"
+      ],
+      [
+       "2",
+       "520"
+      ],
+      [
+       "3",
+       "550"
+      ],
+      [
+       "4",
+       "700"
+      ],
+      [
+       "5",
+       "650"
+      ],
+      [
+       "6",
+       "1200"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "amount",
+     "similar_orders"
+    ],
+    "rows": [
+     [
+      "1",
+      "450",
+      "3"
+     ],
+     [
+      "2",
+      "520",
+      "3"
+     ],
+     [
+      "3",
+      "550",
+      "4"
+     ],
+     [
+      "5",
+      "650",
+      "3"
+     ],
+     [
+      "4",
+      "700",
+      "2"
+     ],
+     [
+      "6",
+      "1200",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "Order 3 (550) counts 450, 520, 550 and 650; the 100-rupee edges are included.",
+   "task": "Show each order with its amount and how many orders (including itself) have an amount within 100 rupees of it, by amount.",
+   "hint": "RANGE BETWEEN 100 PRECEDING AND 100 FOLLOWING works on the value, not on row positions.",
+   "solution": "SELECT order_id, amount,\n       COUNT(*) OVER (ORDER BY amount\n                      RANGE BETWEEN 100 PRECEDING AND 100 FOLLOWING) AS similar_orders\nFROM   orders\nORDER  BY amount;",
+   "simple": "Imagine a measuring tape 200 rupees long, centred on each order. You count every order that falls on the tape. RANGE uses the amount itself, so it does not care how many rows sit nearby.",
+   "remember": "RANGE n PRECEDING = within n of my value.",
+   "why": "A RANGE frame with a numeric ORDER BY includes rows whose amount lies between amount - 100 and amount + 100, both ends inclusive. A ROWS frame would count neighbouring rows instead, whatever their value.",
+   "tip": "Mention RANGE with a number needs exactly one numeric or date ORDER BY column.",
+   "steps": [
+    {
+     "say": "Step one. Sort orders by amount.",
+     "find": "COUNT(*) OVER (ORDER BY amount"
+    },
+    {
+     "say": "Step two. Count every order within one hundred rupees either side.",
+     "find": "RANGE BETWEEN 100 PRECEDING AND 100 FOLLOWING) AS similar_orders"
+    },
+    {
+     "say": "Finally, the twelve hundred rupee order is alone, with a count of one.",
+     "find": "ORDER  BY amount;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-515",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Rolling MAX over three readings",
+   "domain": "Logistics/Cold-chain trucks",
+   "title": "Hottest of the last three readings",
+   "scenario": "A cold-chain truck carrying vaccines logs its temperature every hour. Dispatch watches the highest of the last three readings, so an old spike stops counting once it is three readings old.",
+   "schema": "TRUCK_TEMPS(\n  truck_id     VARCHAR2(5),\n  reading_time DATE,\n  temp_c       NUMBER\n)",
+   "data": [
+    {
+     "name": "TRUCK_TEMPS",
+     "cols": [
+      "truck_id",
+      "reading_time",
+      "temp_c"
+     ],
+     "rows": [
+      [
+       "T1",
+       "24-12-2026 06:00",
+       "4.0"
+      ],
+      [
+       "T1",
+       "24-12-2026 07:00",
+       "9.5"
+      ],
+      [
+       "T1",
+       "24-12-2026 08:00",
+       "5.0"
+      ],
+      [
+       "T1",
+       "24-12-2026 09:00",
+       "4.5"
+      ],
+      [
+       "T1",
+       "24-12-2026 10:00",
+       "6.0"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "truck_id",
+     "reading_time",
+     "temp_c",
+     "max_last3"
+    ],
+    "rows": [
+     [
+      "T1",
+      "24-12-2026 06:00",
+      "4",
+      "4"
+     ],
+     [
+      "T1",
+      "24-12-2026 07:00",
+      "9.5",
+      "9.5"
+     ],
+     [
+      "T1",
+      "24-12-2026 08:00",
+      "5",
+      "9.5"
+     ],
+     [
+      "T1",
+      "24-12-2026 09:00",
+      "4.5",
+      "9.5"
+     ],
+     [
+      "T1",
+      "24-12-2026 10:00",
+      "6",
+      "6"
+     ]
+    ]
+   },
+   "output_note": "The 9.5 spike at 07:00 is in the window up to 09:00 and drops out at 10:00.",
+   "task": "Show each reading with time, temperature and the maximum temperature over the current and two previous readings, by time.",
+   "hint": "MAX(temp_c) OVER (... ROWS BETWEEN 2 PRECEDING AND CURRENT ROW).",
+   "solution": "SELECT truck_id, reading_time, temp_c,\n       MAX(temp_c) OVER (PARTITION BY truck_id ORDER BY reading_time\n                         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS max_last3\nFROM   truck_temps\nORDER  BY truck_id, reading_time;",
+   "simple": "Think of a window on a moving train that shows only three poles at a time. A tall pole stays in view for three poles and then slides away. The rolling MAX shows the tallest pole in view.",
+   "remember": "Sliding frame: old peaks fall out after N rows.",
+   "why": "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW gives a window of at most three readings that slides forward. MAX looks only inside it, so the 9.5 spike affects three rows and then disappears.",
+   "tip": "Contrast with a running MAX (UNBOUNDED PRECEDING), which never forgets the spike.",
+   "steps": [
+    {
+     "say": "Step one. Order each truck’s readings by time.",
+     "find": "MAX(temp_c) OVER (PARTITION BY truck_id ORDER BY reading_time"
+    },
+    {
+     "say": "Step two. Look only at this reading and the two before it.",
+     "find": "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS max_last3"
+    },
+    {
+     "say": "Finally, at ten o’clock the nine point five spike is gone, and the max is six.",
+     "find": "ORDER  BY truck_id, reading_time;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-516",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Interquartile range with PERCENTILE_CONT",
+   "domain": "Ride-hailing/Fares",
+   "title": "Middle half of cab fares",
+   "scenario": "A ride-hailing company studies the spread of airport cab fares per city. It uses the 25th and 75th percentiles so a few surge rides do not distort it.",
+   "schema": "RIDES(\n  ride_id NUMBER,\n  city    VARCHAR2(15),\n  fare    NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "RIDES",
+     "cols": [
+      "ride_id",
+      "city",
+      "fare"
+     ],
+     "rows": [
+      [
+       "1",
+       "Chennai",
+       "400"
+      ],
+      [
+       "2",
+       "Chennai",
+       "450"
+      ],
+      [
+       "3",
+       "Chennai",
+       "500"
+      ],
+      [
+       "4",
+       "Chennai",
+       "650"
+      ],
+      [
+       "5",
+       "Chennai",
+       "1500"
+      ],
+      [
+       "6",
+       "Kochi",
+       "300"
+      ],
+      [
+       "7",
+       "Kochi",
+       "380"
+      ],
+      [
+       "8",
+       "Kochi",
+       "420"
+      ],
+      [
+       "9",
+       "Kochi",
+       "600"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city",
+     "p25",
+     "p75",
+     "iqr"
+    ],
+    "rows": [
+     [
+      "Chennai",
+      "450",
+      "650",
+      "200"
+     ],
+     [
+      "Kochi",
+      "360",
+      "465",
+      "105"
+     ]
+    ]
+   },
+   "output_note": "Kochi has 4 fares, so p25 sits three quarters of the way from 300 to 380, giving 360, which is not a real fare.",
+   "task": "Show each city with its 25th percentile fare, 75th percentile fare and their difference (IQR), using PERCENTILE_CONT, by city.",
+   "hint": "PERCENTILE_CONT(0.25) and (0.75) WITHIN GROUP (ORDER BY fare) with GROUP BY city.",
+   "solution": "SELECT city,\n       PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY fare) AS p25,\n       PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY fare) AS p75,\n       PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY fare)\n     - PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY fare) AS iqr\nFROM   rides\nGROUP  BY city\nORDER  BY city;",
+   "simple": "Line up all fares from cheapest to costliest and cut the line into four equal parts. The middle two parts are the normal fares. IQR is how wide that normal middle is, ignoring the very cheap and very costly ends.",
+   "remember": "IQR = p75 − p25: the spread of the middle half.",
+   "why": "PERCENTILE_CONT finds position 1 + p × (n − 1) in the sorted values and interpolates between neighbours. Chennai’s 1500 surge ride lies above p75 and does not affect the IQR.",
+   "tip": "Mention outliers are often defined as values above p75 + 1.5 × IQR.",
+   "steps": [
+    {
+     "say": "Step one. Find the fare one quarter of the way up each city’s sorted list.",
+     "find": "PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY fare) AS p25,"
+    },
+    {
+     "say": "Step two. Find the fare three quarters of the way up.",
+     "find": "PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY fare) AS p75,"
+    },
+    {
+     "say": "Finally, subtract them. Chennai’s middle half spans two hundred rupees.",
+     "find": "- PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY fare) AS iqr"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-517",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Window over a GROUP BY aggregate",
+   "domain": "Gaming/In-app purchases",
+   "title": "Monthly spend and running total",
+   "scenario": "A mobile game reports in-app purchase revenue per month along with the running total since October, all in one query.",
+   "schema": "IAP(\n  player_id     VARCHAR2(5),\n  purchase_date DATE,\n  amount        NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "IAP",
+     "cols": [
+      "player_id",
+      "purchase_date",
+      "amount"
+     ],
+     "rows": [
+      [
+       "P1",
+       "03-10-2026",
+       "99"
+      ],
+      [
+       "P2",
+       "18-10-2026",
+       "199"
+      ],
+      [
+       "P1",
+       "07-11-2026",
+       "499"
+      ],
+      [
+       "P3",
+       "21-11-2026",
+       "99"
+      ],
+      [
+       "P2",
+       "02-12-2026",
+       "299"
+      ],
+      [
+       "P3",
+       "15-12-2026",
+       "199"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "month",
+     "month_total",
+     "running_total"
+    ],
+    "rows": [
+     [
+      "2026-10",
+      "298",
+      "298"
+     ],
+     [
+      "2026-11",
+      "598",
+      "896"
+     ],
+     [
+      "2026-12",
+      "498",
+      "1394"
+     ]
+    ]
+   },
+   "task": "Show each month as YYYY-MM, its total amount and the running total of monthly amounts, in month order.",
+   "hint": "SUM(SUM(amount)) OVER (ORDER BY month): the inner SUM is the GROUP BY total.",
+   "solution": "SELECT TO_CHAR(TRUNC(purchase_date, 'MM'), 'YYYY-MM') AS month,\n       SUM(amount) AS month_total,\n       SUM(SUM(amount)) OVER (ORDER BY TRUNC(purchase_date, 'MM')) AS running_total\nFROM   iap\nGROUP  BY TRUNC(purchase_date, 'MM')\nORDER  BY TRUNC(purchase_date, 'MM');",
+   "simple": "First you add up each month’s purchases, like putting coins into one jar per month. Then you line the jars up and keep a running count across them. The inner SUM fills the jars; the outer SUM OVER counts across jars.",
+   "remember": "Window runs after GROUP BY: SUM(SUM(x)) OVER.",
+   "why": "Window functions are evaluated after GROUP BY, so they can take a group aggregate as input. The inner SUM gives each month’s total and the outer SUM OVER adds those monthly totals in order.",
+   "tip": "Say the window ORDER BY must use a GROUP BY expression, here TRUNC(purchase_date, ‘MM’).",
+   "steps": [
+    {
+     "say": "Step one. Group purchases into months.",
+     "find": "GROUP  BY TRUNC(purchase_date, 'MM')"
+    },
+    {
+     "say": "Step two. Total each month.",
+     "find": "SUM(amount) AS month_total,"
+    },
+    {
+     "say": "Finally, add the monthly totals in order. December ends at thirteen ninety-four.",
+     "find": "SUM(SUM(amount)) OVER (ORDER BY TRUNC(purchase_date, 'MM')) AS running_total"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-518",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "AVG frame skips NULL readings",
+   "domain": "Agriculture/Rainfall stations",
+   "title": "Rain average with a missing reading",
+   "scenario": "An agriculture department averages rainfall over 3 days for farmers. On 03-12-2026 the rain gauge failed and recorded NULL, which is not the same as zero rain.",
+   "schema": "RAINFALL(\n  station      VARCHAR2(10),\n  reading_date DATE,\n  mm           NUMBER  -- NULL = gauge failed\n)",
+   "data": [
+    {
+     "name": "RAINFALL",
+     "cols": [
+      "station",
+      "reading_date",
+      "mm"
+     ],
+     "rows": [
+      [
+       "Nashik",
+       "01-12-2026",
+       "12"
+      ],
+      [
+       "Nashik",
+       "02-12-2026",
+       "18"
+      ],
+      [
+       "Nashik",
+       "03-12-2026",
+       "NULL"
+      ],
+      [
+       "Nashik",
+       "04-12-2026",
+       "6"
+      ],
+      [
+       "Nashik",
+       "05-12-2026",
+       "0"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "reading_date",
+     "mm",
+     "avg_3day",
+     "avg_zero_fill"
+    ],
+    "rows": [
+     [
+      "01-12-2026",
+      "12",
+      "12",
+      "12"
+     ],
+     [
+      "02-12-2026",
+      "18",
+      "15",
+      "15"
+     ],
+     [
+      "03-12-2026",
+      "NULL",
+      "15",
+      "10"
+     ],
+     [
+      "04-12-2026",
+      "6",
+      "12",
+      "8"
+     ],
+     [
+      "05-12-2026",
+      "0",
+      "3",
+      "2"
+     ]
+    ]
+   },
+   "output_note": "On 03-12-2026 avg_3day is (12 + 18) / 2 = 15, while zero-fill divides by 3 and gives 10.",
+   "task": "Show each date, mm, the 3-row moving average ignoring missing readings, and the same average treating missing as 0, both rounded to 1 decimal, by date.",
+   "hint": "AVG skips NULLs inside the frame; AVG(NVL(mm, 0)) counts them as zero.",
+   "solution": "SELECT reading_date, mm,\n       ROUND(AVG(mm) OVER (ORDER BY reading_date\n                           ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_3day,\n       ROUND(AVG(NVL(mm, 0)) OVER (ORDER BY reading_date\n                           ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_zero_fill\nFROM   rainfall\nWHERE  station = 'Nashik'\nORDER  BY reading_date;",
+   "simple": "Imagine averaging three test marks when you were absent for one. Fair teachers average the two tests you took. AVG does that and skips the NULL; NVL to 0 counts the absence as a zero mark.",
+   "remember": "AVG skips NULL: divides by readings present, not by frame size.",
+   "why": "Aggregate functions ignore NULLs, so inside a 3-row frame AVG divides by the number of non-NULL values. Wrapping the column in NVL(mm, 0) turns the failed gauge into real zero rain and lowers every window it touches.",
+   "tip": "Say you must decide with the business whether a NULL means unknown or zero before choosing.",
+   "steps": [
+    {
+     "say": "Step one. Average the last three readings, skipping the missing one.",
+     "find": "ROUND(AVG(mm) OVER (ORDER BY reading_date",
+     "to": "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_3day,"
+    },
+    {
+     "say": "Step two. The same average, but missing counts as zero rain.",
+     "find": "ROUND(AVG(NVL(mm, 0)) OVER (ORDER BY reading_date"
+    },
+    {
+     "say": "Finally, on the third, one gives fifteen and the other gives ten.",
+     "find": "ORDER  BY reading_date;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-519",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "RANGE frame looking ahead by interval",
+   "domain": "Healthcare/Ambulance calls",
+   "title": "Ambulance call surges in the next hour",
+   "scenario": "A city ambulance service flags a call as a surge start if 3 or more calls, counting itself, arrive in the same zone within the next 60 minutes. Two calls can share the same minute.",
+   "schema": "AMBULANCE_CALLS(\n  call_id   NUMBER,\n  zone      VARCHAR2(10),\n  call_time DATE\n)",
+   "data": [
+    {
+     "name": "AMBULANCE_CALLS",
+     "cols": [
+      "call_id",
+      "zone",
+      "call_time"
+     ],
+     "rows": [
+      [
+       "1",
+       "North",
+       "24-12-2026 10:00"
+      ],
+      [
+       "2",
+       "North",
+       "24-12-2026 10:20"
+      ],
+      [
+       "3",
+       "North",
+       "24-12-2026 10:20"
+      ],
+      [
+       "4",
+       "North",
+       "24-12-2026 11:00"
+      ],
+      [
+       "5",
+       "North",
+       "24-12-2026 11:30"
+      ],
+      [
+       "6",
+       "South",
+       "24-12-2026 09:00"
+      ],
+      [
+       "7",
+       "South",
+       "24-12-2026 09:50"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "call_id",
+     "zone",
+     "call_time",
+     "calls_next_hour",
+     "status"
+    ],
+    "rows": [
+     [
+      "1",
+      "North",
+      "24-12-2026 10:00",
+      "4",
+      "SURGE"
+     ],
+     [
+      "2",
+      "North",
+      "24-12-2026 10:20",
+      "3",
+      "SURGE"
+     ],
+     [
+      "3",
+      "North",
+      "24-12-2026 10:20",
+      "3",
+      "SURGE"
+     ],
+     [
+      "4",
+      "North",
+      "24-12-2026 11:00",
+      "2",
+      "OK"
+     ],
+     [
+      "5",
+      "North",
+      "24-12-2026 11:30",
+      "1",
+      "OK"
+     ],
+     [
+      "6",
+      "South",
+      "24-12-2026 09:00",
+      "2",
+      "OK"
+     ],
+     [
+      "7",
+      "South",
+      "24-12-2026 09:50",
+      "1",
+      "OK"
+     ]
+    ]
+   },
+   "output_note": "Call 1 counts the 11:00 call because the edge is inclusive. Calls 2 and 3 share 10:20, so both see each other and get 3.",
+   "task": "For each call show call_id, zone, time, the number of calls in that zone from its time up to 60 minutes later (inclusive), and SURGE when that count is 3 or more, else OK.",
+   "hint": "RANGE BETWEEN CURRENT ROW AND INTERVAL ’60’ MINUTE FOLLOWING; then CASE in an outer query.",
+   "solution": "SELECT call_id, zone, call_time, calls_next_hour,\n       CASE WHEN calls_next_hour >= 3 THEN 'SURGE' ELSE 'OK' END AS status\nFROM  (SELECT c.*,\n              COUNT(*) OVER (PARTITION BY zone ORDER BY call_time\n                             RANGE BETWEEN CURRENT ROW\n                                   AND INTERVAL '60' MINUTE FOLLOWING) AS calls_next_hour\n       FROM   ambulance_calls c)\nORDER  BY zone, call_time, call_id;",
+   "simple": "Imagine starting a one-hour stopwatch at every call and counting the calls that come before it rings. Calls at the exact same minute all start together, so they count each other. RANGE uses clock time, not row positions.",
+   "remember": "RANGE CURRENT ROW includes my peers at the same time.",
+   "why": "With RANGE, CURRENT ROW means all rows with the same call_time, so tied calls 2 and 3 get the same frame. INTERVAL ’60’ MINUTE FOLLOWING extends the frame by clock time, and the end point is inclusive.",
+   "tip": "Say a ROWS frame would give calls 2 and 3 different counts, which is wrong for time-based rules.",
+   "steps": [
+    {
+     "say": "Step one. For each zone, order calls by time.",
+     "find": "COUNT(*) OVER (PARTITION BY zone ORDER BY call_time"
+    },
+    {
+     "say": "Step two. Count calls from this minute up to sixty minutes ahead.",
+     "find": "RANGE BETWEEN CURRENT ROW",
+     "to": "AND INTERVAL '60' MINUTE FOLLOWING) AS calls_next_hour"
+    },
+    {
+     "say": "Finally, mark three or more as a surge. The first three North calls are surges.",
+     "find": "CASE WHEN calls_next_hour >= 3 THEN 'SURGE' ELSE 'OK' END AS status"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-520",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Allocate stock with prior running total",
+   "domain": "Quick commerce/Dark store stock",
+   "title": "Fill orders until stock runs out",
+   "scenario": "A quick-commerce dark store fills orders first come, first served. When stock runs low, an order may be filled only partly, and later orders get nothing.",
+   "schema": "STOCK(\n  sku         VARCHAR2(10),\n  qty_on_hand NUMBER\n)\nORDERS(\n  order_id   NUMBER,\n  sku        VARCHAR2(10),\n  order_time DATE,\n  qty        NUMBER\n)",
+   "data": [
+    {
+     "name": "STOCK",
+     "cols": [
+      "sku",
+      "qty_on_hand"
+     ],
+     "rows": [
+      [
+       "MILK1L",
+       "10"
+      ],
+      [
+       "BREAD",
+       "4"
+      ]
+     ]
+    },
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "sku",
+      "order_time",
+      "qty"
+     ],
+     "rows": [
+      [
+       "1",
+       "MILK1L",
+       "24-12-2026 09:00",
+       "4"
+      ],
+      [
+       "2",
+       "MILK1L",
+       "24-12-2026 09:05",
+       "3"
+      ],
+      [
+       "3",
+       "MILK1L",
+       "24-12-2026 09:07",
+       "5"
+      ],
+      [
+       "4",
+       "MILK1L",
+       "24-12-2026 09:10",
+       "2"
+      ],
+      [
+       "5",
+       "BREAD",
+       "24-12-2026 09:02",
+       "3"
+      ],
+      [
+       "6",
+       "BREAD",
+       "24-12-2026 09:08",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "sku",
+     "qty",
+     "allocated"
+    ],
+    "rows": [
+     [
+      "5",
+      "BREAD",
+      "3",
+      "3"
+     ],
+     [
+      "6",
+      "BREAD",
+      "2",
+      "1"
+     ],
+     [
+      "1",
+      "MILK1L",
+      "4",
+      "4"
+     ],
+     [
+      "2",
+      "MILK1L",
+      "3",
+      "3"
+     ],
+     [
+      "3",
+      "MILK1L",
+      "5",
+      "3"
+     ],
+     [
+      "4",
+      "MILK1L",
+      "2",
+      "0"
+     ]
+    ]
+   },
+   "output_note": "Order 3 gets only 3 of 5 because 7 litres were already given out; order 4 gets 0.",
+   "task": "For each order show order_id, sku, qty and the quantity allocated, given that earlier orders for the same SKU are filled first, by sku and time.",
+   "hint": "Stock left for an order = qty_on_hand minus the SUM of earlier orders (frame ending at 1 PRECEDING).",
+   "solution": "SELECT o.order_id, o.sku, o.qty,\n       GREATEST(0, LEAST(o.qty,\n                s.qty_on_hand - NVL(SUM(o.qty) OVER (PARTITION BY o.sku ORDER BY o.order_time\n                                ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0))) AS allocated\nFROM   orders o\nJOIN   stock s ON s.sku = o.sku\nORDER  BY o.sku, o.order_time;",
+   "simple": "Think of sharing ten laddoos with kids in a queue. Each child takes what they asked for, if enough are left. You need to know how many the kids before you took, not counting yourself.",
+   "remember": "Stock left = stock minus earlier rows (1 PRECEDING).",
+   "why": "The frame UNBOUNDED PRECEDING AND 1 PRECEDING sums only earlier orders, so it is NULL for the first order and NVL makes it 0. LEAST caps the allocation at what is left, and GREATEST stops it going negative once stock is gone.",
+   "tip": "Say ending the frame at CURRENT ROW would subtract the order’s own quantity and short every order.",
+   "steps": [
+    {
+     "say": "Step one. Add up the earlier orders for the same item, not counting this one.",
+     "find": "s.qty_on_hand - NVL(SUM(o.qty) OVER (PARTITION BY o.sku ORDER BY o.order_time",
+     "to": "ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0))) AS allocated"
+    },
+    {
+     "say": "Step two. Give the smaller of what was asked and what is left, never below zero.",
+     "find": "GREATEST(0, LEAST(o.qty,"
+    },
+    {
+     "say": "Finally, order three gets three of five milk packets, and order four gets none.",
+     "find": "ORDER  BY o.sku, o.order_time;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-521",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Rolling VWAP with two window sums",
+   "domain": "Trading/Equity desk",
+   "title": "Rolling volume-weighted price of three trades",
+   "scenario": "An equity desk tracks a rolling volume-weighted average price over the last 3 trades of a stock. A small trade at a high price should count less than a big trade.",
+   "schema": "TRADES(\n  trade_id   NUMBER,\n  symbol     VARCHAR2(10),\n  trade_time DATE,\n  price      NUMBER,  -- rupees\n  qty        NUMBER\n)",
+   "data": [
+    {
+     "name": "TRADES",
+     "cols": [
+      "trade_id",
+      "symbol",
+      "trade_time",
+      "price",
+      "qty"
+     ],
+     "rows": [
+      [
+       "1",
+       "ABCBANK",
+       "24-12-2026 09:15",
+       "100",
+       "500"
+      ],
+      [
+       "2",
+       "ABCBANK",
+       "24-12-2026 09:20",
+       "104",
+       "100"
+      ],
+      [
+       "3",
+       "ABCBANK",
+       "24-12-2026 09:25",
+       "102",
+       "400"
+      ],
+      [
+       "4",
+       "ABCBANK",
+       "24-12-2026 09:30",
+       "110",
+       "50"
+      ],
+      [
+       "5",
+       "ABCBANK",
+       "24-12-2026 09:35",
+       "101",
+       "1000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "trade_id",
+     "price",
+     "qty",
+     "avg_3",
+     "vwap_3"
+    ],
+    "rows": [
+     [
+      "1",
+      "100",
+      "500",
+      "100",
+      "100"
+     ],
+     [
+      "2",
+      "104",
+      "100",
+      "102",
+      "100.67"
+     ],
+     [
+      "3",
+      "102",
+      "400",
+      "102",
+      "101.2"
+     ],
+     [
+      "4",
+      "110",
+      "50",
+      "105.33",
+      "103.09"
+     ],
+     [
+      "5",
+      "101",
+      "1000",
+      "104.33",
+      "101.59"
+     ]
+    ]
+   },
+   "output_note": "At trade 4 the plain average jumps to 105.33, but VWAP is only 103.09 because the 110 trade was just 50 shares.",
+   "task": "For each trade show trade_id, price, qty, the plain 3-trade average price and the 3-trade VWAP (sum of price × qty / sum of qty), both rounded to 2 decimals.",
+   "hint": "Two window SUMs with the same ROWS 2 PRECEDING frame, divided.",
+   "solution": "SELECT trade_id, price, qty,\n       ROUND(AVG(price) OVER (PARTITION BY symbol ORDER BY trade_time\n                              ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS avg_3,\n       ROUND(SUM(price * qty) OVER (PARTITION BY symbol ORDER BY trade_time\n                                    ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)\n           / SUM(qty) OVER (PARTITION BY symbol ORDER BY trade_time\n                            ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS vwap_3\nFROM   trades\nORDER  BY trade_time;",
+   "simple": "Think of mixing two buckets of juice: a big bucket of cheap juice and a small cup of costly juice. The mix tastes mostly like the big bucket. VWAP gives big trades more say, just like the bigger bucket.",
+   "remember": "VWAP = SUM(price × qty) / SUM(qty) over the same frame.",
+   "why": "AVG(price) treats every trade equally, whatever its size. Dividing a windowed SUM(price × qty) by a windowed SUM(qty) over the identical frame weights each price by its volume.",
+   "tip": "Say both SUMs must use exactly the same PARTITION, ORDER and frame, or the ratio is meaningless.",
+   "steps": [
+    {
+     "say": "Step one. The plain average of the last three prices.",
+     "find": "ROUND(AVG(price) OVER (PARTITION BY symbol ORDER BY trade_time"
+    },
+    {
+     "say": "Step two. Add price times quantity over the last three trades.",
+     "find": "ROUND(SUM(price * qty) OVER (PARTITION BY symbol ORDER BY trade_time"
+    },
+    {
+     "say": "Finally, divide by the shares traded in the same three trades. That is the VWAP.",
+     "find": "/ SUM(qty) OVER (PARTITION BY symbol ORDER BY trade_time",
+     "to": "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS vwap_3"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-522",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Rolling median via self-join",
+   "domain": "Food delivery/Kitchen prep times",
+   "title": "Three-day rolling median prep time",
+   "scenario": "A cloud kitchen tracks the median food prep time over the last 3 calendar days, including today. Oracle does not allow ORDER BY or a frame in MEDIAN ... OVER, so a sliding median needs another way.",
+   "schema": "KITCHEN_ORDERS(\n  order_id   NUMBER,\n  order_date DATE,\n  prep_min   NUMBER\n)",
+   "data": [
+    {
+     "name": "KITCHEN_ORDERS",
+     "cols": [
+      "order_id",
+      "order_date",
+      "prep_min"
+     ],
+     "rows": [
+      [
+       "1",
+       "01-12-2026",
+       "12"
+      ],
+      [
+       "2",
+       "01-12-2026",
+       "30"
+      ],
+      [
+       "3",
+       "02-12-2026",
+       "14"
+      ],
+      [
+       "4",
+       "03-12-2026",
+       "16"
+      ],
+      [
+       "5",
+       "03-12-2026",
+       "40"
+      ],
+      [
+       "6",
+       "04-12-2026",
+       "15"
+      ],
+      [
+       "7",
+       "05-12-2026",
+       "13"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_date",
+     "orders_in_window",
+     "median_3day"
+    ],
+    "rows": [
+     [
+      "01-12-2026",
+      "2",
+      "21"
+     ],
+     [
+      "02-12-2026",
+      "3",
+      "14"
+     ],
+     [
+      "03-12-2026",
+      "5",
+      "16"
+     ],
+     [
+      "04-12-2026",
+      "4",
+      "15.5"
+     ],
+     [
+      "05-12-2026",
+      "4",
+      "15.5"
+     ]
+    ]
+   },
+   "task": "For each order date, show the median prep_min of all orders from that date and the 2 days before it.",
+   "hint": "Join each distinct date to orders BETWEEN date - 2 AND date, then GROUP BY date with MEDIAN.",
+   "solution": "SELECT d.order_date,\n       COUNT(*)           AS orders_in_window,\n       MEDIAN(o.prep_min) AS median_3day\nFROM  (SELECT DISTINCT order_date FROM kitchen_orders) d\nJOIN   kitchen_orders o\n  ON   o.order_date BETWEEN d.order_date - 2 AND d.order_date\nGROUP  BY d.order_date\nORDER  BY d.order_date;",
+   "simple": "Imagine a box that holds the last three days of order slips. Each day you empty the box onto the table, sort the slips and pick the middle one. The join fills the box for each day, and MEDIAN picks the middle.",
+   "remember": "No frame for MEDIAN: self-join the window, then GROUP BY.",
+   "why": "MEDIAN and PERCENTILE_CONT accept only PARTITION BY in their OVER clause, so a sliding window cannot be written directly. A range self-join builds each day’s 3-day set explicitly, and a plain GROUP BY MEDIAN finds the middle of it.",
+   "tip": "Mention the self-join grows with window size, so for long windows filter dates first.",
+   "steps": [
+    {
+     "say": "Step one. Take each distinct order date.",
+     "find": "FROM  (SELECT DISTINCT order_date FROM kitchen_orders) d"
+    },
+    {
+     "say": "Step two. Join every order from that day and the two days before.",
+     "find": "JOIN   kitchen_orders o",
+     "to": "ON   o.order_date BETWEEN d.order_date - 2 AND d.order_date"
+    },
+    {
+     "say": "Finally, the median of each box. On the third it is sixteen minutes.",
+     "find": "MEDIAN(o.prep_min) AS median_3day"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-523",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "ABC classes from cumulative share",
+   "domain": "Retail/Inventory planning",
+   "title": "ABC classes for supermarket products",
+   "scenario": "A supermarket ranks products by revenue and labels them A, B or C. A product is A if the products ranked above it make less than 70 percent of revenue, B if under 90 percent, else C.",
+   "schema": "PRODUCTS(\n  sku     VARCHAR2(5),\n  revenue NUMBER  -- rupees thousand\n)",
+   "data": [
+    {
+     "name": "PRODUCTS",
+     "cols": [
+      "sku",
+      "revenue"
+     ],
+     "rows": [
+      [
+       "P1",
+       "500"
+      ],
+      [
+       "P2",
+       "250"
+      ],
+      [
+       "P3",
+       "100"
+      ],
+      [
+       "P4",
+       "80"
+      ],
+      [
+       "P5",
+       "50"
+      ],
+      [
+       "P6",
+       "20"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "sku",
+     "revenue",
+     "cum_pct",
+     "abc_class"
+    ],
+    "rows": [
+     [
+      "P1",
+      "500",
+      "50",
+      "A"
+     ],
+     [
+      "P2",
+      "250",
+      "75",
+      "A"
+     ],
+     [
+      "P3",
+      "100",
+      "85",
+      "B"
+     ],
+     [
+      "P4",
+      "80",
+      "93",
+      "B"
+     ],
+     [
+      "P5",
+      "50",
+      "98",
+      "C"
+     ],
+     [
+      "P6",
+      "20",
+      "100",
+      "C"
+     ]
+    ]
+   },
+   "output_note": "P2 is A although its cumulative percent is 75: the products above it reached only 50 percent.",
+   "task": "Show each product with revenue, cumulative percent of total revenue rounded to 1 decimal and its ABC class, highest revenue first.",
+   "hint": "Prior share = (running sum − own revenue) / total; compare that with 0.7 and 0.9.",
+   "solution": "SELECT sku, revenue,\n       ROUND(100 * cum_rev / total_rev, 1) AS cum_pct,\n       CASE WHEN cum_rev - revenue < 0.7 * total_rev THEN 'A'\n            WHEN cum_rev - revenue < 0.9 * total_rev THEN 'B'\n            ELSE 'C' END AS abc_class\nFROM  (SELECT sku, revenue,\n              SUM(revenue) OVER (ORDER BY revenue DESC, sku\n                                 ROWS UNBOUNDED PRECEDING) AS cum_rev,\n              SUM(revenue) OVER () AS total_rev\n       FROM   products)\nORDER  BY revenue DESC, sku;",
+   "simple": "Think of filling a glass to the 70 percent line with scoops of different sizes. The scoop that crosses the line still belongs to the first group. We check how full the glass was before each scoop.",
+   "remember": "Classify on the share before me: cum − own.",
+   "why": "The running SUM with ROWS UNBOUNDED PRECEDING gives cumulative revenue in rank order, and SUM() OVER () gives the total. Subtracting the row’s own revenue gives the share before it, so the product that crosses 70 percent stays in class A.",
+   "tip": "Say adding sku to the window ORDER BY breaks revenue ties so the classes are repeatable.",
+   "steps": [
+    {
+     "say": "Step one. A running revenue total, biggest product first, and the grand total.",
+     "find": "SUM(revenue) OVER (ORDER BY revenue DESC, sku",
+     "to": "SUM(revenue) OVER () AS total_rev"
+    },
+    {
+     "say": "Step two. Check the share before this product against seventy and ninety percent.",
+     "find": "CASE WHEN cum_rev - revenue < 0.7 * total_rev THEN 'A'",
+     "to": "ELSE 'C' END AS abc_class"
+    },
+    {
+     "say": "Finally, P1 and P2 are A, P3 and P4 are B, and the rest are C.",
+     "find": "ORDER  BY revenue DESC, sku;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-524",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Median must count zero-usage days",
+   "domain": "Telecom/Daily data use",
+   "title": "Median daily data including idle days",
+   "scenario": "A telecom team wants each user’s median daily data use for 01-12-2026 to 05-12-2026. A day with no sessions is a 0 GB day, but it has no row in the log.",
+   "schema": "USAGE_LOG(\n  user_id  VARCHAR2(5),\n  use_date DATE,\n  gb       NUMBER  -- one row per session\n)",
+   "data": [
+    {
+     "name": "USAGE_LOG",
+     "cols": [
+      "user_id",
+      "use_date",
+      "gb"
+     ],
+     "rows": [
+      [
+       "U1",
+       "01-12-2026",
+       "2.0"
+      ],
+      [
+       "U1",
+       "01-12-2026",
+       "1.0"
+      ],
+      [
+       "U1",
+       "03-12-2026",
+       "4.0"
+      ],
+      [
+       "U1",
+       "05-12-2026",
+       "1.0"
+      ],
+      [
+       "U2",
+       "01-12-2026",
+       "0.5"
+      ],
+      [
+       "U2",
+       "02-12-2026",
+       "1.5"
+      ],
+      [
+       "U2",
+       "03-12-2026",
+       "2.0"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "median_all_days",
+     "median_active_days"
+    ],
+    "rows": [
+     [
+      "U1",
+      "1",
+      "3"
+     ],
+     [
+      "U2",
+      "0.5",
+      "1.5"
+     ]
+    ]
+   },
+   "output_note": "U1’s days are 3, 0, 4, 0, 1, so the true median is 1; active days alone (3, 4, 1) give 3.",
+   "task": "For each user show the median daily GB over all 5 days (missing days = 0) and the median over active days only, by user.",
+   "hint": "Build 5 calendar days with CONNECT BY, CROSS JOIN users, LEFT JOIN daily totals, then MEDIAN(NVL(day_gb, 0)).",
+   "solution": "SELECT u.user_id,\n       MEDIAN(NVL(d.day_gb, 0)) AS median_all_days,\n       MEDIAN(d.day_gb)         AS median_active_days\nFROM  (SELECT DATE '2026-12-01' + LEVEL - 1 AS dt\n       FROM dual CONNECT BY LEVEL <= 5) c\nCROSS  JOIN (SELECT DISTINCT user_id FROM usage_log) u\nLEFT   JOIN (SELECT user_id, use_date, SUM(gb) AS day_gb\n             FROM usage_log GROUP BY user_id, use_date) d\n  ON   d.user_id = u.user_id AND d.use_date = c.dt\nGROUP  BY u.user_id\nORDER  BY u.user_id;",
+   "simple": "Imagine a five-day attendance sheet where blank days were simply torn out. The middle of what is left looks much better than the truth. The calendar puts the torn pages back as zeros before we pick the middle.",
+   "remember": "Missing rows are not zeros: build the calendar first.",
+   "why": "MEDIAN only sees rows that exist, so idle days with no log rows are silently skipped. The calendar CROSS JOIN users creates one row per user per day, and NVL turns the unmatched days into 0 before the median.",
+   "tip": "Say the same trap hits AVG and COUNT: always ask whether a missing day means zero.",
+   "steps": [
+    {
+     "say": "Step one. Make five calendar days, for every user.",
+     "find": "FROM  (SELECT DATE '2026-12-01' + LEVEL - 1 AS dt",
+     "to": "CROSS  JOIN (SELECT DISTINCT user_id FROM usage_log) u"
+    },
+    {
+     "say": "Step two. Attach each user’s daily total, leaving idle days empty.",
+     "find": "LEFT   JOIN (SELECT user_id, use_date, SUM(gb) AS day_gb"
+    },
+    {
+     "say": "Finally, count empty days as zero. U1’s median drops from three to one.",
+     "find": "MEDIAN(NVL(d.day_gb, 0)) AS median_all_days,"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-525",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "RATIO_TO_REPORT on grouped sums",
+   "domain": "Electricity/Distribution zones",
+   "title": "Division share within zone and city",
+   "scenario": "A power distribution company reports each division’s share of units, both within its zone and across the whole city. Bills are stored one row per consumer.",
+   "schema": "BILLS(\n  consumer_id NUMBER,\n  zone        VARCHAR2(10),\n  division    VARCHAR2(15),\n  units       NUMBER\n)",
+   "data": [
+    {
+     "name": "BILLS",
+     "cols": [
+      "consumer_id",
+      "zone",
+      "division",
+      "units"
+     ],
+     "rows": [
+      [
+       "1",
+       "North",
+       "Rohini",
+       "300"
+      ],
+      [
+       "2",
+       "North",
+       "Rohini",
+       "200"
+      ],
+      [
+       "3",
+       "North",
+       "Pitampura",
+       "500"
+      ],
+      [
+       "4",
+       "South",
+       "Saket",
+       "400"
+      ],
+      [
+       "5",
+       "South",
+       "Saket",
+       "200"
+      ],
+      [
+       "6",
+       "South",
+       "Hauz Khas",
+       "900"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "zone",
+     "division",
+     "units",
+     "pct_of_zone",
+     "pct_of_city"
+    ],
+    "rows": [
+     [
+      "North",
+      "Pitampura",
+      "500",
+      "50",
+      "20"
+     ],
+     [
+      "North",
+      "Rohini",
+      "500",
+      "50",
+      "20"
+     ],
+     [
+      "South",
+      "Hauz Khas",
+      "900",
+      "60",
+      "36"
+     ],
+     [
+      "South",
+      "Saket",
+      "600",
+      "40",
+      "24"
+     ]
+    ]
+   },
+   "task": "Show zone, division, total units, percent of its zone and percent of the city, both rounded to 1 decimal, by zone and division.",
+   "hint": "RATIO_TO_REPORT(SUM(units)) OVER (PARTITION BY zone) works on the GROUP BY totals.",
+   "solution": "SELECT zone, division,\n       SUM(units) AS units,\n       ROUND(100 * RATIO_TO_REPORT(SUM(units)) OVER (PARTITION BY zone), 1) AS pct_of_zone,\n       ROUND(100 * RATIO_TO_REPORT(SUM(units)) OVER (), 1) AS pct_of_city\nFROM   bills\nGROUP  BY zone, division\nORDER  BY zone, division;",
+   "simple": "First you add up each colony’s electricity, like weighing each bag of rice. Then you ask what part of its own shop each bag is, and what part of the whole market. Two RATIO_TO_REPORTs answer both questions.",
+   "remember": "GROUP BY first, then RATIO_TO_REPORT(SUM(x)) per level.",
+   "why": "GROUP BY runs before window functions, so RATIO_TO_REPORT receives one SUM per division. PARTITION BY zone divides by the zone total, and an empty OVER () divides by the city total.",
+   "tip": "Say RATIO_TO_REPORT(x) is shorthand for x / SUM(x) OVER (...), and both skip NULLs.",
+   "steps": [
+    {
+     "say": "Step one. Total the units for each division.",
+     "find": "GROUP  BY zone, division"
+    },
+    {
+     "say": "Step two. Each division’s share of its own zone.",
+     "find": "ROUND(100 * RATIO_TO_REPORT(SUM(units)) OVER (PARTITION BY zone), 1) AS pct_of_zone,"
+    },
+    {
+     "say": "Finally, its share of the whole city. Hauz Khas is sixty percent of South, but thirty-six of the city.",
+     "find": "ROUND(100 * RATIO_TO_REPORT(SUM(units)) OVER (), 1) AS pct_of_city"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-526",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Pack rows until sum hits a limit",
+   "domain": "Logistics/Truck loading",
+   "title": "Load parcels into 100 kg trucks",
+   "scenario": "A courier hub loads parcels in parcel order onto small trucks that carry at most 100 kg. When the next parcel would exceed 100 kg, a new truck starts. A plain running total cannot reset like this.",
+   "schema": "PARCELS(\n  parcel_id NUMBER,\n  weight_kg NUMBER  -- each parcel is under 100 kg\n)",
+   "data": [
+    {
+     "name": "PARCELS",
+     "cols": [
+      "parcel_id",
+      "weight_kg"
+     ],
+     "rows": [
+      [
+       "1",
+       "40"
+      ],
+      [
+       "2",
+       "35"
+      ],
+      [
+       "3",
+       "30"
+      ],
+      [
+       "4",
+       "50"
+      ],
+      [
+       "5",
+       "20"
+      ],
+      [
+       "6",
+       "45"
+      ],
+      [
+       "7",
+       "60"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "truck_no",
+     "first_parcel",
+     "last_parcel",
+     "parcels",
+     "load_kg"
+    ],
+    "rows": [
+     [
+      "1",
+      "1",
+      "2",
+      "2",
+      "75"
+     ],
+     [
+      "2",
+      "3",
+      "5",
+      "3",
+      "100"
+     ],
+     [
+      "3",
+      "6",
+      "6",
+      "1",
+      "45"
+     ],
+     [
+      "4",
+      "7",
+      "7",
+      "1",
+      "60"
+     ]
+    ]
+   },
+   "output_note": "Parcel 3 would make truck 1 weigh 105 kg, so it starts truck 2. Truck 2 is exactly 100 kg, which is allowed.",
+   "task": "Show each truck number with its first parcel, last parcel, parcel count and total load, filling trucks in parcel_id order.",
+   "hint": "MATCH_RECOGNIZE with PATTERN (a+) and DEFINE a AS SUM(a.weight_kg) <= 100.",
+   "solution": "SELECT truck_no, first_parcel, last_parcel, parcels, load_kg\nFROM   parcels\nMATCH_RECOGNIZE (\n  ORDER BY parcel_id\n  MEASURES MATCH_NUMBER()   AS truck_no,\n           FIRST(parcel_id) AS first_parcel,\n           LAST(parcel_id)  AS last_parcel,\n           COUNT(*)         AS parcels,\n           SUM(weight_kg)   AS load_kg\n  ONE ROW PER MATCH\n  PATTERN (a+)\n  DEFINE a AS SUM(a.weight_kg) <= 100\n)\nORDER  BY truck_no;",
+   "simple": "Think of filling school bags with books up to a weight limit. You keep adding books in order until the next one would be too heavy, then you start a new bag. MATCH_RECOGNIZE does this bag by bag.",
+   "remember": "Reset at a limit = MATCH_RECOGNIZE with SUM in DEFINE.",
+   "why": "In DEFINE, SUM(a.weight_kg) is the running sum of the rows matched so far including the candidate row. When adding a parcel breaks the 100 kg rule the match ends, and the next match starts from that parcel with a fresh sum.",
+   "tip": "Say window SUM cannot do this because each reset depends on where the previous group ended.",
+   "steps": [
+    {
+     "say": "Step one. Walk the parcels in order.",
+     "find": "ORDER BY parcel_id"
+    },
+    {
+     "say": "Step two. Keep adding parcels while the truck stays at or under one hundred kilos.",
+     "find": "PATTERN (a+)",
+     "to": "DEFINE a AS SUM(a.weight_kg) <= 100"
+    },
+    {
+     "say": "Finally, one row per truck. Four trucks are needed.",
+     "find": "MEASURES MATCH_NUMBER()   AS truck_no,",
+     "to": "SUM(weight_kg)   AS load_kg"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-527",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Moving average crossover with LAG",
+   "domain": "Trading/ETF prices",
+   "title": "Short and long average crossover signals",
+   "scenario": "A trading desk marks a BUY when the 2-day average of an ETF’s close rises above its 4-day average, and SELL when it falls below. The signal fires only on the day of the cross. All prices are sample data.",
+   "schema": "ETF_PRICES(\n  trade_date  DATE,\n  close_price NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "ETF_PRICES",
+     "cols": [
+      "trade_date",
+      "close_price"
+     ],
+     "rows": [
+      [
+       "01-12-2026",
+       "100"
+      ],
+      [
+       "02-12-2026",
+       "98"
+      ],
+      [
+       "03-12-2026",
+       "96"
+      ],
+      [
+       "04-12-2026",
+       "95"
+      ],
+      [
+       "07-12-2026",
+       "97"
+      ],
+      [
+       "08-12-2026",
+       "101"
+      ],
+      [
+       "09-12-2026",
+       "104"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "trade_date",
+     "close_price",
+     "ma2",
+     "ma4",
+     "trade_signal"
+    ],
+    "rows": [
+     [
+      "01-12-2026",
+      "100",
+      "100",
+      "100",
+      "NULL"
+     ],
+     [
+      "02-12-2026",
+      "98",
+      "99",
+      "99",
+      "NULL"
+     ],
+     [
+      "03-12-2026",
+      "96",
+      "97",
+      "98",
+      "SELL"
+     ],
+     [
+      "04-12-2026",
+      "95",
+      "95.5",
+      "97.25",
+      "NULL"
+     ],
+     [
+      "07-12-2026",
+      "97",
+      "96",
+      "96.5",
+      "NULL"
+     ],
+     [
+      "08-12-2026",
+      "101",
+      "99",
+      "97.25",
+      "BUY"
+     ],
+     [
+      "09-12-2026",
+      "104",
+      "102.5",
+      "99.25",
+      "NULL"
+     ]
+    ]
+   },
+   "output_note": "ROWS counts trading days, so the weekend gap between 04-12 and 07-12 does not matter. Sample data only, not advice.",
+   "task": "Show each date, close, the 2-day and 4-day moving averages (rounded to 2 decimals) and BUY or SELL on the day the 2-day average crosses the 4-day one, else NULL.",
+   "hint": "Compute both averages in an inline view, then compare each with its LAG.",
+   "solution": "SELECT trade_date, close_price, ma2, ma4,\n       CASE WHEN ma2 > ma4 AND LAG(ma2) OVER (ORDER BY trade_date)\n                            <= LAG(ma4) OVER (ORDER BY trade_date) THEN 'BUY'\n            WHEN ma2 < ma4 AND LAG(ma2) OVER (ORDER BY trade_date)\n                            >= LAG(ma4) OVER (ORDER BY trade_date) THEN 'SELL'\n       END AS trade_signal\nFROM  (SELECT trade_date, close_price,\n              ROUND(AVG(close_price) OVER (ORDER BY trade_date\n                    ROWS BETWEEN 1 PRECEDING AND CURRENT ROW), 2) AS ma2,\n              ROUND(AVG(close_price) OVER (ORDER BY trade_date\n                    ROWS BETWEEN 3 PRECEDING AND CURRENT ROW), 2) AS ma4\n       FROM   etf_prices)\nORDER  BY trade_date;",
+   "simple": "Think of two runners: a fast one who reacts to the last 2 days and a slow one who looks at 4 days. A signal is the moment the fast runner overtakes or falls behind the slow one. LAG tells us who was ahead yesterday.",
+   "remember": "Crossover = today ahead, yesterday not (LAG).",
+   "why": "Window functions cannot be nested, so the moving averages are computed in an inline view first. The outer query compares today’s order of ma2 and ma4 with yesterday’s via LAG, firing only on the day the order flips.",
+   "tip": "Say the first row has NULL LAG values, so the comparison is unknown and no signal fires.",
+   "steps": [
+    {
+     "say": "Step one. Work out the two-day and four-day averages first.",
+     "find": "ROUND(AVG(close_price) OVER (ORDER BY trade_date",
+     "to": "ROWS BETWEEN 3 PRECEDING AND CURRENT ROW), 2) AS ma4"
+    },
+    {
+     "say": "Step two. Buy when the short average moves above the long one today, but was not above yesterday.",
+     "find": "CASE WHEN ma2 > ma4 AND LAG(ma2) OVER (ORDER BY trade_date)",
+     "to": "<= LAG(ma4) OVER (ORDER BY trade_date) THEN 'BUY'"
+    },
+    {
+     "say": "Finally, sell on the opposite cross. A sell on the third, a buy on the eighth.",
+     "find": "WHEN ma2 < ma4 AND LAG(ma2) OVER (ORDER BY trade_date)",
+     "to": "END AS trade_signal"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-528",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "RANGE over a DENSE_RANK day number",
+   "domain": "Gaming/Player sessions",
+   "title": "Points over last three active days",
+   "scenario": "A mobile game shows each player’s points over their last 3 days played, not 3 calendar days. Players skip days, and some play twice a day.",
+   "schema": "SESSIONS(\n  session_id NUMBER,\n  player_id  VARCHAR2(5),\n  play_date  DATE,\n  points     NUMBER\n)",
+   "data": [
+    {
+     "name": "SESSIONS",
+     "cols": [
+      "session_id",
+      "player_id",
+      "play_date",
+      "points"
+     ],
+     "rows": [
+      [
+       "1",
+       "P1",
+       "01-12-2026",
+       "50"
+      ],
+      [
+       "2",
+       "P1",
+       "01-12-2026",
+       "30"
+      ],
+      [
+       "3",
+       "P1",
+       "03-12-2026",
+       "20"
+      ],
+      [
+       "4",
+       "P1",
+       "07-12-2026",
+       "40"
+      ],
+      [
+       "5",
+       "P1",
+       "08-12-2026",
+       "10"
+      ],
+      [
+       "6",
+       "P2",
+       "02-12-2026",
+       "60"
+      ],
+      [
+       "7",
+       "P2",
+       "05-12-2026",
+       "25"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "session_id",
+     "player_id",
+     "play_date",
+     "points",
+     "last_3_days_pts"
+    ],
+    "rows": [
+     [
+      "1",
+      "P1",
+      "01-12-2026",
+      "50",
+      "80"
+     ],
+     [
+      "2",
+      "P1",
+      "01-12-2026",
+      "30",
+      "80"
+     ],
+     [
+      "3",
+      "P1",
+      "03-12-2026",
+      "20",
+      "100"
+     ],
+     [
+      "4",
+      "P1",
+      "07-12-2026",
+      "40",
+      "140"
+     ],
+     [
+      "5",
+      "P1",
+      "08-12-2026",
+      "10",
+      "70"
+     ],
+     [
+      "6",
+      "P2",
+      "02-12-2026",
+      "60",
+      "60"
+     ],
+     [
+      "7",
+      "P2",
+      "05-12-2026",
+      "25",
+      "85"
+     ]
+    ]
+   },
+   "output_note": "Both P1 sessions on 01-12-2026 show 80 because they share day_no 1. On 08-12-2026 the window is active days 2 to 4: 20 + 40 + 10.",
+   "task": "For each session show player, date, points and the player’s total points over the current active day and the 2 active days before it, by player and session.",
+   "hint": "Number active days with DENSE_RANK, then SUM ... ORDER BY day_no RANGE BETWEEN 2 PRECEDING AND CURRENT ROW.",
+   "solution": "SELECT session_id, player_id, play_date, points,\n       SUM(points) OVER (PARTITION BY player_id ORDER BY day_no\n                         RANGE BETWEEN 2 PRECEDING AND CURRENT ROW) AS last_3_days_pts\nFROM  (SELECT s.*,\n              DENSE_RANK() OVER (PARTITION BY player_id ORDER BY play_date) AS day_no\n       FROM   sessions s)\nORDER  BY player_id, session_id;",
+   "simple": "Think of a sticker book where you stick a new page only on days you play. DENSE_RANK numbers those pages 1, 2, 3. RANGE 2 PRECEDING then reads the current page and the two before it, however many calendar days apart.",
+   "remember": "DENSE_RANK the days, then RANGE over the rank.",
+   "why": "DENSE_RANK gives every distinct play_date a gap-free number, with same-day sessions sharing it. A RANGE frame on that number covers the last three active days and includes all sessions of the current day as peers.",
+   "tip": "Say ROWS 2 PRECEDING would count sessions, not days, and RANGE on play_date would count calendar days.",
+   "steps": [
+    {
+     "say": "Step one. Number each player’s active days, one, two, three, with no gaps.",
+     "find": "DENSE_RANK() OVER (PARTITION BY player_id ORDER BY play_date) AS day_no"
+    },
+    {
+     "say": "Step two. Add points over this active day and the two before it.",
+     "find": "SUM(points) OVER (PARTITION BY player_id ORDER BY day_no",
+     "to": "RANGE BETWEEN 2 PRECEDING AND CURRENT ROW) AS last_3_days_pts"
+    },
+    {
+     "say": "Finally, on the eighth, P1 gets seventy, from the third, seventh and eighth.",
+     "find": "ORDER  BY player_id, session_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-529",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Fiscal-year-to-date from April",
+   "domain": "HR/Payroll TDS",
+   "title": "TDS deducted in the financial year",
+   "scenario": "Payroll shows each employee’s TDS deducted so far in the Indian financial year, which runs April to March. The total must restart every April, not every January.",
+   "schema": "TDS(\n  emp_id    VARCHAR2(5),\n  pay_month DATE,    -- first of month\n  tds       NUMBER   -- rupees\n)",
+   "data": [
+    {
+     "name": "TDS",
+     "cols": [
+      "emp_id",
+      "pay_month",
+      "tds"
+     ],
+     "rows": [
+      [
+       "E1",
+       "01-01-2026",
+       "5000"
+      ],
+      [
+       "E1",
+       "01-02-2026",
+       "5000"
+      ],
+      [
+       "E1",
+       "01-03-2026",
+       "8000"
+      ],
+      [
+       "E1",
+       "01-04-2026",
+       "6000"
+      ],
+      [
+       "E1",
+       "01-05-2026",
+       "6000"
+      ],
+      [
+       "E2",
+       "01-03-2026",
+       "3000"
+      ],
+      [
+       "E2",
+       "01-04-2026",
+       "3500"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "pay_month",
+     "tds",
+     "fy_start",
+     "fytd_tds"
+    ],
+    "rows": [
+     [
+      "E1",
+      "01-01-2026",
+      "5000",
+      "2025",
+      "5000"
+     ],
+     [
+      "E1",
+      "01-02-2026",
+      "5000",
+      "2025",
+      "10000"
+     ],
+     [
+      "E1",
+      "01-03-2026",
+      "8000",
+      "2025",
+      "18000"
+     ],
+     [
+      "E1",
+      "01-04-2026",
+      "6000",
+      "2026",
+      "6000"
+     ],
+     [
+      "E1",
+      "01-05-2026",
+      "6000",
+      "2026",
+      "12000"
+     ],
+     [
+      "E2",
+      "01-03-2026",
+      "3000",
+      "2025",
+      "3000"
+     ],
+     [
+      "E2",
+      "01-04-2026",
+      "3500",
+      "2026",
+      "3500"
+     ]
+    ]
+   },
+   "output_note": "fy_start 2025 means FY 2025-26 (April 2025 to March 2026). E1 restarts at 6000 in April 2026.",
+   "task": "Show emp_id, pay_month, tds, the financial year start year and TDS so far in that financial year, by employee and month.",
+   "hint": "Financial year start = EXTRACT(YEAR FROM ADD_MONTHS(pay_month, -3)); partition by it.",
+   "solution": "SELECT emp_id, pay_month, tds,\n       EXTRACT(YEAR FROM ADD_MONTHS(pay_month, -3)) AS fy_start,\n       SUM(tds) OVER (PARTITION BY emp_id, EXTRACT(YEAR FROM ADD_MONTHS(pay_month, -3))\n                      ORDER BY pay_month) AS fytd_tds\nFROM   tds\nORDER  BY emp_id, pay_month;",
+   "simple": "Think of a school year that starts in April, not January. If you push every date back three months, April becomes January, so the year number flips exactly in April. The running total restarts when that number changes.",
+   "remember": "Indian FY = year of ADD_MONTHS(date, -3).",
+   "why": "Shifting a date back 3 months maps April to March of the next year onto one calendar year, so EXTRACT(YEAR) gives the FY start. Putting that expression in PARTITION BY restarts the running SUM each April.",
+   "tip": "Say PARTITION BY can use any expression, not just a column.",
+   "steps": [
+    {
+     "say": "Step one. Push each month back three months to find its financial year.",
+     "find": "EXTRACT(YEAR FROM ADD_MONTHS(pay_month, -3)) AS fy_start,"
+    },
+    {
+     "say": "Step two. Run the TDS total per employee and financial year.",
+     "find": "SUM(tds) OVER (PARTITION BY emp_id, EXTRACT(YEAR FROM ADD_MONTHS(pay_month, -3))",
+     "to": "ORDER BY pay_month) AS fytd_tds"
+    },
+    {
+     "say": "Finally, E1 reaches eighteen thousand in March, then restarts at six thousand in April.",
+     "find": "ORDER  BY emp_id, pay_month;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-530",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Store running balances with FORALL",
+   "domain": "Banking/Savings passbook",
+   "title": "Fill passbook running balance in bulk",
+   "scenario": "A bank migration loads savings transactions without balances. A PL/SQL block must fill running_bal for every row. Two A1 transactions fall on the same day and must still get different balances.",
+   "schema": "PASSBOOK(\n  acct_no     VARCHAR2(5),\n  txn_id      NUMBER,\n  txn_date    DATE,\n  amount      NUMBER,  -- + credit, - debit\n  running_bal NUMBER   -- to be filled\n)",
+   "data": [
+    {
+     "name": "PASSBOOK",
+     "cols": [
+      "acct_no",
+      "txn_id",
+      "txn_date",
+      "amount",
+      "running_bal"
+     ],
+     "rows": [
+      [
+       "A1",
+       "1",
+       "01-12-2026",
+       "5000",
+       "NULL"
+      ],
+      [
+       "A1",
+       "2",
+       "03-12-2026",
+       "-1200",
+       "NULL"
+      ],
+      [
+       "A1",
+       "3",
+       "03-12-2026",
+       "300",
+       "NULL"
+      ],
+      [
+       "A1",
+       "4",
+       "06-12-2026",
+       "-800",
+       "NULL"
+      ],
+      [
+       "A2",
+       "5",
+       "02-12-2026",
+       "2000",
+       "NULL"
+      ],
+      [
+       "A2",
+       "6",
+       "04-12-2026",
+       "-500",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "acct_no",
+     "txn_id",
+     "txn_date",
+     "amount",
+     "running_bal"
+    ],
+    "rows": [
+     [
+      "A1",
+      "1",
+      "01-12-2026",
+      "5000",
+      "5000"
+     ],
+     [
+      "A1",
+      "2",
+      "03-12-2026",
+      "-1200",
+      "3800"
+     ],
+     [
+      "A1",
+      "3",
+      "03-12-2026",
+      "300",
+      "4100"
+     ],
+     [
+      "A1",
+      "4",
+      "06-12-2026",
+      "-800",
+      "3300"
+     ],
+     [
+      "A2",
+      "5",
+      "02-12-2026",
+      "2000",
+      "2000"
+     ],
+     [
+      "A2",
+      "6",
+      "04-12-2026",
+      "-500",
+      "1500"
+     ]
+    ]
+   },
+   "output_note": "PASSBOOK after the block. With ORDER BY txn_date alone, txns 2 and 3 would be peers and both get 4100.",
+   "task": "Write a block that BULK COLLECTs each txn_id with its running balance per account (ordered by date, then txn_id) and updates running_bal with FORALL. Show PASSBOOK afterwards.",
+   "hint": "Add txn_id to the window ORDER BY so same-day rows are not peers.",
+   "solution": "DECLARE\n  TYPE t_ids IS TABLE OF passbook.txn_id%TYPE;\n  TYPE t_bal IS TABLE OF passbook.running_bal%TYPE;\n  v_ids t_ids;\n  v_bal t_bal;\nBEGIN\n  SELECT txn_id,\n         SUM(amount) OVER (PARTITION BY acct_no ORDER BY txn_date, txn_id)\n  BULK COLLECT INTO v_ids, v_bal\n  FROM   passbook;\n\n  FORALL i IN 1 .. v_ids.COUNT\n    UPDATE passbook\n    SET    running_bal = v_bal(i)\n    WHERE  txn_id = v_ids(i);\n  COMMIT;\nEND;",
+   "simple": "Think of writing balances into a passbook. You read all the lines once, work out every balance on a notepad, then write them all back in one go. Adding txn_id decides which same-day line comes first.",
+   "remember": "Same-day rows? Add a tie-breaker to the window ORDER BY.",
+   "why": "The window SUM computes every running balance in one SQL pass, BULK COLLECT loads them into two collections, and FORALL sends all the UPDATEs in a single round trip. Without txn_id in the ORDER BY, the default RANGE frame would treat same-day rows as peers and give them the same balance.",
+   "tip": "Say this beats a row-by-row cursor loop because it has one query and one bulk DML call.",
+   "steps": [
+    {
+     "say": "Step one. Work out every running balance in one query, ordered by date and then transaction id.",
+     "find": "SUM(amount) OVER (PARTITION BY acct_no ORDER BY txn_date, txn_id)"
+    },
+    {
+     "say": "Step two. Load the ids and balances into two collections.",
+     "find": "BULK COLLECT INTO v_ids, v_bal"
+    },
+    {
+     "say": "Finally, write all balances back in one bulk update. Transaction three ends at four thousand one hundred.",
+     "find": "FORALL i IN 1 .. v_ids.COUNT",
+     "to": "WHERE  txn_id = v_ids(i);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-531",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "SELECT MEDIAN INTO never raises NO_DATA_FOUND",
+   "domain": "Education/Exam results",
+   "title": "Median of a course with no exams",
+   "scenario": "An exam portal labels each course by its median score. The JAVA course has no exam rows yet. The developer expected NO_DATA_FOUND to return -1 for it.",
+   "schema": "EXAM_SCORES(\n  student VARCHAR2(10),\n  course  VARCHAR2(10),\n  score   NUMBER\n)\nRESULT_LOG(\n  course VARCHAR2(10),\n  msg    VARCHAR2(40)\n)",
+   "data": [
+    {
+     "name": "EXAM_SCORES",
+     "cols": [
+      "student",
+      "course",
+      "score"
+     ],
+     "rows": [
+      [
+       "Anu",
+       "SQL",
+       "55"
+      ],
+      [
+       "Bilal",
+       "SQL",
+       "70"
+      ],
+      [
+       "Chitra",
+       "SQL",
+       "80"
+      ],
+      [
+       "Dinesh",
+       "SQL",
+       "65"
+      ]
+     ]
+    },
+    {
+     "name": "RESULT_LOG",
+     "cols": [
+      "course",
+      "msg"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "course",
+     "msg"
+    ],
+    "rows": [
+     [
+      "SQL",
+      "GOOD: 67.5"
+     ],
+     [
+      "JAVA",
+      "REVIEW: no median"
+     ]
+    ]
+   },
+   "output_note": "RESULT_LOG after the block. For JAVA, SELECT MEDIAN returns one row holding NULL, so the handler never runs; NULL >= 60 is not true, so the ELSE branch logs it.",
+   "task": "Run the function and block below. What does RESULT_LOG contain, and why is the -1 never returned?",
+   "hint": "An aggregate query without GROUP BY always returns exactly one row.",
+   "solution": "CREATE OR REPLACE FUNCTION course_median (p_course VARCHAR2) RETURN NUMBER IS\n  v_med NUMBER;\nBEGIN\n  SELECT MEDIAN(score) INTO v_med FROM exam_scores WHERE course = p_course;\n  RETURN v_med;\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN\n    RETURN -1;\nEND;\n/\nDECLARE\n  TYPE t_list IS TABLE OF VARCHAR2(10);\n  v_courses t_list := t_list('SQL', 'JAVA');\nBEGIN\n  FOR i IN 1 .. v_courses.COUNT LOOP\n    IF course_median(v_courses(i)) >= 60 THEN\n      INSERT INTO result_log VALUES (v_courses(i), 'GOOD: ' || course_median(v_courses(i)));\n    ELSE\n      INSERT INTO result_log VALUES (v_courses(i), 'REVIEW: ' || NVL(TO_CHAR(course_median(v_courses(i))), 'no median'));\n    END IF;\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of asking a teacher for the middle mark of a class that has not written any exam. The teacher still answers, but the answer is a blank. A blank is not an error, so your error plan never starts.",
+   "remember": "Aggregate without GROUP BY = always one row, maybe NULL.",
+   "why": "SELECT MEDIAN(...) INTO with no GROUP BY always returns one row, even when no rows match, so NO_DATA_FOUND is never raised and the function returns NULL. In the IF, NULL >= 60 evaluates to unknown, which sends JAVA to the ELSE branch, where NVL prints ‘no median’.",
+   "tip": "Say to test IF v_med IS NULL explicitly instead of relying on a NO_DATA_FOUND handler.",
+   "steps": [
+    {
+     "say": "Step one. The median query has no group by, so it always returns one row.",
+     "find": "SELECT MEDIAN(score) INTO v_med FROM exam_scores WHERE course = p_course;"
+    },
+    {
+     "say": "Step two. So this handler never fires. JAVA gets null, not minus one.",
+     "find": "WHEN NO_DATA_FOUND THEN",
+     "to": "RETURN -1;"
+    },
+    {
+     "say": "Step three. SQL’s median is sixty-seven point five, so it is good.",
+     "find": "IF course_median(v_courses(i)) >= 60 THEN"
+    },
+    {
+     "say": "Finally, null fails the check, so JAVA lands in the else branch with no median.",
+     "find": "INSERT INTO result_log VALUES (v_courses(i), 'REVIEW: '"
+    }
+   ],
+   "by": "claude"
   }
  ],
  "lessons": [

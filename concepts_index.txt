@@ -618,6 +618,37 @@ f20261223-428|A|plsql|Cursor loop previous row like LAG|Utilities/Electricity me
 f20261223-429|A|plsql|Nth highest function with DISTINCT|Banking/Loans
 f20261223-430|A|sql|Calendar fill before LAG|Telecom/Data usage
 f20261223-431|A|sql|Second purchase within 7 days|Gaming/In-app purchases
+f20261223-501|E|sql|Running total per group|Education/Ed-tech
+f20261223-502|E|sql|MEDIAN per group|Food delivery/Delivery times
+f20261223-503|E|sql|Running count with COUNT OVER|Hotels/Check-ins
+f20261223-504|E|sql|Group total beside each row|Retail/Supermarket billing
+f20261223-505|E|sql|Cumulative average with AVG OVER|Streaming/Show ratings
+f20261223-506|E|sql|Reverse running total with DESC|Education/Online course
+f20261223-507|M|sql|Next-two-rows sum with FOLLOWING|Telecom/Data usage
+f20261223-508|M|sql|Moving average per store with PARTITION|Retail/Store sales
+f20261223-509|M|sql|RATIO_TO_REPORT with NULL rows|Electricity/Society meters
+f20261223-510|M|sql|MEDIAN of an even count|Healthcare/OPD wait times
+f20261223-511|M|sql|Row versus group median with OVER|Real estate/Flat prices
+f20261223-512|M|sql|Running percent of a target|E-commerce/Seller targets
+f20261223-513|M|sql|LAST_VALUE needs a full frame|Airlines/Fare changes
+f20261223-514|M|sql|RANGE frame on a numeric column|E-commerce/Order values
+f20261223-515|M|sql|Rolling MAX over three readings|Logistics/Cold-chain trucks
+f20261223-516|M|sql|Interquartile range with PERCENTILE_CONT|Ride-hailing/Fares
+f20261223-517|M|sql|Window over a GROUP BY aggregate|Gaming/In-app purchases
+f20261223-518|M|sql|AVG frame skips NULL readings|Agriculture/Rainfall stations
+f20261223-519|A|sql|RANGE frame looking ahead by interval|Healthcare/Ambulance calls
+f20261223-520|A|sql|Allocate stock with prior running total|Quick commerce/Dark store stock
+f20261223-521|A|sql|Rolling VWAP with two window sums|Trading/Equity desk
+f20261223-522|A|sql|Rolling median via self-join|Food delivery/Kitchen prep times
+f20261223-523|A|sql|ABC classes from cumulative share|Retail/Inventory planning
+f20261223-524|A|sql|Median must count zero-usage days|Telecom/Daily data use
+f20261223-525|A|sql|RATIO_TO_REPORT on grouped sums|Electricity/Distribution zones
+f20261223-526|A|sql|Pack rows until sum hits a limit|Logistics/Truck loading
+f20261223-527|A|sql|Moving average crossover with LAG|Trading/ETF prices
+f20261223-528|A|sql|RANGE over a DENSE_RANK day number|Gaming/Player sessions
+f20261223-529|A|sql|Fiscal-year-to-date from April|HR/Payroll TDS
+f20261223-530|A|plsql|Store running balances with FORALL|Banking/Savings passbook
+f20261223-531|A|plsql|SELECT MEDIAN INTO never raises NO_DATA_FOUND|Education/Exam results
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
