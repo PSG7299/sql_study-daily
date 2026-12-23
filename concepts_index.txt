@@ -649,6 +649,37 @@ f20261223-528|A|sql|RANGE over a DENSE_RANK day number|Gaming/Player sessions
 f20261223-529|A|sql|Fiscal-year-to-date from April|HR/Payroll TDS
 f20261223-530|A|plsql|Store running balances with FORALL|Banking/Savings passbook
 f20261223-531|A|plsql|SELECT MEDIAN INTO never raises NO_DATA_FOUND|Education/Exam results
+f20261223-601|E|sql|LAST_DAY for due date|Electricity/Power bills
+f20261223-602|E|sql|NEXT_DAY for next Monday|Ed-tech/Online courses
+f20261223-603|E|sql|EXTRACT year and month|Retail/Supermarket billing
+f20261223-604|E|sql|Adding days to a DATE|E-commerce/Returns
+f20261223-605|E|sql|BETWEEN with DATE literals|Airlines/Holiday bookings
+f20261223-606|E|sql|Completed months with MONTHS_BETWEEN|HR/Employee tenure
+f20261223-607|M|sql|ADD_MONTHS on a leap day|Insurance/Policy renewals
+f20261223-608|M|sql|Next month start with LAST_DAY|Streaming/Subscriptions
+f20261223-609|M|sql|NLS-safe weekend check|Food delivery/Surcharges
+f20261223-610|M|sql|Indian financial year label|Retail/GST invoices
+f20261223-611|M|sql|EXTRACT from TIMESTAMP difference|Ride-hailing/Trips
+f20261223-612|M|sql|Promised time with NUMTODSINTERVAL|Food delivery/Late orders
+f20261223-613|M|sql|AT TIME ZONE arrival time|Airlines/International flights
+f20261223-614|M|sql|Prorated bill with LAST_DAY|Telecom/Broadband plans
+f20261223-615|M|sql|Nth weekday with CEIL|Banking/Branch holidays
+f20261223-616|M|sql|Actual-day interest across leap year|Banking/Fixed deposits
+f20261223-617|M|sql|15-minute time slots|Metro rail/Ticket taps
+f20261223-618|M|sql|First-to-last post gap|Social media/Creator posts TECH:Average Post Hiatus
+f20261223-619|A|sql|Month grid with zero-rent months|Real estate/Rent collection
+f20261223-620|A|sql|Working days in leave|HR/Leave management
+f20261223-621|A|sql|T+2 working day settlement|Trading/Bond settlement
+f20261223-622|A|sql|Upcoming birthdays across year end|Fitness/Gym members
+f20261223-623|A|sql|Islands over school days only|Education/School attendance
+f20261223-624|A|sql|UTC to local day totals|E-commerce/Order reporting
+f20261223-625|A|sql|ISO week year boundary|Streaming/Weekly watch time
+f20261223-626|A|sql|Last working day of month|HR/Payroll
+f20261223-627|A|sql|Split stays across months|Healthcare/Hospital beds
+f20261223-628|A|sql|Anchored ADD_MONTHS schedule|Fitness/Gym memberships
+f20261223-629|A|plsql|Loop to next working day|Logistics/Courier deliveries
+f20261223-630|A|plsql|EMI schedule with month-end anchor|Loans/EMI schedule
+f20261223-631|A|plsql|Bad date strings during migration|Healthcare/Patient records migration
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED

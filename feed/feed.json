@@ -65626,6 +65626,3139 @@
     }
    ],
    "by": "claude"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "LAST_DAY for due date",
+   "domain": "Electricity/Power bills",
+   "title": "Bill due on the month's last day",
+   "scenario": "A power distribution company in Pune gives every bill a due date on the last day of the month it was raised. Months have 28, 30 or 31 days.",
+   "schema": "BILLS(\n  bill_id   NUMBER,\n  consumer  VARCHAR2(20),\n  bill_date DATE,\n  amount    NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "BILLS",
+     "cols": [
+      "bill_id",
+      "consumer",
+      "bill_date",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "Kulkarni",
+       "05-11-2026",
+       "1840"
+      ],
+      [
+       "2",
+       "Deshmukh",
+       "18-02-2026",
+       "920"
+      ],
+      [
+       "3",
+       "Patil",
+       "10-12-2026",
+       "2310"
+      ],
+      [
+       "4",
+       "Joshi",
+       "01-04-2026",
+       "1275"
+      ]
+     ]
+    }
+   ],
+   "task": "Show each bill with its due date, the last day of the bill's month, by bill id.",
+   "hint": "LAST_DAY(date) returns the last day of that date's month.",
+   "solution": "SELECT bill_id, consumer, bill_date,\n       LAST_DAY(bill_date) AS due_date\nFROM   bills\nORDER  BY bill_id;",
+   "simple": "Think of a wall calendar. Whatever day the bill comes, you flip to the last box of that month. LAST_DAY does that flip for you, so February gives the 28th and April gives the 30th.",
+   "remember": "LAST_DAY = jump to the month's final box.",
+   "why": "LAST_DAY returns the last calendar day of the month containing the date, keeping any time part. Oracle knows month lengths and leap years, so there is no need to hard-code 28, 30 or 31.",
+   "tip": "Say LAST_DAY(d) + 1 gives the first day of the next month.",
+   "steps": [
+    {
+     "say": "Step one. Read each bill and its date.",
+     "find": "SELECT bill_id, consumer, bill_date,"
+    },
+    {
+     "say": "Step two. LAST_DAY jumps to the final day of that month.",
+     "find": "LAST_DAY(bill_date) AS due_date"
+    },
+    {
+     "say": "Finally, the February bill is due on the twenty eighth.",
+     "find": "ORDER  BY bill_id;"
+    }
+   ],
+   "id": "f20261223-601",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "bill_id",
+     "consumer",
+     "bill_date",
+     "due_date"
+    ],
+    "rows": [
+     [
+      "1",
+      "Kulkarni",
+      "05-11-2026",
+      "30-11-2026"
+     ],
+     [
+      "2",
+      "Deshmukh",
+      "18-02-2026",
+      "28-02-2026"
+     ],
+     [
+      "3",
+      "Patil",
+      "10-12-2026",
+      "31-12-2026"
+     ],
+     [
+      "4",
+      "Joshi",
+      "01-04-2026",
+      "30-04-2026"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "NEXT_DAY for next Monday",
+   "domain": "Ed-tech/Online courses",
+   "title": "First class on the next Monday",
+   "scenario": "An ed-tech platform starts every new batch on a Monday. A learner who enrols today joins the batch starting on the next Monday after the enrolment date.",
+   "schema": "ENROLMENTS(\n  learner    VARCHAR2(20),\n  course     VARCHAR2(20),\n  enrol_date DATE\n)",
+   "data": [
+    {
+     "name": "ENROLMENTS",
+     "cols": [
+      "learner",
+      "course",
+      "enrol_date"
+     ],
+     "rows": [
+      [
+       "Ananya",
+       "Python",
+       "02-12-2026"
+      ],
+      [
+       "Rohit",
+       "SQL",
+       "05-12-2026"
+      ],
+      [
+       "Meera",
+       "Excel",
+       "07-12-2026"
+      ],
+      [
+       "Kabir",
+       "SQL",
+       "11-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output_note": "07-12-2026 is itself a Monday, so Meera gets the following Monday: NEXT_DAY is always strictly after the date.",
+   "task": "Show each learner's first class date, the next Monday after enrol_date, ordered by enrol_date.",
+   "hint": "NEXT_DAY(date, 'MONDAY') returns the first Monday later than the date.",
+   "solution": "SELECT learner, enrol_date,\n       NEXT_DAY(enrol_date, 'MONDAY') AS first_class\nFROM   enrolments\nORDER  BY enrol_date;",
+   "simple": "Think of a school bus that only comes on Mondays. Whatever day you sign up, you wait for the next Monday bus. If you sign up on a Monday after it left, you wait a full week. NEXT_DAY finds that next bus day.",
+   "remember": "NEXT_DAY = the next bus, never today's.",
+   "why": "NEXT_DAY(d, 'MONDAY') returns the first Monday strictly later than d, so a Monday input moves forward seven days. The day name is read in the session's NLS_DATE_LANGUAGE.",
+   "tip": "Mention that the day name is language dependent, so batch jobs should fix NLS_DATE_LANGUAGE.",
+   "steps": [
+    {
+     "say": "Step one. Read each enrolment date.",
+     "find": "SELECT learner, enrol_date,"
+    },
+    {
+     "say": "Step two. NEXT_DAY finds the first Monday after that date.",
+     "find": "NEXT_DAY(enrol_date, 'MONDAY') AS first_class"
+    },
+    {
+     "say": "Finally, Meera enrolled on a Monday, so she starts one week later.",
+     "find": "ORDER  BY enrol_date;"
+    }
+   ],
+   "id": "f20261223-602",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "learner",
+     "enrol_date",
+     "first_class"
+    ],
+    "rows": [
+     [
+      "Ananya",
+      "02-12-2026",
+      "07-12-2026"
+     ],
+     [
+      "Rohit",
+      "05-12-2026",
+      "07-12-2026"
+     ],
+     [
+      "Meera",
+      "07-12-2026",
+      "14-12-2026"
+     ],
+     [
+      "Kabir",
+      "11-12-2026",
+      "14-12-2026"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "EXTRACT year and month",
+   "domain": "Retail/Supermarket billing",
+   "title": "Sales total for each year and month",
+   "scenario": "A supermarket in Chennai wants monthly sales totals. December 2025 and December 2026 must be separate rows, not added together.",
+   "schema": "SALES(\n  bill_no   NUMBER,\n  bill_date DATE,\n  amount    NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "SALES",
+     "cols": [
+      "bill_no",
+      "bill_date",
+      "amount"
+     ],
+     "rows": [
+      [
+       "101",
+       "14-12-2025",
+       "850"
+      ],
+      [
+       "102",
+       "28-12-2025",
+       "1200"
+      ],
+      [
+       "103",
+       "03-01-2026",
+       "640"
+      ],
+      [
+       "104",
+       "09-12-2026",
+       "990"
+      ],
+      [
+       "105",
+       "21-12-2026",
+       "1510"
+      ]
+     ]
+    }
+   ],
+   "task": "Show the total sales for each year and month, oldest first.",
+   "hint": "Group by both EXTRACT(YEAR ...) and EXTRACT(MONTH ...).",
+   "solution": "SELECT EXTRACT(YEAR FROM bill_date)  AS yr,\n       EXTRACT(MONTH FROM bill_date) AS mon,\n       SUM(amount)                   AS total\nFROM   sales\nGROUP  BY EXTRACT(YEAR FROM bill_date), EXTRACT(MONTH FROM bill_date)\nORDER  BY yr, mon;",
+   "simple": "Think of sorting bills into boxes labelled with year and month. A December 2025 bill and a December 2026 bill go into different boxes. EXTRACT reads the year and month off each date, and SUM adds up each box.",
+   "remember": "Group by year AND month, or Decembers mix.",
+   "why": "EXTRACT pulls a numeric field from a DATE. Grouping only by month would merge the same month from different years, so both year and month go into GROUP BY.",
+   "tip": "Mention TRUNC(bill_date, 'MM') as a one-column alternative that keeps a real date.",
+   "steps": [
+    {
+     "say": "Step one. Pull the year and month out of every bill date.",
+     "find": "SELECT EXTRACT(YEAR FROM bill_date)  AS yr,",
+     "to": "EXTRACT(MONTH FROM bill_date) AS mon,"
+    },
+    {
+     "say": "Step two. Group by both, and add the amounts.",
+     "find": "GROUP  BY EXTRACT(YEAR FROM bill_date)"
+    },
+    {
+     "say": "Finally, December twenty twenty six stays separate from December twenty twenty five.",
+     "find": "ORDER  BY yr, mon;"
+    }
+   ],
+   "id": "f20261223-603",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "yr",
+     "mon",
+     "total"
+    ],
+    "rows": [
+     [
+      "2025",
+      "12",
+      "2050"
+     ],
+     [
+      "2026",
+      "1",
+      "640"
+     ],
+     [
+      "2026",
+      "12",
+      "2500"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Adding days to a DATE",
+   "domain": "E-commerce/Returns",
+   "title": "Orders still inside the return window",
+   "scenario": "An online store allows returns for a fixed number of days after delivery. Support wants the orders a customer can still return on 05-12-2026.",
+   "schema": "ORDERS(\n  order_id     NUMBER,\n  item         VARCHAR2(20),\n  delivered_on DATE,\n  return_days  NUMBER  -- days allowed\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "item",
+      "delivered_on",
+      "return_days"
+     ],
+     "rows": [
+      [
+       "1",
+       "Shoes",
+       "28-11-2026",
+       "7"
+      ],
+      [
+       "2",
+       "Kurta",
+       "20-11-2026",
+       "10"
+      ],
+      [
+       "3",
+       "Headphones",
+       "01-12-2026",
+       "7"
+      ],
+      [
+       "4",
+       "Mixer",
+       "25-11-2026",
+       "10"
+      ]
+     ]
+    }
+   ],
+   "task": "Show orders whose last return day (delivered_on + return_days) is on or after 05-12-2026, with that last day, by order id.",
+   "hint": "Adding a number to a DATE adds that many days.",
+   "solution": "SELECT order_id, item,\n       delivered_on + return_days AS return_by\nFROM   orders\nWHERE  delivered_on + return_days >= DATE '2026-12-05'\nORDER  BY order_id;",
+   "simple": "Think of a library book stamped with a return date. You count forward the allowed days from the day you got it. Adding a number to a date does that counting, even across the end of a month.",
+   "remember": "DATE + 7 = seven days later.",
+   "why": "In Oracle, DATE + n adds n days and rolls over month ends automatically. The comparison keeps orders whose last return day is on or after the fixed date, so the boundary day 05-12-2026 is included.",
+   "tip": "Mention a DATE literal like DATE '2026-12-05' avoids NLS format surprises.",
+   "steps": [
+    {
+     "say": "Step one. Add the allowed days to the delivery date.",
+     "find": "delivered_on + return_days AS return_by"
+    },
+    {
+     "say": "Step two. Keep orders whose last day is on or after the fifth.",
+     "find": "WHERE  delivered_on + return_days >= DATE '2026-12-05'"
+    },
+    {
+     "say": "Finally, the shoes end exactly on the fifth, so they still count.",
+     "find": "ORDER  BY order_id;"
+    }
+   ],
+   "id": "f20261223-604",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "order_id",
+     "item",
+     "return_by"
+    ],
+    "rows": [
+     [
+      "1",
+      "Shoes",
+      "05-12-2026"
+     ],
+     [
+      "3",
+      "Headphones",
+      "08-12-2026"
+     ],
+     [
+      "4",
+      "Mixer",
+      "05-12-2026"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "BETWEEN with DATE literals",
+   "domain": "Airlines/Holiday bookings",
+   "title": "Bookings in the Christmas week",
+   "scenario": "An airline in Kochi wants passengers flying from 24-12-2026 to 31-12-2026, both days included. Travel dates are stored without time.",
+   "schema": "BOOKINGS(\n  pnr         VARCHAR2(6),\n  passenger   VARCHAR2(20),\n  travel_date DATE  -- no time part\n)",
+   "data": [
+    {
+     "name": "BOOKINGS",
+     "cols": [
+      "pnr",
+      "passenger",
+      "travel_date"
+     ],
+     "rows": [
+      [
+       "K1A2",
+       "Thomas",
+       "23-12-2026"
+      ],
+      [
+       "K3B4",
+       "Fathima",
+       "24-12-2026"
+      ],
+      [
+       "K5C6",
+       "Arjun",
+       "28-12-2026"
+      ],
+      [
+       "K7D8",
+       "Sneha",
+       "31-12-2026"
+      ],
+      [
+       "K9E0",
+       "Varun",
+       "01-01-2027"
+      ]
+     ]
+    }
+   ],
+   "task": "List bookings with travel_date from 24-12-2026 to 31-12-2026 inclusive, by travel date.",
+   "hint": "BETWEEN includes both end values.",
+   "solution": "SELECT pnr, passenger, travel_date\nFROM   bookings\nWHERE  travel_date BETWEEN DATE '2026-12-24' AND DATE '2026-12-31'\nORDER  BY travel_date;",
+   "simple": "Think of a fence with two gate posts. BETWEEN lets in everyone from the first post to the last post, and people standing on the posts get in too. So the 24th and the 31st are both included.",
+   "remember": "BETWEEN keeps both gate posts.",
+   "why": "BETWEEN a AND b means >= a AND <= b, so both end dates are kept. This is safe here only because travel_date has no time part; a 31-12 row at 10:00 would be missed.",
+   "tip": "Say that for DATE columns with time, use >= start AND < end + 1 instead.",
+   "steps": [
+    {
+     "say": "Step one. Read all bookings.",
+     "find": "SELECT pnr, passenger, travel_date"
+    },
+    {
+     "say": "Step two. Keep dates from the twenty fourth to the thirty first, both included.",
+     "find": "WHERE  travel_date BETWEEN DATE '2026-12-24' AND DATE '2026-12-31'"
+    },
+    {
+     "say": "Finally, three passengers fly that week.",
+     "find": "ORDER  BY travel_date;"
+    }
+   ],
+   "id": "f20261223-605",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "pnr",
+     "passenger",
+     "travel_date"
+    ],
+    "rows": [
+     [
+      "K3B4",
+      "Fathima",
+      "24-12-2026"
+     ],
+     [
+      "K5C6",
+      "Arjun",
+      "28-12-2026"
+     ],
+     [
+      "K7D8",
+      "Sneha",
+      "31-12-2026"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Completed months with MONTHS_BETWEEN",
+   "domain": "HR/Employee tenure",
+   "title": "Completed months of service",
+   "scenario": "An IT company in Hyderabad gives a loyalty voucher based on full months worked as of 31-12-2026. Part months do not count.",
+   "schema": "EMPLOYEES(\n  emp_id    NUMBER,\n  name      VARCHAR2(20),\n  join_date DATE\n)",
+   "data": [
+    {
+     "name": "EMPLOYEES",
+     "cols": [
+      "emp_id",
+      "name",
+      "join_date"
+     ],
+     "rows": [
+      [
+       "1",
+       "Lakshmi",
+       "20-12-2025"
+      ],
+      [
+       "2",
+       "Imran",
+       "01-01-2026"
+      ],
+      [
+       "3",
+       "Pooja",
+       "31-01-2026"
+      ],
+      [
+       "4",
+       "Sandeep",
+       "15-06-2026"
+      ],
+      [
+       "5",
+       "Nisha",
+       "10-12-2026"
+      ]
+     ]
+    }
+   ],
+   "task": "Show each employee's completed months of service on 31-12-2026, by emp_id.",
+   "hint": "MONTHS_BETWEEN gives a fraction; FLOOR drops the part month.",
+   "solution": "SELECT emp_id, name,\n       FLOOR(MONTHS_BETWEEN(DATE '2026-12-31', join_date)) AS full_months\nFROM   employees\nORDER  BY emp_id;",
+   "simple": "Think of a stamp card that gets one stamp for every full month you work. A half month earns no stamp yet. MONTHS_BETWEEN counts months with a fraction, and FLOOR throws the fraction away.",
+   "remember": "FLOOR(MONTHS_BETWEEN) = only full months count.",
+   "why": "MONTHS_BETWEEN(later, earlier) returns months plus a fraction based on a 31-day month. FLOOR keeps whole months, so Imran's 11.97 months becomes 11.",
+   "tip": "Mention the later date goes first, otherwise the result is negative.",
+   "steps": [
+    {
+     "say": "Step one. Count months from joining to the thirty first of December.",
+     "find": "MONTHS_BETWEEN(DATE '2026-12-31', join_date)"
+    },
+    {
+     "say": "Step two. FLOOR drops the part month.",
+     "find": "FLOOR(MONTHS_BETWEEN"
+    },
+    {
+     "say": "Finally, Imran has eleven full months, not twelve.",
+     "find": "ORDER  BY emp_id;"
+    }
+   ],
+   "id": "f20261223-606",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "emp_id",
+     "name",
+     "full_months"
+    ],
+    "rows": [
+     [
+      "1",
+      "Lakshmi",
+      "12"
+     ],
+     [
+      "2",
+      "Imran",
+      "11"
+     ],
+     [
+      "3",
+      "Pooja",
+      "11"
+     ],
+     [
+      "4",
+      "Sandeep",
+      "6"
+     ],
+     [
+      "5",
+      "Nisha",
+      "0"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "ADD_MONTHS on a leap day",
+   "domain": "Insurance/Policy renewals",
+   "title": "Renewal dates for a leap-day policy",
+   "scenario": "A health insurer renews policies every 12 months from the start date. One policy started on 29-02-2024, a date that most years do not have.",
+   "schema": "POLICIES(\n  policy_no  VARCHAR2(6),\n  holder     VARCHAR2(20),\n  start_date DATE\n)",
+   "data": [
+    {
+     "name": "POLICIES",
+     "cols": [
+      "policy_no",
+      "holder",
+      "start_date"
+     ],
+     "rows": [
+      [
+       "P101",
+       "Gupta",
+       "29-02-2024"
+      ],
+      [
+       "P102",
+       "Reddy",
+       "15-03-2025"
+      ],
+      [
+       "P103",
+       "Nair",
+       "30-11-2025"
+      ],
+      [
+       "P104",
+       "Shah",
+       "31-08-2025"
+      ]
+     ]
+    }
+   ],
+   "task": "Show the first renewal (12 months after start) and the fourth renewal (48 months after start) for each policy, by policy_no.",
+   "hint": "ADD_MONTHS never fails on a missing day; it moves to the month's last day.",
+   "solution": "SELECT policy_no, start_date,\n       ADD_MONTHS(start_date, 12) AS renew_1,\n       ADD_MONTHS(start_date, 48) AS renew_4\nFROM   policies\nORDER  BY policy_no;",
+   "output_note": "start_date + INTERVAL '1' YEAR would raise ORA-01839 for P101, because 29-02-2025 does not exist.",
+   "simple": "Think of a birthday on 29 February. In normal years you celebrate on the last day of February instead. ADD_MONTHS does the same: when the day does not exist, it uses the month's last day, and in a leap year it comes back to the 29th.",
+   "remember": "ADD_MONTHS bends to month end; INTERVAL breaks.",
+   "why": "ADD_MONTHS returns the last day of the target month when the start is a month end or the day does not exist, so 29-02-2024 + 12 gives 28-02-2025. Since 29-02-2024 is a month end, + 48 gives 29-02-2028. INTERVAL arithmetic does not adjust and raises ORA-01839.",
+   "tip": "Say always add from the original start date, not from last year's renewal date.",
+   "steps": [
+    {
+     "say": "Step one. Add twelve months for the first renewal.",
+     "find": "ADD_MONTHS(start_date, 12) AS renew_1"
+    },
+    {
+     "say": "Step two. Add forty eight months for the fourth renewal.",
+     "find": "ADD_MONTHS(start_date, 48) AS renew_4"
+    },
+    {
+     "say": "Finally, the leap day policy renews on the twenty eighth, and in twenty twenty eight on the twenty ninth.",
+     "find": "ORDER  BY policy_no;"
+    }
+   ],
+   "id": "f20261223-607",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "policy_no",
+     "start_date",
+     "renew_1",
+     "renew_4"
+    ],
+    "rows": [
+     [
+      "P101",
+      "29-02-2024",
+      "28-02-2025",
+      "29-02-2028"
+     ],
+     [
+      "P102",
+      "15-03-2025",
+      "15-03-2026",
+      "15-03-2029"
+     ],
+     [
+      "P103",
+      "30-11-2025",
+      "30-11-2026",
+      "30-11-2029"
+     ],
+     [
+      "P104",
+      "31-08-2025",
+      "31-08-2026",
+      "31-08-2029"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Next month start with LAST_DAY",
+   "domain": "Streaming/Subscriptions",
+   "title": "Renewal on the first of next month",
+   "scenario": "A streaming app renews every plan on the 1st of the month after payment. Payments carry a time, and a late-night payment on 31-12 must still renew on 01-01 at midnight.",
+   "schema": "PAYMENTS(\n  user_id VARCHAR2(5),\n  plan    VARCHAR2(10),\n  paid_on DATE  -- with time\n)",
+   "data": [
+    {
+     "name": "PAYMENTS",
+     "cols": [
+      "user_id",
+      "plan",
+      "paid_on"
+     ],
+     "rows": [
+      [
+       "U1",
+       "Mobile",
+       "05-12-2026 09:15"
+      ],
+      [
+       "U2",
+       "Premium",
+       "31-12-2026 23:45"
+      ],
+      [
+       "U3",
+       "Basic",
+       "28-02-2026 18:30"
+      ],
+      [
+       "U4",
+       "Premium",
+       "01-11-2026 00:10"
+      ]
+     ]
+    }
+   ],
+   "task": "Show each payment with its renewal date: midnight on the first day of the next month, by user_id.",
+   "hint": "LAST_DAY keeps the time part, so TRUNC first.",
+   "solution": "SELECT user_id, paid_on,\n       LAST_DAY(TRUNC(paid_on)) + 1 AS renews_on\nFROM   payments\nORDER  BY user_id;",
+   "simple": "Think of a hostel that lets you in only from the first morning of next month. You go to the last page of this month and turn one page. TRUNC wipes off the clock time first, so you arrive at midnight, not at 23:45.",
+   "remember": "TRUNC, LAST_DAY, plus one: first of next month.",
+   "why": "LAST_DAY returns the same time of day as its input, so LAST_DAY(paid_on) + 1 for 31-12 23:45 gives 01-01 23:45. Truncating first gives exactly midnight on the 1st.",
+   "tip": "Mention ADD_MONTHS(TRUNC(paid_on, 'MM'), 1) gives the same answer.",
+   "steps": [
+    {
+     "say": "Step one. Remove the time from the payment.",
+     "find": "TRUNC(paid_on)"
+    },
+    {
+     "say": "Step two. Jump to the month's last day and add one day.",
+     "find": "LAST_DAY(TRUNC(paid_on)) + 1 AS renews_on"
+    },
+    {
+     "say": "Finally, the late-night payment on the thirty first renews at midnight on the first of January.",
+     "find": "ORDER  BY user_id;"
+    }
+   ],
+   "id": "f20261223-608",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "user_id",
+     "paid_on",
+     "renews_on"
+    ],
+    "rows": [
+     [
+      "U1",
+      "05-12-2026 09:15",
+      "01-01-2027"
+     ],
+     [
+      "U2",
+      "31-12-2026 23:45",
+      "01-01-2027"
+     ],
+     [
+      "U3",
+      "28-02-2026 18:30",
+      "01-03-2026"
+     ],
+     [
+      "U4",
+      "01-11-2026 00:10",
+      "01-12-2026"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "NLS-safe weekend check",
+   "domain": "Food delivery/Surcharges",
+   "title": "Weekend surcharge without day names",
+   "scenario": "A food delivery app adds a 20 rupee weekend fee. Its servers run in different languages, so TO_CHAR day names like 'SAT' cannot be trusted.",
+   "schema": "ORDERS(\n  order_id   NUMBER,\n  city       VARCHAR2(20),\n  order_date DATE\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "city",
+      "order_date"
+     ],
+     "rows": [
+      [
+       "1",
+       "Bengaluru",
+       "04-12-2026"
+      ],
+      [
+       "2",
+       "Bengaluru",
+       "05-12-2026"
+      ],
+      [
+       "3",
+       "Mumbai",
+       "06-12-2026"
+      ],
+      [
+       "4",
+       "Mumbai",
+       "07-12-2026"
+      ],
+      [
+       "5",
+       "Delhi",
+       "12-12-2026"
+      ]
+     ]
+    }
+   ],
+   "task": "Show each order with its day number (0 = Monday) and a surcharge of 20 on Saturday or Sunday, else 0, by order_id. Do not use day names.",
+   "hint": "TRUNC(date, 'IW') is the Monday of that ISO week.",
+   "solution": "SELECT order_id, order_date,\n       order_date - TRUNC(order_date, 'IW') AS day_no,\n       CASE WHEN order_date - TRUNC(order_date, 'IW') >= 5\n            THEN 20 ELSE 0 END AS surcharge\nFROM   orders\nORDER  BY order_id;",
+   "simple": "Think of counting days from Monday on your fingers: Monday is 0, Saturday is 5, Sunday is 6. You do not need to know the name of the day in any language. Subtracting the week's Monday gives that finger count.",
+   "remember": "Minus Monday of the week: 5 or 6 = weekend.",
+   "why": "TRUNC(d, 'IW') always returns the ISO Monday, whatever NLS_TERRITORY or language is set. Subtracting it gives 0 to 6, so >= 5 is Saturday or Sunday on every server, unlike TO_CHAR(d, 'D') or day names.",
+   "tip": "Say TO_CHAR(d, 'D') changes with NLS_TERRITORY, so avoid it in shared code.",
+   "steps": [
+    {
+     "say": "Step one. Find the Monday of each order's week.",
+     "find": "TRUNC(order_date, 'IW') AS day_no"
+    },
+    {
+     "say": "Step two. Days since Monday of five or more mean weekend.",
+     "find": "CASE WHEN order_date - TRUNC(order_date, 'IW') >= 5",
+     "to": "THEN 20 ELSE 0 END AS surcharge"
+    },
+    {
+     "say": "Finally, orders two, three and five pay the twenty rupee fee.",
+     "find": "ORDER  BY order_id;"
+    }
+   ],
+   "id": "f20261223-609",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "order_id",
+     "order_date",
+     "day_no",
+     "surcharge"
+    ],
+    "rows": [
+     [
+      "1",
+      "04-12-2026",
+      "4",
+      "0"
+     ],
+     [
+      "2",
+      "05-12-2026",
+      "5",
+      "20"
+     ],
+     [
+      "3",
+      "06-12-2026",
+      "6",
+      "20"
+     ],
+     [
+      "4",
+      "07-12-2026",
+      "0",
+      "0"
+     ],
+     [
+      "5",
+      "12-12-2026",
+      "5",
+      "20"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Indian financial year label",
+   "domain": "Retail/GST invoices",
+   "title": "Invoice totals by April-March year",
+   "scenario": "A wholesaler files GST by Indian financial year, which runs from 1 April to 31 March. March 2026 belongs to FY 2025-26, but April 2026 starts FY 2026-27.",
+   "schema": "INVOICES(\n  inv_no   NUMBER,\n  inv_date DATE,\n  amount   NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "INVOICES",
+     "cols": [
+      "inv_no",
+      "inv_date",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "05-05-2025",
+       "40000"
+      ],
+      [
+       "2",
+       "10-01-2026",
+       "25000"
+      ],
+      [
+       "3",
+       "31-03-2026",
+       "15000"
+      ],
+      [
+       "4",
+       "01-04-2026",
+       "30000"
+      ],
+      [
+       "5",
+       "20-12-2026",
+       "12000"
+      ]
+     ]
+    }
+   ],
+   "task": "Show total invoice amount per financial year labelled like 'FY 2025-26', oldest first.",
+   "hint": "Shift the date back 3 months; its calendar year is the FY start year.",
+   "solution": "SELECT fy, SUM(amount) AS total\nFROM  (SELECT 'FY ' || TO_CHAR(ADD_MONTHS(inv_date, -3), 'YYYY')\n               || '-' || TO_CHAR(ADD_MONTHS(inv_date, 9), 'YY') AS fy,\n              amount\n       FROM   invoices)\nGROUP  BY fy\nORDER  BY fy;",
+   "simple": "Think of a school year that starts in April. To know which school year a day belongs to, step back three months and read the calendar year. ADD_MONTHS minus 3 does that step back, and plus 9 gives the ending year.",
+   "remember": "Minus 3 months = the FY start year.",
+   "why": "Moving a date back three months maps April-March onto January-December, so its year is the FY start year. Adding nine months gives a date in the FY end year, which builds the two-digit suffix.",
+   "tip": "Mention 31-03 and 01-04 as the boundary test cases you would always check.",
+   "steps": [
+    {
+     "say": "Step one. Step back three months to get the starting year.",
+     "find": "SELECT 'FY ' || TO_CHAR(ADD_MONTHS(inv_date, -3), 'YYYY')"
+    },
+    {
+     "say": "Step two. Step forward nine months to get the ending year.",
+     "find": "TO_CHAR(ADD_MONTHS(inv_date, 9), 'YY') AS fy"
+    },
+    {
+     "say": "Finally, group by the label. March twenty twenty six stays in twenty twenty five dash twenty six.",
+     "find": "GROUP  BY fy"
+    }
+   ],
+   "id": "f20261223-610",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "fy",
+     "total"
+    ],
+    "rows": [
+     [
+      "FY 2025-26",
+      "80000"
+     ],
+     [
+      "FY 2026-27",
+      "42000"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "EXTRACT from TIMESTAMP difference",
+   "domain": "Ride-hailing/Trips",
+   "title": "Trips longer than forty minutes",
+   "scenario": "A cab app in Bengaluru stores trip start and end as TIMESTAMPs. One trip crosses midnight and one runs over an hour, so reading only the minutes would be wrong.",
+   "schema": "TRIPS(\n  trip_id  NUMBER,\n  driver   VARCHAR2(20),\n  start_ts TIMESTAMP,\n  end_ts   TIMESTAMP\n)",
+   "data": [
+    {
+     "name": "TRIPS",
+     "cols": [
+      "trip_id",
+      "driver",
+      "start_ts",
+      "end_ts"
+     ],
+     "rows": [
+      [
+       "1",
+       "Ravi",
+       "10-12-2026 10:05",
+       "10-12-2026 10:47"
+      ],
+      [
+       "2",
+       "Salim",
+       "10-12-2026 23:40",
+       "11-12-2026 00:25"
+      ],
+      [
+       "3",
+       "Manju",
+       "11-12-2026 08:00",
+       "11-12-2026 09:35"
+      ],
+      [
+       "4",
+       "Ravi",
+       "11-12-2026 18:20",
+       "11-12-2026 18:58"
+      ]
+     ]
+    }
+   ],
+   "task": "Show trips longer than 40 minutes with their total duration in minutes, by trip_id.",
+   "hint": "TIMESTAMP minus TIMESTAMP is an INTERVAL DAY TO SECOND; add its parts.",
+   "solution": "SELECT trip_id, driver,\n       EXTRACT(DAY    FROM (end_ts - start_ts)) * 1440\n     + EXTRACT(HOUR   FROM (end_ts - start_ts)) * 60\n     + EXTRACT(MINUTE FROM (end_ts - start_ts)) AS mins\nFROM   trips\nWHERE  end_ts - start_ts > INTERVAL '40' MINUTE\nORDER  BY trip_id;",
+   "simple": "Think of a stopwatch that shows days, hours and minutes on separate dials. To get total minutes you add all the dials, not just the minute dial. A 1 hour 35 minute trip is 95 minutes, not 35.",
+   "remember": "Interval minutes = days*1440 + hours*60 + minutes.",
+   "why": "Subtracting TIMESTAMPs gives an INTERVAL DAY TO SECOND, and EXTRACT(MINUTE) returns only the minute field, 0 to 59. Adding the day and hour fields converts it to total minutes, and the INTERVAL literal compares durations directly.",
+   "tip": "Say DATE minus DATE gives days as a number, but TIMESTAMP minus TIMESTAMP gives an INTERVAL.",
+   "steps": [
+    {
+     "say": "Step one. Subtract start from end to get an interval.",
+     "find": "EXTRACT(DAY    FROM (end_ts - start_ts)) * 1440"
+    },
+    {
+     "say": "Step two. Add the hour and minute parts to get total minutes.",
+     "find": "+ EXTRACT(HOUR   FROM (end_ts - start_ts)) * 60",
+     "to": "+ EXTRACT(MINUTE FROM (end_ts - start_ts)) AS mins"
+    },
+    {
+     "say": "Step three. Keep trips longer than forty minutes.",
+     "find": "WHERE  end_ts - start_ts > INTERVAL '40' MINUTE"
+    },
+    {
+     "say": "Finally, Manju's trip is ninety five minutes, not thirty five.",
+     "find": "ORDER  BY trip_id;"
+    }
+   ],
+   "id": "f20261223-611",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "trip_id",
+     "driver",
+     "mins"
+    ],
+    "rows": [
+     [
+      "1",
+      "Ravi",
+      "42"
+     ],
+     [
+      "2",
+      "Salim",
+      "45"
+     ],
+     [
+      "3",
+      "Manju",
+      "95"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Promised time with NUMTODSINTERVAL",
+   "domain": "Food delivery/Late orders",
+   "title": "Orders delivered after the promised time",
+   "scenario": "A food app promises each order within a set number of minutes. Ops wants orders delivered after the promise. An order delivered at the exact promised minute is on time; one is still out for delivery.",
+   "schema": "DELIVERIES(\n  order_id     NUMBER,\n  placed_at    TIMESTAMP,\n  promise_min  NUMBER,     -- minutes\n  delivered_at TIMESTAMP   -- NULL = not yet\n)",
+   "data": [
+    {
+     "name": "DELIVERIES",
+     "cols": [
+      "order_id",
+      "placed_at",
+      "promise_min",
+      "delivered_at"
+     ],
+     "rows": [
+      [
+       "1",
+       "15-12-2026 19:00",
+       "30",
+       "15-12-2026 19:28"
+      ],
+      [
+       "2",
+       "15-12-2026 19:10",
+       "30",
+       "15-12-2026 19:40"
+      ],
+      [
+       "3",
+       "15-12-2026 19:20",
+       "25",
+       "15-12-2026 19:52"
+      ],
+      [
+       "4",
+       "15-12-2026 20:05",
+       "40",
+       "NULL"
+      ],
+      [
+       "5",
+       "15-12-2026 20:15",
+       "35",
+       "15-12-2026 21:02"
+      ]
+     ]
+    }
+   ],
+   "task": "List late orders with their promised time and delivered time, by order_id.",
+   "hint": "NUMTODSINTERVAL(n, 'MINUTE') turns a number column into an interval.",
+   "solution": "SELECT order_id,\n       placed_at + NUMTODSINTERVAL(promise_min, 'MINUTE') AS promised_at,\n       delivered_at\nFROM   deliveries\nWHERE  delivered_at > placed_at + NUMTODSINTERVAL(promise_min, 'MINUTE')\nORDER  BY order_id;",
+   "output_note": "Order 2 arrived at exactly 19:40, so it is not late. Order 4 has NULL delivered_at, so the comparison is unknown and it is left out.",
+   "simple": "Think of a pizza box with a promise sticker: placed at 7:10, ready by 7:40. You add the promised minutes to the order time and compare. Arriving at exactly 7:40 keeps the promise.",
+   "remember": "NUMTODSINTERVAL turns a minutes column into time.",
+   "why": "INTERVAL '30' MINUTE needs a fixed literal, while NUMTODSINTERVAL builds an interval from a column value per row. The strict > treats the exact promised minute as on time, and NULL delivered_at fails the comparison.",
+   "tip": "Mention that with DATE columns you could add promise_min / 1440 instead.",
+   "steps": [
+    {
+     "say": "Step one. Turn the promised minutes into an interval and add it.",
+     "find": "placed_at + NUMTODSINTERVAL(promise_min, 'MINUTE') AS promised_at"
+    },
+    {
+     "say": "Step two. Keep orders delivered after that time.",
+     "find": "WHERE  delivered_at > placed_at + NUMTODSINTERVAL(promise_min, 'MINUTE')"
+    },
+    {
+     "say": "Finally, orders three and five are late. Order two was exactly on time.",
+     "find": "ORDER  BY order_id;"
+    }
+   ],
+   "id": "f20261223-612",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "order_id",
+     "promised_at",
+     "delivered_at"
+    ],
+    "rows": [
+     [
+      "3",
+      "15-12-2026 19:45",
+      "15-12-2026 19:52"
+     ],
+     [
+      "5",
+      "15-12-2026 20:50",
+      "15-12-2026 21:02"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "AT TIME ZONE arrival time",
+   "domain": "Airlines/International flights",
+   "title": "Arrival time in the destination's clock",
+   "scenario": "An airline stores departure in Indian time and flight length in minutes. Passengers want arrival in the destination's local time, and Kathmandu is 15 minutes ahead of India.",
+   "schema": "FLIGHTS(\n  flight_no    VARCHAR2(6),\n  dep_ist      TIMESTAMP,     -- India time\n  duration_min NUMBER,\n  dest_tz      VARCHAR2(30)   -- region name\n)",
+   "data": [
+    {
+     "name": "FLIGHTS",
+     "cols": [
+      "flight_no",
+      "dep_ist",
+      "duration_min",
+      "dest_tz"
+     ],
+     "rows": [
+      [
+       "AI901",
+       "20-12-2026 08:00",
+       "240",
+       "Asia/Dubai"
+      ],
+      [
+       "AI343",
+       "20-12-2026 23:30",
+       "330",
+       "Asia/Singapore"
+      ],
+      [
+       "AI111",
+       "21-12-2026 13:00",
+       "600",
+       "Europe/London"
+      ],
+      [
+       "AI215",
+       "21-12-2026 10:00",
+       "100",
+       "Asia/Kathmandu"
+      ]
+     ]
+    }
+   ],
+   "task": "Show each flight's arrival in the destination's local time as DD-MM-YYYY HH24:MI, by flight_no.",
+   "hint": "FROM_TZ marks the timestamp as Asia/Kolkata, then AT TIME ZONE converts it.",
+   "solution": "SELECT flight_no,\n       TO_CHAR(FROM_TZ(dep_ist + NUMTODSINTERVAL(duration_min, 'MINUTE'),\n                       'Asia/Kolkata') AT TIME ZONE dest_tz,\n               'DD-MM-YYYY HH24:MI') AS arrival_local\nFROM   flights\nORDER  BY flight_no;",
+   "simple": "Think of two wall clocks, one in Delhi and one in London. First you work out the Delhi time when the plane lands. Then you look at what the London clock shows at that same moment. FROM_TZ names the first clock, AT TIME ZONE reads the second.",
+   "remember": "FROM_TZ names the clock; AT TIME ZONE reads another.",
+   "why": "A plain TIMESTAMP has no zone, so FROM_TZ attaches Asia/Kolkata to make a TIMESTAMP WITH TIME ZONE. AT TIME ZONE dest_tz then shows the same instant in the destination zone, including odd offsets like +05:45 and any daylight saving rules.",
+   "tip": "Say store region names, not fixed offsets, so daylight saving changes are handled.",
+   "steps": [
+    {
+     "say": "Step one. Add the flight length to get landing time in India.",
+     "find": "dep_ist + NUMTODSINTERVAL(duration_min, 'MINUTE')"
+    },
+    {
+     "say": "Step two. Mark it as India time, then convert to the destination zone.",
+     "find": "'Asia/Kolkata') AT TIME ZONE dest_tz,"
+    },
+    {
+     "say": "Finally, the London flight lands at a clock time earlier than India's.",
+     "find": "ORDER  BY flight_no;"
+    }
+   ],
+   "id": "f20261223-613",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "flight_no",
+     "arrival_local"
+    ],
+    "rows": [
+     [
+      "AI111",
+      "21-12-2026 17:30"
+     ],
+     [
+      "AI215",
+      "21-12-2026 11:55"
+     ],
+     [
+      "AI343",
+      "21-12-2026 07:30"
+     ],
+     [
+      "AI901",
+      "20-12-2026 10:30"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Prorated bill with LAST_DAY",
+   "domain": "Telecom/Broadband plans",
+   "title": "First bill for the days used",
+   "scenario": "A broadband provider bills only for the days left in the month a connection starts, activation day included. Months have different lengths.",
+   "schema": "CONNECTIONS(\n  conn_id      NUMBER,\n  plan_price   NUMBER,  -- rupees per month\n  activated_on DATE\n)",
+   "data": [
+    {
+     "name": "CONNECTIONS",
+     "cols": [
+      "conn_id",
+      "plan_price",
+      "activated_on"
+     ],
+     "rows": [
+      [
+       "1",
+       "300",
+       "21-11-2026"
+      ],
+      [
+       "2",
+       "599",
+       "01-12-2026"
+      ],
+      [
+       "3",
+       "400",
+       "15-02-2026"
+      ],
+      [
+       "4",
+       "310",
+       "31-12-2026"
+      ]
+     ]
+    }
+   ],
+   "task": "Show days billed (activation day to month end, inclusive) and the prorated first bill rounded to 2 decimals, by conn_id.",
+   "hint": "Days in month = TO_CHAR(LAST_DAY(d), 'DD').",
+   "solution": "SELECT conn_id,\n       LAST_DAY(activated_on) - activated_on + 1 AS days_billed,\n       ROUND(plan_price * (LAST_DAY(activated_on) - activated_on + 1)\n             / TO_NUMBER(TO_CHAR(LAST_DAY(activated_on), 'DD')), 2) AS first_bill\nFROM   connections\nORDER  BY conn_id;",
+   "simple": "Think of paying rent for a room you moved into mid-month. You count the nights left, including the first one, and pay that share of the monthly rent. LAST_DAY tells how many days the month has.",
+   "remember": "Days left + 1; divide by the month's own length.",
+   "why": "LAST_DAY(d) - d counts days after d, so + 1 includes the activation day. Taking the day number of LAST_DAY gives 28, 30 or 31, so February and December are each prorated by their own length.",
+   "tip": "Mention the + 1 off-by-one as the classic bug in proration code.",
+   "steps": [
+    {
+     "say": "Step one. Count days from activation to month end, including day one.",
+     "find": "LAST_DAY(activated_on) - activated_on + 1 AS days_billed"
+    },
+    {
+     "say": "Step two. Divide by the number of days in that month.",
+     "find": "/ TO_NUMBER(TO_CHAR(LAST_DAY(activated_on), 'DD')), 2) AS first_bill"
+    },
+    {
+     "say": "Finally, a connection on the thirty first pays for just one day.",
+     "find": "ORDER  BY conn_id;"
+    }
+   ],
+   "id": "f20261223-614",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "conn_id",
+     "days_billed",
+     "first_bill"
+    ],
+    "rows": [
+     [
+      "1",
+      "10",
+      "100"
+     ],
+     [
+      "2",
+      "31",
+      "599"
+     ],
+     [
+      "3",
+      "14",
+      "200"
+     ],
+     [
+      "4",
+      "1",
+      "10"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Nth weekday with CEIL",
+   "domain": "Banking/Branch holidays",
+   "title": "Cheques dropped on bank-holiday Saturdays",
+   "scenario": "Indian bank branches close on the second and fourth Saturdays of each month. Ops wants to flag cheques dropped in the box on those Saturdays.",
+   "schema": "CHEQUE_DROPS(\n  cheque_no NUMBER,\n  drop_date DATE\n)",
+   "data": [
+    {
+     "name": "CHEQUE_DROPS",
+     "cols": [
+      "cheque_no",
+      "drop_date"
+     ],
+     "rows": [
+      [
+       "501",
+       "14-11-2026"
+      ],
+      [
+       "502",
+       "05-12-2026"
+      ],
+      [
+       "503",
+       "12-12-2026"
+      ],
+      [
+       "504",
+       "19-12-2026"
+      ],
+      [
+       "505",
+       "26-12-2026"
+      ],
+      [
+       "506",
+       "22-12-2026"
+      ]
+     ]
+    }
+   ],
+   "task": "Show each cheque with which occurrence of its weekday it is in the month, and 'CLOSED' if it is a 2nd or 4th Saturday, else 'OPEN', by cheque_no.",
+   "hint": "CEIL(day of month / 7) is 1 for days 1-7, 2 for days 8-14, and so on.",
+   "solution": "SELECT cheque_no, drop_date,\n       CEIL(EXTRACT(DAY FROM drop_date) / 7) AS nth,\n       CASE WHEN drop_date - TRUNC(drop_date, 'IW') = 5\n             AND CEIL(EXTRACT(DAY FROM drop_date) / 7) IN (2, 4)\n            THEN 'CLOSED' ELSE 'OPEN' END AS branch\nFROM   cheque_drops\nORDER  BY cheque_no;",
+   "simple": "Think of a month split into rows of seven days on a calendar: days 1 to 7 are week one, 8 to 14 week two. Whatever Saturday falls in row two or row four is a holiday. CEIL of day divided by seven tells the row.",
+   "remember": "CEIL(day/7) = which Saturday of the month.",
+   "why": "Every weekday appears once in days 1-7, once in 8-14, and so on, so CEIL(day / 7) is that weekday's occurrence in the month. Combined with an NLS-safe Saturday test it finds 2nd and 4th Saturdays without a holiday table.",
+   "tip": "Say this rule-based check still needs a holiday table for festivals.",
+   "steps": [
+    {
+     "say": "Step one. Work out which week of the month the day is in.",
+     "find": "CEIL(EXTRACT(DAY FROM drop_date) / 7) AS nth"
+    },
+    {
+     "say": "Step two. Closed if it is a Saturday in week two or four.",
+     "find": "CASE WHEN drop_date - TRUNC(drop_date, 'IW') = 5",
+     "to": "THEN 'CLOSED' ELSE 'OPEN' END AS branch"
+    },
+    {
+     "say": "Finally, the fourteenth of November and the twelfth and twenty sixth of December are closed.",
+     "find": "ORDER  BY cheque_no;"
+    }
+   ],
+   "id": "f20261223-615",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "cheque_no",
+     "drop_date",
+     "nth",
+     "branch"
+    ],
+    "rows": [
+     [
+      "501",
+      "14-11-2026",
+      "2",
+      "CLOSED"
+     ],
+     [
+      "502",
+      "05-12-2026",
+      "1",
+      "OPEN"
+     ],
+     [
+      "503",
+      "12-12-2026",
+      "2",
+      "CLOSED"
+     ],
+     [
+      "504",
+      "19-12-2026",
+      "3",
+      "OPEN"
+     ],
+     [
+      "505",
+      "26-12-2026",
+      "4",
+      "CLOSED"
+     ],
+     [
+      "506",
+      "22-12-2026",
+      "4",
+      "OPEN"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Actual-day interest across leap year",
+   "domain": "Banking/Fixed deposits",
+   "title": "FD interest on actual days held",
+   "scenario": "A bank pays simple interest on fixed deposits as principal x rate x actual days / 365. A deposit spanning February 2028 holds 366 days in one year.",
+   "schema": "FDS(\n  fd_no         VARCHAR2(5),\n  principal     NUMBER,  -- rupees\n  rate_pct      NUMBER,  -- yearly %\n  start_date    DATE,\n  maturity_date DATE\n)",
+   "data": [
+    {
+     "name": "FDS",
+     "cols": [
+      "fd_no",
+      "principal",
+      "rate_pct",
+      "start_date",
+      "maturity_date"
+     ],
+     "rows": [
+      [
+       "FD1",
+       "100000",
+       "7",
+       "01-01-2027",
+       "01-01-2028"
+      ],
+      [
+       "FD2",
+       "100000",
+       "7",
+       "01-01-2028",
+       "01-01-2029"
+      ],
+      [
+       "FD3",
+       "50000",
+       "6.5",
+       "15-11-2026",
+       "15-02-2027"
+      ]
+     ]
+    }
+   ],
+   "task": "Show days held and interest rounded to 2 decimals using actual days / 365, by fd_no.",
+   "hint": "DATE minus DATE gives the exact number of days.",
+   "solution": "SELECT fd_no,\n       maturity_date - start_date AS days,\n       ROUND(principal * rate_pct / 100\n             * (maturity_date - start_date) / 365, 2) AS interest\nFROM   fds\nORDER  BY fd_no;",
+   "simple": "Think of a piggy bank that earns a little coin for every night it sleeps. A year with 29 February has one extra night, so it earns one extra coin. Subtracting dates counts the exact nights.",
+   "remember": "Count real days; leap years pay one more.",
+   "why": "DATE subtraction returns exact calendar days, so 2028 gives 366 and the actual/365 convention pays slightly more than the rate. Hard-coding 365 days per year would hide that difference and break reconciliation with the core banking system.",
+   "tip": "Mention day-count conventions like actual/365 versus actual/actual as an interview talking point.",
+   "steps": [
+    {
+     "say": "Step one. Subtract the dates to get actual days.",
+     "find": "maturity_date - start_date AS days,"
+    },
+    {
+     "say": "Step two. Multiply principal, rate and days, then divide by three sixty five.",
+     "find": "ROUND(principal * rate_pct / 100",
+     "to": "* (maturity_date - start_date) / 365, 2) AS interest"
+    },
+    {
+     "say": "Finally, the twenty twenty eight deposit earns a bit more, for three sixty six days.",
+     "find": "ORDER  BY fd_no;"
+    }
+   ],
+   "id": "f20261223-616",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "fd_no",
+     "days",
+     "interest"
+    ],
+    "rows": [
+     [
+      "FD1",
+      "365",
+      "7000"
+     ],
+     [
+      "FD2",
+      "366",
+      "7019.18"
+     ],
+     [
+      "FD3",
+      "92",
+      "819.18"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "15-minute time slots",
+   "domain": "Metro rail/Ticket taps",
+   "title": "Entry taps per 15-minute slot",
+   "scenario": "A metro station in Mumbai counts entry taps in 15-minute slots to plan staff at gates. A tap at exactly 08:15 belongs to the 08:15 slot.",
+   "schema": "TAPS(\n  card_id  VARCHAR2(5),\n  tap_time DATE  -- with time\n)",
+   "data": [
+    {
+     "name": "TAPS",
+     "cols": [
+      "card_id",
+      "tap_time"
+     ],
+     "rows": [
+      [
+       "C1",
+       "18-12-2026 08:02"
+      ],
+      [
+       "C2",
+       "18-12-2026 08:14"
+      ],
+      [
+       "C3",
+       "18-12-2026 08:15"
+      ],
+      [
+       "C4",
+       "18-12-2026 08:29"
+      ],
+      [
+       "C5",
+       "18-12-2026 08:31"
+      ],
+      [
+       "C6",
+       "18-12-2026 08:59"
+      ],
+      [
+       "C7",
+       "18-12-2026 09:00"
+      ]
+     ]
+    }
+   ],
+   "task": "Show the number of taps per 15-minute slot, with the slot start as HH24:MI, in time order.",
+   "hint": "TRUNC to the hour, then add FLOOR(minutes / 15) * 15 minutes.",
+   "solution": "SELECT TO_CHAR(slot, 'HH24:MI') AS slot_start, COUNT(*) AS taps\nFROM  (SELECT TRUNC(tap_time, 'HH24')\n             + FLOOR(TO_NUMBER(TO_CHAR(tap_time, 'MI')) / 15) * 15 / 1440 AS slot\n       FROM   taps)\nGROUP  BY slot\nORDER  BY slot;",
+   "simple": "Think of a clock face cut into four slices every hour: 0, 15, 30, 45. Each tap drops into the slice it lands in. TRUNC goes back to the start of the hour, then we jump forward by full 15-minute slices.",
+   "remember": "Hour start + FLOOR(min/15)*15 minutes.",
+   "why": "TRUNC(d, 'HH24') removes minutes, and FLOOR(minute / 15) * 15 gives 0, 15, 30 or 45. Dividing by 1440 converts minutes to a fraction of a day for DATE arithmetic, so 08:15 starts a new slot.",
+   "tip": "Mention the same pattern works for 5 or 30-minute buckets by changing 15.",
+   "steps": [
+    {
+     "say": "Step one. Go back to the start of the hour.",
+     "find": "SELECT TRUNC(tap_time, 'HH24')"
+    },
+    {
+     "say": "Step two. Add full fifteen minute slices.",
+     "find": "+ FLOOR(TO_NUMBER(TO_CHAR(tap_time, 'MI')) / 15) * 15 / 1440 AS slot"
+    },
+    {
+     "say": "Step three. Count taps in each slot.",
+     "find": "SELECT TO_CHAR(slot, 'HH24:MI') AS slot_start, COUNT(*) AS taps"
+    },
+    {
+     "say": "Finally, the tap at eight fifteen starts the second slot.",
+     "find": "ORDER  BY slot;"
+    }
+   ],
+   "id": "f20261223-617",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "slot_start",
+     "taps"
+    ],
+    "rows": [
+     [
+      "08:00",
+      "2"
+     ],
+     [
+      "08:15",
+      "2"
+     ],
+     [
+      "08:30",
+      "1"
+     ],
+     [
+      "08:45",
+      "1"
+     ],
+     [
+      "09:00",
+      "1"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "First-to-last post gap",
+   "domain": "Social media/Creator posts",
+   "title": "Gap between first and last post",
+   "scenario": "A short-video app in India studies how long creators stay active in 2026. For each creator with at least two posts in 2026, it wants days from first to last post.",
+   "schema": "POSTS(\n  user_id   VARCHAR2(5),\n  post_date DATE\n)",
+   "data": [
+    {
+     "name": "POSTS",
+     "cols": [
+      "user_id",
+      "post_date"
+     ],
+     "rows": [
+      [
+       "U1",
+       "05-01-2026"
+      ],
+      [
+       "U1",
+       "20-03-2026"
+      ],
+      [
+       "U1",
+       "18-12-2026"
+      ],
+      [
+       "U2",
+       "10-12-2025"
+      ],
+      [
+       "U2",
+       "01-02-2026"
+      ],
+      [
+       "U2",
+       "15-02-2026"
+      ],
+      [
+       "U3",
+       "09-09-2026"
+      ]
+     ]
+    }
+   ],
+   "task": "For 2026 posts only, show each user with 2 or more posts and the days between their first and last post, by user_id.",
+   "hint": "Filter the year in WHERE, then MAX - MIN with HAVING COUNT(*) > 1.",
+   "solution": "SELECT user_id, MAX(post_date) - MIN(post_date) AS days_between\nFROM   posts\nWHERE  post_date >= DATE '2026-01-01'\nAND    post_date <  DATE '2027-01-01'\nGROUP  BY user_id\nHAVING COUNT(*) > 1\nORDER  BY user_id;",
+   "output_note": "U2's 2025 post is filtered out first, so the gap is 14 days, not 67. U3 has only one post.",
+   "simple": "Think of a diary where you mark the first and last page you wrote this year. The gap between them is how long you kept writing. MIN is the first page, MAX is the last, and subtracting gives the days.",
+   "remember": "MAX minus MIN of dates = active span.",
+   "why": "WHERE removes other years before grouping, so a 2025 post cannot stretch the span. HAVING COUNT(*) > 1 drops single-post users, whose span would be 0, and date subtraction gives whole days.",
+   "tip": "Say a half-open date range (>= start, < next start) is safer than EXTRACT(YEAR) on an indexed column.",
+   "steps": [
+    {
+     "say": "Step one. Keep only posts dated in twenty twenty six.",
+     "find": "WHERE  post_date >= DATE '2026-01-01'",
+     "to": "AND    post_date <  DATE '2027-01-01'"
+    },
+    {
+     "say": "Step two. Per user, subtract the first post date from the last.",
+     "find": "SELECT user_id, MAX(post_date) - MIN(post_date) AS days_between"
+    },
+    {
+     "say": "Step three. Keep users with at least two posts.",
+     "find": "HAVING COUNT(*) > 1"
+    },
+    {
+     "say": "Finally, U2's gap is fourteen days because last year's post was left out.",
+     "find": "ORDER  BY user_id;"
+    }
+   ],
+   "tech": {
+    "pattern": "Average Post Hiatus",
+    "company": "Facebook",
+    "source": "DataLemur",
+    "url": "https://datalemur.com/questions"
+   },
+   "id": "f20261223-618",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "user_id",
+     "days_between"
+    ],
+    "rows": [
+     [
+      "U1",
+      "347"
+     ],
+     [
+      "U2",
+      "14"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Month grid with zero-rent months",
+   "domain": "Real estate/Rent collection",
+   "title": "Rent paid per flat per month",
+   "scenario": "A housing society tracks rent for two flats from October to December 2026. A month with no payment must show 0, and two part payments in one month must add up.",
+   "schema": "FLATS(\n  flat_no VARCHAR2(6)\n)\nRENT_PAYMENTS(\n  flat_no VARCHAR2(6),\n  paid_on DATE,     -- may have time\n  amount  NUMBER    -- rupees\n)",
+   "data": [
+    {
+     "name": "FLATS",
+     "cols": [
+      "flat_no"
+     ],
+     "rows": [
+      [
+       "A-101"
+      ],
+      [
+       "B-202"
+      ]
+     ]
+    },
+    {
+     "name": "RENT_PAYMENTS",
+     "cols": [
+      "flat_no",
+      "paid_on",
+      "amount"
+     ],
+     "rows": [
+      [
+       "A-101",
+       "05-10-2026 10:00",
+       "18000"
+      ],
+      [
+       "A-101",
+       "03-12-2026 09:30",
+       "9000"
+      ],
+      [
+       "A-101",
+       "20-12-2026 19:00",
+       "9000"
+      ],
+      [
+       "B-202",
+       "31-10-2026 23:50",
+       "22000"
+      ],
+      [
+       "B-202",
+       "02-11-2026 11:15",
+       "22000"
+      ]
+     ]
+    }
+   ],
+   "task": "Show every flat for every month Oct-Dec 2026 (MON-YYYY) with the total rent paid, 0 if none, by flat then month.",
+   "hint": "Build the month list with ADD_MONTHS and LEVEL, CROSS JOIN flats, then LEFT JOIN payments.",
+   "solution": "WITH months AS (\n  SELECT ADD_MONTHS(DATE '2026-10-01', LEVEL - 1) AS m\n  FROM   dual CONNECT BY LEVEL <= 3\n)\nSELECT f.flat_no, TO_CHAR(mo.m, 'MON-YYYY') AS month,\n       NVL(SUM(p.amount), 0) AS paid\nFROM   flats f\nCROSS  JOIN months mo\nLEFT   JOIN rent_payments p\n       ON  p.flat_no = f.flat_no\n       AND TRUNC(p.paid_on, 'MM') = mo.m\nGROUP  BY f.flat_no, mo.m\nORDER  BY f.flat_no, mo.m;",
+   "simple": "Think of a rent register with a box for every flat and every month, drawn before any money comes in. Payments are then written into the right box, and empty boxes stay at zero. The CROSS JOIN draws the boxes; the LEFT JOIN fills them.",
+   "remember": "Draw the grid first, then LEFT JOIN the facts.",
+   "why": "CONNECT BY LEVEL with ADD_MONTHS generates one row per month, and CROSS JOIN with flats makes every flat-month pair. LEFT JOIN on TRUNC(paid_on, 'MM') keeps empty pairs, and NVL turns their NULL sum into 0; the 23:50 payment still lands in October.",
+   "tip": "Mention Oracle's partitioned outer join (PARTITION BY ... RIGHT JOIN) as a shortcut for the same grid.",
+   "steps": [
+    {
+     "say": "Step one. Build three month starts from October.",
+     "find": "SELECT ADD_MONTHS(DATE '2026-10-01', LEVEL - 1) AS m"
+    },
+    {
+     "say": "Step two. Pair every flat with every month.",
+     "find": "CROSS  JOIN months mo"
+    },
+    {
+     "say": "Step three. Left join payments that fall in that month.",
+     "find": "LEFT   JOIN rent_payments p",
+     "to": "AND TRUNC(p.paid_on, 'MM') = mo.m"
+    },
+    {
+     "say": "Finally, add them up, with zero for empty months like B two zero two in December.",
+     "find": "NVL(SUM(p.amount), 0) AS paid"
+    }
+   ],
+   "id": "f20261223-619",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "flat_no",
+     "month",
+     "paid"
+    ],
+    "rows": [
+     [
+      "A-101",
+      "OCT-2026",
+      "18000"
+     ],
+     [
+      "A-101",
+      "NOV-2026",
+      "0"
+     ],
+     [
+      "A-101",
+      "DEC-2026",
+      "18000"
+     ],
+     [
+      "B-202",
+      "OCT-2026",
+      "22000"
+     ],
+     [
+      "B-202",
+      "NOV-2026",
+      "22000"
+     ],
+     [
+      "B-202",
+      "DEC-2026",
+      "0"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Working days in leave",
+   "domain": "HR/Leave management",
+   "title": "Leave days excluding weekends and holidays",
+   "scenario": "An HR system deducts only working days from leave balance: weekends and company holidays are free. One employee applied for a weekend only, which must show 0.",
+   "schema": "LEAVES(\n  emp_id    VARCHAR2(5),\n  from_date DATE,\n  to_date   DATE\n)\nHOLIDAYS(\n  hol_date DATE,\n  name     VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "LEAVES",
+     "cols": [
+      "emp_id",
+      "from_date",
+      "to_date"
+     ],
+     "rows": [
+      [
+       "E1",
+       "21-12-2026",
+       "28-12-2026"
+      ],
+      [
+       "E2",
+       "04-12-2026",
+       "07-12-2026"
+      ],
+      [
+       "E3",
+       "26-12-2026",
+       "27-12-2026"
+      ]
+     ]
+    },
+    {
+     "name": "HOLIDAYS",
+     "cols": [
+      "hol_date",
+      "name"
+     ],
+     "rows": [
+      [
+       "25-12-2026",
+       "Christmas"
+      ],
+      [
+       "12-12-2026",
+       "Annual day"
+      ]
+     ]
+    }
+   ],
+   "task": "Show each leave with the number of working days in it (Mon-Fri, not a holiday), using December 2026 days, by emp_id. Keep leaves with 0 days.",
+   "hint": "Build working days in a CTE, then LEFT JOIN and COUNT the matched day.",
+   "solution": "WITH cal AS (\n  SELECT DATE '2026-12-01' + LEVEL - 1 AS d\n  FROM   dual CONNECT BY LEVEL <= 31\n), work AS (\n  SELECT d FROM cal\n  WHERE  d - TRUNC(d, 'IW') < 5\n  AND    d NOT IN (SELECT hol_date FROM holidays)\n)\nSELECT l.emp_id, l.from_date, l.to_date, COUNT(w.d) AS working_days\nFROM   leaves l\nLEFT   JOIN work w ON w.d BETWEEN l.from_date AND l.to_date\nGROUP  BY l.emp_id, l.from_date, l.to_date\nORDER  BY l.emp_id;",
+   "simple": "Think of a month calendar where you first cross out Saturdays, Sundays and holidays. Then for each leave you count the boxes still open between its first and last day. If none are open, the count is zero, not missing.",
+   "remember": "Calendar CTE, cross out off days, COUNT(matched day).",
+   "why": "The CTE generates every December date and removes weekends and holidays, using NOT IN on a holiday list with no NULLs. LEFT JOIN keeps E3's weekend-only leave, and COUNT(w.d) ignores the NULL so it returns 0 instead of 1.",
+   "tip": "Say COUNT(*) here would wrongly give 1 for E3, which interviewers love to probe.",
+   "steps": [
+    {
+     "say": "Step one. Make one row for every day of December.",
+     "find": "SELECT DATE '2026-12-01' + LEVEL - 1 AS d"
+    },
+    {
+     "say": "Step two. Keep weekdays that are not holidays.",
+     "find": "WHERE  d - TRUNC(d, 'IW') < 5",
+     "to": "AND    d NOT IN (SELECT hol_date FROM holidays)"
+    },
+    {
+     "say": "Step three. Left join working days inside each leave and count them.",
+     "find": "LEFT   JOIN work w ON w.d BETWEEN l.from_date AND l.to_date"
+    },
+    {
+     "say": "Finally, E1 loses five days because of Christmas, and E3 loses none.",
+     "find": "ORDER  BY l.emp_id;"
+    }
+   ],
+   "id": "f20261223-620",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "emp_id",
+     "from_date",
+     "to_date",
+     "working_days"
+    ],
+    "rows": [
+     [
+      "E1",
+      "21-12-2026",
+      "28-12-2026",
+      "5"
+     ],
+     [
+      "E2",
+      "04-12-2026",
+      "07-12-2026",
+      "2"
+     ],
+     [
+      "E3",
+      "26-12-2026",
+      "27-12-2026",
+      "0"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "T+2 working day settlement",
+   "domain": "Trading/Bond settlement",
+   "title": "Settlement date two working days later",
+   "scenario": "A broker's bond desk settles trades two working days after the trade date (T+2). Weekends and market holidays are skipped, and Christmas falls on a Friday.",
+   "schema": "TRADES(\n  trade_id   NUMBER,\n  trade_date DATE\n)\nMARKET_HOLIDAYS(\n  hol_date DATE\n)",
+   "data": [
+    {
+     "name": "TRADES",
+     "cols": [
+      "trade_id",
+      "trade_date"
+     ],
+     "rows": [
+      [
+       "1",
+       "21-12-2026"
+      ],
+      [
+       "2",
+       "23-12-2026"
+      ],
+      [
+       "3",
+       "24-12-2026"
+      ],
+      [
+       "4",
+       "31-12-2026"
+      ]
+     ]
+    },
+    {
+     "name": "MARKET_HOLIDAYS",
+     "cols": [
+      "hol_date"
+     ],
+     "rows": [
+      [
+       "25-12-2026"
+      ],
+      [
+       "26-01-2027"
+      ]
+     ]
+    }
+   ],
+   "task": "Show each trade with its settlement date, the second working day after trade_date, by trade_id.",
+   "hint": "Number the working days after each trade with ROW_NUMBER and keep number 2.",
+   "solution": "WITH cal AS (\n  SELECT DATE '2026-12-20' + LEVEL - 1 AS d\n  FROM   dual CONNECT BY LEVEL <= 20\n), work AS (\n  SELECT d FROM cal\n  WHERE  d - TRUNC(d, 'IW') < 5\n  AND    d NOT IN (SELECT hol_date FROM market_holidays)\n), ranked AS (\n  SELECT t.trade_id, t.trade_date, w.d,\n         ROW_NUMBER() OVER (PARTITION BY t.trade_id ORDER BY w.d) AS rn\n  FROM   trades t\n  JOIN   work w ON w.d > t.trade_date\n)\nSELECT trade_id, trade_date, d AS settle_date\nFROM   ranked\nWHERE  rn = 2\nORDER  BY trade_id;",
+   "simple": "Think of a queue of open shop days after your trade, with weekends and holidays removed from the queue. You count one, two, and the second person in the queue is your settlement day. ROW_NUMBER does the counting for each trade.",
+   "remember": "List working days after T, take the 2nd.",
+   "why": "Joining each trade to all later working days and numbering them with ROW_NUMBER per trade turns 'add N business days' into 'pick row N'. Holidays and weekends never get a number, so the 24-12 trade jumps over Christmas and the weekend to 29-12.",
+   "tip": "Mention a permanent calendar table with a running working-day number avoids generating dates each time.",
+   "steps": [
+    {
+     "say": "Step one. Build working days, skipping weekends and holidays.",
+     "find": "WHERE  d - TRUNC(d, 'IW') < 5",
+     "to": "AND    d NOT IN (SELECT hol_date FROM market_holidays)"
+    },
+    {
+     "say": "Step two. Join each trade to the working days after it, and number them.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY t.trade_id ORDER BY w.d) AS rn",
+     "to": "JOIN   work w ON w.d > t.trade_date"
+    },
+    {
+     "say": "Step three. Keep the second one.",
+     "find": "WHERE  rn = 2"
+    },
+    {
+     "say": "Finally, the Christmas eve trade settles on the twenty ninth.",
+     "find": "ORDER  BY trade_id;"
+    }
+   ],
+   "id": "f20261223-621",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "trade_id",
+     "trade_date",
+     "settle_date"
+    ],
+    "rows": [
+     [
+      "1",
+      "21-12-2026",
+      "23-12-2026"
+     ],
+     [
+      "2",
+      "23-12-2026",
+      "28-12-2026"
+     ],
+     [
+      "3",
+      "24-12-2026",
+      "29-12-2026"
+     ],
+     [
+      "4",
+      "31-12-2026",
+      "04-01-2027"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Upcoming birthdays across year end",
+   "domain": "Fitness/Gym members",
+   "title": "Birthdays in the next fourteen days",
+   "scenario": "A gym chain in Ahmedabad sends a birthday offer to members whose birthday falls in the next 14 days from 23-12-2026. Early-January birthdays belong to next year and must not be missed.",
+   "schema": "MEMBERS(\n  member_id NUMBER,\n  name      VARCHAR2(20),\n  dob       DATE\n)",
+   "data": [
+    {
+     "name": "MEMBERS",
+     "cols": [
+      "member_id",
+      "name",
+      "dob"
+     ],
+     "rows": [
+      [
+       "1",
+       "Hetal",
+       "28-12-1990"
+      ],
+      [
+       "2",
+       "Jignesh",
+       "03-01-1995"
+      ],
+      [
+       "3",
+       "Dhruv",
+       "23-12-1988"
+      ],
+      [
+       "4",
+       "Krupa",
+       "15-01-1992"
+      ],
+      [
+       "5",
+       "Manan",
+       "10-12-1985"
+      ],
+      [
+       "6",
+       "Riya",
+       "06-01-2000"
+      ]
+     ]
+    }
+   ],
+   "task": "Show members whose next birthday on or after 23-12-2026 is within 0 to 14 days, with that date and days left, fewest days first.",
+   "hint": "Move dob into 2026 with ADD_MONTHS; if that date is already past, add 12 more months.",
+   "solution": "WITH nb AS (\n  SELECT name,\n         ADD_MONTHS(dob, 12 * (2026 - EXTRACT(YEAR FROM dob))) AS bday_26\n  FROM   members\n)\nSELECT name, next_bday, next_bday - DATE '2026-12-23' AS days_left\nFROM  (SELECT name,\n              CASE WHEN bday_26 < DATE '2026-12-23'\n                   THEN ADD_MONTHS(bday_26, 12) ELSE bday_26 END AS next_bday\n       FROM   nb)\nWHERE  next_bday - DATE '2026-12-23' BETWEEN 0 AND 14\nORDER  BY days_left;",
+   "simple": "Think of moving each birthday onto this year's calendar. If it has already gone by, you move it to next year's calendar. Then you count the days from today, and send offers to anyone within two weeks.",
+   "remember": "Move birthday to this year; if passed, next year.",
+   "why": "Comparing only month and day breaks at the year end, because 03-01 looks smaller than 23-12. Projecting dob into 2026 with ADD_MONTHS, and pushing past dates to 2027, gives a real date that subtraction handles across the boundary; ADD_MONTHS also handles 29-Feb birthdays.",
+   "tip": "Say TO_CHAR(dob, 'MMDD') BETWEEN logic needs an OR at year end, which is easy to get wrong.",
+   "steps": [
+    {
+     "say": "Step one. Move each birthday into twenty twenty six.",
+     "find": "ADD_MONTHS(dob, 12 * (2026 - EXTRACT(YEAR FROM dob))) AS bday_26"
+    },
+    {
+     "say": "Step two. If it has already passed, push it to next year.",
+     "find": "CASE WHEN bday_26 < DATE '2026-12-23'",
+     "to": "THEN ADD_MONTHS(bday_26, 12) ELSE bday_26 END AS next_bday"
+    },
+    {
+     "say": "Step three. Keep birthdays zero to fourteen days away.",
+     "find": "WHERE  next_bday - DATE '2026-12-23' BETWEEN 0 AND 14"
+    },
+    {
+     "say": "Finally, Jignesh and Riya in January are caught, and Dhruv's birthday is today.",
+     "find": "ORDER  BY days_left;"
+    }
+   ],
+   "id": "f20261223-622",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "name",
+     "next_bday",
+     "days_left"
+    ],
+    "rows": [
+     [
+      "Dhruv",
+      "23-12-2026",
+      "0"
+     ],
+     [
+      "Hetal",
+      "28-12-2026",
+      "5"
+     ],
+     [
+      "Jignesh",
+      "03-01-2027",
+      "11"
+     ],
+     [
+      "Riya",
+      "06-01-2027",
+      "14"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Islands over school days only",
+   "domain": "Education/School attendance",
+   "title": "Longest attendance streak skipping weekends",
+   "scenario": "A school in Lucknow rewards the longest run of consecutive school days present. Saturday and Sunday are not school days, so Friday then Monday still counts as a run.",
+   "schema": "ATTENDANCE(\n  student  VARCHAR2(5),\n  att_date DATE  -- present days only\n)",
+   "data": [
+    {
+     "name": "ATTENDANCE",
+     "cols": [
+      "student",
+      "att_date"
+     ],
+     "rows": [
+      [
+       "S1",
+       "03-12-2026"
+      ],
+      [
+       "S1",
+       "04-12-2026"
+      ],
+      [
+       "S1",
+       "07-12-2026"
+      ],
+      [
+       "S1",
+       "08-12-2026"
+      ],
+      [
+       "S2",
+       "09-12-2026"
+      ],
+      [
+       "S2",
+       "11-12-2026"
+      ],
+      [
+       "S2",
+       "14-12-2026"
+      ]
+     ]
+    }
+   ],
+   "task": "Show each student's longest streak of consecutive school days (Mon-Fri) with start date, end date and length, by student.",
+   "hint": "Number each date as a school-day count from Monday 30-11-2026, then subtract ROW_NUMBER.",
+   "solution": "WITH num AS (\n  SELECT student, att_date,\n         (TRUNC(att_date, 'IW') - DATE '2026-11-30') / 7 * 5\n         + (att_date - TRUNC(att_date, 'IW')) AS sd\n  FROM   attendance\n), grp AS (\n  SELECT student, att_date,\n         sd - ROW_NUMBER() OVER (PARTITION BY student ORDER BY att_date) AS g\n  FROM   num\n), runs AS (\n  SELECT student, MIN(att_date) AS s_start, MAX(att_date) AS s_end, COUNT(*) AS days,\n         ROW_NUMBER() OVER (PARTITION BY student ORDER BY COUNT(*) DESC, MIN(att_date)) AS rk\n  FROM   grp\n  GROUP  BY student, g\n)\nSELECT student, s_start, s_end, days\nFROM   runs\nWHERE  rk = 1\nORDER  BY student;",
+   "simple": "Think of numbering only school days on a register: Monday 0, Tuesday 1, up to Friday 4, then next Monday 5. Weekends get no number, so Friday 4 and Monday 5 sit side by side. Days in a run share the same gap between this number and their position in the list.",
+   "remember": "Number school days only; then sd - ROW_NUMBER = run id.",
+   "why": "Converting each date to a school-day number (5 per ISO week plus offset from Monday) removes weekends from the sequence. In a consecutive run, sd and ROW_NUMBER rise together, so their difference is constant and groups the island; holidays would need a calendar table instead.",
+   "tip": "Say plain date - ROW_NUMBER would break S1's streak over the weekend.",
+   "steps": [
+    {
+     "say": "Step one. Give every date a school-day number, five per week.",
+     "find": "(TRUNC(att_date, 'IW') - DATE '2026-11-30') / 7 * 5",
+     "to": "+ (att_date - TRUNC(att_date, 'IW')) AS sd"
+    },
+    {
+     "say": "Step two. Subtract the row number to label each run.",
+     "find": "sd - ROW_NUMBER() OVER (PARTITION BY student ORDER BY att_date) AS g"
+    },
+    {
+     "say": "Step three. Count each run and rank the longest first.",
+     "find": "SELECT student, MIN(att_date) AS s_start, MAX(att_date) AS s_end, COUNT(*) AS days,"
+    },
+    {
+     "say": "Finally, S1's four day streak runs across the weekend.",
+     "find": "WHERE  rk = 1"
+    }
+   ],
+   "id": "f20261223-623",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "student",
+     "s_start",
+     "s_end",
+     "days"
+    ],
+    "rows": [
+     [
+      "S1",
+      "03-12-2026",
+      "08-12-2026",
+      "4"
+     ],
+     [
+      "S2",
+      "11-12-2026",
+      "14-12-2026",
+      "2"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "UTC to local day totals",
+   "domain": "E-commerce/Order reporting",
+   "title": "Daily sales by Indian date, not UTC",
+   "scenario": "An online store logs order time in UTC, but its daily sales report must use Indian dates. India is 5:30 ahead, so an order at 18:30 UTC already belongs to the next Indian day.",
+   "schema": "ORDERS(\n  order_id    NUMBER,\n  created_utc TIMESTAMP,  -- UTC\n  amount      NUMBER      -- rupees\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "created_utc",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "30-11-2026 19:00",
+       "500"
+      ],
+      [
+       "2",
+       "01-12-2026 10:00",
+       "1200"
+      ],
+      [
+       "3",
+       "01-12-2026 18:29",
+       "800"
+      ],
+      [
+       "4",
+       "01-12-2026 18:30",
+       "650"
+      ],
+      [
+       "5",
+       "01-12-2026 20:00",
+       "300"
+      ],
+      [
+       "6",
+       "02-12-2026 05:00",
+       "900"
+      ]
+     ]
+    }
+   ],
+   "task": "Show order count and total amount per Indian (Asia/Kolkata) calendar date, in date order.",
+   "hint": "FROM_TZ(ts, 'UTC') AT TIME ZONE 'Asia/Kolkata', then CAST to DATE and TRUNC.",
+   "solution": "SELECT ist_day, COUNT(*) AS orders, SUM(amount) AS total\nFROM  (SELECT TRUNC(CAST(FROM_TZ(created_utc, 'UTC')\n                         AT TIME ZONE 'Asia/Kolkata' AS DATE)) AS ist_day,\n              amount\n       FROM   orders)\nGROUP  BY ist_day\nORDER  BY ist_day;",
+   "simple": "Think of a shop in Delhi whose cash register clock is set to London time. Before adding up each day's sales, you turn every receipt to Delhi time. A late-evening London receipt may already be tomorrow morning in Delhi.",
+   "remember": "Convert to local time first, then TRUNC to the day.",
+   "why": "TRUNC on the raw UTC value would cut days at UTC midnight, which is 05:30 in India. FROM_TZ marks the value as UTC, AT TIME ZONE shifts it to Asia/Kolkata, and CAST AS DATE drops the zone so TRUNC cuts at Indian midnight; 18:29 and 18:30 UTC land on different days.",
+   "tip": "Mention storing TIMESTAMP WITH TIME ZONE or always UTC, and converting only in reports.",
+   "steps": [
+    {
+     "say": "Step one. Mark each time as UTC and convert it to India time.",
+     "find": "SELECT TRUNC(CAST(FROM_TZ(created_utc, 'UTC')",
+     "to": "AT TIME ZONE 'Asia/Kolkata' AS DATE)) AS ist_day,"
+    },
+    {
+     "say": "Step two. Count and add orders per Indian date.",
+     "find": "SELECT ist_day, COUNT(*) AS orders, SUM(amount) AS total"
+    },
+    {
+     "say": "Finally, the order at eighteen thirty UTC moves to the second of December.",
+     "find": "ORDER  BY ist_day;"
+    }
+   ],
+   "id": "f20261223-624",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "ist_day",
+     "orders",
+     "total"
+    ],
+    "rows": [
+     [
+      "01-12-2026",
+      "3",
+      "2500"
+     ],
+     [
+      "02-12-2026",
+      "3",
+      "1850"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "ISO week year boundary",
+   "domain": "Streaming/Weekly watch time",
+   "title": "Weekly watch time across New Year",
+   "scenario": "A streaming app reports watch minutes by ISO week. 01-01-2027 is a Friday, so it still belongs to the last ISO week of 2026; using the calendar year would mislabel it as week 53 of 2027.",
+   "schema": "WATCH_LOG(\n  user_id    VARCHAR2(5),\n  watch_date DATE,\n  minutes    NUMBER\n)",
+   "data": [
+    {
+     "name": "WATCH_LOG",
+     "cols": [
+      "user_id",
+      "watch_date",
+      "minutes"
+     ],
+     "rows": [
+      [
+       "U1",
+       "22-12-2026",
+       "120"
+      ],
+      [
+       "U1",
+       "28-12-2026",
+       "90"
+      ],
+      [
+       "U2",
+       "31-12-2026",
+       "200"
+      ],
+      [
+       "U1",
+       "01-01-2027",
+       "150"
+      ],
+      [
+       "U2",
+       "03-01-2027",
+       "60"
+      ],
+      [
+       "U2",
+       "04-01-2027",
+       "45"
+      ]
+     ]
+    }
+   ],
+   "task": "Show total minutes per ISO week labelled like '2026-W53', in week order.",
+   "hint": "Use 'IYYY' with 'IW', never 'YYYY' with 'IW'.",
+   "solution": "SELECT TO_CHAR(watch_date, 'IYYY') || '-W' || TO_CHAR(watch_date, 'IW') AS iso_week,\n       SUM(minutes) AS total_min\nFROM   watch_log\nGROUP  BY TO_CHAR(watch_date, 'IYYY') || '-W' || TO_CHAR(watch_date, 'IW')\nORDER  BY iso_week;",
+   "output_note": "28-12-2026 to 03-01-2027 is one ISO week, 2026-W53. 'YYYY-IW' would split it into '2026-53' and '2027-53'.",
+   "simple": "Think of a school week that starts on a Monday in December and ends on a Sunday in January. It is still one week, owned by the year it started in. IYYY gives the week's own year, while YYYY gives the calendar year and splits the week in two.",
+   "remember": "IW goes with IYYY, never with YYYY.",
+   "why": "ISO weeks run Monday to Sunday, and week 1 is the week containing the first Thursday of the year. TO_CHAR 'IYYY' returns the ISO year that matches 'IW', so days 28-12 to 03-01 all get 2026-W53; mixing 'YYYY' with 'IW' creates a fake 2027-53.",
+   "tip": "Say the same bug appears with 'WW', which counts weeks from 1 January, not Mondays.",
+   "steps": [
+    {
+     "say": "Step one. Build the label from the ISO year and ISO week.",
+     "find": "SELECT TO_CHAR(watch_date, 'IYYY') || '-W' || TO_CHAR(watch_date, 'IW') AS iso_week,"
+    },
+    {
+     "say": "Step two. Add minutes per week.",
+     "find": "SUM(minutes) AS total_min"
+    },
+    {
+     "say": "Finally, New Year's day stays in week fifty three of twenty twenty six.",
+     "find": "ORDER  BY iso_week;"
+    }
+   ],
+   "id": "f20261223-625",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "iso_week",
+     "total_min"
+    ],
+    "rows": [
+     [
+      "2026-W52",
+      "120"
+     ],
+     [
+      "2026-W53",
+      "500"
+     ],
+     [
+      "2027-W01",
+      "45"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Last working day of month",
+   "domain": "HR/Payroll",
+   "title": "Salary credit on last working day",
+   "scenario": "A company credits salary on the last working day of each month. If the month ends on a weekend or a company holiday, payroll moves back to the previous working day.",
+   "schema": "PAY_MONTHS(\n  month_start DATE\n)\nHOLIDAYS(\n  hol_date DATE\n)",
+   "data": [
+    {
+     "name": "PAY_MONTHS",
+     "cols": [
+      "month_start"
+     ],
+     "rows": [
+      [
+       "01-10-2026"
+      ],
+      [
+       "01-11-2026"
+      ],
+      [
+       "01-12-2026"
+      ],
+      [
+       "01-01-2027"
+      ],
+      [
+       "01-02-2027"
+      ]
+     ]
+    },
+    {
+     "name": "HOLIDAYS",
+     "cols": [
+      "hol_date"
+     ],
+     "rows": [
+      [
+       "25-12-2026"
+      ],
+      [
+       "31-12-2026"
+      ]
+     ]
+    }
+   ],
+   "task": "Show the salary credit date for each pay month: the latest Mon-Fri, non-holiday date in the month, by month.",
+   "hint": "Look at the last 7 days of each month and take MAX of the working ones.",
+   "solution": "WITH last7 AS (\n  SELECT p.month_start, LAST_DAY(p.month_start) - l.n + 1 AS d\n  FROM   pay_months p\n  CROSS  JOIN (SELECT LEVEL AS n FROM dual CONNECT BY LEVEL <= 7) l\n)\nSELECT month_start, MAX(d) AS salary_day\nFROM   last7\nWHERE  d - TRUNC(d, 'IW') < 5\nAND    d NOT IN (SELECT hol_date FROM holidays)\nGROUP  BY month_start\nORDER  BY month_start;",
+   "simple": "Think of walking backwards from the last page of the month. You skip Saturdays, Sundays and holidays until you find an open office day. Looking at the last seven days is enough, and the latest open day wins.",
+   "remember": "Last 7 days, drop off days, take MAX.",
+   "why": "LAST_DAY gives the month end, and subtracting 0 to 6 days lists the final week, which always contains working days unless many holidays cluster. Filtering weekends and holidays and taking MAX picks the last working day, such as 30-12 when 31-12 is a holiday.",
+   "tip": "Mention that a fixed 7-day window can fail if a long holiday break covers it, so a calendar table is safer.",
+   "steps": [
+    {
+     "say": "Step one. List the last seven days of each month.",
+     "find": "SELECT p.month_start, LAST_DAY(p.month_start) - l.n + 1 AS d"
+    },
+    {
+     "say": "Step two. Remove weekends and holidays.",
+     "find": "WHERE  d - TRUNC(d, 'IW') < 5",
+     "to": "AND    d NOT IN (SELECT hol_date FROM holidays)"
+    },
+    {
+     "say": "Step three. The latest day left is salary day.",
+     "find": "SELECT month_start, MAX(d) AS salary_day"
+    },
+    {
+     "say": "Finally, December pays on the thirtieth, because the thirty first is a holiday.",
+     "find": "ORDER  BY month_start;"
+    }
+   ],
+   "id": "f20261223-626",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "month_start",
+     "salary_day"
+    ],
+    "rows": [
+     [
+      "01-10-2026",
+      "30-10-2026"
+     ],
+     [
+      "01-11-2026",
+      "30-11-2026"
+     ],
+     [
+      "01-12-2026",
+      "30-12-2026"
+     ],
+     [
+      "01-01-2027",
+      "29-01-2027"
+     ],
+     [
+      "01-02-2027",
+      "26-02-2027"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Split stays across months",
+   "domain": "Healthcare/Hospital beds",
+   "title": "Bed-days per month from admissions",
+   "scenario": "A hospital in Kolkata reports bed-days (nights) per month. Stays cross month ends, and one patient is still admitted, counted up to 24-12-2026.",
+   "schema": "ADMISSIONS(\n  adm_id         VARCHAR2(5),\n  admit_date     DATE,\n  discharge_date DATE  -- NULL = still admitted\n)",
+   "data": [
+    {
+     "name": "ADMISSIONS",
+     "cols": [
+      "adm_id",
+      "admit_date",
+      "discharge_date"
+     ],
+     "rows": [
+      [
+       "A1",
+       "28-10-2026",
+       "03-11-2026"
+      ],
+      [
+       "A2",
+       "10-11-2026",
+       "15-11-2026"
+      ],
+      [
+       "A3",
+       "25-11-2026",
+       "05-12-2026"
+      ],
+      [
+       "A4",
+       "20-12-2026",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "task": "Show total bed-days for Oct, Nov and Dec 2026 (MON-YYYY), splitting each stay by month and treating a NULL discharge as 24-12-2026.",
+   "hint": "Nights in a month = LEAST(discharge, next month start) - GREATEST(admit, month start).",
+   "solution": "WITH months AS (\n  SELECT ADD_MONTHS(DATE '2026-10-01', LEVEL - 1) AS m_start\n  FROM   dual CONNECT BY LEVEL <= 3\n)\nSELECT TO_CHAR(m.m_start, 'MON-YYYY') AS month,\n       SUM(LEAST(NVL(a.discharge_date, DATE '2026-12-24'), ADD_MONTHS(m.m_start, 1))\n         - GREATEST(a.admit_date, m.m_start)) AS bed_days\nFROM   months m\nJOIN   admissions a\n       ON  a.admit_date < ADD_MONTHS(m.m_start, 1)\n       AND NVL(a.discharge_date, DATE '2026-12-24') > m.m_start\nGROUP  BY m.m_start\nORDER  BY m.m_start;",
+   "simple": "Think of a hotel stay drawn as a line across a calendar. Where the line crosses into a new month, you cut it with scissors and give each piece to its month. LEAST and GREATEST are the scissors, and the pieces are added up per month.",
+   "remember": "Overlap = LEAST(ends) - GREATEST(starts).",
+   "why": "The join keeps every stay that overlaps a month, and LEAST/GREATEST clip the stay to that month, so A3 gives 6 nights to November and 4 to December. Using next month's start as the end bound counts nights, not days, and NVL closes open stays at the report date.",
+   "tip": "Say the overlap test start < other_end AND end > other_start is the standard interval-overlap condition.",
+   "steps": [
+    {
+     "say": "Step one. Build the three month starts.",
+     "find": "SELECT ADD_MONTHS(DATE '2026-10-01', LEVEL - 1) AS m_start"
+    },
+    {
+     "say": "Step two. Join each stay to every month it overlaps.",
+     "find": "ON  a.admit_date < ADD_MONTHS(m.m_start, 1)",
+     "to": "AND NVL(a.discharge_date, DATE '2026-12-24') > m.m_start"
+    },
+    {
+     "say": "Step three. Clip the stay to the month and count the nights.",
+     "find": "SUM(LEAST(NVL(a.discharge_date, DATE '2026-12-24'), ADD_MONTHS(m.m_start, 1))",
+     "to": "- GREATEST(a.admit_date, m.m_start)) AS bed_days"
+    },
+    {
+     "say": "Finally, November gets thirteen bed days from three different stays.",
+     "find": "ORDER  BY m.m_start;"
+    }
+   ],
+   "id": "f20261223-627",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "month",
+     "bed_days"
+    ],
+    "rows": [
+     [
+      "OCT-2026",
+      "4"
+     ],
+     [
+      "NOV-2026",
+      "13"
+     ],
+     [
+      "DEC-2026",
+      "8"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Anchored ADD_MONTHS schedule",
+   "domain": "Fitness/Gym memberships",
+   "title": "Monthly bill dates that do not drift",
+   "scenario": "A gym bills monthly on the joining day. If a bill date is computed from the previous bill, a 30-Jan member drifts: 28-Feb, then 31-Mar. Bills must always be counted from the joining date.",
+   "schema": "MEMBERSHIPS(\n  member_id VARCHAR2(5),\n  join_date DATE\n)",
+   "data": [
+    {
+     "name": "MEMBERSHIPS",
+     "cols": [
+      "member_id",
+      "join_date"
+     ],
+     "rows": [
+      [
+       "M1",
+       "30-01-2026"
+      ],
+      [
+       "M2",
+       "31-01-2026"
+      ],
+      [
+       "M3",
+       "15-01-2026"
+      ]
+     ]
+    }
+   ],
+   "task": "Show the next three bill dates for each member, each computed from join_date, by member then bill number.",
+   "hint": "CROSS JOIN LEVEL 1-3 and use ADD_MONTHS(join_date, n).",
+   "solution": "SELECT m.member_id, n.k AS bill_no,\n       ADD_MONTHS(m.join_date, n.k) AS bill_date\nFROM   memberships m\nCROSS  JOIN (SELECT LEVEL AS k FROM dual CONNECT BY LEVEL <= 3) n\nORDER  BY m.member_id, n.k;",
+   "output_note": "M1 returns to the 30th in March and April. Chaining ADD_MONTHS(28-02-2026, 1) would give 31-03-2026, because 28-02 is a month end.",
+   "simple": "Think of marking a calendar every month from your joining day. If you always count from the joining day, short months only nudge one date. If you count from last month's mark, one short month moves every later date. Counting from the start keeps the 30th as the 30th.",
+   "remember": "Always ADD_MONTHS from the anchor, never chain.",
+   "why": "ADD_MONTHS moves to the last day when the input is a month end, so chaining from 28-02 jumps to 31-03 and drifts. Computing ADD_MONTHS(join_date, n) from the anchor gives 28-02, 30-03, 30-04 for M1 and 28-02, 31-03, 30-04 for M2.",
+   "tip": "Say the same anchor rule applies to EMI, SIP and insurance premium schedules.",
+   "steps": [
+    {
+     "say": "Step one. Make bill numbers one, two and three.",
+     "find": "CROSS  JOIN (SELECT LEVEL AS k FROM dual CONNECT BY LEVEL <= 3) n"
+    },
+    {
+     "say": "Step two. Add that many months to the joining date.",
+     "find": "ADD_MONTHS(m.join_date, n.k) AS bill_date"
+    },
+    {
+     "say": "Finally, M1 goes back to the thirtieth in March, while M2 sticks to month ends.",
+     "find": "ORDER  BY m.member_id, n.k;"
+    }
+   ],
+   "id": "f20261223-628",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "member_id",
+     "bill_no",
+     "bill_date"
+    ],
+    "rows": [
+     [
+      "M1",
+      "1",
+      "28-02-2026"
+     ],
+     [
+      "M1",
+      "2",
+      "30-03-2026"
+     ],
+     [
+      "M1",
+      "3",
+      "30-04-2026"
+     ],
+     [
+      "M2",
+      "1",
+      "28-02-2026"
+     ],
+     [
+      "M2",
+      "2",
+      "31-03-2026"
+     ],
+     [
+      "M2",
+      "3",
+      "30-04-2026"
+     ],
+     [
+      "M3",
+      "1",
+      "15-02-2026"
+     ],
+     [
+      "M3",
+      "2",
+      "15-03-2026"
+     ],
+     [
+      "M3",
+      "3",
+      "15-04-2026"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Loop to next working day",
+   "domain": "Logistics/Courier deliveries",
+   "title": "Next delivery day skipping Sundays and holidays",
+   "scenario": "A courier delivers the day after booking, but not on Sundays or hub holidays. A booking on Christmas Eve must skip Christmas, the hub holiday on 26-12 and Sunday.",
+   "schema": "SHIPMENTS(\n  awb_no    NUMBER,\n  booked_on DATE  -- with time\n)\nCOURIER_HOLIDAYS(\n  hol_date DATE\n)",
+   "data": [
+    {
+     "name": "SHIPMENTS",
+     "cols": [
+      "awb_no",
+      "booked_on"
+     ],
+     "rows": [
+      [
+       "9001",
+       "24-12-2026 18:30"
+      ],
+      [
+       "9002",
+       "05-12-2026 11:00"
+      ],
+      [
+       "9003",
+       "09-12-2026 10:00"
+      ],
+      [
+       "9004",
+       "31-12-2026 16:45"
+      ]
+     ]
+    },
+    {
+     "name": "COURIER_HOLIDAYS",
+     "cols": [
+      "hol_date"
+     ],
+     "rows": [
+      [
+       "25-12-2026"
+      ],
+      [
+       "26-12-2026"
+      ],
+      [
+       "01-01-2027"
+      ]
+     ]
+    }
+   ],
+   "task": "Write next_delivery(p_d) returning the first day after TRUNC(p_d) that is not a Sunday or holiday, then query each shipment's delivery date by awb_no.",
+   "hint": "Start at TRUNC(p_d) + 1 and add a day while it is a Sunday or a holiday.",
+   "solution": "CREATE OR REPLACE FUNCTION next_delivery (p_d DATE) RETURN DATE IS\n  v_d   DATE := TRUNC(p_d) + 1;\n  v_cnt PLS_INTEGER;\nBEGIN\n  LOOP\n    SELECT COUNT(*) INTO v_cnt FROM courier_holidays WHERE hol_date = v_d;\n    EXIT WHEN v_cnt = 0 AND v_d - TRUNC(v_d, 'IW') <> 6;\n    v_d := v_d + 1;\n  END LOOP;\n  RETURN v_d;\nEND;\n/\nSELECT awb_no, booked_on, next_delivery(booked_on) AS deliver_on\nFROM   shipments\nORDER  BY awb_no;",
+   "output_note": "9001: 25-12 and 26-12 are holidays, 27-12 is Sunday, so 28-12. 9004: 01-01-2027 is a holiday, 02-01-2027 is a Saturday, which is allowed.",
+   "simple": "Think of a delivery boy who checks the calendar each morning. If today is Sunday or a holiday, he turns the page and checks again. The first open page is the delivery day. The LOOP is him turning pages.",
+   "remember": "LOOP: check the day, EXIT when open, else +1.",
+   "why": "The loop starts at the day after booking with the time removed and exits only when the date is neither a holiday nor Sunday (offset 6 from the ISO Monday). A COUNT(*) query never raises NO_DATA_FOUND, so checking the holiday table is safe on every pass.",
+   "tip": "Mention that calling a function with SQL inside from a query causes context switches, so a calendar table scales better.",
+   "steps": [
+    {
+     "say": "Step one. Start from the day after booking, with time removed.",
+     "find": "v_d   DATE := TRUNC(p_d) + 1;"
+    },
+    {
+     "say": "Step two. Check if the day is a holiday.",
+     "find": "SELECT COUNT(*) INTO v_cnt FROM courier_holidays WHERE hol_date = v_d;"
+    },
+    {
+     "say": "Step three. Stop when it is not a holiday and not Sunday, else move one day.",
+     "find": "EXIT WHEN v_cnt = 0 AND v_d - TRUNC(v_d, 'IW') <> 6;",
+     "to": "v_d := v_d + 1;"
+    },
+    {
+     "say": "Finally, the Christmas eve parcel arrives on the twenty eighth.",
+     "find": "SELECT awb_no, booked_on, next_delivery(booked_on) AS deliver_on"
+    }
+   ],
+   "id": "f20261223-629",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "awb_no",
+     "booked_on",
+     "deliver_on"
+    ],
+    "rows": [
+     [
+      "9001",
+      "24-12-2026 18:30",
+      "28-12-2026"
+     ],
+     [
+      "9002",
+      "05-12-2026 11:00",
+      "07-12-2026"
+     ],
+     [
+      "9003",
+      "09-12-2026 10:00",
+      "10-12-2026"
+     ],
+     [
+      "9004",
+      "31-12-2026 16:45",
+      "02-01-2027"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "EMI schedule with month-end anchor",
+   "domain": "Loans/EMI schedule",
+   "title": "Build EMI due dates in a loop",
+   "scenario": "A lender creates the EMI schedule when a loan is booked: one row per instalment, due monthly from the first due date. One loan's first EMI is on 30-11, a month end, and one loan is not yet disbursed (tenure 0).",
+   "schema": "LOANS(\n  loan_id   VARCHAR2(5),\n  emi       NUMBER,  -- rupees\n  first_due DATE,\n  tenure    NUMBER   -- months\n)\nEMI_SCHEDULE(\n  loan_id  VARCHAR2(5),\n  inst_no  NUMBER,\n  due_date DATE,\n  emi      NUMBER\n)",
+   "data": [
+    {
+     "name": "LOANS",
+     "cols": [
+      "loan_id",
+      "emi",
+      "first_due",
+      "tenure"
+     ],
+     "rows": [
+      [
+       "L1",
+       "8500",
+       "31-01-2027",
+       "3"
+      ],
+      [
+       "L2",
+       "12000",
+       "30-11-2026",
+       "3"
+      ],
+      [
+       "L3",
+       "5000",
+       "15-01-2027",
+       "0"
+      ]
+     ]
+    },
+    {
+     "name": "EMI_SCHEDULE",
+     "cols": [
+      "loan_id",
+      "inst_no",
+      "due_date",
+      "emi"
+     ],
+     "rows": []
+    }
+   ],
+   "task": "Write an anonymous block that inserts tenure rows per loan into EMI_SCHEDULE with due_date = ADD_MONTHS(first_due, inst_no - 1). Show EMI_SCHEDULE afterwards.",
+   "hint": "A nested FOR i IN 1 .. l.tenure loop; a range of 1 .. 0 runs zero times.",
+   "solution": "BEGIN\n  FOR l IN (SELECT * FROM loans ORDER BY loan_id) LOOP\n    FOR i IN 1 .. l.tenure LOOP\n      INSERT INTO emi_schedule (loan_id, inst_no, due_date, emi)\n      VALUES (l.loan_id, i, ADD_MONTHS(l.first_due, i - 1), l.emi);\n    END LOOP;\n  END LOOP;\n  COMMIT;\nEND;",
+   "output_note": "EMI_SCHEDULE after the block. 30-11-2026 is the last day of November, so ADD_MONTHS snaps L2 to month ends (31-12, 31-01). L3 has tenure 0, so its inner loop never runs.",
+   "simple": "Think of tearing pages off a monthly calendar, one per instalment. For each loan you tear as many pages as its tenure, writing the due date on each. If the first date is a month's last day, every page gets the last day too. Zero tenure means no pages.",
+   "remember": "Month-end start = month-end every EMI.",
+   "why": "The inner FOR loop runs l.tenure times, and a 1 .. 0 range simply does not execute, so L3 adds nothing. ADD_MONTHS returns the last day of the target month whenever its input is a month end, so L2 becomes 31-12 and 31-01, not 30-12 and 30-01.",
+   "tip": "Mention that for large volumes you would build the rows with one INSERT ... SELECT using CONNECT BY.",
+   "steps": [
+    {
+     "say": "Step one. Loop over every loan.",
+     "find": "FOR l IN (SELECT * FROM loans ORDER BY loan_id) LOOP"
+    },
+    {
+     "say": "Step two. Loop once per instalment; zero tenure means no loop.",
+     "find": "FOR i IN 1 .. l.tenure LOOP"
+    },
+    {
+     "say": "Step three. Insert the due date counted from the first due date.",
+     "find": "VALUES (l.loan_id, i, ADD_MONTHS(l.first_due, i - 1), l.emi);"
+    },
+    {
+     "say": "Finally, L2 starts on a month end, so it stays on month ends.",
+     "find": "COMMIT;"
+    }
+   ],
+   "id": "f20261223-630",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "loan_id",
+     "inst_no",
+     "due_date",
+     "emi"
+    ],
+    "rows": [
+     [
+      "L1",
+      "1",
+      "31-01-2027",
+      "8500"
+     ],
+     [
+      "L1",
+      "2",
+      "28-02-2027",
+      "8500"
+     ],
+     [
+      "L1",
+      "3",
+      "31-03-2027",
+      "8500"
+     ],
+     [
+      "L2",
+      "1",
+      "30-11-2026",
+      "12000"
+     ],
+     [
+      "L2",
+      "2",
+      "31-12-2026",
+      "12000"
+     ],
+     [
+      "L2",
+      "3",
+      "31-01-2027",
+      "12000"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Bad date strings during migration",
+   "domain": "Healthcare/Patient records migration",
+   "title": "Migrate dates and log the bad ones",
+   "scenario": "A hospital is moving patient records from a legacy system that stored birth dates as text. Bad dates must be logged with their error code while good rows still load.",
+   "schema": "STG_PATIENTS(\n  patient_id VARCHAR2(5),\n  dob_text   VARCHAR2(10)  -- DD-MM-YYYY text\n)\nPATIENTS(\n  patient_id VARCHAR2(5),\n  dob        DATE\n)\nMIG_ERRORS(\n  patient_id VARCHAR2(5),\n  err        VARCHAR2(9)\n)",
+   "data": [
+    {
+     "name": "STG_PATIENTS",
+     "cols": [
+      "patient_id",
+      "dob_text"
+     ],
+     "rows": [
+      [
+       "P1",
+       "15-08-1985"
+      ],
+      [
+       "P2",
+       "31-02-1990"
+      ],
+      [
+       "P3",
+       "12-13-1978"
+      ],
+      [
+       "P4",
+       "07-11-2001"
+      ],
+      [
+       "P5",
+       "NULL"
+      ]
+     ]
+    },
+    {
+     "name": "PATIENTS",
+     "cols": [
+      "patient_id",
+      "dob"
+     ],
+     "rows": []
+    },
+    {
+     "name": "MIG_ERRORS",
+     "cols": [
+      "patient_id",
+      "err"
+     ],
+     "rows": []
+    }
+   ],
+   "task": "Load each staging row into PATIENTS with TO_DATE(dob_text, 'DD-MM-YYYY'). If conversion fails, insert the patient and the ORA code (first 9 characters of SQLERRM) into MIG_ERRORS. Show MIG_ERRORS.",
+   "hint": "Wrap each row's INSERT in its own BEGIN ... EXCEPTION block, and copy SQLERRM into a variable first.",
+   "solution": "DECLARE\n  v_err VARCHAR2(9);\nBEGIN\n  FOR r IN (SELECT * FROM stg_patients ORDER BY patient_id) LOOP\n    BEGIN\n      INSERT INTO patients (patient_id, dob)\n      VALUES (r.patient_id, TO_DATE(r.dob_text, 'DD-MM-YYYY'));\n    EXCEPTION\n      WHEN OTHERS THEN\n        v_err := SUBSTR(SQLERRM, 1, 9);\n        INSERT INTO mig_errors (patient_id, err) VALUES (r.patient_id, v_err);\n    END;\n  END LOOP;\n  COMMIT;\nEND;",
+   "output_note": "MIG_ERRORS after the block: 31-02 is not a real date (ORA-01839) and month 13 is invalid (ORA-01843). PATIENTS gets P1, P4 and P5; P5's NULL text becomes a NULL date without any error.",
+   "simple": "Think of a teacher copying birthdays from old slips into a new register. If a slip says 31 February or month 13, she puts it in a 'check later' tray and keeps going. A blank slip is copied as blank. Each row has its own safety net.",
+   "remember": "One BEGIN-EXCEPTION per row = one bad row, not all.",
+   "why": "The inner block catches the conversion error for that row only, so the loop continues and good rows still insert. SQLERRM cannot be used directly inside a SQL statement, so it is copied into a variable first; TO_DATE(NULL) simply returns NULL.",
+   "tip": "Mention that in 19c TO_DATE(... DEFAULT NULL ON CONVERSION ERROR) or VALIDATE_CONVERSION can do this in pure SQL.",
+   "steps": [
+    {
+     "say": "Step one. Loop over each staging row.",
+     "find": "FOR r IN (SELECT * FROM stg_patients ORDER BY patient_id) LOOP"
+    },
+    {
+     "say": "Step two. Try converting the text and inserting the patient.",
+     "find": "VALUES (r.patient_id, TO_DATE(r.dob_text, 'DD-MM-YYYY'));"
+    },
+    {
+     "say": "Step three. If it fails, save the error code and log it.",
+     "find": "v_err := SUBSTR(SQLERRM, 1, 9);",
+     "to": "INSERT INTO mig_errors (patient_id, err) VALUES (r.patient_id, v_err);"
+    },
+    {
+     "say": "Finally, P2 and P3 are logged, and the other three load.",
+     "find": "COMMIT;"
+    }
+   ],
+   "id": "f20261223-631",
+   "by": "claude",
+   "output": {
+    "cols": [
+     "patient_id",
+     "err"
+    ],
+    "rows": [
+     [
+      "P2",
+      "ORA-01839"
+     ],
+     [
+      "P3",
+      "ORA-01843"
+     ]
+    ]
+   }
   }
  ],
  "lessons": [
