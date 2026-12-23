@@ -835,6 +835,37 @@ f20261223-1128|A|plsql|Associative array of nested tables|Food delivery/Riders
 f20261223-1129|A|plsql|FORALL UPDATE using record fields|Banking/Loans
 f20261223-1130|A|plsql|LAST and PRIOR for top spends|Cards/Reward spends
 f20261223-1131|A|plsql|NULL-safe record field comparison|Banking/KYC
+f20261223-1201|E|plsql|DEFAULT value for an IN parameter|Food delivery/Delivery fees
+f20261223-1202|E|plsql|Simple function used in SELECT|Retail/Supermarket billing
+f20261223-1203|E|plsql|Cursor FOR loop with DBMS_OUTPUT|Education/Exam results
+f20261223-1204|E|plsql|OUT parameter returns a count|Airlines/Seat bookings
+f20261223-1205|E|plsql|ZERO_DIVIDE exception handler|Sports/IPL batting stats
+f20261223-1206|E|sql|Stored function in GROUP BY|Healthcare/OPD patients
+f20261223-1207|M|plsql|IN OUT parameter as running total|Gaming/Player XP
+f20261223-1208|M|plsql|NO_DATA_FOUND propagates out of a function|HR/Payroll
+f20261223-1209|M|plsql|User-defined exception with NULL rating|Ride-hailing/Driver onboarding
+f20261223-1210|M|plsql|Overloading by parameter data type|E-commerce/Checkout coupons
+f20261223-1211|M|plsql|Package initialization section runs once|Hotels/Room tariff
+f20261223-1212|M|plsql|SQLCODE must be copied before INSERT|Telecom/Plan catalogue
+f20261223-1213|M|plsql|SQL%ROWCOUNT after EXECUTE IMMEDIATE|Electricity/Tariff revision
+f20261223-1214|M|plsql|ELSIF order in a slab function|Real estate/Stamp duty
+f20261223-1215|M|plsql|RETURN inside a loop exits early|Logistics/Warehouse docks
+f20261223-1216|M|plsql|Named notation skips a middle default|Telecom/Recharges
+f20261223-1217|M|plsql|DBMS_OUTPUT.PUT builds one line|Streaming/Watch history
+f20261223-1218|M|plsql|Error in loop without inner block|Cards/Limit change requests
+f20261223-1219|A|plsql|Package cursor left open (ORA-06511)|Food delivery/Restaurant menus
+f20261223-1220|A|plsql|Ambiguous overload with a default (PLS-00307)|Education/Fee receipts
+f20261223-1221|A|plsql|Dynamic PL/SQL block binds by name|Gaming/Coin boosters
+f20261223-1222|A|plsql|USING binds by position, not name|HR/Payroll increments
+f20261223-1223|A|plsql|Same-named inner exception is a different one|Airlines/Check-in
+f20261223-1224|A|plsql|Recursive function for downline size|Streaming/Referral rewards
+f20261223-1225|A|plsql|Forward declaration of a local function|Logistics/Parcel pricing
+f20261223-1226|A|plsql|DML inside a function called from SELECT|Hotels/Loyalty points
+f20261223-1227|A|plsql|Branch on SQLCODE of custom errors|Loans/Loan applications
+f20261223-1228|A|plsql|Procedure undoes own work with SAVEPOINT|Payments/NEFT batch
+f20261223-1229|A|plsql|Optional filter needs matching USING list|Healthcare/Doctor roster
+f20261223-1230|A|plsql|Package-spec exception and daily limit state|Payments/UPI daily limit
+f20261223-1231|A|plsql|Dynamic procedure call with OUT bind|Insurance/Claim rules
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED

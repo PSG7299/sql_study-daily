@@ -84093,6 +84093,2853 @@
     }
    ],
    "by": "claude"
+  },
+  {
+   "id": "f20261223-1201",
+   "lvl": "E",
+   "kind": "plsql",
+   "concept": "DEFAULT value for an IN parameter",
+   "domain": "Food delivery/Delivery fees",
+   "title": "Delivery fee with a default value",
+   "scenario": "A food delivery app adds a Rs 30 delivery fee to most orders. Small orders under Rs 200 pay Rs 49 instead.",
+   "schema": "ORDERS(\n  order_id NUMBER,\n  city     VARCHAR2(20),\n  bill     NUMBER  -- rupees, before fee\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "city",
+      "bill"
+     ],
+     "rows": [
+      [
+       "101",
+       "Pune",
+       "450"
+      ],
+      [
+       "102",
+       "Indore",
+       "180"
+      ],
+      [
+       "103",
+       "Pune",
+       "90"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Order 101 pays 480"
+     ],
+     [
+      "Order 102 pays 229"
+     ],
+     [
+      "Order 103 pays 139"
+     ]
+    ]
+   },
+   "task": "Write show_fee(p_id, p_bill, p_fee DEFAULT 30) that prints the total. Call it for every order, passing 49 only when the bill is under 200.",
+   "hint": "A parameter with DEFAULT can be left out of the call.",
+   "solution": "CREATE OR REPLACE PROCEDURE show_fee (p_id NUMBER, p_bill NUMBER, p_fee NUMBER DEFAULT 30) IS\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('Order ' || p_id || ' pays ' || (p_bill + p_fee));\nEND;\n/\nBEGIN\n  FOR o IN (SELECT order_id, bill FROM orders ORDER BY order_id) LOOP\n    IF o.bill < 200 THEN\n      show_fee(o.order_id, o.bill, 49);\n    ELSE\n      show_fee(o.order_id, o.bill);\n    END IF;\n  END LOOP;\nEND;",
+   "simple": "Think of a form where the delivery fee box is already filled with 30. If you write nothing, 30 is used. If you write 49, your number wins. DEFAULT is that pre-filled box.",
+   "remember": "DEFAULT = pre-filled box; pass a value to override.",
+   "why": "An IN parameter declared with DEFAULT can be omitted from a positional call as long as it comes last. Orders 102 and 103 pass 49 explicitly, so the default 30 is used only for order 101.",
+   "tip": "Say defaults let you add new parameters to a procedure without breaking old callers.",
+   "steps": [
+    {
+     "say": "Step one. The fee parameter has a default of thirty rupees.",
+     "find": "p_fee NUMBER DEFAULT 30"
+    },
+    {
+     "say": "Step two. Small bills under two hundred pass forty nine.",
+     "find": "IF o.bill < 200 THEN",
+     "to": "show_fee(o.order_id, o.bill, 49);"
+    },
+    {
+     "say": "Finally, big bills skip the fee, so order one zero one pays four hundred eighty.",
+     "find": "show_fee(o.order_id, o.bill);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1202",
+   "lvl": "E",
+   "kind": "plsql",
+   "concept": "Simple function used in SELECT",
+   "domain": "Retail/Supermarket billing",
+   "title": "Price with GST from a function",
+   "scenario": "A supermarket shows shelf prices without GST. The billing screen needs the final price, and the same formula is used in many reports.",
+   "schema": "ITEMS(\n  item_id   NUMBER,\n  item_name VARCHAR2(20),\n  price     NUMBER,  -- rupees, before GST\n  gst_pct   NUMBER   -- 0, 5, 18 ...\n)",
+   "data": [
+    {
+     "name": "ITEMS",
+     "cols": [
+      "item_id",
+      "item_name",
+      "price",
+      "gst_pct"
+     ],
+     "rows": [
+      [
+       "1",
+       "Atta 5kg",
+       "250",
+       "5"
+      ],
+      [
+       "2",
+       "Shampoo",
+       "180",
+       "18"
+      ],
+      [
+       "3",
+       "Milk 1L",
+       "60",
+       "0"
+      ],
+      [
+       "4",
+       "Biscuits",
+       "40",
+       "18"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "item_name",
+     "final_price"
+    ],
+    "rows": [
+     [
+      "Atta 5kg",
+      "262.5"
+     ],
+     [
+      "Shampoo",
+      "212.4"
+     ],
+     [
+      "Milk 1L",
+      "60"
+     ],
+     [
+      "Biscuits",
+      "47.2"
+     ]
+    ]
+   },
+   "task": "Write a function with_gst(p_price, p_pct) that returns the price plus GST rounded to 2 decimals, and use it in a query listing every item by item_id.",
+   "hint": "A function must RETURN a value, and then SQL can call it like ROUND.",
+   "solution": "CREATE OR REPLACE FUNCTION with_gst (p_price NUMBER, p_pct NUMBER) RETURN NUMBER IS\nBEGIN\n  RETURN ROUND(p_price * (1 + p_pct / 100), 2);\nEND;\n/\nSELECT item_name, with_gst(price, gst_pct) AS final_price\nFROM   items\nORDER  BY item_id;",
+   "simple": "Think of a calculator button marked GST. You type a price and the tax rate, press it, and the final price comes out. A function is that button, and the query presses it once for every item.",
+   "remember": "Function = a button that always gives back one answer.",
+   "why": "A stored function takes IN parameters and RETURNs one value, so it can be called from SQL for every row. Putting the GST formula in one place means every report rounds the same way.",
+   "tip": "Say a function called from SQL must not change data, or Oracle raises ORA-14551.",
+   "steps": [
+    {
+     "say": "Step one. The function takes a price and a GST percent.",
+     "find": "CREATE OR REPLACE FUNCTION with_gst"
+    },
+    {
+     "say": "Step two. It returns the price plus tax, rounded to paise.",
+     "find": "RETURN ROUND(p_price * (1 + p_pct / 100), 2);"
+    },
+    {
+     "say": "Finally, the query calls it per item. Shampoo becomes two hundred twelve rupees forty paise.",
+     "find": "SELECT item_name, with_gst(price, gst_pct) AS final_price"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1203",
+   "lvl": "E",
+   "kind": "plsql",
+   "concept": "Cursor FOR loop with DBMS_OUTPUT",
+   "domain": "Education/Exam results",
+   "title": "Print every student who passed",
+   "scenario": "A school office wants a quick printed list of students who passed. The pass mark is 40, and 40 itself is a pass.",
+   "schema": "MARKS(\n  roll_no      NUMBER,\n  student_name VARCHAR2(20),\n  marks        NUMBER  -- out of 100\n)",
+   "data": [
+    {
+     "name": "MARKS",
+     "cols": [
+      "roll_no",
+      "student_name",
+      "marks"
+     ],
+     "rows": [
+      [
+       "1",
+       "Aarav",
+       "72"
+      ],
+      [
+       "2",
+       "Diya",
+       "38"
+      ],
+      [
+       "3",
+       "Kabir",
+       "40"
+      ],
+      [
+       "4",
+       "Meera",
+       "91"
+      ],
+      [
+       "5",
+       "Ishaan",
+       "25"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "PASS: Aarav (72)"
+     ],
+     [
+      "PASS: Kabir (40)"
+     ],
+     [
+      "PASS: Meera (91)"
+     ]
+    ]
+   },
+   "task": "Write an anonymous block that prints 'PASS: name (marks)' for every student with 40 or more marks, in roll number order.",
+   "hint": "A cursor FOR loop opens, fetches and closes the cursor for you.",
+   "solution": "BEGIN\n  FOR s IN (SELECT student_name, marks FROM marks\n            WHERE  marks >= 40\n            ORDER  BY roll_no) LOOP\n    DBMS_OUTPUT.PUT_LINE('PASS: ' || s.student_name || ' (' || s.marks || ')');\n  END LOOP;\nEND;",
+   "simple": "Think of a teacher reading the register from top to bottom and calling out only the names that passed. The FOR loop walks down the list one student at a time, and PUT_LINE is the teacher saying the name aloud.",
+   "remember": "FOR loop = read the register line by line.",
+   "why": "The cursor FOR loop declares the record s, opens the query, fetches each row and closes the cursor automatically. Using >= 40 keeps Kabir, who scored exactly the pass mark.",
+   "tip": "Say DBMS_OUTPUT is for debugging; real reports should write to a table or file.",
+   "steps": [
+    {
+     "say": "Step one. Pick students with forty or more, in roll order.",
+     "find": "WHERE  marks >= 40",
+     "to": "ORDER  BY roll_no) LOOP"
+    },
+    {
+     "say": "Step two. Print one line per student.",
+     "find": "DBMS_OUTPUT.PUT_LINE('PASS: '"
+    },
+    {
+     "say": "Finally, Kabir with exactly forty is printed, Diya with thirty eight is not.",
+     "find": "END LOOP;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1204",
+   "lvl": "E",
+   "kind": "plsql",
+   "concept": "OUT parameter returns a count",
+   "domain": "Airlines/Seat bookings",
+   "title": "Count confirmed seats with OUT parameter",
+   "scenario": "An airline check-in screen needs the number of confirmed bookings on a flight. Cancelled bookings must not be counted.",
+   "schema": "BOOKINGS(\n  pnr       VARCHAR2(6),\n  flight_no VARCHAR2(6),\n  status    VARCHAR2(10)  -- CONFIRMED / CANCELLED\n)",
+   "data": [
+    {
+     "name": "BOOKINGS",
+     "cols": [
+      "pnr",
+      "flight_no",
+      "status"
+     ],
+     "rows": [
+      [
+       "P1",
+       "6E201",
+       "CONFIRMED"
+      ],
+      [
+       "P2",
+       "6E201",
+       "CANCELLED"
+      ],
+      [
+       "P3",
+       "6E201",
+       "CONFIRMED"
+      ],
+      [
+       "P4",
+       "AI505",
+       "CONFIRMED"
+      ],
+      [
+       "P5",
+       "6E201",
+       "CONFIRMED"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "6E201 confirmed: 3"
+     ]
+    ]
+   },
+   "task": "Write seat_count(p_flight IN, p_cnt OUT) that puts the number of CONFIRMED bookings into p_cnt. Call it for 6E201 and print the result.",
+   "hint": "The caller passes a variable; the procedure fills it.",
+   "solution": "CREATE OR REPLACE PROCEDURE seat_count (p_flight IN VARCHAR2, p_cnt OUT NUMBER) IS\nBEGIN\n  SELECT COUNT(*) INTO p_cnt\n  FROM   bookings\n  WHERE  flight_no = p_flight AND status = 'CONFIRMED';\nEND;\n/\nDECLARE\n  v_cnt NUMBER;\nBEGIN\n  seat_count('6E201', v_cnt);\n  DBMS_OUTPUT.PUT_LINE('6E201 confirmed: ' || v_cnt);\nEND;",
+   "simple": "Think of handing an empty box to a friend and saying, count the confirmed seats and put the number inside. When the friend hands the box back, the number is in it. An OUT parameter is that empty box.",
+   "remember": "OUT = an empty box the procedure fills.",
+   "why": "An OUT parameter starts as NULL inside the procedure and its final value is copied back to the caller's variable when the procedure ends. SELECT COUNT(*) INTO always returns one row, so no NO_DATA_FOUND is possible.",
+   "tip": "Say use a function for one result and OUT parameters when you must return several values.",
+   "steps": [
+    {
+     "say": "Step one. p count is an out parameter, an empty box.",
+     "find": "p_cnt OUT NUMBER"
+    },
+    {
+     "say": "Step two. Count only confirmed bookings into it.",
+     "find": "SELECT COUNT(*) INTO p_cnt",
+     "to": "WHERE  flight_no = p_flight AND status = 'CONFIRMED';"
+    },
+    {
+     "say": "Finally, the caller passes v count and prints three.",
+     "find": "seat_count('6E201', v_cnt);",
+     "to": "DBMS_OUTPUT.PUT_LINE('6E201 confirmed: ' || v_cnt);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1205",
+   "lvl": "E",
+   "kind": "plsql",
+   "concept": "ZERO_DIVIDE exception handler",
+   "domain": "Sports/IPL batting stats",
+   "title": "Batting average when never out",
+   "scenario": "A cricket stats page shows each batter's average: runs divided by times out. A batter who was never out would cause a divide-by-zero error.",
+   "schema": "PLAYERS(\n  player_id   NUMBER,\n  player_name VARCHAR2(20),\n  runs        NUMBER,\n  outs        NUMBER  -- times dismissed\n)",
+   "data": [
+    {
+     "name": "PLAYERS",
+     "cols": [
+      "player_id",
+      "player_name",
+      "runs",
+      "outs"
+     ],
+     "rows": [
+      [
+       "1",
+       "Arjun",
+       "412",
+       "9"
+      ],
+      [
+       "2",
+       "Vikram",
+       "150",
+       "0"
+      ],
+      [
+       "3",
+       "Sameer",
+       "88",
+       "4"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Arjun: 45.78"
+     ],
+     [
+      "Vikram: never out"
+     ],
+     [
+      "Sameer: 22"
+     ]
+    ]
+   },
+   "task": "For each player by player_id, print the average rounded to 2 decimals. If outs is 0, catch ZERO_DIVIDE and print 'never out' instead.",
+   "hint": "Put the division in its own BEGIN ... EXCEPTION ... END inside the loop.",
+   "solution": "BEGIN\n  FOR p IN (SELECT player_name, runs, outs FROM players ORDER BY player_id) LOOP\n    BEGIN\n      DBMS_OUTPUT.PUT_LINE(p.player_name || ': ' || ROUND(p.runs / p.outs, 2));\n    EXCEPTION\n      WHEN ZERO_DIVIDE THEN\n        DBMS_OUTPUT.PUT_LINE(p.player_name || ': never out');\n    END;\n  END LOOP;\nEND;",
+   "simple": "Think of sharing 150 sweets among zero friends: it cannot be done. Instead of crashing, the scorer writes never out. The handler is the scorer's backup plan for that one player.",
+   "remember": "Divide by zero? Catch ZERO_DIVIDE, print a fallback.",
+   "why": "150 / 0 raises ORA-01476, the predefined exception ZERO_DIVIDE. Because the division sits in an inner block, only Vikram's line uses the handler and the loop goes on to Sameer.",
+   "tip": "Mention that in SQL you would write runs / NULLIF(outs, 0) to get NULL instead of an error.",
+   "steps": [
+    {
+     "say": "Step one. Each player gets a small block of its own.",
+     "find": "BEGIN",
+     "to": "DBMS_OUTPUT.PUT_LINE(p.player_name || ': ' || ROUND(p.runs / p.outs, 2));"
+    },
+    {
+     "say": "Step two. Dividing by zero outs jumps to the zero divide handler.",
+     "find": "WHEN ZERO_DIVIDE THEN",
+     "to": "DBMS_OUTPUT.PUT_LINE(p.player_name || ': never out');"
+    },
+    {
+     "say": "Finally, the loop continues, so Sameer still prints twenty two.",
+     "find": "END LOOP;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1206",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Stored function in GROUP BY",
+   "domain": "Healthcare/OPD patients",
+   "title": "Count patients per age band",
+   "scenario": "A hospital OPD already has a function age_band that turns an age into CHILD, ADULT or SENIOR. The manager wants a count of patients in each band.",
+   "schema": "PATIENTS(\n  patient_id VARCHAR2(4),\n  age        NUMBER\n)\n-- existing function:\n-- age_band(p_age NUMBER) RETURN VARCHAR2\n--   < 18 -> 'CHILD', < 60 -> 'ADULT', else 'SENIOR'",
+   "data": [
+    {
+     "name": "PATIENTS",
+     "cols": [
+      "patient_id",
+      "age"
+     ],
+     "rows": [
+      [
+       "P1",
+       "8"
+      ],
+      [
+       "P2",
+       "34"
+      ],
+      [
+       "P3",
+       "60"
+      ],
+      [
+       "P4",
+       "71"
+      ],
+      [
+       "P5",
+       "45"
+      ],
+      [
+       "P6",
+       "17"
+      ],
+      [
+       "P7",
+       "59"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "band",
+     "patients"
+    ],
+    "rows": [
+     [
+      "ADULT",
+      "3"
+     ],
+     [
+      "CHILD",
+      "2"
+     ],
+     [
+      "SENIOR",
+      "2"
+     ]
+    ]
+   },
+   "task": "Using the existing age_band function, show each band with its number of patients, ordered by band.",
+   "hint": "You can GROUP BY the same function call you SELECT.",
+   "solution": "SELECT age_band(age) AS band,\n       COUNT(*)       AS patients\nFROM   patients\nGROUP  BY age_band(age)\nORDER  BY band;",
+   "simple": "Think of sorting people into three rooms by age, then counting heads in each room. The function decides the room for each person and COUNT counts heads. Age 60 goes to the senior room.",
+   "remember": "GROUP BY the function, not the alias.",
+   "why": "Oracle allows a PL/SQL function in SELECT and GROUP BY, but GROUP BY cannot use the alias band, so the call is repeated. P3 at exactly 60 fails both < 18 and < 60, so it is SENIOR, while P7 at 59 is ADULT.",
+   "tip": "Say ORDER BY can use the alias because it runs after SELECT, but GROUP BY cannot.",
+   "steps": [
+    {
+     "say": "Step one. The function turns every age into a band.",
+     "find": "SELECT age_band(age) AS band,"
+    },
+    {
+     "say": "Step two. Group by the same function call.",
+     "find": "GROUP  BY age_band(age)"
+    },
+    {
+     "say": "Finally, three adults, two children and two seniors. Sixty counts as senior.",
+     "find": "ORDER  BY band;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1207",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "IN OUT parameter as running total",
+   "domain": "Gaming/Player XP",
+   "title": "Keep adding XP through IN OUT",
+   "scenario": "A battle game gives 10 XP per kill and 50 bonus XP for a win. Player G7 starts the day with 100 XP, and the total must grow match by match.",
+   "schema": "MATCHES(\n  match_id  NUMBER,\n  player_id VARCHAR2(4),\n  kills     NUMBER,\n  won       CHAR(1)  -- Y / N\n)",
+   "data": [
+    {
+     "name": "MATCHES",
+     "cols": [
+      "match_id",
+      "player_id",
+      "kills",
+      "won"
+     ],
+     "rows": [
+      [
+       "1",
+       "G7",
+       "3",
+       "Y"
+      ],
+      [
+       "2",
+       "G7",
+       "0",
+       "N"
+      ],
+      [
+       "3",
+       "G9",
+       "5",
+       "Y"
+      ],
+      [
+       "4",
+       "G7",
+       "2",
+       "Y"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Match 1 -> 180"
+     ],
+     [
+      "Match 2 -> 180"
+     ],
+     [
+      "Match 4 -> 250"
+     ]
+    ]
+   },
+   "task": "Write add_xp(p_xp IN OUT, p_kills, p_won) that adds the match XP to p_xp. Starting from 100, call it for each G7 match by match_id and print the running XP.",
+   "hint": "IN OUT reads the caller's current value and hands back the new one.",
+   "solution": "CREATE OR REPLACE PROCEDURE add_xp (p_xp IN OUT NUMBER, p_kills IN NUMBER, p_won IN VARCHAR2) IS\nBEGIN\n  p_xp := p_xp + p_kills * 10 + CASE WHEN p_won = 'Y' THEN 50 ELSE 0 END;\nEND;\n/\nDECLARE\n  v_xp NUMBER := 100;\nBEGIN\n  FOR m IN (SELECT match_id, kills, won FROM matches\n            WHERE  player_id = 'G7' ORDER BY match_id) LOOP\n    add_xp(v_xp, m.kills, m.won);\n    DBMS_OUTPUT.PUT_LINE('Match ' || m.match_id || ' -> ' || v_xp);\n  END LOOP;\nEND;",
+   "simple": "Think of a piggy bank you lend to a friend after every match. The friend sees the coins already inside, adds new ones and gives it back. IN OUT is that piggy bank going back and forth.",
+   "remember": "IN OUT = lend the piggy bank, get it back fuller.",
+   "why": "IN OUT passes the current value of v_xp in and copies the new value back out, so the total carries from call to call. Match 1 adds 30 + 50, match 2 adds nothing, and G9's match 3 is filtered out.",
+   "tip": "Say an OUT parameter would start as NULL inside the procedure, so p_xp + ... would give NULL.",
+   "steps": [
+    {
+     "say": "Step one. XP is in out, so the procedure sees and changes it.",
+     "find": "p_xp IN OUT NUMBER"
+    },
+    {
+     "say": "Step two. Add ten per kill plus fifty for a win.",
+     "find": "p_xp := p_xp + p_kills * 10"
+    },
+    {
+     "say": "Step three. Start at one hundred and pass the same variable each match.",
+     "find": "v_xp NUMBER := 100;",
+     "to": "add_xp(v_xp, m.kills, m.won);"
+    },
+    {
+     "say": "Finally, after match four the total is two hundred fifty.",
+     "find": "DBMS_OUTPUT.PUT_LINE('Match ' || m.match_id || ' -> ' || v_xp);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1208",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "NO_DATA_FOUND propagates out of a function",
+   "domain": "HR/Payroll",
+   "title": "Missing employee stops the whole block",
+   "scenario": "A payroll script prints salaries for three employee ids. Employee 503 has left and is no longer in the table, and the function has no handler.",
+   "schema": "EMPLOYEES(\n  emp_id   NUMBER,\n  emp_name VARCHAR2(20),\n  salary   NUMBER  -- monthly rupees\n)",
+   "data": [
+    {
+     "name": "EMPLOYEES",
+     "cols": [
+      "emp_id",
+      "emp_name",
+      "salary"
+     ],
+     "rows": [
+      [
+       "501",
+       "Neha",
+       "65000"
+      ],
+      [
+       "502",
+       "Rahul",
+       "48000"
+      ],
+      [
+       "504",
+       "Pooja",
+       "72000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "501: 65000"
+     ],
+     [
+      "Missing employee, stopped"
+     ]
+    ]
+   },
+   "task": "Write get_salary(p_id) with no exception handler. In one block, print salaries for 501, 503 and 504, with a single NO_DATA_FOUND handler at the end. Show what prints.",
+   "hint": "An unhandled error leaves the function and jumps to the caller's handler.",
+   "solution": "CREATE OR REPLACE FUNCTION get_salary (p_id NUMBER) RETURN NUMBER IS\n  v_sal employees.salary%TYPE;\nBEGIN\n  SELECT salary INTO v_sal FROM employees WHERE emp_id = p_id;\n  RETURN v_sal;\nEND;\n/\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('501: ' || get_salary(501));\n  DBMS_OUTPUT.PUT_LINE('503: ' || get_salary(503));\n  DBMS_OUTPUT.PUT_LINE('504: ' || get_salary(504));\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN\n    DBMS_OUTPUT.PUT_LINE('Missing employee, stopped');\nEND;",
+   "simple": "Think of a relay race where one runner drops the baton. The race stops there and the coach steps in. The runners after him never run. Employee 504 is the runner who never ran.",
+   "remember": "Unhandled error = skip the rest, jump to the handler.",
+   "why": "SELECT INTO for 503 raises NO_DATA_FOUND inside get_salary; with no handler there, it propagates to the calling block. Control jumps straight to that block's handler, so the 504 line is never executed.",
+   "tip": "Say wrap each call in its own BEGIN ... EXCEPTION ... END if one bad id must not stop the rest.",
+   "steps": [
+    {
+     "say": "Step one. The function has no handler for a missing row.",
+     "find": "SELECT salary INTO v_sal FROM employees WHERE emp_id = p_id;"
+    },
+    {
+     "say": "Step two. Five oh one prints normally.",
+     "find": "DBMS_OUTPUT.PUT_LINE('501: ' || get_salary(501));"
+    },
+    {
+     "say": "Step three. Five oh three is missing, so the error flies up to the caller.",
+     "find": "DBMS_OUTPUT.PUT_LINE('503: ' || get_salary(503));"
+    },
+    {
+     "say": "Finally, the handler prints, and five oh four is skipped.",
+     "find": "WHEN NO_DATA_FOUND THEN",
+     "to": "DBMS_OUTPUT.PUT_LINE('Missing employee, stopped');"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1209",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "User-defined exception with NULL rating",
+   "domain": "Ride-hailing/Driver onboarding",
+   "title": "Activate drivers, raise on low rating",
+   "scenario": "A cab app activates drivers rated 4.0 or above. A new driver with no rating yet must not be activated automatically.",
+   "schema": "DRIVERS(\n  driver_id   VARCHAR2(4),\n  driver_name VARCHAR2(20),\n  rating      NUMBER(2,1),  -- NULL = no trips yet\n  trips       NUMBER\n)\nDRIVER_LOG(\n  driver_id VARCHAR2(4),\n  result    VARCHAR2(30)\n)",
+   "data": [
+    {
+     "name": "DRIVERS",
+     "cols": [
+      "driver_id",
+      "driver_name",
+      "rating",
+      "trips"
+     ],
+     "rows": [
+      [
+       "D1",
+       "Ravi",
+       "4.6",
+       "120"
+      ],
+      [
+       "D2",
+       "Salim",
+       "3.8",
+       "40"
+      ],
+      [
+       "D3",
+       "Karan",
+       "4.0",
+       "15"
+      ],
+      [
+       "D4",
+       "Manoj",
+       "NULL",
+       "0"
+      ]
+     ]
+    },
+    {
+     "name": "DRIVER_LOG",
+     "cols": [
+      "driver_id",
+      "result"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "driver_id",
+     "result"
+    ],
+    "rows": [
+     [
+      "D1",
+      "ACTIVATED"
+     ],
+     [
+      "D2",
+      "LOW_RATING"
+     ],
+     [
+      "D3",
+      "ACTIVATED"
+     ],
+     [
+      "D4",
+      "LOW_RATING"
+     ]
+    ]
+   },
+   "output_note": "DRIVER_LOG after the block. D3 at exactly 4.0 is activated; D4 with a NULL rating is blocked only because of NVL.",
+   "task": "Declare e_low_rating. For each driver, raise it when the rating is below 4 or missing, and log LOW_RATING; otherwise log ACTIVATED.",
+   "hint": "IF NULL < 4 is not true, so give NULL a value with NVL first.",
+   "solution": "DECLARE\n  e_low_rating EXCEPTION;\nBEGIN\n  FOR d IN (SELECT driver_id, rating FROM drivers ORDER BY driver_id) LOOP\n    BEGIN\n      IF NVL(d.rating, 0) < 4 THEN\n        RAISE e_low_rating;\n      END IF;\n      INSERT INTO driver_log VALUES (d.driver_id, 'ACTIVATED');\n    EXCEPTION\n      WHEN e_low_rating THEN\n        INSERT INTO driver_log VALUES (d.driver_id, 'LOW_RATING');\n    END;\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of a gate guard who lets in anyone with a score card of 4 or more. Someone with no card at all should be stopped too. NVL gives the blank card a zero, so the guard stops him. RAISE is the guard blowing the whistle.",
+   "remember": "Your own error: declare EXCEPTION, RAISE it, catch by name.",
+   "why": "A user-defined exception is declared like a variable and fired with RAISE, which skips the ACTIVATED insert. Without NVL, NULL < 4 is NULL, the IF is skipped and D4 would be activated by mistake.",
+   "tip": "Say RAISE_APPLICATION_ERROR is better when the caller needs an error number and message.",
+   "steps": [
+    {
+     "say": "Step one. Declare our own exception.",
+     "find": "e_low_rating EXCEPTION;"
+    },
+    {
+     "say": "Step two. Missing rating becomes zero, then below four raises it.",
+     "find": "IF NVL(d.rating, 0) < 4 THEN",
+     "to": "RAISE e_low_rating;"
+    },
+    {
+     "say": "Step three. Good drivers get activated.",
+     "find": "INSERT INTO driver_log VALUES (d.driver_id, 'ACTIVATED');"
+    },
+    {
+     "say": "Finally, the handler logs low rating for Salim and Manoj.",
+     "find": "WHEN e_low_rating THEN",
+     "to": "INSERT INTO driver_log VALUES (d.driver_id, 'LOW_RATING');"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1210",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "Overloading by parameter data type",
+   "domain": "E-commerce/Checkout coupons",
+   "title": "One discount name, two kinds of input",
+   "scenario": "A shopping site gives either a percent discount or a coupon code with flat money off. Developers want one name, final_price, for both.",
+   "schema": "COUPONS(\n  code     VARCHAR2(10),\n  flat_off NUMBER  -- rupees off\n)",
+   "data": [
+    {
+     "name": "COUPONS",
+     "cols": [
+      "code",
+      "flat_off"
+     ],
+     "rows": [
+      [
+       "FEST100",
+       "100"
+      ],
+      [
+       "NEW50",
+       "50"
+      ],
+      [
+       "BIG500",
+       "500"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "10 percent: 1080"
+     ],
+     [
+      "FEST100: 1100"
+     ],
+     [
+      "BIG500 on 300: 0"
+     ]
+    ]
+   },
+   "task": "Create package pricing with two final_price functions: (p_amt NUMBER, p_pct NUMBER) and (p_amt NUMBER, p_code VARCHAR2), never below 0. Print 1200 with 10, 1200 with 'FEST100' and 300 with 'BIG500'.",
+   "hint": "Oracle picks the overload whose parameter types match the call.",
+   "solution": "CREATE OR REPLACE PACKAGE pricing IS\n  FUNCTION final_price (p_amt NUMBER, p_pct NUMBER) RETURN NUMBER;\n  FUNCTION final_price (p_amt NUMBER, p_code VARCHAR2) RETURN NUMBER;\nEND pricing;\n/\nCREATE OR REPLACE PACKAGE BODY pricing IS\n  FUNCTION final_price (p_amt NUMBER, p_pct NUMBER) RETURN NUMBER IS\n  BEGIN\n    RETURN p_amt - p_amt * p_pct / 100;\n  END;\n  FUNCTION final_price (p_amt NUMBER, p_code VARCHAR2) RETURN NUMBER IS\n    v_off coupons.flat_off%TYPE;\n  BEGIN\n    SELECT flat_off INTO v_off FROM coupons WHERE code = p_code;\n    RETURN GREATEST(p_amt - v_off, 0);\n  END;\nEND pricing;\n/\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('10 percent: ' || pricing.final_price(1200, 10));\n  DBMS_OUTPUT.PUT_LINE('FEST100: '    || pricing.final_price(1200, 'FEST100'));\n  DBMS_OUTPUT.PUT_LINE('BIG500 on 300: ' || pricing.final_price(300, 'BIG500'));\nEND;",
+   "simple": "Think of one shop counter with one name board, but two clerks behind it. Hand over a number and the percent clerk serves you. Hand over a coupon slip and the coupon clerk serves you. Overloading is that one counter with two clerks.",
+   "remember": "Same name, different parameter types = overloading.",
+   "why": "Overloads must differ in number, order or type family of parameters; here NUMBER versus VARCHAR2 decides. The coupon version uses GREATEST so a Rs 500 coupon on a Rs 300 cart gives 0, not -200.",
+   "tip": "Mention that final_price(1200, '10') would pick the VARCHAR2 version and raise NO_DATA_FOUND.",
+   "steps": [
+    {
+     "say": "Step one. Two functions share one name in the package spec.",
+     "find": "FUNCTION final_price (p_amt NUMBER, p_pct NUMBER) RETURN NUMBER;",
+     "to": "FUNCTION final_price (p_amt NUMBER, p_code VARCHAR2) RETURN NUMBER;"
+    },
+    {
+     "say": "Step two. The coupon version looks up flat money off and never goes below zero.",
+     "find": "SELECT flat_off INTO v_off FROM coupons WHERE code = p_code;",
+     "to": "RETURN GREATEST(p_amt - v_off, 0);"
+    },
+    {
+     "say": "Step three. A number picks the percent version, ten percent gives one thousand eighty.",
+     "find": "DBMS_OUTPUT.PUT_LINE('10 percent: ' || pricing.final_price(1200, 10));"
+    },
+    {
+     "say": "Finally, a text code picks the coupon version.",
+     "find": "DBMS_OUTPUT.PUT_LINE('FEST100: '"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1211",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "Package initialization section runs once",
+   "domain": "Hotels/Room tariff",
+   "title": "Load GST once per session",
+   "scenario": "A hotel billing package reads the room GST rate from a table. The rate should be read once when the package is first used, not on every bill.",
+   "schema": "TAX_RATES(\n  category VARCHAR2(15),\n  gst_pct  NUMBER\n)",
+   "data": [
+    {
+     "name": "TAX_RATES",
+     "cols": [
+      "category",
+      "gst_pct"
+     ],
+     "rows": [
+      [
+       "ROOM",
+       "12"
+      ],
+      [
+       "ROOM_PREMIUM",
+       "18"
+      ],
+      [
+       "FOOD",
+       "5"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Loaded GST 12"
+     ],
+     [
+      "3360"
+     ],
+     [
+      "5600"
+     ],
+     [
+      "2240"
+     ]
+    ]
+   },
+   "output_note": "All output lines from both blocks in the same new session. 'Loaded GST 12' appears only once.",
+   "task": "Create package hotel_tax with room_total(p_tariff) and an initialization section that loads ROOM GST and prints 'Loaded GST'. In a new session, run one block for 3000 and 5000, then a second block for 2000.",
+   "hint": "Code in the package body's final BEGIN runs on first use in a session.",
+   "solution": "CREATE OR REPLACE PACKAGE hotel_tax IS\n  FUNCTION room_total (p_tariff NUMBER) RETURN NUMBER;\nEND hotel_tax;\n/\nCREATE OR REPLACE PACKAGE BODY hotel_tax IS\n  g_room_gst NUMBER;\n  FUNCTION room_total (p_tariff NUMBER) RETURN NUMBER IS\n  BEGIN\n    RETURN p_tariff * (1 + g_room_gst / 100);\n  END;\nBEGIN\n  SELECT gst_pct INTO g_room_gst FROM tax_rates WHERE category = 'ROOM';\n  DBMS_OUTPUT.PUT_LINE('Loaded GST ' || g_room_gst);\nEND hotel_tax;\n/\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(hotel_tax.room_total(3000));\n  DBMS_OUTPUT.PUT_LINE(hotel_tax.room_total(5000));\nEND;\n/\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(hotel_tax.room_total(2000));\nEND;",
+   "simple": "Think of a shopkeeper who checks the tax chart once when he opens the shop in the morning, then just uses it all day. The package's opening BEGIN is that morning check. Later bills do not look at the chart again.",
+   "remember": "Package body BEGIN = runs once per session, on first touch.",
+   "why": "The initialization section at the end of the package body runs the first time any part of the package is referenced in a session, and g_room_gst then lives for the whole session. The second block finds the package already initialised, so no 'Loaded' line appears.",
+   "tip": "Mention that recompiling the package resets this state and can raise ORA-04068 in other sessions.",
+   "steps": [
+    {
+     "say": "Step one. A package level variable holds the GST rate.",
+     "find": "g_room_gst NUMBER;"
+    },
+    {
+     "say": "Step two. The body's own begin section loads twelve percent once.",
+     "find": "SELECT gst_pct INTO g_room_gst FROM tax_rates WHERE category = 'ROOM';",
+     "to": "DBMS_OUTPUT.PUT_LINE('Loaded GST ' || g_room_gst);"
+    },
+    {
+     "say": "Step three. The first call triggers loading, then three thousand becomes three thousand three sixty.",
+     "find": "DBMS_OUTPUT.PUT_LINE(hotel_tax.room_total(3000));"
+    },
+    {
+     "say": "Finally, the second block just prints two thousand two forty, no reload.",
+     "find": "DBMS_OUTPUT.PUT_LINE(hotel_tax.room_total(2000));"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1212",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "SQLCODE must be copied before INSERT",
+   "domain": "Telecom/Plan catalogue",
+   "title": "Log the error code of a duplicate",
+   "scenario": "A telecom team loads new prepaid plans. A duplicate plan code must not stop the load; the error number and message go into ERR_LOG.",
+   "schema": "PLANS(\n  plan_code VARCHAR2(10),  -- PRIMARY KEY, constraint APP.PLANS_PK\n  price     NUMBER\n)\nERR_LOG(\n  plan_code VARCHAR2(10),\n  err_code  NUMBER,\n  err_msg   VARCHAR2(200)\n)",
+   "data": [
+    {
+     "name": "PLANS",
+     "cols": [
+      "plan_code",
+      "price"
+     ],
+     "rows": [
+      [
+       "P199",
+       "199"
+      ],
+      [
+       "P299",
+       "299"
+      ],
+      [
+       "P719",
+       "719"
+      ]
+     ]
+    },
+    {
+     "name": "ERR_LOG",
+     "cols": [
+      "plan_code",
+      "err_code",
+      "err_msg"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "plan_code",
+     "err_code",
+     "err_msg"
+    ],
+    "rows": [
+     [
+      "P299",
+      "-1",
+      "ORA-00001: unique constraint (APP.PLANS_PK) violated"
+     ]
+    ]
+   },
+   "output_note": "ERR_LOG after the block. PLANS now has P199, P299 (still 299), P719, P399 and P239.",
+   "task": "Write add_plan(p_code, p_price) that inserts into PLANS and, on any error, logs SQLCODE and SQLERRM to ERR_LOG. Call it for P399/399, P299/349 and P239/239.",
+   "hint": "SQLCODE and SQLERRM cannot appear inside a SQL statement; copy them to variables first.",
+   "solution": "CREATE OR REPLACE PROCEDURE add_plan (p_code VARCHAR2, p_price NUMBER) IS\n  v_code NUMBER;\n  v_msg  VARCHAR2(200);\nBEGIN\n  INSERT INTO plans VALUES (p_code, p_price);\nEXCEPTION\n  WHEN OTHERS THEN\n    v_code := SQLCODE;\n    v_msg  := SUBSTR(SQLERRM, 1, 200);\n    INSERT INTO err_log VALUES (p_code, v_code, v_msg);\nEND;\n/\nBEGIN\n  add_plan('P399', 399);\n  add_plan('P299', 349);\n  add_plan('P239', 239);\n  COMMIT;\nEND;",
+   "simple": "Think of a nurse noting a patient's temperature: she reads the thermometer, writes the number on paper, then puts it in the file. SQLCODE is the thermometer reading. You copy it to a variable first, then the INSERT files it.",
+   "remember": "Copy SQLCODE into a variable, then INSERT the variable.",
+   "why": "SQLCODE and SQLERRM are PL/SQL functions, so writing them directly in the VALUES clause fails to compile with PLS-00231. DUP_VAL_ON_INDEX has SQLCODE -1, and the handler lets the other two plans load.",
+   "tip": "Say use SUBSTR on SQLERRM because the message can be longer than your log column.",
+   "steps": [
+    {
+     "say": "Step one. Try the insert.",
+     "find": "INSERT INTO plans VALUES (p_code, p_price);"
+    },
+    {
+     "say": "Step two. On error, copy the code and message into variables.",
+     "find": "v_code := SQLCODE;",
+     "to": "v_msg  := SUBSTR(SQLERRM, 1, 200);"
+    },
+    {
+     "say": "Step three. Then insert the variables into the log.",
+     "find": "INSERT INTO err_log VALUES (p_code, v_code, v_msg);"
+    },
+    {
+     "say": "Finally, only P two ninety nine is logged, with code minus one.",
+     "find": "add_plan('P299', 349);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1213",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "SQL%ROWCOUNT after EXECUTE IMMEDIATE",
+   "domain": "Electricity/Tariff revision",
+   "title": "Dynamic tariff hike with bind values",
+   "scenario": "An electricity board admin screen raises slab rates for a chosen zone by a percent. The update runs through EXECUTE IMMEDIATE with bind values, and the screen shows how many slabs changed.",
+   "schema": "TARIFFS(\n  zone VARCHAR2(10),\n  slab VARCHAR2(5),\n  rate NUMBER(5,2)  -- rupees per unit\n)",
+   "data": [
+    {
+     "name": "TARIFFS",
+     "cols": [
+      "zone",
+      "slab",
+      "rate"
+     ],
+     "rows": [
+      [
+       "NORTH",
+       "S1",
+       "3.50"
+      ],
+      [
+       "NORTH",
+       "S2",
+       "5.20"
+      ],
+      [
+       "SOUTH",
+       "S1",
+       "3.40"
+      ],
+      [
+       "NORTH",
+       "S3",
+       "7.10"
+      ],
+      [
+       "SOUTH",
+       "S2",
+       "5.00"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "zone",
+     "slab",
+     "rate"
+    ],
+    "rows": [
+     [
+      "NORTH",
+      "S1",
+      "3.64"
+     ],
+     [
+      "NORTH",
+      "S2",
+      "5.41"
+     ],
+     [
+      "SOUTH",
+      "S1",
+      "3.40"
+     ],
+     [
+      "NORTH",
+      "S3",
+      "7.38"
+     ],
+     [
+      "SOUTH",
+      "S2",
+      "5.00"
+     ]
+    ]
+   },
+   "output_note": "TARIFFS after the call (not committed). The procedure prints 'NORTH: 3 slabs updated'.",
+   "task": "Write raise_rate(p_zone, p_pct) that runs a dynamic UPDATE with binds, rounds to 2 decimals and prints the rows changed using SQL%ROWCOUNT. Call raise_rate('NORTH', 4).",
+   "hint": "SQL%ROWCOUNT works right after EXECUTE IMMEDIATE too.",
+   "solution": "CREATE OR REPLACE PROCEDURE raise_rate (p_zone VARCHAR2, p_pct NUMBER) IS\nBEGIN\n  EXECUTE IMMEDIATE\n    'UPDATE tariffs SET rate = ROUND(rate * (1 + :pct / 100), 2) WHERE zone = :zone'\n    USING p_pct, p_zone;\n  DBMS_OUTPUT.PUT_LINE(p_zone || ': ' || SQL%ROWCOUNT || ' slabs updated');\nEND;\n/\nBEGIN\n  raise_rate('NORTH', 4);\nEND;",
+   "simple": "Think of a teacher saying, everyone in row North stand up, and then counting how many stood. EXECUTE IMMEDIATE gives the order, and SQL%ROWCOUNT is the count of who stood.",
+   "remember": "After EXECUTE IMMEDIATE DML, SQL%ROWCOUNT still counts rows.",
+   "why": "Bind values are matched to placeholders by position in USING, so p_pct goes to :pct and p_zone to :zone. 5.20 x 1.04 = 5.408 rounds to 5.41 and 7.10 x 1.04 = 7.384 rounds to 7.38; SOUTH rows do not change.",
+   "tip": "Say binds keep one shared cursor for every zone and block SQL injection.",
+   "steps": [
+    {
+     "say": "Step one. Build the update with two placeholders.",
+     "find": "'UPDATE tariffs SET rate = ROUND(rate * (1 + :pct / 100), 2) WHERE zone = :zone'"
+    },
+    {
+     "say": "Step two. Pass the values in the same order as the placeholders.",
+     "find": "USING p_pct, p_zone;"
+    },
+    {
+     "say": "Finally, row count says three north slabs were updated.",
+     "find": "DBMS_OUTPUT.PUT_LINE(p_zone || ': ' || SQL%ROWCOUNT || ' slabs updated');"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1214",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "ELSIF order in a slab function",
+   "domain": "Real estate/Stamp duty",
+   "title": "Stamp duty slab for each flat",
+   "scenario": "A property portal shows stamp duty: 5% up to Rs 30 lakh, 6% up to Rs 75 lakh, and 7% above that. A price exactly on a limit uses the lower slab.",
+   "schema": "PROPERTIES(\n  prop_id VARCHAR2(4),\n  city    VARCHAR2(15),\n  price   NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "PROPERTIES",
+     "cols": [
+      "prop_id",
+      "city",
+      "price"
+     ],
+     "rows": [
+      [
+       "R1",
+       "Nagpur",
+       "2500000"
+      ],
+      [
+       "R2",
+       "Pune",
+       "3000000"
+      ],
+      [
+       "R3",
+       "Mumbai",
+       "8000000"
+      ],
+      [
+       "R4",
+       "Thane",
+       "6000000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "prop_id",
+     "price",
+     "duty"
+    ],
+    "rows": [
+     [
+      "R1",
+      "2500000",
+      "125000"
+     ],
+     [
+      "R2",
+      "3000000",
+      "150000"
+     ],
+     [
+      "R3",
+      "8000000",
+      "560000"
+     ],
+     [
+      "R4",
+      "6000000",
+      "360000"
+     ]
+    ]
+   },
+   "task": "Write stamp_duty(p_price) using IF / ELSIF slabs, then query every property with its price and duty by prop_id.",
+   "hint": "Check the smallest limit first; the first true branch wins.",
+   "solution": "CREATE OR REPLACE FUNCTION stamp_duty (p_price NUMBER) RETURN NUMBER IS\nBEGIN\n  IF p_price <= 3000000 THEN\n    RETURN p_price * 0.05;\n  ELSIF p_price <= 7500000 THEN\n    RETURN p_price * 0.06;\n  ELSE\n    RETURN p_price * 0.07;\n  END IF;\nEND;\n/\nSELECT prop_id, price, stamp_duty(price) AS duty\nFROM   properties\nORDER  BY prop_id;",
+   "simple": "Think of three doors with signs: up to 30 lakh, up to 75 lakh, everything else. You walk past them in order and go in the first door that fits. R2 at exactly 30 lakh fits the first door.",
+   "remember": "IF ELSIF: first true branch wins, so check small first.",
+   "why": "IF / ELSIF tests conditions top to bottom and runs only the first true branch. If the 7500000 check came first, R1 and R2 would wrongly get 6%; with <=, R2 at exactly 3000000 gets 5%.",
+   "tip": "Say every branch must RETURN, or a missing value raises ORA-06503.",
+   "steps": [
+    {
+     "say": "Step one. Up to thirty lakh pays five percent.",
+     "find": "IF p_price <= 3000000 THEN",
+     "to": "RETURN p_price * 0.05;"
+    },
+    {
+     "say": "Step two. Up to seventy five lakh pays six percent.",
+     "find": "ELSIF p_price <= 7500000 THEN",
+     "to": "RETURN p_price * 0.06;"
+    },
+    {
+     "say": "Step three. Anything bigger pays seven.",
+     "find": "ELSE",
+     "to": "RETURN p_price * 0.07;"
+    },
+    {
+     "say": "Finally, the query calls it per flat. Exactly thirty lakh pays one lakh fifty thousand.",
+     "find": "SELECT prop_id, price, stamp_duty(price) AS duty"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1215",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "RETURN inside a loop exits early",
+   "domain": "Logistics/Warehouse docks",
+   "title": "First free dock at a hub",
+   "scenario": "A warehouse system assigns a truck to the lowest-numbered free dock at its hub. It should stop checking as soon as it finds one.",
+   "schema": "DOCKS(\n  dock_no NUMBER,\n  hub     VARCHAR2(5),\n  status  VARCHAR2(5)  -- FREE / FULL\n)",
+   "data": [
+    {
+     "name": "DOCKS",
+     "cols": [
+      "dock_no",
+      "hub",
+      "status"
+     ],
+     "rows": [
+      [
+       "1",
+       "BLR",
+       "FULL"
+      ],
+      [
+       "2",
+       "BLR",
+       "FREE"
+      ],
+      [
+       "3",
+       "BLR",
+       "FREE"
+      ],
+      [
+       "1",
+       "HYD",
+       "FULL"
+      ],
+      [
+       "2",
+       "HYD",
+       "FULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Checking 1"
+     ],
+     [
+      "Checking 2"
+     ],
+     [
+      "BLR -> 2"
+     ],
+     [
+      "Checking 1"
+     ],
+     [
+      "Checking 2"
+     ],
+     [
+      "HYD -> none"
+     ]
+    ]
+   },
+   "task": "Write first_free_dock(p_hub) that loops over the hub's docks by dock_no, prints 'Checking n', and returns the first FREE dock, or NULL. Print the result for BLR and HYD.",
+   "hint": "RETURN leaves the function at once, even from inside a loop.",
+   "solution": "CREATE OR REPLACE FUNCTION first_free_dock (p_hub VARCHAR2) RETURN NUMBER IS\nBEGIN\n  FOR d IN (SELECT dock_no, status FROM docks WHERE hub = p_hub ORDER BY dock_no) LOOP\n    DBMS_OUTPUT.PUT_LINE('Checking ' || d.dock_no);\n    IF d.status = 'FREE' THEN\n      RETURN d.dock_no;\n    END IF;\n  END LOOP;\n  RETURN NULL;\nEND;\n/\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('BLR -> ' || NVL(TO_CHAR(first_free_dock('BLR')), 'none'));\n  DBMS_OUTPUT.PUT_LINE('HYD -> ' || NVL(TO_CHAR(first_free_dock('HYD')), 'none'));\nEND;",
+   "simple": "Think of looking for an empty seat in a bus row by row. The moment you find one, you sit down and stop looking. RETURN is sitting down. If the bus is full, you come back and say none.",
+   "remember": "RETURN in a loop = stop searching now.",
+   "why": "RETURN inside a cursor FOR loop exits the function and Oracle closes the loop's cursor automatically, so BLR dock 3 is never checked. The final RETURN NULL handles a full hub; without it HYD would raise ORA-06503.",
+   "tip": "Say the function runs before the outer PUT_LINE, which is why 'Checking' lines print first.",
+   "steps": [
+    {
+     "say": "Step one. Walk the hub's docks in number order and print each check.",
+     "find": "FOR d IN (SELECT dock_no, status FROM docks WHERE hub = p_hub ORDER BY dock_no) LOOP",
+     "to": "DBMS_OUTPUT.PUT_LINE('Checking ' || d.dock_no);"
+    },
+    {
+     "say": "Step two. The first free dock is returned at once.",
+     "find": "IF d.status = 'FREE' THEN",
+     "to": "RETURN d.dock_no;"
+    },
+    {
+     "say": "Step three. No free dock means return null.",
+     "find": "RETURN NULL;"
+    },
+    {
+     "say": "Finally, Bangalore gets dock two and Hyderabad prints none.",
+     "find": "DBMS_OUTPUT.PUT_LINE('BLR -> '",
+     "to": "DBMS_OUTPUT.PUT_LINE('HYD -> '"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1216",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "Named notation skips a middle default",
+   "domain": "Telecom/Recharges",
+   "title": "Skip one default with named notation",
+   "scenario": "A recharge procedure has two defaults: plan BASIC and channel APP. A retailer recharge must change only the channel and keep the default plan.",
+   "schema": "RECHARGES(\n  mobile  VARCHAR2(10),\n  amount  NUMBER,\n  plan    VARCHAR2(10),\n  channel VARCHAR2(10)\n)",
+   "data": [
+    {
+     "name": "RECHARGES",
+     "cols": [
+      "mobile",
+      "amount",
+      "plan",
+      "channel"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "mobile",
+     "amount",
+     "plan",
+     "channel"
+    ],
+    "rows": [
+     [
+      "9876500001",
+      "299",
+      "BASIC",
+      "APP"
+     ],
+     [
+      "9876500002",
+      "719",
+      "BASIC",
+      "RETAILER"
+     ],
+     [
+      "9876500003",
+      "199",
+      "DATA",
+      "APP"
+     ]
+    ]
+   },
+   "output_note": "RECHARGES after the block. The second call keeps plan BASIC while changing only the channel.",
+   "task": "Write do_recharge(p_mobile, p_amount, p_plan DEFAULT 'BASIC', p_channel DEFAULT 'APP'). Call it with only mobile and amount, with channel RETAILER only, and with all names in a different order.",
+   "hint": "Use p_channel => 'RETAILER' to jump over p_plan.",
+   "solution": "CREATE OR REPLACE PROCEDURE do_recharge (\n  p_mobile  VARCHAR2,\n  p_amount  NUMBER,\n  p_plan    VARCHAR2 DEFAULT 'BASIC',\n  p_channel VARCHAR2 DEFAULT 'APP') IS\nBEGIN\n  INSERT INTO recharges VALUES (p_mobile, p_amount, p_plan, p_channel);\nEND;\n/\nBEGIN\n  do_recharge('9876500001', 299);\n  do_recharge('9876500002', 719, p_channel => 'RETAILER');\n  do_recharge(p_amount => 199, p_mobile => '9876500003', p_plan => 'DATA');\n  COMMIT;\nEND;",
+   "simple": "Think of a form with name, amount, plan and channel boxes, where plan and channel are already filled in. Named notation is writing channel: RETAILER on the right box, so you do not need to touch the plan box.",
+   "remember": "name => value lets you skip and reorder parameters.",
+   "why": "Positional calls can only drop trailing defaults, so you cannot skip p_plan with positions alone. Named notation (p_channel => ...) can follow positional arguments, and fully named calls can be in any order.",
+   "tip": "Say named notation also keeps calls readable and safe when someone adds parameters later.",
+   "steps": [
+    {
+     "say": "Step one. Plan and channel have defaults.",
+     "find": "p_plan    VARCHAR2 DEFAULT 'BASIC',",
+     "to": "p_channel VARCHAR2 DEFAULT 'APP') IS"
+    },
+    {
+     "say": "Step two. Only mobile and amount, so both defaults are used.",
+     "find": "do_recharge('9876500001', 299);"
+    },
+    {
+     "say": "Step three. Name the channel to skip the plan.",
+     "find": "do_recharge('9876500002', 719, p_channel => 'RETAILER');"
+    },
+    {
+     "say": "Finally, all named, in any order. The plan becomes data.",
+     "find": "do_recharge(p_amount => 199, p_mobile => '9876500003', p_plan => 'DATA');"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1217",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "DBMS_OUTPUT.PUT builds one line",
+   "domain": "Streaming/Watch history",
+   "title": "Each user's genres on one line",
+   "scenario": "A streaming app's support team wants a quick trace: one line per user listing genres watched, most minutes first.",
+   "schema": "WATCH(\n  user_id VARCHAR2(4),\n  genre   VARCHAR2(10),\n  mins    NUMBER\n)",
+   "data": [
+    {
+     "name": "WATCH",
+     "cols": [
+      "user_id",
+      "genre",
+      "mins"
+     ],
+     "rows": [
+      [
+       "U1",
+       "Drama",
+       "120"
+      ],
+      [
+       "U1",
+       "Comedy",
+       "45"
+      ],
+      [
+       "U2",
+       "Thriller",
+       "90"
+      ],
+      [
+       "U1",
+       "Thriller",
+       "30"
+      ],
+      [
+       "U2",
+       "Drama",
+       "60"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "U1: Drama(120) Comedy(45) Thriller(30)"
+     ],
+     [
+      "U2: Thriller(90) Drama(60)"
+     ]
+    ]
+   },
+   "task": "Print one line per user by user_id: the user id, then each genre with its minutes, highest minutes first. Build the line with DBMS_OUTPUT.PUT and finish it with NEW_LINE.",
+   "hint": "PUT adds text to the current line; NEW_LINE ends it.",
+   "solution": "BEGIN\n  FOR u IN (SELECT DISTINCT user_id FROM watch ORDER BY user_id) LOOP\n    DBMS_OUTPUT.PUT(u.user_id || ':');\n    FOR g IN (SELECT genre, mins FROM watch\n              WHERE  user_id = u.user_id ORDER BY mins DESC) LOOP\n      DBMS_OUTPUT.PUT(' ' || g.genre || '(' || g.mins || ')');\n    END LOOP;\n    DBMS_OUTPUT.NEW_LINE;\n  END LOOP;\nEND;",
+   "simple": "Think of writing on a notebook line word by word without pressing Enter. PUT writes a word. NEW_LINE is pressing Enter to start the next line. Each user gets one line.",
+   "remember": "PUT writes, NEW_LINE presses Enter.",
+   "why": "DBMS_OUTPUT.PUT appends to the current buffer line without ending it, and NEW_LINE closes the line. Text left with PUT but no NEW_LINE is not shown, so the NEW_LINE must sit after the inner loop.",
+   "tip": "Say the output appears only after the block finishes, so it cannot show live progress.",
+   "steps": [
+    {
+     "say": "Step one. Start a line with the user id.",
+     "find": "DBMS_OUTPUT.PUT(u.user_id || ':');"
+    },
+    {
+     "say": "Step two. Add each genre to the same line, most minutes first.",
+     "find": "WHERE  user_id = u.user_id ORDER BY mins DESC) LOOP",
+     "to": "DBMS_OUTPUT.PUT(' ' || g.genre || '(' || g.mins || ')');"
+    },
+    {
+     "say": "Finally, new line ends the user's line. U one shows drama first.",
+     "find": "DBMS_OUTPUT.NEW_LINE;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1218",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "Error in loop without inner block",
+   "domain": "Cards/Limit change requests",
+   "title": "One bad request stops the batch",
+   "scenario": "A bank processes card limit change requests in a loop. Limits above Rs 2 lakh raise an error, and the handler sits outside the loop.",
+   "schema": "CARDS(\n  card_no     VARCHAR2(4),\n  daily_limit NUMBER\n)\nCARD_REQ(\n  req_id    NUMBER,\n  card_no   VARCHAR2(4),\n  new_limit NUMBER\n)",
+   "data": [
+    {
+     "name": "CARDS",
+     "cols": [
+      "card_no",
+      "daily_limit"
+     ],
+     "rows": [
+      [
+       "4521",
+       "40000"
+      ],
+      [
+       "7788",
+       "80000"
+      ],
+      [
+       "9012",
+       "60000"
+      ]
+     ]
+    },
+    {
+     "name": "CARD_REQ",
+     "cols": [
+      "req_id",
+      "card_no",
+      "new_limit"
+     ],
+     "rows": [
+      [
+       "1",
+       "4521",
+       "50000"
+      ],
+      [
+       "2",
+       "7788",
+       "100000"
+      ],
+      [
+       "3",
+       "4521",
+       "500000"
+      ],
+      [
+       "4",
+       "9012",
+       "75000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Done 1"
+     ],
+     [
+      "Done 2"
+     ],
+     [
+      "Stopped: ORA-20010: Limit too high for 4521"
+     ]
+    ]
+   },
+   "output_note": "Request 4 (card 9012) is never processed. Requests 1 and 2 are applied but still uncommitted.",
+   "task": "set_limit(p_card, p_limit) raises ORA-20010 above 200000. Run the requests in req_id order with one handler at the end of the block. Show what prints and which request is never processed.",
+   "hint": "An exception leaves the loop for good unless it is caught inside the loop.",
+   "solution": "CREATE OR REPLACE PROCEDURE set_limit (p_card VARCHAR2, p_limit NUMBER) IS\nBEGIN\n  IF p_limit > 200000 THEN\n    RAISE_APPLICATION_ERROR(-20010, 'Limit too high for ' || p_card);\n  END IF;\n  UPDATE cards SET daily_limit = p_limit WHERE card_no = p_card;\nEND;\n/\nBEGIN\n  FOR r IN (SELECT req_id, card_no, new_limit FROM card_req ORDER BY req_id) LOOP\n    set_limit(r.card_no, r.new_limit);\n    DBMS_OUTPUT.PUT_LINE('Done ' || r.req_id);\n  END LOOP;\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('Stopped: ' || SQLERRM);\nEND;",
+   "simple": "Think of a queue at a counter where one customer starts an argument and the clerk shuts the window. Everyone behind him goes home. Request 4 is the person behind. A handler inside the loop would deal with him and keep the window open.",
+   "remember": "Handler outside the loop = first error ends the loop.",
+   "why": "When set_limit raises for request 3, control leaves the loop and goes to the block's handler, so request 4 never runs. Requests 1 and 2 are updated but not committed; they stay pending in the session.",
+   "tip": "Say the fix is a BEGIN ... EXCEPTION ... END around the call inside the loop.",
+   "steps": [
+    {
+     "say": "Step one. Limits above two lakh raise error twenty ten.",
+     "find": "IF p_limit > 200000 THEN",
+     "to": "RAISE_APPLICATION_ERROR(-20010, 'Limit too high for ' || p_card);"
+    },
+    {
+     "say": "Step two. Requests one and two succeed and print done.",
+     "find": "set_limit(r.card_no, r.new_limit);",
+     "to": "DBMS_OUTPUT.PUT_LINE('Done ' || r.req_id);"
+    },
+    {
+     "say": "Finally, request three jumps out to the handler, so request four is never processed.",
+     "find": "WHEN OTHERS THEN",
+     "to": "DBMS_OUTPUT.PUT_LINE('Stopped: ' || SQLERRM);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1219",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Package cursor left open (ORA-06511)",
+   "domain": "Food delivery/Restaurant menus",
+   "title": "Package cursor must be closed",
+   "scenario": "A food app package shows the cheapest dish of a restaurant using a cursor declared in the package body. The first version never closed it, and the second call in a session failed.",
+   "schema": "MENU(\n  item_id    NUMBER,\n  restaurant VARCHAR2(12),\n  item       VARCHAR2(20),\n  price      NUMBER\n)",
+   "data": [
+    {
+     "name": "MENU",
+     "cols": [
+      "item_id",
+      "restaurant",
+      "item",
+      "price"
+     ],
+     "rows": [
+      [
+       "1",
+       "DOSA_HUT",
+       "Masala Dosa",
+       "120"
+      ],
+      [
+       "2",
+       "DOSA_HUT",
+       "Idli",
+       "60"
+      ],
+      [
+       "3",
+       "BIRYANI_CO",
+       "Veg Biryani",
+       "220"
+      ],
+      [
+       "4",
+       "BIRYANI_CO",
+       "Raita",
+       "40"
+      ],
+      [
+       "5",
+       "DOSA_HUT",
+       "Filter Coffee",
+       "35"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "DOSA_HUT: Filter Coffee Rs 35"
+     ],
+     [
+      "BIRYANI_CO: Raita Rs 40"
+     ]
+    ]
+   },
+   "output_note": "Without the CLOSE, the first line printed and the second call failed with ORA-06511: PL/SQL: cursor already open.",
+   "task": "The package-level cursor c_items stayed open after the first call, so the second call raised ORA-06511. Rewrite menu_pkg.cheapest so it works for DOSA_HUT and then BIRYANI_CO in one session.",
+   "hint": "A cursor declared in a package keeps its state for the whole session.",
+   "solution": "CREATE OR REPLACE PACKAGE menu_pkg IS\n  PROCEDURE cheapest (p_rest VARCHAR2);\nEND menu_pkg;\n/\nCREATE OR REPLACE PACKAGE BODY menu_pkg IS\n  CURSOR c_items (p_rest VARCHAR2) IS\n    SELECT item, price FROM menu WHERE restaurant = p_rest ORDER BY price;\n  PROCEDURE cheapest (p_rest VARCHAR2) IS\n    v_item  menu.item%TYPE;\n    v_price menu.price%TYPE;\n  BEGIN\n    IF c_items%ISOPEN THEN\n      CLOSE c_items;\n    END IF;\n    OPEN c_items(p_rest);\n    FETCH c_items INTO v_item, v_price;\n    CLOSE c_items;\n    DBMS_OUTPUT.PUT_LINE(p_rest || ': ' || v_item || ' Rs ' || v_price);\n  END cheapest;\nEND menu_pkg;\n/\nBEGIN\n  menu_pkg.cheapest('DOSA_HUT');\n  menu_pkg.cheapest('BIRYANI_CO');\nEND;",
+   "simple": "Think of a shared library book that one student forgets to return. The next student asks for it and is told it is already out. CLOSE is returning the book, and the ISOPEN check makes sure nobody left it out before.",
+   "remember": "Package cursor lives all session: always CLOSE it.",
+   "why": "A cursor declared at package level is package state, so it stays open after the procedure returns, unlike a local cursor. OPEN on an already open cursor raises ORA-06511; the ISOPEN guard also cleans up if an earlier call failed between OPEN and CLOSE.",
+   "tip": "Mention that a local cursor or a cursor FOR loop closes itself, which is why package cursors need extra care.",
+   "steps": [
+    {
+     "say": "Step one. The cursor is declared in the package body, so it lives all session.",
+     "find": "CURSOR c_items (p_rest VARCHAR2) IS"
+    },
+    {
+     "say": "Step two. If an old call left it open, close it first.",
+     "find": "IF c_items%ISOPEN THEN",
+     "to": "CLOSE c_items;"
+    },
+    {
+     "say": "Step three. Open, fetch the cheapest dish, and close again.",
+     "find": "OPEN c_items(p_rest);",
+     "to": "CLOSE c_items;"
+    },
+    {
+     "say": "Finally, both restaurants print, Filter Coffee and Raita.",
+     "find": "menu_pkg.cheapest('DOSA_HUT');",
+     "to": "menu_pkg.cheapest('BIRYANI_CO');"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1220",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Ambiguous overload with a default (PLS-00307)",
+   "domain": "Education/Fee receipts",
+   "title": "Overload plus default breaks the call",
+   "scenario": "A school fee package had pay(p_roll, p_amt) and pay(p_roll, p_amt, p_mode DEFAULT 'CASH'). The package compiled, but every two-argument call failed to compile.",
+   "schema": "STUDENTS(\n  roll_no  NUMBER,\n  name     VARCHAR2(20),\n  fee_due  NUMBER\n)\nFEE_RECEIPTS(\n  roll_no  NUMBER,\n  amount   NUMBER,\n  pay_mode VARCHAR2(10)\n)",
+   "data": [
+    {
+     "name": "STUDENTS",
+     "cols": [
+      "roll_no",
+      "name",
+      "fee_due"
+     ],
+     "rows": [
+      [
+       "11",
+       "Ananya",
+       "25000"
+      ],
+      [
+       "12",
+       "Rohan",
+       "18000"
+      ],
+      [
+       "13",
+       "Zoya",
+       "30000"
+      ]
+     ]
+    },
+    {
+     "name": "FEE_RECEIPTS",
+     "cols": [
+      "roll_no",
+      "amount",
+      "pay_mode"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "roll_no",
+     "amount",
+     "pay_mode"
+    ],
+    "rows": [
+     [
+      "11",
+      "5000",
+      "CASH"
+     ],
+     [
+      "13",
+      "12000",
+      "UPI"
+     ]
+    ]
+   },
+   "output_note": "FEE_RECEIPTS after the block. STUDENTS fee_due becomes 20000 for roll 11 and 18000 for roll 13.",
+   "task": "fees.pay(11, 5000) failed with PLS-00307. Rewrite the package with one pay that defaults the mode to CASH, reduces fee_due and writes a receipt. Then pay 5000 for roll 11 and 12000 by UPI for roll 13.",
+   "hint": "Two overloads that both accept the same call are ambiguous.",
+   "solution": "CREATE OR REPLACE PACKAGE fees IS\n  PROCEDURE pay (p_roll NUMBER, p_amt NUMBER, p_mode VARCHAR2 DEFAULT 'CASH');\nEND fees;\n/\nCREATE OR REPLACE PACKAGE BODY fees IS\n  PROCEDURE pay (p_roll NUMBER, p_amt NUMBER, p_mode VARCHAR2 DEFAULT 'CASH') IS\n  BEGIN\n    UPDATE students SET fee_due = fee_due - p_amt WHERE roll_no = p_roll;\n    INSERT INTO fee_receipts VALUES (p_roll, p_amt, p_mode);\n  END pay;\nEND fees;\n/\nBEGIN\n  fees.pay(11, 5000);\n  fees.pay(13, 12000, 'UPI');\n  COMMIT;\nEND;",
+   "simple": "Think of two clerks at one counter who both say they handle fee payments with two details. When you walk up with two details, nobody knows who should serve you, so nothing happens. Keeping one clerk with an optional third detail fixes it.",
+   "remember": "Overload + DEFAULT on the extra param = ambiguous call.",
+   "why": "Oracle checks overloads at the call site: a two-argument call matches pay(NUMBER, NUMBER) and also pay(NUMBER, NUMBER, VARCHAR2 DEFAULT), so it raises PLS-00307 too many declarations match. The package spec itself compiles, which hides the problem until someone calls it.",
+   "tip": "Say overloads should differ in required parameters, not only in defaulted ones.",
+   "steps": [
+    {
+     "say": "Step one. Keep one pay procedure, with mode defaulting to cash.",
+     "find": "PROCEDURE pay (p_roll NUMBER, p_amt NUMBER, p_mode VARCHAR2 DEFAULT 'CASH');"
+    },
+    {
+     "say": "Step two. Reduce the fee due and write a receipt.",
+     "find": "UPDATE students SET fee_due = fee_due - p_amt WHERE roll_no = p_roll;",
+     "to": "INSERT INTO fee_receipts VALUES (p_roll, p_amt, p_mode);"
+    },
+    {
+     "say": "Step three. A two argument call now has only one match and uses cash.",
+     "find": "fees.pay(11, 5000);"
+    },
+    {
+     "say": "Finally, roll thirteen pays by UPI.",
+     "find": "fees.pay(13, 12000, 'UPI');"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1221",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Dynamic PL/SQL block binds by name",
+   "domain": "Gaming/Coin boosters",
+   "title": "Run stored coin rules with IN OUT",
+   "scenario": "A game stores coin booster rules as small PL/SQL expressions. A player's coins pass through each rule in order, and each rule mentions the coins placeholder twice.",
+   "schema": "BOOST_RULES(\n  seq       NUMBER,\n  rule_name VARCHAR2(10),\n  expr      VARCHAR2(100)  -- PL/SQL statement using :c\n)",
+   "data": [
+    {
+     "name": "BOOST_RULES",
+     "cols": [
+      "seq",
+      "rule_name",
+      "expr"
+     ],
+     "rows": [
+      [
+       "1",
+       "DOUBLE",
+       ":c := :c * 2"
+      ],
+      [
+       "2",
+       "PLUS50",
+       ":c := :c + 50"
+      ],
+      [
+       "3",
+       "CAP400",
+       ":c := LEAST(:c, 400)"
+      ],
+      [
+       "4",
+       "PLUS50",
+       ":c := :c + 50"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "DOUBLE -> 360"
+     ],
+     [
+      "PLUS50 -> 410"
+     ],
+     [
+      "CAP400 -> 400"
+     ],
+     [
+      "PLUS50 -> 450"
+     ]
+    ]
+   },
+   "task": "Starting with 180 coins, run each rule in seq order as a dynamic PL/SQL block with v_coins bound IN OUT, and print the rule name and coins after it.",
+   "hint": "In a dynamic PL/SQL block, a repeated placeholder name needs only one USING value.",
+   "solution": "DECLARE\n  v_coins NUMBER := 180;\nBEGIN\n  FOR r IN (SELECT rule_name, expr FROM boost_rules ORDER BY seq) LOOP\n    EXECUTE IMMEDIATE 'BEGIN ' || r.expr || '; END;'\n      USING IN OUT v_coins;\n    DBMS_OUTPUT.PUT_LINE(r.rule_name || ' -> ' || v_coins);\n  END LOOP;\nEND;",
+   "simple": "Think of a toy passing through four machines on a belt: double it, add 50, cut it to 400, add 50. Each machine takes the toy, changes it and puts it back on the belt. IN OUT is the belt carrying the same toy through every machine.",
+   "remember": "Dynamic BEGIN...END: same :name twice = one bind.",
+   "why": "For a dynamic SQL statement, placeholders bind by position, so :c twice would need two USING values. For a dynamic PL/SQL block, repeated placeholders with the same name share one bind, and IN OUT carries the value in and back: 180, 360, 410, 400, 450.",
+   "tip": "Mention that running code stored in a table must be locked down, because it can run anything.",
+   "steps": [
+    {
+     "say": "Step one. Coins start at one hundred eighty.",
+     "find": "v_coins NUMBER := 180;"
+    },
+    {
+     "say": "Step two. Wrap each stored rule in begin and end, and run it.",
+     "find": "EXECUTE IMMEDIATE 'BEGIN ' || r.expr || '; END;'"
+    },
+    {
+     "say": "Step three. One in out bind feeds both colon c places.",
+     "find": "USING IN OUT v_coins;"
+    },
+    {
+     "say": "Finally, the cap cuts four ten to four hundred, and the last rule gives four fifty.",
+     "find": "DBMS_OUTPUT.PUT_LINE(r.rule_name || ' -> ' || v_coins);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1222",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "USING binds by position, not name",
+   "domain": "HR/Payroll increments",
+   "title": "Swapped binds update nothing",
+   "scenario": "A payroll script gives a Rs 3000 raise to employee 102 with dynamic SQL. It printed 'Rows updated: 0' and no error, because the USING list was written as v_id, v_amt.",
+   "schema": "EMPLOYEES(\n  emp_id   NUMBER,\n  emp_name VARCHAR2(20),\n  salary   NUMBER\n)",
+   "data": [
+    {
+     "name": "EMPLOYEES",
+     "cols": [
+      "emp_id",
+      "emp_name",
+      "salary"
+     ],
+     "rows": [
+      [
+       "101",
+       "Kavya",
+       "50000"
+      ],
+      [
+       "102",
+       "Arjun",
+       "62000"
+      ],
+      [
+       "103",
+       "Sneha",
+       "45000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "emp_name",
+     "salary"
+    ],
+    "rows": [
+     [
+      "101",
+      "Kavya",
+      "50000"
+     ],
+     [
+      "102",
+      "Arjun",
+      "65000"
+     ],
+     [
+      "103",
+      "Sneha",
+      "45000"
+     ]
+    ]
+   },
+   "output_note": "EMPLOYEES after the fixed block (not committed); it prints 'Rows updated: 1'.",
+   "task": "Fix the block so the dynamic UPDATE 'SET salary = salary + :amt WHERE emp_id = :id' raises employee 102 by 3000 and prints the rows updated.",
+   "hint": "Names like :amt and :id mean nothing to USING; only the order counts.",
+   "solution": "DECLARE\n  v_id  NUMBER := 102;\n  v_amt NUMBER := 3000;\n  v_sql VARCHAR2(200) :=\n    'UPDATE employees SET salary = salary + :amt WHERE emp_id = :id';\nBEGIN\n  EXECUTE IMMEDIATE v_sql USING v_amt, v_id;\n  DBMS_OUTPUT.PUT_LINE('Rows updated: ' || SQL%ROWCOUNT);\nEND;",
+   "simple": "Think of two envelopes handed over in a line: the first goes to the first door, the second to the next door, whatever the labels say. Hand them in the wrong order and the raise goes looking for employee 3000, who does not exist.",
+   "remember": "USING fills placeholders left to right, ignoring names.",
+   "why": "In dynamic SQL, bind arguments are matched to placeholders strictly by position. With USING v_id, v_amt the statement became salary + 102 WHERE emp_id = 3000, which matched no row and raised nothing. The fixed order adds 3000 to Arjun and prints 'Rows updated: 1'.",
+   "tip": "Say always check SQL%ROWCOUNT after dynamic DML, because a wrong bind fails silently.",
+   "steps": [
+    {
+     "say": "Step one. The statement has amount first, then id.",
+     "find": "'UPDATE employees SET salary = salary + :amt WHERE emp_id = :id';"
+    },
+    {
+     "say": "Step two. Pass values in that same order, amount then id.",
+     "find": "EXECUTE IMMEDIATE v_sql USING v_amt, v_id;"
+    },
+    {
+     "say": "Finally, row count is one, and Arjun gets sixty five thousand.",
+     "find": "DBMS_OUTPUT.PUT_LINE('Rows updated: ' || SQL%ROWCOUNT);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1223",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Same-named inner exception is a different one",
+   "domain": "Airlines/Check-in",
+   "title": "Inner exception slips past outer handler",
+   "scenario": "A check-in block declares e_no_seat in the outer block. A developer also declared e_no_seat inside the inner block and raised it when flight 6E101 is full.",
+   "schema": "SEATS(\n  flight_no VARCHAR2(6),\n  seat_no   VARCHAR2(4),\n  status    VARCHAR2(6)  -- FREE / TAKEN\n)",
+   "data": [
+    {
+     "name": "SEATS",
+     "cols": [
+      "flight_no",
+      "seat_no",
+      "status"
+     ],
+     "rows": [
+      [
+       "6E101",
+       "12A",
+       "TAKEN"
+      ],
+      [
+       "6E101",
+       "12B",
+       "TAKEN"
+      ],
+      [
+       "6E101",
+       "12C",
+       "TAKEN"
+      ],
+      [
+       "AI202",
+       "1A",
+       "FREE"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Unexpected: 1 User-Defined Exception"
+     ]
+    ]
+   },
+   "task": "Run the block below for flight 6E101 and say what it prints, and why the 'Flight full' handler does not fire.",
+   "hint": "An inner declaration with the same name hides the outer exception.",
+   "solution": "DECLARE\n  e_no_seat EXCEPTION;\n  v_free    NUMBER;\nBEGIN\n  DECLARE\n    e_no_seat EXCEPTION;  -- hides the outer one\n  BEGIN\n    SELECT COUNT(*) INTO v_free FROM seats\n    WHERE  flight_no = '6E101' AND status = 'FREE';\n    IF v_free = 0 THEN\n      RAISE e_no_seat;\n    END IF;\n    DBMS_OUTPUT.PUT_LINE('Seats free: ' || v_free);\n  END;\nEXCEPTION\n  WHEN e_no_seat THEN\n    DBMS_OUTPUT.PUT_LINE('Flight full - offer waitlist');\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('Unexpected: ' || SQLCODE || ' ' || SQLERRM);\nEND;",
+   "simple": "Think of two children named Rahul, one in class 5 and one in class 7. A teacher waiting for class 7 Rahul does not react when class 5 Rahul knocks. The outer handler waits for its own e_no_seat, so the inner one walks past to OTHERS.",
+   "remember": "Same exception name, different block = different exception.",
+   "why": "Each EXCEPTION declaration creates a distinct exception, and the inner one hides the outer within the inner block. When it propagates out, the outer WHEN e_no_seat refers to the outer exception, so only WHEN OTHERS matches; a user-defined exception has SQLCODE +1 and SQLERRM 'User-Defined Exception'.",
+   "tip": "Say declare shared exceptions once in a package spec and never redeclare them in inner blocks.",
+   "steps": [
+    {
+     "say": "Step one. The outer block declares e no seat.",
+     "find": "e_no_seat EXCEPTION;"
+    },
+    {
+     "say": "Step two. The inner block declares another one with the same name and raises it, because no seat is free.",
+     "find": "e_no_seat EXCEPTION;  -- hides the outer one",
+     "to": "RAISE e_no_seat;"
+    },
+    {
+     "say": "Step three. The outer handler is for its own e no seat, so it does not match.",
+     "find": "WHEN e_no_seat THEN"
+    },
+    {
+     "say": "Finally, when others catches it with code one.",
+     "find": "WHEN OTHERS THEN",
+     "to": "DBMS_OUTPUT.PUT_LINE('Unexpected: ' || SQLCODE || ' ' || SQLERRM);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1224",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Recursive function for downline size",
+   "domain": "Streaming/Referral rewards",
+   "title": "Count a referrer's whole downline",
+   "scenario": "A streaming app rewards users by the size of their referral tree: people they referred, plus everyone those people referred, at any depth.",
+   "schema": "REFERRALS(\n  user_id     VARCHAR2(4),\n  referred_by VARCHAR2(4)  -- NULL = joined directly\n)",
+   "data": [
+    {
+     "name": "REFERRALS",
+     "cols": [
+      "user_id",
+      "referred_by"
+     ],
+     "rows": [
+      [
+       "A1",
+       "NULL"
+      ],
+      [
+       "B1",
+       "A1"
+      ],
+      [
+       "B2",
+       "A1"
+      ],
+      [
+       "C1",
+       "B1"
+      ],
+      [
+       "C2",
+       "B1"
+      ],
+      [
+       "D1",
+       "C2"
+      ],
+      [
+       "E1",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "A1: 5"
+     ],
+     [
+      "B1: 3"
+     ],
+     [
+      "C2: 1"
+     ],
+     [
+      "E1: 0"
+     ]
+    ]
+   },
+   "task": "Write a recursive function team_size(p_user) that returns how many users sit below p_user at any depth. Print it for A1, B1, C2 and E1.",
+   "hint": "Each direct referral counts 1 plus its own team_size.",
+   "solution": "CREATE OR REPLACE FUNCTION team_size (p_user VARCHAR2) RETURN NUMBER IS\n  v_total NUMBER := 0;\nBEGIN\n  FOR r IN (SELECT user_id FROM referrals WHERE referred_by = p_user) LOOP\n    v_total := v_total + 1 + team_size(r.user_id);\n  END LOOP;\n  RETURN v_total;\nEND;\n/\nBEGIN\n  FOR u IN (SELECT user_id FROM referrals\n            WHERE  user_id IN ('A1', 'B1', 'C2', 'E1') ORDER BY user_id) LOOP\n    DBMS_OUTPUT.PUT_LINE(u.user_id || ': ' || team_size(u.user_id));\n  END LOOP;\nEND;",
+   "simple": "Think of a family tree where you ask each child, how many people are below you? Each child asks their own children the same question and adds up the answers. A function that calls itself is that same question passed down the tree.",
+   "remember": "Recursion: ask children the same question, add up.",
+   "why": "team_size calls itself for each direct referral, and a user with no referrals returns 0, which stops the recursion. D1 gives C2 = 1, C1 and C2 give B1 = 1 + (1 + 1) = 3, and B1 and B2 give A1 = (1 + 3) + (1 + 0) = 5.",
+   "tip": "Mention that a cycle in the data would recurse forever, and in SQL a CONNECT BY with NOCYCLE does the same count.",
+   "steps": [
+    {
+     "say": "Step one. Start the count at zero.",
+     "find": "v_total NUMBER := 0;"
+    },
+    {
+     "say": "Step two. For each direct referral, add one plus that person's own team.",
+     "find": "FOR r IN (SELECT user_id FROM referrals WHERE referred_by = p_user) LOOP",
+     "to": "v_total := v_total + 1 + team_size(r.user_id);"
+    },
+    {
+     "say": "Step three. Nobody below means the loop does nothing and returns zero.",
+     "find": "RETURN v_total;"
+    },
+    {
+     "say": "Finally, A one has five people below, B one has three.",
+     "find": "DBMS_OUTPUT.PUT_LINE(u.user_id || ': ' || team_size(u.user_id));"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1225",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Forward declaration of a local function",
+   "domain": "Logistics/Parcel pricing",
+   "title": "Local function used before it is defined",
+   "scenario": "A courier script prices parcels with two local subprograms. price_parcel calls surcharge, but surcharge is written below it, and the first version failed with PLS-00313.",
+   "schema": "PARCELS(\n  parcel_id NUMBER,\n  weight_kg NUMBER,\n  zone      VARCHAR2(10)  -- LOCAL / METRO / REMOTE\n)",
+   "data": [
+    {
+     "name": "PARCELS",
+     "cols": [
+      "parcel_id",
+      "weight_kg",
+      "zone"
+     ],
+     "rows": [
+      [
+       "1",
+       "2",
+       "LOCAL"
+      ],
+      [
+       "2",
+       "12",
+       "METRO"
+      ],
+      [
+       "3",
+       "25",
+       "REMOTE"
+      ],
+      [
+       "4",
+       "10",
+       "METRO"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Parcel 1: Rs 40"
+     ],
+     [
+      "Parcel 2: Rs 76"
+     ],
+     [
+      "Parcel 3: Rs 210"
+     ],
+     [
+      "Parcel 4: Rs 60"
+     ]
+    ]
+   },
+   "task": "Base price is LOCAL 40, METRO 60, else 90, plus Rs 8 per kg above 10 kg. Keep surcharge defined after price_parcel and make the block compile. Print every parcel's price.",
+   "hint": "Declare the function's heading at the top, and give its body later.",
+   "solution": "DECLARE\n  FUNCTION surcharge (p_kg NUMBER) RETURN NUMBER;  -- forward declaration\n  PROCEDURE price_parcel (p_id NUMBER, p_kg NUMBER, p_zone VARCHAR2) IS\n    v_base NUMBER;\n  BEGIN\n    v_base := CASE p_zone WHEN 'LOCAL' THEN 40 WHEN 'METRO' THEN 60 ELSE 90 END;\n    DBMS_OUTPUT.PUT_LINE('Parcel ' || p_id || ': Rs ' || (v_base + surcharge(p_kg)));\n  END;\n  FUNCTION surcharge (p_kg NUMBER) RETURN NUMBER IS\n  BEGIN\n    RETURN GREATEST(p_kg - 10, 0) * 8;\n  END;\nBEGIN\n  FOR p IN (SELECT parcel_id, weight_kg, zone FROM parcels ORDER BY parcel_id) LOOP\n    price_parcel(p.parcel_id, p.weight_kg, p.zone);\n  END LOOP;\nEND;",
+   "simple": "Think of a recipe that says add the special sauce, but the sauce recipe is on the next page. A note at the top saying sauce recipe comes later lets you keep reading. The forward declaration is that note.",
+   "remember": "Use before define? Put the heading on top first.",
+   "why": "PL/SQL needs every name declared before it is used, so calling surcharge above its body raises PLS-00313. A forward declaration (heading ending with a semicolon) fixes it; package bodies do not need this when the function is in the spec. Parcel 2 pays 60 + 2 x 8 = 76; parcel 4 at exactly 10 kg pays no surcharge.",
+   "tip": "Say forward declarations are also needed for two local procedures that call each other.",
+   "steps": [
+    {
+     "say": "Step one. Announce surcharge at the top with just its heading.",
+     "find": "FUNCTION surcharge (p_kg NUMBER) RETURN NUMBER;  -- forward declaration"
+    },
+    {
+     "say": "Step two. Price parcel picks the base and can now call surcharge.",
+     "find": "v_base := CASE p_zone WHEN 'LOCAL' THEN 40",
+     "to": "DBMS_OUTPUT.PUT_LINE('Parcel ' || p_id || ': Rs ' || (v_base + surcharge(p_kg)));"
+    },
+    {
+     "say": "Step three. The real body comes later: eight rupees per kilo above ten.",
+     "find": "RETURN GREATEST(p_kg - 10, 0) * 8;"
+    },
+    {
+     "say": "Finally, parcel three costs two hundred ten.",
+     "find": "price_parcel(p.parcel_id, p.weight_kg, p.zone);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1226",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "DML inside a function called from SELECT",
+   "domain": "Hotels/Loyalty points",
+   "title": "Function with INSERT fails in a query",
+   "scenario": "A hotel function award_points inserts points into POINTS_LOG and returns them. Calling it from a SELECT over bookings failed with ORA-14551.",
+   "schema": "BOOKINGS(\n  booking_id NUMBER,\n  guest      VARCHAR2(15),\n  nights     NUMBER,\n  tariff     NUMBER  -- rupees per night\n)\nPOINTS_LOG(\n  booking_id NUMBER,\n  points     NUMBER\n)",
+   "data": [
+    {
+     "name": "BOOKINGS",
+     "cols": [
+      "booking_id",
+      "guest",
+      "nights",
+      "tariff"
+     ],
+     "rows": [
+      [
+       "201",
+       "Mehta",
+       "2",
+       "4500"
+      ],
+      [
+       "202",
+       "Iyer",
+       "1",
+       "8000"
+      ],
+      [
+       "203",
+       "Khan",
+       "3",
+       "3200"
+      ]
+     ]
+    },
+    {
+     "name": "POINTS_LOG",
+     "cols": [
+      "booking_id",
+      "points"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "booking_id",
+     "points"
+    ],
+    "rows": [
+     [
+      "201",
+      "90"
+     ],
+     [
+      "202",
+      "80"
+     ],
+     [
+      "203",
+      "96"
+     ]
+    ]
+   },
+   "output_note": "POINTS_LOG after the block. SELECT booking_id, award_points(booking_id) FROM bookings raises ORA-14551 instead.",
+   "task": "Points are nights x tariff / 100. Keep award_points as is, but call it from PL/SQL instead of SELECT so every booking is awarded once, then commit.",
+   "hint": "A function that changes data cannot run inside a query.",
+   "solution": "CREATE OR REPLACE FUNCTION award_points (p_booking NUMBER) RETURN NUMBER IS\n  v_pts NUMBER;\nBEGIN\n  SELECT nights * tariff / 100 INTO v_pts FROM bookings WHERE booking_id = p_booking;\n  INSERT INTO points_log VALUES (p_booking, v_pts);\n  RETURN v_pts;\nEND;\n/\nDECLARE\n  v_pts NUMBER;\nBEGIN\n  FOR b IN (SELECT booking_id FROM bookings ORDER BY booking_id) LOOP\n    v_pts := award_points(b.booking_id);\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of a library reading room where you may only read, not write in the books. A SELECT is that reading room. A function that writes must be used outside, at a desk, which is the PL/SQL loop.",
+   "remember": "Function does INSERT? Call it from PL/SQL, not SELECT.",
+   "why": "Oracle forbids DML inside a function called from a query, raising ORA-14551 cannot perform a DML operation inside a query, because a query must not change data while it reads. Assigning the result in PL/SQL is allowed, and each call inserts one row.",
+   "tip": "Say making the function autonomous hides the error but is a bad fix, since points would commit even if the caller rolls back.",
+   "steps": [
+    {
+     "say": "Step one. The function works out points and writes a log row.",
+     "find": "SELECT nights * tariff / 100 INTO v_pts FROM bookings WHERE booking_id = p_booking;",
+     "to": "INSERT INTO points_log VALUES (p_booking, v_pts);"
+    },
+    {
+     "say": "Step two. Instead of select, loop over bookings in PL SQL.",
+     "find": "FOR b IN (SELECT booking_id FROM bookings ORDER BY booking_id) LOOP"
+    },
+    {
+     "say": "Step three. Assign the result to a variable. That is allowed.",
+     "find": "v_pts := award_points(b.booking_id);"
+    },
+    {
+     "say": "Finally, commit. Khan gets ninety six points.",
+     "find": "COMMIT;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1227",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Branch on SQLCODE of custom errors",
+   "domain": "Loans/Loan applications",
+   "title": "Reject or escalate by error code",
+   "scenario": "A loan check procedure raises -20101 for a CIBIL score under 650 and -20102 for amounts above Rs 20 lakh. The batch must mark each application REJECTED, ESCALATED or APPROVED.",
+   "schema": "LOAN_APPS(\n  app_id VARCHAR2(4),\n  cibil  NUMBER,\n  amount NUMBER  -- rupees\n)\nAPP_STATUS(\n  app_id VARCHAR2(4),\n  status VARCHAR2(10)\n)",
+   "data": [
+    {
+     "name": "LOAN_APPS",
+     "cols": [
+      "app_id",
+      "cibil",
+      "amount"
+     ],
+     "rows": [
+      [
+       "A1",
+       "780",
+       "500000"
+      ],
+      [
+       "A2",
+       "610",
+       "300000"
+      ],
+      [
+       "A3",
+       "720",
+       "2500000"
+      ],
+      [
+       "A4",
+       "640",
+       "3000000"
+      ],
+      [
+       "A5",
+       "700",
+       "2000000"
+      ]
+     ]
+    },
+    {
+     "name": "APP_STATUS",
+     "cols": [
+      "app_id",
+      "status"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "app_id",
+     "status"
+    ],
+    "rows": [
+     [
+      "A1",
+      "APPROVED"
+     ],
+     [
+      "A2",
+      "REJECTED"
+     ],
+     [
+      "A3",
+      "ESCALATED"
+     ],
+     [
+      "A4",
+      "REJECTED"
+     ],
+     [
+      "A5",
+      "APPROVED"
+     ]
+    ]
+   },
+   "output_note": "APP_STATUS after the block.",
+   "task": "Write check_app(p_cibil, p_amt) with the two RAISE_APPLICATION_ERROR rules (CIBIL first). For each application, map -20101 to REJECTED, -20102 to ESCALATED, success to APPROVED, re-raise anything else, and insert the status.",
+   "hint": "In WHEN OTHERS, a CASE on SQLCODE tells your custom errors apart.",
+   "solution": "CREATE OR REPLACE PROCEDURE check_app (p_cibil NUMBER, p_amt NUMBER) IS\nBEGIN\n  IF p_cibil < 650 THEN\n    RAISE_APPLICATION_ERROR(-20101, 'Low CIBIL');\n  END IF;\n  IF p_amt > 2000000 THEN\n    RAISE_APPLICATION_ERROR(-20102, 'Needs manager approval');\n  END IF;\nEND;\n/\nDECLARE\n  v_status app_status.status%TYPE;\nBEGIN\n  FOR a IN (SELECT app_id, cibil, amount FROM loan_apps ORDER BY app_id) LOOP\n    BEGIN\n      check_app(a.cibil, a.amount);\n      v_status := 'APPROVED';\n    EXCEPTION\n      WHEN OTHERS THEN\n        CASE SQLCODE\n          WHEN -20101 THEN v_status := 'REJECTED';\n          WHEN -20102 THEN v_status := 'ESCALATED';\n          ELSE RAISE;\n        END CASE;\n    END;\n    INSERT INTO app_status VALUES (a.app_id, v_status);\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of a doctor's report with a code: code 1 means go home, code 2 means see the specialist. The front desk reads the code and sends you the right way. SQLCODE is that code, and the CASE is the front desk.",
+   "remember": "Custom error numbers let the caller choose what to do.",
+   "why": "RAISE_APPLICATION_ERROR sets SQLCODE to the given number, so the handler can branch on -20101 and -20102 and re-raise anything unexpected. A4 fails both rules but the CIBIL check runs first, so it is REJECTED; A5 at exactly 20 lakh passes.",
+   "tip": "Say PRAGMA EXCEPTION_INIT can name -20101 so you can write WHEN e_low_cibil instead of a CASE.",
+   "steps": [
+    {
+     "say": "Step one. Low CIBIL raises minus twenty one oh one, checked first.",
+     "find": "IF p_cibil < 650 THEN",
+     "to": "RAISE_APPLICATION_ERROR(-20101, 'Low CIBIL');"
+    },
+    {
+     "say": "Step two. Big loans raise minus twenty one oh two.",
+     "find": "IF p_amt > 2000000 THEN",
+     "to": "RAISE_APPLICATION_ERROR(-20102, 'Needs manager approval');"
+    },
+    {
+     "say": "Step three. No error means approved.",
+     "find": "check_app(a.cibil, a.amount);",
+     "to": "v_status := 'APPROVED';"
+    },
+    {
+     "say": "Step four. The handler reads the code and picks rejected or escalated, re-raising anything else.",
+     "find": "CASE SQLCODE",
+     "to": "ELSE RAISE;"
+    },
+    {
+     "say": "Finally, insert the status. A four is rejected, not escalated.",
+     "find": "INSERT INTO app_status VALUES (a.app_id, v_status);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1228",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Procedure undoes own work with SAVEPOINT",
+   "domain": "Payments/NEFT batch",
+   "title": "Failed posting must leave no trace",
+   "scenario": "An NEFT batch calls post_txn for each payment and catches errors so the batch continues. An overdraft error left the journal row and a negative balance, and COMMIT saved them.",
+   "schema": "ACCOUNTS(\n  acct_no VARCHAR2(4),\n  balance NUMBER\n)\nNEFT_BATCH(\n  seq     NUMBER,\n  acct_no VARCHAR2(4),\n  amount  NUMBER\n)\nTXN_JOURNAL(\n  acct_no VARCHAR2(4),\n  amount  NUMBER\n)",
+   "data": [
+    {
+     "name": "ACCOUNTS",
+     "cols": [
+      "acct_no",
+      "balance"
+     ],
+     "rows": [
+      [
+       "AC1",
+       "10000"
+      ],
+      [
+       "AC2",
+       "6000"
+      ],
+      [
+       "AC3",
+       "2500"
+      ]
+     ]
+    },
+    {
+     "name": "NEFT_BATCH",
+     "cols": [
+      "seq",
+      "acct_no",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "AC1",
+       "4000"
+      ],
+      [
+       "2",
+       "AC2",
+       "8000"
+      ],
+      [
+       "3",
+       "AC3",
+       "2500"
+      ]
+     ]
+    },
+    {
+     "name": "TXN_JOURNAL",
+     "cols": [
+      "acct_no",
+      "amount"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "acct_no",
+     "balance"
+    ],
+    "rows": [
+     [
+      "AC1",
+      "6000"
+     ],
+     [
+      "AC2",
+      "6000"
+     ],
+     [
+      "AC3",
+      "0"
+     ]
+    ]
+   },
+   "output_note": "ACCOUNTS after COMMIT. TXN_JOURNAL holds only AC1 4000 and AC3 2500; the block prints 'AC1 posted', 'ORA-20050: Overdraft on AC2', 'AC3 posted'.",
+   "task": "Write post_txn(p_acct, p_amt) that journals, debits and raises ORA-20050 if the balance goes below 0, undoing only its own work on failure. Run the batch with a handler per payment, then COMMIT.",
+   "hint": "Set a SAVEPOINT at the start, ROLLBACK TO it in the handler, then RAISE.",
+   "solution": "CREATE OR REPLACE PROCEDURE post_txn (p_acct VARCHAR2, p_amt NUMBER) IS\n  v_bal accounts.balance%TYPE;\nBEGIN\n  SAVEPOINT before_txn;\n  INSERT INTO txn_journal VALUES (p_acct, p_amt);\n  UPDATE accounts SET balance = balance - p_amt WHERE acct_no = p_acct\n  RETURNING balance INTO v_bal;\n  IF v_bal < 0 THEN\n    RAISE_APPLICATION_ERROR(-20050, 'Overdraft on ' || p_acct);\n  END IF;\nEXCEPTION\n  WHEN OTHERS THEN\n    ROLLBACK TO before_txn;\n    RAISE;\nEND;\n/\nBEGIN\n  FOR t IN (SELECT acct_no, amount FROM neft_batch ORDER BY seq) LOOP\n    BEGIN\n      post_txn(t.acct_no, t.amount);\n      DBMS_OUTPUT.PUT_LINE(t.acct_no || ' posted');\n    EXCEPTION\n      WHEN OTHERS THEN\n        DBMS_OUTPUT.PUT_LINE(SQLERRM);\n    END;\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of writing in pencil after drawing a small line in your notebook. If a sum goes wrong, you rub out everything below the line and keep the rest of the page. The SAVEPOINT is that line.",
+   "remember": "Caught errors do not undo earlier DML; ROLLBACK TO does.",
+   "why": "Oracle rolls back only the failing statement, not the procedure's earlier INSERT and UPDATE, when the caller handles the error. ROLLBACK TO before_txn removes this call's work and RAISE tells the caller. AC3 reaches exactly 0, which is allowed.",
+   "tip": "Say an unhandled error back to the client rolls back the whole call, but a handled one does not, which is the trap.",
+   "steps": [
+    {
+     "say": "Step one. Mark a savepoint before touching anything.",
+     "find": "SAVEPOINT before_txn;"
+    },
+    {
+     "say": "Step two. Journal, debit, and read back the new balance.",
+     "find": "INSERT INTO txn_journal VALUES (p_acct, p_amt);",
+     "to": "RETURNING balance INTO v_bal;"
+    },
+    {
+     "say": "Step three. Below zero raises an overdraft error.",
+     "find": "IF v_bal < 0 THEN",
+     "to": "RAISE_APPLICATION_ERROR(-20050, 'Overdraft on ' || p_acct);"
+    },
+    {
+     "say": "Step four. On error, undo only this payment and pass the error up.",
+     "find": "ROLLBACK TO before_txn;",
+     "to": "RAISE;"
+    },
+    {
+     "say": "Finally, the batch logs the error and commits the rest. A C two stays at six thousand.",
+     "find": "DBMS_OUTPUT.PUT_LINE(SQLERRM);",
+     "to": "COMMIT;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1229",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Optional filter needs matching USING list",
+   "domain": "Healthcare/Doctor roster",
+   "title": "Dynamic doctor search with optional city",
+   "scenario": "A hospital app searches doctors by speciality, with an optional city. The SQL is built dynamically, so the number of placeholders changes with the filters.",
+   "schema": "DOCTORS(\n  doc_id     VARCHAR2(3),\n  doc_name   VARCHAR2(20),\n  speciality VARCHAR2(10),\n  city       VARCHAR2(10)\n)",
+   "data": [
+    {
+     "name": "DOCTORS",
+     "cols": [
+      "doc_id",
+      "doc_name",
+      "speciality",
+      "city"
+     ],
+     "rows": [
+      [
+       "D1",
+       "Dr Rao",
+       "CARDIO",
+       "Chennai"
+      ],
+      [
+       "D2",
+       "Dr Menon",
+       "CARDIO",
+       "Kochi"
+      ],
+      [
+       "D3",
+       "Dr Shah",
+       "ORTHO",
+       "Chennai"
+      ],
+      [
+       "D4",
+       "Dr Iyer",
+       "CARDIO",
+       "Chennai"
+      ],
+      [
+       "D5",
+       "Dr Gupta",
+       "DERMA",
+       "Delhi"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "CARDIO in ALL: Dr Iyer, Dr Menon, Dr Rao"
+     ],
+     [
+      "CARDIO in Chennai: Dr Iyer, Dr Rao"
+     ]
+    ]
+   },
+   "task": "Write find_docs(p_sp, p_city DEFAULT NULL) that adds AND city = :city only when p_city is given, BULK COLLECTs names in name order with binds, and prints them. Call it without and with Chennai.",
+   "hint": "USING must list exactly as many values as the SQL has placeholders.",
+   "solution": "CREATE OR REPLACE PROCEDURE find_docs (p_sp VARCHAR2, p_city VARCHAR2 DEFAULT NULL) IS\n  TYPE t_names IS TABLE OF doctors.doc_name%TYPE;\n  v_names t_names;\n  v_sql   VARCHAR2(300) := 'SELECT doc_name FROM doctors WHERE speciality = :sp';\n  v_line  VARCHAR2(400);\nBEGIN\n  IF p_city IS NOT NULL THEN\n    v_sql := v_sql || ' AND city = :city';\n  END IF;\n  v_sql := v_sql || ' ORDER BY doc_name';\n  IF p_city IS NULL THEN\n    EXECUTE IMMEDIATE v_sql BULK COLLECT INTO v_names USING p_sp;\n  ELSE\n    EXECUTE IMMEDIATE v_sql BULK COLLECT INTO v_names USING p_sp, p_city;\n  END IF;\n  FOR i IN 1 .. v_names.COUNT LOOP\n    v_line := v_line || CASE WHEN i > 1 THEN ', ' END || v_names(i);\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(p_sp || ' in ' || NVL(p_city, 'ALL') || ': ' || v_line);\nEND;\n/\nBEGIN\n  find_docs('CARDIO');\n  find_docs('CARDIO', 'Chennai');\nEND;",
+   "simple": "Think of a form with an optional city box. If the box is empty, the clerk does not ask about city at all; if it is filled, he asks one more question. The code has two EXECUTE lines, one for each kind of form.",
+   "remember": "Placeholders and USING values must match in count.",
+   "why": "EXECUTE IMMEDIATE needs one USING value per placeholder; passing p_city when the SQL has no :city raises ORA-01006 bind variable does not exist, and too few raises ORA-01008. BULK COLLECT INTO loads all matching names into the nested table in one call.",
+   "tip": "Mention the trick WHERE (:city IS NULL OR city = :city) keeps one statement but can hurt the plan.",
+   "steps": [
+    {
+     "say": "Step one. Start with the speciality filter.",
+     "find": "v_sql   VARCHAR2(300) := 'SELECT doc_name FROM doctors WHERE speciality = :sp';"
+    },
+    {
+     "say": "Step two. Add the city placeholder only when a city is given.",
+     "find": "IF p_city IS NOT NULL THEN",
+     "to": "v_sql := v_sql || ' AND city = :city';"
+    },
+    {
+     "say": "Step three. Use one bind or two, matching the placeholders.",
+     "find": "EXECUTE IMMEDIATE v_sql BULK COLLECT INTO v_names USING p_sp;",
+     "to": "EXECUTE IMMEDIATE v_sql BULK COLLECT INTO v_names USING p_sp, p_city;"
+    },
+    {
+     "say": "Finally, print the names. Chennai has Dr Iyer and Dr Rao.",
+     "find": "DBMS_OUTPUT.PUT_LINE(p_sp || ' in ' || NVL(p_city, 'ALL') || ': ' || v_line);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1230",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Package-spec exception and daily limit state",
+   "domain": "Payments/UPI daily limit",
+   "title": "UPI daily limit kept in package",
+   "scenario": "A UPI app allows Rs 10,000 of payments per day per session. A package keeps the amount used and raises a named exception from its spec when a payment would cross the limit.",
+   "schema": "UPI_REQUESTS(\n  req_id NUMBER,\n  amount NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "UPI_REQUESTS",
+     "cols": [
+      "req_id",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "4000"
+      ],
+      [
+       "2",
+       "5000"
+      ],
+      [
+       "3",
+       "3000"
+      ],
+      [
+       "4",
+       "1000"
+      ],
+      [
+       "5",
+       "500"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "Req 1: OK, used 4000"
+     ],
+     [
+      "Req 2: OK, used 9000"
+     ],
+     [
+      "Req 3: BLOCKED, used 9000"
+     ],
+     [
+      "Req 4: OK, used 10000"
+     ],
+     [
+      "Req 5: BLOCKED, used 10000"
+     ]
+    ]
+   },
+   "task": "Create package upi_limit with e_limit_crossed in the spec, pay(p_amt) and used. Process requests by req_id, catching upi_limit.e_limit_crossed per request and printing OK or BLOCKED with the amount used.",
+   "hint": "Declare the exception in the spec so callers can catch it by name.",
+   "solution": "CREATE OR REPLACE PACKAGE upi_limit IS\n  e_limit_crossed EXCEPTION;\n  PROCEDURE pay (p_amt NUMBER);\n  FUNCTION used RETURN NUMBER;\nEND upi_limit;\n/\nCREATE OR REPLACE PACKAGE BODY upi_limit IS\n  c_daily_max CONSTANT NUMBER := 10000;\n  g_used      NUMBER := 0;\n  PROCEDURE pay (p_amt NUMBER) IS\n  BEGIN\n    IF g_used + p_amt > c_daily_max THEN\n      RAISE e_limit_crossed;\n    END IF;\n    g_used := g_used + p_amt;\n  END pay;\n  FUNCTION used RETURN NUMBER IS\n  BEGIN\n    RETURN g_used;\n  END used;\nEND upi_limit;\n/\nBEGIN\n  FOR r IN (SELECT req_id, amount FROM upi_requests ORDER BY req_id) LOOP\n    BEGIN\n      upi_limit.pay(r.amount);\n      DBMS_OUTPUT.PUT_LINE('Req ' || r.req_id || ': OK, used ' || upi_limit.used);\n    EXCEPTION\n      WHEN upi_limit.e_limit_crossed THEN\n        DBMS_OUTPUT.PUT_LINE('Req ' || r.req_id || ': BLOCKED, used ' || upi_limit.used);\n    END;\n  END LOOP;\nEND;",
+   "simple": "Think of a pocket-money card that a parent tops up with 10,000 for the day. Each spend is written on it, and the shopkeeper refuses anything that would go over. The package is the card, and g_used is the running total written on it.",
+   "remember": "Spec exception = everyone can catch it by name.",
+   "why": "g_used is a private package variable, so it keeps its value between calls for the whole session, while c_daily_max cannot change. Request 3 would reach 12000 and is blocked without changing g_used; request 4 reaches exactly 10000, which is allowed.",
+   "tip": "Say package state is per session, so a real limit across devices must live in a table.",
+   "steps": [
+    {
+     "say": "Step one. The exception lives in the package spec, so callers can name it.",
+     "find": "e_limit_crossed EXCEPTION;"
+    },
+    {
+     "say": "Step two. The body keeps the used amount for the session.",
+     "find": "c_daily_max CONSTANT NUMBER := 10000;",
+     "to": "g_used      NUMBER := 0;"
+    },
+    {
+     "say": "Step three. Crossing ten thousand raises the exception before adding.",
+     "find": "IF g_used + p_amt > c_daily_max THEN",
+     "to": "g_used := g_used + p_amt;"
+    },
+    {
+     "say": "Finally, each request catches it by name. Request three is blocked, request four fits exactly.",
+     "find": "WHEN upi_limit.e_limit_crossed THEN"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1231",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Dynamic procedure call with OUT bind",
+   "domain": "Insurance/Claim rules",
+   "title": "Call a rule procedure by name",
+   "scenario": "An insurer keeps one rule procedure per product, named in RULE_MAP. A claims job calls the right procedure by name and gets a decision back through an OUT parameter.",
+   "schema": "CLAIMS(\n  claim_id VARCHAR2(4),\n  product  VARCHAR2(10),\n  amount   NUMBER\n)\nRULE_MAP(\n  product   VARCHAR2(10),\n  proc_name VARCHAR2(30)  -- RULE_MOTOR / RULE_HEALTH\n)\n-- RULE_MOTOR(p_amt IN, p_msg OUT): > 50000 SURVEY NEEDED else AUTO APPROVE\n-- RULE_HEALTH(p_amt IN, p_msg OUT): > 200000 MEDICAL REVIEW else CASHLESS OK",
+   "data": [
+    {
+     "name": "CLAIMS",
+     "cols": [
+      "claim_id",
+      "product",
+      "amount"
+     ],
+     "rows": [
+      [
+       "C1",
+       "MOTOR",
+       "32000"
+      ],
+      [
+       "C2",
+       "HEALTH",
+       "250000"
+      ],
+      [
+       "C3",
+       "MOTOR",
+       "75000"
+      ],
+      [
+       "C4",
+       "HEALTH",
+       "90000"
+      ]
+     ]
+    },
+    {
+     "name": "RULE_MAP",
+     "cols": [
+      "product",
+      "proc_name"
+     ],
+     "rows": [
+      [
+       "MOTOR",
+       "RULE_MOTOR"
+      ],
+      [
+       "HEALTH",
+       "RULE_HEALTH"
+      ],
+      [
+       "TRAVEL",
+       "RULE_TRAVEL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "C1: AUTO APPROVE"
+     ],
+     [
+      "C2: MEDICAL REVIEW"
+     ],
+     [
+      "C3: SURVEY NEEDED"
+     ],
+     [
+      "C4: CASHLESS OK"
+     ]
+    ]
+   },
+   "task": "For each claim by claim_id, look up its procedure and call it with a dynamic PL/SQL block: the name checked with DBMS_ASSERT, the amount bound IN and the message bound OUT. Print the decision.",
+   "hint": "A procedure name cannot be a bind; the values can.",
+   "solution": "DECLARE\n  v_msg VARCHAR2(30);\nBEGIN\n  FOR c IN (SELECT c.claim_id, c.amount, m.proc_name\n            FROM   claims c JOIN rule_map m ON m.product = c.product\n            ORDER  BY c.claim_id) LOOP\n    EXECUTE IMMEDIATE\n      'BEGIN ' || DBMS_ASSERT.SIMPLE_SQL_NAME(c.proc_name) || '(:amt, :msg); END;'\n      USING IN c.amount, OUT v_msg;\n    DBMS_OUTPUT.PUT_LINE(c.claim_id || ': ' || v_msg);\n  END LOOP;\nEND;",
+   "simple": "Think of a reception desk with a list saying which room handles which problem. The receptionist reads the room name from the list, sends you there with your papers, and you come back with a decision slip. The OUT bind is that slip.",
+   "remember": "Names are glued in; values are bound IN or OUT.",
+   "why": "Binds can carry only values, so the procedure name is concatenated after DBMS_ASSERT.SIMPLE_SQL_NAME rejects anything that is not a plain name. USING IN c.amount, OUT v_msg matches :amt and :msg by position, and the OUT value comes back after each call.",
+   "tip": "Say a CASE that calls fixed procedures is safer and faster when the list of rules is small and known.",
+   "steps": [
+    {
+     "say": "Step one. Join each claim to its rule procedure.",
+     "find": "FROM   claims c JOIN rule_map m ON m.product = c.product"
+    },
+    {
+     "say": "Step two. Build a small block with the checked procedure name.",
+     "find": "'BEGIN ' || DBMS_ASSERT.SIMPLE_SQL_NAME(c.proc_name) || '(:amt, :msg); END;'"
+    },
+    {
+     "say": "Step three. Send the amount in, get the message out.",
+     "find": "USING IN c.amount, OUT v_msg;"
+    },
+    {
+     "say": "Finally, print it. The big health claim needs medical review.",
+     "find": "DBMS_OUTPUT.PUT_LINE(c.claim_id || ': ' || v_msg);"
+    }
+   ],
+   "by": "claude"
   }
  ],
  "lessons": [
