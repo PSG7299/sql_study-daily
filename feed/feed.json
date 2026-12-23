@@ -51922,6 +51922,3700 @@
    "by": "claude",
    "lvl": "A",
    "kind": "plsql"
+  },
+  {
+   "id": "f20261223-201",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "INNER JOIN on two key columns",
+   "domain": "Education/School exams",
+   "title": "Maths marks with student names",
+   "scenario": "A school stores roll numbers per class, so roll number 1 exists in both 8A and 8B. The maths marks sheet must show the right name for every mark.",
+   "schema": "STUDENTS(\n  class   VARCHAR2(3),\n  roll_no NUMBER,       -- unique only inside a class\n  name    VARCHAR2(30)\n)\nMARKS(\n  class   VARCHAR2(3),\n  roll_no NUMBER,\n  maths   NUMBER        -- out of 100\n)",
+   "data": [
+    {
+     "name": "STUDENTS",
+     "cols": [
+      "class",
+      "roll_no",
+      "name"
+     ],
+     "rows": [
+      [
+       "8A",
+       "1",
+       "Aarav"
+      ],
+      [
+       "8A",
+       "2",
+       "Diya"
+      ],
+      [
+       "8B",
+       "1",
+       "Kabir"
+      ],
+      [
+       "8B",
+       "2",
+       "Meera"
+      ]
+     ]
+    },
+    {
+     "name": "MARKS",
+     "cols": [
+      "class",
+      "roll_no",
+      "maths"
+     ],
+     "rows": [
+      [
+       "8A",
+       "1",
+       "78"
+      ],
+      [
+       "8A",
+       "2",
+       "91"
+      ],
+      [
+       "8B",
+       "1",
+       "64"
+      ],
+      [
+       "8B",
+       "2",
+       "85"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "name",
+     "class",
+     "maths"
+    ],
+    "rows": [
+     [
+      "Aarav",
+      "8A",
+      "78"
+     ],
+     [
+      "Diya",
+      "8A",
+      "91"
+     ],
+     [
+      "Kabir",
+      "8B",
+      "64"
+     ],
+     [
+      "Meera",
+      "8B",
+      "85"
+     ]
+    ]
+   },
+   "output_note": "Joining on roll_no alone would give 8 rows, pairing Aarav with Kabir's 64 too.",
+   "task": "Show each student's name, class and maths marks, ordered by class and roll number.",
+   "hint": "A student is identified by class AND roll number, so join on both.",
+   "solution": "SELECT s.name, s.class, m.maths\nFROM   students s\nJOIN   marks m\n  ON   m.class   = s.class\n AND   m.roll_no = s.roll_no\nORDER  BY s.class, s.roll_no;",
+   "simple": "Think of two classrooms that both have a roll number 1. If a teacher only shouts \"roll number 1\", two children stand up. You must say \"8A, roll number 1\" to get the right child. The join checks both class and roll number.",
+   "remember": "Composite key? Join on every key column.",
+   "why": "When a key is made of two columns, the join must compare both, or each row matches every row that shares just one column. Missing a key column multiplies rows silently instead of raising an error.",
+   "tip": "Say you always check the primary key of both tables before writing the ON clause.",
+   "steps": [
+    {
+     "say": "Step one. Join marks to students.",
+     "find": "JOIN   marks m"
+    },
+    {
+     "say": "Step two. Match on class and roll number together, so each mark finds exactly one child.",
+     "find": "ON   m.class   = s.class",
+     "to": "AND   m.roll_no = s.roll_no"
+    },
+    {
+     "say": "Finally, Diya from 8A tops with ninety one.",
+     "find": "ORDER  BY s.class, s.roll_no;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-202",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "RIGHT JOIN keeps every right row",
+   "domain": "Hotels/Room status",
+   "title": "Tonight's room board for reception",
+   "scenario": "A Goa hotel reception wants a board of all rooms for tonight. Booked rooms show the guest; empty rooms must still appear with a blank guest.",
+   "schema": "ROOMS(\n  room_no   NUMBER,\n  room_type VARCHAR2(10)\n)\nTONIGHT_BOOKINGS(\n  booking_id VARCHAR2(5),\n  room_no    NUMBER,\n  guest      VARCHAR2(30)\n)",
+   "data": [
+    {
+     "name": "ROOMS",
+     "cols": [
+      "room_no",
+      "room_type"
+     ],
+     "rows": [
+      [
+       "101",
+       "Deluxe"
+      ],
+      [
+       "102",
+       "Deluxe"
+      ],
+      [
+       "201",
+       "Suite"
+      ],
+      [
+       "202",
+       "Standard"
+      ]
+     ]
+    },
+    {
+     "name": "TONIGHT_BOOKINGS",
+     "cols": [
+      "booking_id",
+      "room_no",
+      "guest"
+     ],
+     "rows": [
+      [
+       "B1",
+       "101",
+       "Ritu"
+      ],
+      [
+       "B2",
+       "201",
+       "Sameer"
+      ],
+      [
+       "B3",
+       "202",
+       "Lakshmi"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "room_no",
+     "room_type",
+     "guest"
+    ],
+    "rows": [
+     [
+      "101",
+      "Deluxe",
+      "Ritu"
+     ],
+     [
+      "102",
+      "Deluxe",
+      "NULL"
+     ],
+     [
+      "201",
+      "Suite",
+      "Sameer"
+     ],
+     [
+      "202",
+      "Standard",
+      "Lakshmi"
+     ]
+    ]
+   },
+   "task": "Starting FROM tonight_bookings, use a RIGHT JOIN so every room appears with its guest (NULL if empty), ordered by room number.",
+   "hint": "RIGHT JOIN keeps all rows of the table written after it.",
+   "solution": "SELECT r.room_no, r.room_type, b.guest\nFROM   tonight_bookings b\nRIGHT  JOIN rooms r\n  ON   r.room_no = b.room_no\nORDER  BY r.room_no;",
+   "simple": "Think of the hotel key board with a hook for every room. Some hooks have a guest name tag, some are empty. RIGHT JOIN keeps every hook from the rooms list and hangs a name only where a booking exists.",
+   "remember": "RIGHT JOIN keeps everything on the right side.",
+   "why": "A RIGHT JOIN returns all rows of the right table and fills columns of the left table with NULL when no match exists. It is the mirror of a LEFT JOIN with the tables swapped.",
+   "tip": "Mention most teams rewrite RIGHT JOIN as LEFT JOIN with tables swapped, for readability.",
+   "steps": [
+    {
+     "say": "Step one. Start from tonight's bookings.",
+     "find": "FROM   tonight_bookings b"
+    },
+    {
+     "say": "Step two. Right join rooms, so every room is kept even without a booking.",
+     "find": "RIGHT  JOIN rooms r",
+     "to": "ON   r.room_no = b.room_no"
+    },
+    {
+     "say": "Finally, room one zero two shows an empty guest, but it is still on the board.",
+     "find": "ORDER  BY r.room_no;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-203",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "CROSS JOIN for all combinations",
+   "domain": "Retail/Apparel",
+   "title": "Every colour and size SKU",
+   "scenario": "A Tiruppur T-shirt brand launches a plain tee. Every colour must be made in every size, and each pair needs a SKU code like Black-M.",
+   "schema": "COLOURS(\n  colour VARCHAR2(10)\n)\nSIZES(\n  size_code VARCHAR2(3),\n  sort_no   NUMBER   -- S=1, M=2, L=3\n)",
+   "data": [
+    {
+     "name": "COLOURS",
+     "cols": [
+      "colour"
+     ],
+     "rows": [
+      [
+       "Black"
+      ],
+      [
+       "Navy"
+      ],
+      [
+       "White"
+      ]
+     ]
+    },
+    {
+     "name": "SIZES",
+     "cols": [
+      "size_code",
+      "sort_no"
+     ],
+     "rows": [
+      [
+       "S",
+       "1"
+      ],
+      [
+       "M",
+       "2"
+      ],
+      [
+       "L",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "colour",
+     "size_code",
+     "sku"
+    ],
+    "rows": [
+     [
+      "Black",
+      "S",
+      "Black-S"
+     ],
+     [
+      "Black",
+      "M",
+      "Black-M"
+     ],
+     [
+      "Black",
+      "L",
+      "Black-L"
+     ],
+     [
+      "Navy",
+      "S",
+      "Navy-S"
+     ],
+     [
+      "Navy",
+      "M",
+      "Navy-M"
+     ],
+     [
+      "Navy",
+      "L",
+      "Navy-L"
+     ],
+     [
+      "White",
+      "S",
+      "White-S"
+     ],
+     [
+      "White",
+      "M",
+      "White-M"
+     ],
+     [
+      "White",
+      "L",
+      "White-L"
+     ]
+    ]
+   },
+   "output_note": "3 colours x 3 sizes = 9 rows.",
+   "task": "List every colour and size pair with sku = colour-size, ordered by colour and size order.",
+   "hint": "CROSS JOIN pairs every row of one table with every row of the other.",
+   "solution": "SELECT c.colour, s.size_code,\n       c.colour || '-' || s.size_code AS sku\nFROM   colours c\nCROSS  JOIN sizes s\nORDER  BY c.colour, s.sort_no;",
+   "simple": "Think of choosing an outfit: 2 shirts and 3 pants give 6 outfits. CROSS JOIN pairs every colour with every size, with no matching rule at all.",
+   "remember": "CROSS JOIN = rows of A times rows of B.",
+   "why": "A CROSS JOIN is a Cartesian product with no join condition, so the result has rows(A) x rows(B). It is useful for building grids of combinations, but dangerous by accident on big tables.",
+   "tip": "Say a missing join condition creates an accidental Cartesian product, so you check row counts.",
+   "steps": [
+    {
+     "say": "Step one. Pair every colour with every size.",
+     "find": "CROSS  JOIN sizes s"
+    },
+    {
+     "say": "Step two. Glue colour and size into a SKU code.",
+     "find": "c.colour || '-' || s.size_code AS sku"
+    },
+    {
+     "say": "Finally, three colours times three sizes gives nine SKUs.",
+     "find": "ORDER  BY c.colour, s.sort_no;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-204",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "JOIN with USING clause",
+   "domain": "Telecom/Recharges",
+   "title": "Recharge list with plan validity",
+   "scenario": "A telecom app shows each recharge with its plan name and validity. Both tables name the key column plan_id.",
+   "schema": "PLANS(\n  plan_id       VARCHAR2(3),\n  plan_name     VARCHAR2(20),\n  validity_days NUMBER\n)\nRECHARGES(\n  recharge_id NUMBER,\n  mobile      VARCHAR2(10),\n  plan_id     VARCHAR2(3)\n)",
+   "data": [
+    {
+     "name": "PLANS",
+     "cols": [
+      "plan_id",
+      "plan_name",
+      "validity_days"
+     ],
+     "rows": [
+      [
+       "P1",
+       "Unlimited 28",
+       "28"
+      ],
+      [
+       "P2",
+       "Unlimited 84",
+       "84"
+      ],
+      [
+       "P3",
+       "Data 1GB",
+       "1"
+      ]
+     ]
+    },
+    {
+     "name": "RECHARGES",
+     "cols": [
+      "recharge_id",
+      "mobile",
+      "plan_id"
+     ],
+     "rows": [
+      [
+       "1",
+       "9845012345",
+       "P1"
+      ],
+      [
+       "2",
+       "9741098765",
+       "P2"
+      ],
+      [
+       "3",
+       "9900011122",
+       "P1"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "mobile",
+     "plan_id",
+     "plan_name",
+     "validity_days"
+    ],
+    "rows": [
+     [
+      "9845012345",
+      "P1",
+      "Unlimited 28",
+      "28"
+     ],
+     [
+      "9741098765",
+      "P2",
+      "Unlimited 84",
+      "84"
+     ],
+     [
+      "9900011122",
+      "P1",
+      "Unlimited 28",
+      "28"
+     ]
+    ]
+   },
+   "output_note": "Plan P3 has no recharge, so it does not appear.",
+   "task": "Show mobile, plan_id, plan_name and validity_days for each recharge using JOIN ... USING, ordered by recharge_id.",
+   "hint": "With USING, write plan_id without a table alias.",
+   "solution": "SELECT r.mobile, plan_id, p.plan_name, p.validity_days\nFROM   recharges r\nJOIN   plans p USING (plan_id)\nORDER  BY r.recharge_id;",
+   "simple": "Think of two lists that both have a column called plan code. USING says \"match on the column with the same name in both\". The matched column then shows only once.",
+   "remember": "USING (col): same name both sides, no alias on it.",
+   "why": "JOIN ... USING (plan_id) is an equi-join on the same-named column and returns it once. In Oracle, qualifying it as r.plan_id raises ORA-25154, so the column is written bare.",
+   "tip": "Mention USING is shorter than ON but breaks if the column names differ.",
+   "steps": [
+    {
+     "say": "Step one. Join plans using the shared plan id column.",
+     "find": "JOIN   plans p USING (plan_id)"
+    },
+    {
+     "say": "Step two. Plan id is written without an alias, because USING merges it into one column.",
+     "find": "SELECT r.mobile, plan_id"
+    },
+    {
+     "say": "Finally, two people took the twenty eight day plan.",
+     "find": "ORDER  BY r.recharge_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-205",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Three tables joined in a chain",
+   "domain": "Ed-tech/Courses",
+   "title": "Who enrolled in which course",
+   "scenario": "An ed-tech site in Pune keeps students, courses and a link table of enrolments. Support wants a list of student names with course names and fees.",
+   "schema": "STUDENTS(\n  student_id NUMBER,\n  name       VARCHAR2(30)\n)\nENROLMENTS(\n  student_id NUMBER,\n  course_id  VARCHAR2(3)\n)\nCOURSES(\n  course_id   VARCHAR2(3),\n  course_name VARCHAR2(20),\n  fee         NUMBER   -- rupees\n)",
+   "data": [
+    {
+     "name": "STUDENTS",
+     "cols": [
+      "student_id",
+      "name"
+     ],
+     "rows": [
+      [
+       "1",
+       "Ananya"
+      ],
+      [
+       "2",
+       "Rohit"
+      ],
+      [
+       "3",
+       "Fatima"
+      ]
+     ]
+    },
+    {
+     "name": "ENROLMENTS",
+     "cols": [
+      "student_id",
+      "course_id"
+     ],
+     "rows": [
+      [
+       "1",
+       "C1"
+      ],
+      [
+       "1",
+       "C2"
+      ],
+      [
+       "2",
+       "C2"
+      ]
+     ]
+    },
+    {
+     "name": "COURSES",
+     "cols": [
+      "course_id",
+      "course_name",
+      "fee"
+     ],
+     "rows": [
+      [
+       "C1",
+       "SQL Basics",
+       "2999"
+      ],
+      [
+       "C2",
+       "Python",
+       "4999"
+      ],
+      [
+       "C3",
+       "Excel",
+       "1499"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "name",
+     "course_name",
+     "fee"
+    ],
+    "rows": [
+     [
+      "Ananya",
+      "Python",
+      "4999"
+     ],
+     [
+      "Ananya",
+      "SQL Basics",
+      "2999"
+     ],
+     [
+      "Rohit",
+      "Python",
+      "4999"
+     ]
+    ]
+   },
+   "output_note": "Fatima has no enrolment and Excel has no student, so inner joins drop both.",
+   "task": "Show student name, course name and fee for every enrolment, ordered by name and course name.",
+   "hint": "Go students to enrolments on student_id, then enrolments to courses on course_id.",
+   "solution": "SELECT s.name, c.course_name, c.fee\nFROM   students s\nJOIN   enrolments e ON e.student_id = s.student_id\nJOIN   courses c    ON c.course_id  = e.course_id\nORDER  BY s.name, c.course_name;",
+   "simple": "Think of a register that only says \"student 1 took C2\". To read it, you look up student 1's name in one book and C2's name in another. Two joins do those two lookups.",
+   "remember": "Link table in the middle, join both sides.",
+   "why": "A many-to-many relationship is stored through a link table. Each JOIN adds one hop, and inner joins keep only rows that match at every hop.",
+   "tip": "Say you name the link table in the middle so each ON clause uses one shared key.",
+   "steps": [
+    {
+     "say": "Step one. Join students to their enrolment rows.",
+     "find": "JOIN   enrolments e ON e.student_id = s.student_id"
+    },
+    {
+     "say": "Step two. Join each enrolment to its course for the name and fee.",
+     "find": "JOIN   courses c    ON c.course_id  = e.course_id"
+    },
+    {
+     "say": "Finally, Ananya has two courses and Fatima disappears, because she has none.",
+     "find": "ORDER  BY s.name, c.course_name;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-206",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Non-equi join with BETWEEN",
+   "domain": "Electricity/Billing",
+   "title": "Find the slab rate for each bill",
+   "scenario": "A state electricity board prices a bill by the slab its total units fall in. Slabs are stored as from and to ranges, not as one key per unit.",
+   "schema": "TARIFF_SLABS(\n  slab_no       NUMBER,\n  from_units    NUMBER,\n  to_units      NUMBER,\n  rate_per_unit NUMBER(5,2)  -- rupees\n)\nMETER_BILLS(\n  consumer_no VARCHAR2(5),\n  units       NUMBER\n)",
+   "data": [
+    {
+     "name": "TARIFF_SLABS",
+     "cols": [
+      "slab_no",
+      "from_units",
+      "to_units",
+      "rate_per_unit"
+     ],
+     "rows": [
+      [
+       "1",
+       "0",
+       "100",
+       "3.50"
+      ],
+      [
+       "2",
+       "101",
+       "300",
+       "5.00"
+      ],
+      [
+       "3",
+       "301",
+       "9999",
+       "7.00"
+      ]
+     ]
+    },
+    {
+     "name": "METER_BILLS",
+     "cols": [
+      "consumer_no",
+      "units"
+     ],
+     "rows": [
+      [
+       "C101",
+       "80"
+      ],
+      [
+       "C102",
+       "250"
+      ],
+      [
+       "C103",
+       "420"
+      ],
+      [
+       "C104",
+       "101"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "consumer_no",
+     "units",
+     "slab_no",
+     "rate_per_unit"
+    ],
+    "rows": [
+     [
+      "C101",
+      "80",
+      "1",
+      "3.5"
+     ],
+     [
+      "C102",
+      "250",
+      "2",
+      "5"
+     ],
+     [
+      "C103",
+      "420",
+      "3",
+      "7"
+     ],
+     [
+      "C104",
+      "101",
+      "2",
+      "5"
+     ]
+    ]
+   },
+   "task": "Show consumer_no, units, slab_no and rate_per_unit for each bill, ordered by consumer_no.",
+   "hint": "The join condition can be a range check, not just equals.",
+   "solution": "SELECT b.consumer_no, b.units, t.slab_no, t.rate_per_unit\nFROM   meter_bills b\nJOIN   tariff_slabs t\n  ON   b.units BETWEEN t.from_units AND t.to_units\nORDER  BY b.consumer_no;",
+   "simple": "Think of a height chart for a ride: 0 to 100 cm, 101 to 130 cm, and so on. You find the band your height falls into. The join does the same, finding the slab whose range holds the units.",
+   "remember": "Join ON a range: BETWEEN from AND to.",
+   "why": "A non-equi join matches rows with a condition like BETWEEN instead of =. It works when ranges do not overlap, so each bill finds exactly one slab.",
+   "tip": "Mention you check that slab ranges have no gaps or overlaps before relying on such a join.",
+   "steps": [
+    {
+     "say": "Step one. Join each bill to the slab table.",
+     "find": "JOIN   tariff_slabs t"
+    },
+    {
+     "say": "Step two. The match is a range: units between from and to.",
+     "find": "ON   b.units BETWEEN t.from_units AND t.to_units"
+    },
+    {
+     "say": "Finally, one hundred one units lands in slab two, at five rupees.",
+     "find": "ORDER  BY b.consumer_no;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-207",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Fallback price with two LEFT JOINs",
+   "domain": "Streaming/Regional pricing",
+   "title": "State price else national default",
+   "scenario": "A regional OTT app charges a state price where one exists, else the national price stored under state ALL. Some users have no state on file.",
+   "schema": "SUBSCRIBERS(\n  user_id VARCHAR2(5),\n  state   VARCHAR2(3)   -- NULL if unknown\n)\nPLAN_PRICES(\n  state VARCHAR2(3),     -- 'ALL' = national default\n  price NUMBER           -- rupees per month\n)",
+   "data": [
+    {
+     "name": "SUBSCRIBERS",
+     "cols": [
+      "user_id",
+      "state"
+     ],
+     "rows": [
+      [
+       "U1",
+       "KA"
+      ],
+      [
+       "U2",
+       "TN"
+      ],
+      [
+       "U3",
+       "MH"
+      ],
+      [
+       "U4",
+       "NULL"
+      ]
+     ]
+    },
+    {
+     "name": "PLAN_PRICES",
+     "cols": [
+      "state",
+      "price"
+     ],
+     "rows": [
+      [
+       "KA",
+       "149"
+      ],
+      [
+       "TN",
+       "129"
+      ],
+      [
+       "ALL",
+       "199"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "price",
+     "source"
+    ],
+    "rows": [
+     [
+      "U1",
+      "149",
+      "STATE"
+     ],
+     [
+      "U2",
+      "129",
+      "STATE"
+     ],
+     [
+      "U3",
+      "199",
+      "DEFAULT"
+     ],
+     [
+      "U4",
+      "199",
+      "DEFAULT"
+     ]
+    ]
+   },
+   "output_note": "U3 (no MH row) and U4 (NULL state) both fall back to the ALL price.",
+   "task": "Show each user's price and source (STATE or DEFAULT): the state price if present, otherwise the ALL row's price. Order by user_id.",
+   "hint": "Join PLAN_PRICES twice: once on the state, once on the ALL row, then pick with COALESCE.",
+   "solution": "SELECT s.user_id,\n       COALESCE(sp.price, dp.price) AS price,\n       CASE WHEN sp.price IS NULL THEN 'DEFAULT' ELSE 'STATE' END AS source\nFROM   subscribers s\nLEFT   JOIN plan_prices sp ON sp.state = s.state\nLEFT   JOIN plan_prices dp ON dp.state = 'ALL'\nORDER  BY s.user_id;",
+   "simple": "Think of a shop with a special price list for your area and one general price list. You check your area list first; if your item is not there, you read the general list. Two LEFT JOINs open both lists and COALESCE picks the first price found.",
+   "remember": "Two LEFT JOINs + COALESCE = specific, else default.",
+   "why": "The first LEFT JOIN finds the state row or returns NULL, and the second always finds the single ALL row. COALESCE takes the first non-null, and a NULL state never matches, so it also falls back.",
+   "tip": "Say the default join must hit exactly one row, or it multiplies every subscriber.",
+   "steps": [
+    {
+     "say": "Step one. Look up the state price; it is empty when no state row exists.",
+     "find": "LEFT   JOIN plan_prices sp ON sp.state = s.state"
+    },
+    {
+     "say": "Step two. Join the national row for everyone.",
+     "find": "LEFT   JOIN plan_prices dp ON dp.state = 'ALL'"
+    },
+    {
+     "say": "Step three. Take the state price first, else the national price.",
+     "find": "COALESCE(sp.price, dp.price) AS price"
+    },
+    {
+     "say": "Finally, U3 and U4 pay the default one hundred ninety nine.",
+     "find": "ORDER  BY s.user_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-208",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Anti-join must test a non-null column",
+   "domain": "Quick commerce/Grocery",
+   "title": "Customers who never placed an order",
+   "scenario": "A 10-minute grocery app wants to nudge signed-up customers who never ordered. Many real orders have no coupon, so coupon_code is often NULL.",
+   "schema": "CUSTOMERS(\n  cust_id VARCHAR2(5),\n  name    VARCHAR2(30)\n)\nORDERS(\n  order_id    NUMBER,        -- primary key, never NULL\n  cust_id     VARCHAR2(5),\n  coupon_code VARCHAR2(10)   -- NULL if no coupon used\n)",
+   "data": [
+    {
+     "name": "CUSTOMERS",
+     "cols": [
+      "cust_id",
+      "name"
+     ],
+     "rows": [
+      [
+       "C1",
+       "Asha"
+      ],
+      [
+       "C2",
+       "Vikram"
+      ],
+      [
+       "C3",
+       "Neha"
+      ],
+      [
+       "C4",
+       "Imran"
+      ]
+     ]
+    },
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "cust_id",
+      "coupon_code"
+     ],
+     "rows": [
+      [
+       "501",
+       "C1",
+       "FRESH50"
+      ],
+      [
+       "502",
+       "C2",
+       "NULL"
+      ],
+      [
+       "503",
+       "C1",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "cust_id",
+     "name"
+    ],
+    "rows": [
+     [
+      "C3",
+      "Neha"
+     ],
+     [
+      "C4",
+      "Imran"
+     ]
+    ]
+   },
+   "output_note": "Testing o.coupon_code IS NULL instead would wrongly add C1 and C2, who ordered without a coupon.",
+   "task": "Using LEFT JOIN, list customers with no orders at all, ordered by cust_id.",
+   "hint": "After the LEFT JOIN, check a column that is NULL only when no order matched.",
+   "solution": "SELECT c.cust_id, c.name\nFROM   customers c\nLEFT   JOIN orders o ON o.cust_id = c.cust_id\nWHERE  o.order_id IS NULL\nORDER  BY c.cust_id;",
+   "simple": "Think of checking who never got a parcel by looking at the parcel slip. If you look at the \"gift note\" box, many real parcels also have it blank. You must look at the slip number, which is blank only when there is no parcel at all.",
+   "remember": "Anti-join: test the right table's key IS NULL.",
+   "why": "A LEFT JOIN fills all right columns with NULL when nothing matches, but a nullable column can also be NULL on a real match. Only a NOT NULL column like the primary key tells the two cases apart.",
+   "tip": "Mention NOT EXISTS avoids this trap entirely and reads more clearly.",
+   "steps": [
+    {
+     "say": "Step one. Left join orders, so every customer stays.",
+     "find": "LEFT   JOIN orders o ON o.cust_id = c.cust_id"
+    },
+    {
+     "say": "Step two. Keep rows where the order id is empty, meaning no order matched.",
+     "find": "WHERE  o.order_id IS NULL"
+    },
+    {
+     "say": "Finally, only Neha and Imran never ordered. Checking the coupon would wrongly add Asha and Vikram.",
+     "find": "ORDER  BY c.cust_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-209",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Aggregate before joining two child tables",
+   "domain": "Food delivery/Orders",
+   "title": "Item total versus paid total",
+   "scenario": "A food app checks that each order's item total equals the amount paid. One order was paid partly by UPI and partly by wallet.",
+   "schema": "ORDER_ITEMS(\n  order_id NUMBER,\n  item     VARCHAR2(20),\n  amount   NUMBER   -- rupees\n)\nPAYMENTS(\n  order_id NUMBER,\n  mode     VARCHAR2(10),\n  paid     NUMBER   -- rupees\n)",
+   "data": [
+    {
+     "name": "ORDER_ITEMS",
+     "cols": [
+      "order_id",
+      "item",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "Paneer Tikka",
+       "200"
+      ],
+      [
+       "1",
+       "Naan",
+       "150"
+      ],
+      [
+       "2",
+       "Thali",
+       "400"
+      ],
+      [
+       "3",
+       "Idli",
+       "100"
+      ],
+      [
+       "3",
+       "Dosa",
+       "80"
+      ],
+      [
+       "3",
+       "Coffee",
+       "60"
+      ]
+     ]
+    },
+    {
+     "name": "PAYMENTS",
+     "cols": [
+      "order_id",
+      "mode",
+      "paid"
+     ],
+     "rows": [
+      [
+       "1",
+       "UPI",
+       "300"
+      ],
+      [
+       "1",
+       "WALLET",
+       "50"
+      ],
+      [
+       "2",
+       "CARD",
+       "400"
+      ],
+      [
+       "3",
+       "UPI",
+       "240"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "item_total",
+     "paid_total"
+    ],
+    "rows": [
+     [
+      "1",
+      "350",
+      "350"
+     ],
+     [
+      "2",
+      "400",
+      "400"
+     ],
+     [
+      "3",
+      "240",
+      "240"
+     ]
+    ]
+   },
+   "output_note": "Joining the raw tables first would show order 1 as 700 and 700 (2 items x 2 payments), and order 3 paid as 720.",
+   "task": "Show order_id, item_total and paid_total for each order without double counting, ordered by order_id.",
+   "hint": "SUM each child table in its own subquery, then join the totals.",
+   "solution": "SELECT i.order_id, i.item_total, p.paid_total\nFROM  (SELECT order_id, SUM(amount) AS item_total\n       FROM   order_items GROUP BY order_id) i\nJOIN  (SELECT order_id, SUM(paid) AS paid_total\n       FROM   payments GROUP BY order_id) p\n  ON   p.order_id = i.order_id\nORDER  BY i.order_id;",
+   "simple": "Think of an order with 2 dishes and 2 payments. If you pair every dish with every payment, you get 4 pairs and count everything twice. So you first add up dishes, add up payments, and only then put the two totals side by side.",
+   "remember": "Two child tables? SUM each first, then join.",
+   "why": "Joining two one-to-many children on the same parent creates items x payments rows, so each SUM is multiplied by the row count of the other table. Aggregating each child to one row per order first keeps the join one-to-one.",
+   "tip": "Say the symptom is totals that are exact multiples of the true value.",
+   "steps": [
+    {
+     "say": "Step one. Add up items to one row per order.",
+     "find": "SELECT order_id, SUM(amount) AS item_total"
+    },
+    {
+     "say": "Step two. Add up payments to one row per order.",
+     "find": "SELECT order_id, SUM(paid) AS paid_total"
+    },
+    {
+     "say": "Step three. Now join the two totals, one row each.",
+     "find": "ON   p.order_id = i.order_id"
+    },
+    {
+     "say": "Finally, order one shows three fifty on both sides, not seven hundred.",
+     "find": "ORDER  BY i.order_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-210",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "NULL-safe join with DECODE",
+   "domain": "Core banking/Reconciliation",
+   "title": "Match entries where branch can be NULL",
+   "scenario": "A bank reconciles its statement with the ledger on reference and branch. Online transfers have no branch, so branch_code is NULL on both sides.",
+   "schema": "BANK_STMT(\n  ref_no      VARCHAR2(5),\n  branch_code VARCHAR2(6),  -- NULL for online transfers\n  amount      NUMBER\n)\nLEDGER(\n  ref_no      VARCHAR2(5),\n  branch_code VARCHAR2(6),\n  amount      NUMBER\n)",
+   "data": [
+    {
+     "name": "BANK_STMT",
+     "cols": [
+      "ref_no",
+      "branch_code",
+      "amount"
+     ],
+     "rows": [
+      [
+       "R1",
+       "BLR01",
+       "5000"
+      ],
+      [
+       "R2",
+       "NULL",
+       "1200"
+      ],
+      [
+       "R3",
+       "NULL",
+       "800"
+      ],
+      [
+       "R4",
+       "MUM02",
+       "300"
+      ]
+     ]
+    },
+    {
+     "name": "LEDGER",
+     "cols": [
+      "ref_no",
+      "branch_code",
+      "amount"
+     ],
+     "rows": [
+      [
+       "R1",
+       "BLR01",
+       "5000"
+      ],
+      [
+       "R2",
+       "NULL",
+       "1200"
+      ],
+      [
+       "R3",
+       "NULL",
+       "800"
+      ],
+      [
+       "R4",
+       "MUM03",
+       "300"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "ref_no",
+     "branch_code",
+     "amount"
+    ],
+    "rows": [
+     [
+      "R1",
+      "BLR01",
+      "5000"
+     ],
+     [
+      "R2",
+      "NULL",
+      "1200"
+     ],
+     [
+      "R3",
+      "NULL",
+      "800"
+     ]
+    ]
+   },
+   "output_note": "With plain l.branch_code = s.branch_code only R1 matches, because NULL = NULL is unknown. R4 differs in branch.",
+   "task": "Return statement rows that match the ledger on ref_no and branch_code, treating two NULL branches as equal. Order by ref_no.",
+   "hint": "DECODE treats two NULLs as a match, unlike =.",
+   "solution": "SELECT s.ref_no, s.branch_code, s.amount\nFROM   bank_stmt s\nJOIN   ledger l\n  ON   l.ref_no = s.ref_no\n AND   DECODE(l.branch_code, s.branch_code, 1, 0) = 1\nORDER  BY s.ref_no;",
+   "simple": "Think of matching two attendance sheets where some boxes are blank. A normal check says \"blank equals blank? I don't know\" and refuses to match. DECODE says \"both blank? That counts as the same\" and matches them.",
+   "remember": "NULL = NULL is unknown; DECODE says they match.",
+   "why": "In a join condition, NULL = NULL evaluates to UNKNOWN, so those rows never pair. DECODE compares NULLs as equal, returning 1 for a match, which makes the join NULL-safe without NVL magic values.",
+   "tip": "Mention the longer form (a = b OR (a IS NULL AND b IS NULL)) works in every database.",
+   "steps": [
+    {
+     "say": "Step one. Match on the reference number.",
+     "find": "ON   l.ref_no = s.ref_no"
+    },
+    {
+     "say": "Step two. Compare branches with decode, so two blanks count as equal.",
+     "find": "DECODE(l.branch_code, s.branch_code, 1, 0) = 1"
+    },
+    {
+     "say": "Finally, R2 and R3 now match. R4 still fails, because the branches really differ.",
+     "find": "ORDER  BY s.ref_no;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-211",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Top per group with self anti-join",
+   "domain": "Sports/Kabaddi league",
+   "title": "Best raider per team, ties kept",
+   "scenario": "A kabaddi league app shows each team's top raider of the season. If two raiders share the top score, both must be shown.",
+   "schema": "RAID_POINTS(\n  player VARCHAR2(20),\n  team   VARCHAR2(20),\n  points NUMBER  -- season raid points\n)",
+   "data": [
+    {
+     "name": "RAID_POINTS",
+     "cols": [
+      "player",
+      "team",
+      "points"
+     ],
+     "rows": [
+      [
+       "Arjun",
+       "Patna",
+       "18"
+      ],
+      [
+       "Dev",
+       "Patna",
+       "22"
+      ],
+      [
+       "Karan",
+       "Patna",
+       "22"
+      ],
+      [
+       "Manish",
+       "Jaipur",
+       "15"
+      ],
+      [
+       "Ravi",
+       "Jaipur",
+       "9"
+      ],
+      [
+       "Sahil",
+       "Pune",
+       "12"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "team",
+     "player",
+     "points"
+    ],
+    "rows": [
+     [
+      "Jaipur",
+      "Manish",
+      "15"
+     ],
+     [
+      "Patna",
+      "Dev",
+      "22"
+     ],
+     [
+      "Patna",
+      "Karan",
+      "22"
+     ],
+     [
+      "Pune",
+      "Sahil",
+      "12"
+     ]
+    ]
+   },
+   "task": "Without window functions, list each team's top raider(s) with points, ordered by team and player.",
+   "hint": "A raider is the best if no teammate has more points: LEFT JOIN to a higher scorer and keep rows with none.",
+   "solution": "SELECT r1.team, r1.player, r1.points\nFROM   raid_points r1\nLEFT   JOIN raid_points r2\n  ON   r2.team   = r1.team\n AND   r2.points > r1.points\nWHERE  r2.player IS NULL\nORDER  BY r1.team, r1.player;",
+   "simple": "Think of each player asking \"is anyone in my team better than me?\". If the answer is nobody, that player is the best. Two players with the same top score both hear \"nobody\", so both are kept.",
+   "remember": "Nobody higher in my group? I am the top.",
+   "why": "The self LEFT JOIN pairs each row with every teammate who scored more. Rows with no such partner come back with NULLs, so filtering r2.player IS NULL keeps exactly the maximum rows, ties included.",
+   "tip": "Mention RANK() = 1 does the same and is faster on large tables.",
+   "steps": [
+    {
+     "say": "Step one. Join each raider to teammates who scored more.",
+     "find": "LEFT   JOIN raid_points r2",
+     "to": "AND   r2.points > r1.points"
+    },
+    {
+     "say": "Step two. Keep raiders with no better teammate.",
+     "find": "WHERE  r2.player IS NULL"
+    },
+    {
+     "say": "Finally, Patna shows both Dev and Karan with twenty two.",
+     "find": "ORDER  BY r1.team, r1.player;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-212",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "LEFT JOIN on a date range",
+   "domain": "HR/Attendance",
+   "title": "Absent days covered by approved leave",
+   "scenario": "HR in a Chennai office marks each absent day as ON LEAVE if an approved leave covers it, else UNPAID. Leaves are stored as from-to ranges.",
+   "schema": "ABSENCES(\n  emp_id      VARCHAR2(5),\n  absent_date DATE\n)\nLEAVES(\n  emp_id    VARCHAR2(5),\n  from_date DATE,\n  to_date   DATE,        -- inclusive\n  status    VARCHAR2(10) -- APPROVED / REJECTED\n)",
+   "data": [
+    {
+     "name": "ABSENCES",
+     "cols": [
+      "emp_id",
+      "absent_date"
+     ],
+     "rows": [
+      [
+       "E1",
+       "22-12-2026"
+      ],
+      [
+       "E1",
+       "23-12-2026"
+      ],
+      [
+       "E1",
+       "26-12-2026"
+      ],
+      [
+       "E2",
+       "24-12-2026"
+      ],
+      [
+       "E3",
+       "23-12-2026"
+      ]
+     ]
+    },
+    {
+     "name": "LEAVES",
+     "cols": [
+      "emp_id",
+      "from_date",
+      "to_date",
+      "status"
+     ],
+     "rows": [
+      [
+       "E1",
+       "22-12-2026",
+       "23-12-2026",
+       "APPROVED"
+      ],
+      [
+       "E2",
+       "24-12-2026",
+       "24-12-2026",
+       "REJECTED"
+      ],
+      [
+       "E3",
+       "20-12-2026",
+       "22-12-2026",
+       "APPROVED"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "absent_date",
+     "pay_status"
+    ],
+    "rows": [
+     [
+      "E1",
+      "22-12-2026",
+      "ON LEAVE"
+     ],
+     [
+      "E1",
+      "23-12-2026",
+      "ON LEAVE"
+     ],
+     [
+      "E1",
+      "26-12-2026",
+      "UNPAID"
+     ],
+     [
+      "E2",
+      "24-12-2026",
+      "UNPAID"
+     ],
+     [
+      "E3",
+      "23-12-2026",
+      "UNPAID"
+     ]
+    ]
+   },
+   "output_note": "E2's leave was rejected and E3's leave ended a day earlier, so both are UNPAID.",
+   "task": "For every absence show emp_id, absent_date and pay_status (ON LEAVE or UNPAID), ordered by emp_id and date.",
+   "hint": "Put the range check and the APPROVED check in the ON clause, then use NVL2 on a leave column.",
+   "solution": "SELECT a.emp_id, a.absent_date,\n       NVL2(l.emp_id, 'ON LEAVE', 'UNPAID') AS pay_status\nFROM   absences a\nLEFT   JOIN leaves l\n  ON   l.emp_id = a.emp_id\n AND   a.absent_date BETWEEN l.from_date AND l.to_date\n AND   l.status = 'APPROVED'\nORDER  BY a.emp_id, a.absent_date;",
+   "simple": "Think of a calendar where approved leaves are coloured blocks. For each absent day you check: does a coloured block cover this day? If yes, it is leave; if not, the day is unpaid.",
+   "remember": "Range join: day BETWEEN from AND to, inside ON.",
+   "why": "The join matches an absence to a leave whose range contains the date. Keeping all conditions in ON preserves every absence, and NVL2 turns match or no-match into a label.",
+   "tip": "Say moving status = APPROVED to WHERE would delete the UNPAID rows instead of labelling them.",
+   "steps": [
+    {
+     "say": "Step one. Left join leaves for the same employee.",
+     "find": "LEFT   JOIN leaves l",
+     "to": "ON   l.emp_id = a.emp_id"
+    },
+    {
+     "say": "Step two. The leave must cover the day and be approved.",
+     "find": "AND   a.absent_date BETWEEN l.from_date AND l.to_date",
+     "to": "AND   l.status = 'APPROVED'"
+    },
+    {
+     "say": "Step three. A match means on leave, no match means unpaid.",
+     "find": "NVL2(l.emp_id, 'ON LEAVE', 'UNPAID') AS pay_status"
+    },
+    {
+     "say": "Finally, only E1's first two days are paid leave.",
+     "find": "ORDER  BY a.emp_id, a.absent_date;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-213",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Join on cleaned keys with UPPER TRIM",
+   "domain": "Healthcare/Pharmacy stock",
+   "title": "Match a messy supplier stock feed",
+   "scenario": "A pharmacy chain loads a supplier stock file. The supplier types codes in lowercase and with stray spaces, so a plain join matches nothing.",
+   "schema": "MEDICINES(\n  med_code VARCHAR2(10),  -- clean, uppercase\n  med_name VARCHAR2(30)\n)\nSUPPLIER_FEED(\n  feed_code VARCHAR2(10), -- messy: case and spaces\n  qty       NUMBER\n)",
+   "data": [
+    {
+     "name": "MEDICINES",
+     "cols": [
+      "med_code",
+      "med_name"
+     ],
+     "rows": [
+      [
+       "PCM500",
+       "Paracetamol 500"
+      ],
+      [
+       "AMX250",
+       "Amoxicillin 250"
+      ],
+      [
+       "CET10",
+       "Cetirizine 10"
+      ]
+     ]
+    },
+    {
+     "name": "SUPPLIER_FEED",
+     "cols": [
+      "feed_code",
+      "qty"
+     ],
+     "rows": [
+      [
+       " pcm500",
+       "200"
+      ],
+      [
+       "AMX250 ",
+       "50"
+      ],
+      [
+       "cet10",
+       "120"
+      ],
+      [
+       "ORS01",
+       "80"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "med_code",
+     "med_name",
+     "qty"
+    ],
+    "rows": [
+     [
+      "AMX250",
+      "Amoxicillin 250",
+      "50"
+     ],
+     [
+      "CET10",
+      "Cetirizine 10",
+      "120"
+     ],
+     [
+      "PCM500",
+      "Paracetamol 500",
+      "200"
+     ]
+    ]
+   },
+   "output_note": "ORS01 is not in MEDICINES, so it is dropped. A plain m.med_code = f.feed_code returns 0 rows.",
+   "task": "Match feed rows to medicines ignoring case and spaces. Show med_code, med_name and qty, ordered by med_code.",
+   "hint": "Clean only the messy side: UPPER(TRIM(feed_code)).",
+   "solution": "SELECT m.med_code, m.med_name, f.qty\nFROM   supplier_feed f\nJOIN   medicines m\n  ON   m.med_code = UPPER(TRIM(f.feed_code))\nORDER  BY m.med_code;",
+   "simple": "Think of matching name tags where some are written \" ravi\" and some \"RAVI \". A person sees they are the same, but a computer compares letter by letter. Trimming spaces and making capitals first makes the tags look identical.",
+   "remember": "Clean the messy key, then compare.",
+   "why": "VARCHAR2 comparison is exact, so case and trailing spaces break equality. Applying UPPER(TRIM()) to the feed side normalises it while the clean side can still use its index.",
+   "tip": "Mention wrapping the indexed column in a function blocks its normal index, so clean the other side.",
+   "steps": [
+    {
+     "say": "Step one. Join the feed to the medicine master.",
+     "find": "JOIN   medicines m"
+    },
+    {
+     "say": "Step two. Trim spaces and make capitals on the feed code before comparing.",
+     "find": "ON   m.med_code = UPPER(TRIM(f.feed_code))"
+    },
+    {
+     "say": "Finally, three medicines match. The unknown ORS code drops out.",
+     "find": "ORDER  BY m.med_code;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-214",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "OR join condition matches twice",
+   "domain": "E-commerce/Guest checkout",
+   "title": "Link guest orders to accounts",
+   "scenario": "An online store links guest-checkout orders to registered accounts by phone OR email. One guest used one account's phone and another account's email.",
+   "schema": "ACCOUNTS(\n  account_id VARCHAR2(5),\n  phone      VARCHAR2(10),\n  email      VARCHAR2(40)\n)\nGUEST_ORDERS(\n  order_id VARCHAR2(5),\n  phone    VARCHAR2(10),\n  email    VARCHAR2(40),   -- may be NULL\n  amount   NUMBER\n)",
+   "data": [
+    {
+     "name": "ACCOUNTS",
+     "cols": [
+      "account_id",
+      "phone",
+      "email"
+     ],
+     "rows": [
+      [
+       "A1",
+       "9810000001",
+       "riya@mail.in"
+      ],
+      [
+       "A2",
+       "9810000002",
+       "riya.s@mail.in"
+      ],
+      [
+       "A3",
+       "9810000003",
+       "tarun@mail.in"
+      ]
+     ]
+    },
+    {
+     "name": "GUEST_ORDERS",
+     "cols": [
+      "order_id",
+      "phone",
+      "email",
+      "amount"
+     ],
+     "rows": [
+      [
+       "G1",
+       "9810000001",
+       "riya.s@mail.in",
+       "1299"
+      ],
+      [
+       "G2",
+       "9810000003",
+       "NULL",
+       "499"
+      ],
+      [
+       "G3",
+       "9899999999",
+       "new@mail.in",
+       "799"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "account_id",
+     "matches"
+    ],
+    "rows": [
+     [
+      "G1",
+      "A1",
+      "2"
+     ],
+     [
+      "G1",
+      "A2",
+      "2"
+     ],
+     [
+      "G2",
+      "A3",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "G1 matches A1 by phone and A2 by email, so it needs manual review. G3 matches nobody.",
+   "task": "Link each guest order to accounts sharing its phone or email. Show order_id, account_id and how many accounts that order matched. Order by order_id, account_id.",
+   "hint": "Join with OR, then COUNT(*) OVER (PARTITION BY order_id).",
+   "solution": "SELECT g.order_id, a.account_id,\n       COUNT(*) OVER (PARTITION BY g.order_id) AS matches\nFROM   guest_orders g\nJOIN   accounts a\n  ON   a.phone = g.phone\n   OR  a.email = g.email\nORDER  BY g.order_id, a.account_id;",
+   "simple": "Think of finding the owner of a lost bag by phone number OR email. If the phone points to one person and the email to another, you now have two possible owners. The count shows how many owners each bag found.",
+   "remember": "OR in ON can match many rows; count them.",
+   "why": "A join condition with OR keeps a pair if either test is true, so one order can match different accounts on different columns. The window COUNT flags such fan-out without removing rows.",
+   "tip": "Say OR joins also hurt performance, so a UNION of two equi-joins is a common rewrite.",
+   "steps": [
+    {
+     "say": "Step one. Match on phone or email.",
+     "find": "ON   a.phone = g.phone",
+     "to": "OR  a.email = g.email"
+    },
+    {
+     "say": "Step two. Count how many accounts each order matched.",
+     "find": "COUNT(*) OVER (PARTITION BY g.order_id) AS matches"
+    },
+    {
+     "say": "Finally, G1 matched two accounts, so it needs a human check.",
+     "find": "ORDER  BY g.order_id, a.account_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-215",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Oracle (+) needed on filter columns",
+   "domain": "Airlines/Flight delays",
+   "title": "All flights with one day's delay",
+   "scenario": "An old airline report uses Oracle (+) join syntax. It must list every flight with its delay on 22-12-2026, blank when there was none that day.",
+   "schema": "FLIGHTS(\n  flight_no VARCHAR2(6),\n  route     VARCHAR2(10)\n)\nDELAYS(\n  flight_no  VARCHAR2(6),\n  delay_date DATE,\n  minutes    NUMBER\n)",
+   "data": [
+    {
+     "name": "FLIGHTS",
+     "cols": [
+      "flight_no",
+      "route"
+     ],
+     "rows": [
+      [
+       "6E201",
+       "DEL-BOM"
+      ],
+      [
+       "6E305",
+       "BLR-HYD"
+      ],
+      [
+       "AI440",
+       "MAA-CCU"
+      ]
+     ]
+    },
+    {
+     "name": "DELAYS",
+     "cols": [
+      "flight_no",
+      "delay_date",
+      "minutes"
+     ],
+     "rows": [
+      [
+       "6E201",
+       "21-12-2026",
+       "30"
+      ],
+      [
+       "6E201",
+       "22-12-2026",
+       "45"
+      ],
+      [
+       "AI440",
+       "21-12-2026",
+       "20"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "flight_no",
+     "route",
+     "minutes"
+    ],
+    "rows": [
+     [
+      "6E201",
+      "DEL-BOM",
+      "45"
+     ],
+     [
+      "6E305",
+      "BLR-HYD",
+      "NULL"
+     ],
+     [
+      "AI440",
+      "MAA-CCU",
+      "NULL"
+     ]
+    ]
+   },
+   "output_note": "Without (+) on delay_date, the date test runs after the join and drops 6E305 and AI440.",
+   "task": "Using (+) syntax, show every flight with its delay minutes on 22-12-2026 (NULL if none), ordered by flight_no.",
+   "hint": "Every condition on the optional table needs (+), including the date filter.",
+   "solution": "SELECT f.flight_no, f.route, d.minutes\nFROM   flights f, delays d\nWHERE  d.flight_no(+)  = f.flight_no\nAND    d.delay_date(+) = DATE '2026-12-22'\nORDER  BY f.flight_no;",
+   "simple": "Think of (+) as a sticker that says \"this side may be empty\". If you stick it on the flight number but forget it on the date, the date check throws away flights with no delay. Every check on the optional table needs the sticker.",
+   "remember": "(+) on every column of the optional table.",
+   "why": "In Oracle's old outer-join syntax, a predicate on the outer table without (+) is applied after the join like a WHERE filter. NULL delay_date fails it, turning the outer join into an inner join.",
+   "tip": "Mention ANSI LEFT JOIN ... ON with both conditions is clearer and preferred today.",
+   "steps": [
+    {
+     "say": "Step one. Mark the delays side as optional on flight number.",
+     "find": "WHERE  d.flight_no(+)  = f.flight_no"
+    },
+    {
+     "say": "Step two. Mark the date filter optional too, so flights without a delay stay.",
+     "find": "AND    d.delay_date(+) = DATE '2026-12-22'"
+    },
+    {
+     "say": "Finally, only 6E201 shows forty five minutes; the others show blank.",
+     "find": "ORDER  BY f.flight_no;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-216",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Inner join after LEFT JOIN drops rows",
+   "domain": "Ed-tech/Assignments",
+   "title": "Keep students with no submissions",
+   "scenario": "A coding bootcamp lists every student with their submissions and assignment titles. A student who has submitted nothing must still appear.",
+   "schema": "STUDENTS(\n  student_id VARCHAR2(3),\n  name       VARCHAR2(30)\n)\nSUBMISSIONS(\n  sub_id        NUMBER,\n  student_id    VARCHAR2(3),\n  assignment_id VARCHAR2(3),\n  score         NUMBER\n)\nASSIGNMENTS(\n  assignment_id VARCHAR2(3),\n  title         VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "STUDENTS",
+     "cols": [
+      "student_id",
+      "name"
+     ],
+     "rows": [
+      [
+       "S1",
+       "Pooja"
+      ],
+      [
+       "S2",
+       "Nikhil"
+      ],
+      [
+       "S3",
+       "Zoya"
+      ]
+     ]
+    },
+    {
+     "name": "SUBMISSIONS",
+     "cols": [
+      "sub_id",
+      "student_id",
+      "assignment_id",
+      "score"
+     ],
+     "rows": [
+      [
+       "1",
+       "S1",
+       "A1",
+       "8"
+      ],
+      [
+       "2",
+       "S1",
+       "A2",
+       "9"
+      ],
+      [
+       "3",
+       "S2",
+       "A1",
+       "6"
+      ]
+     ]
+    },
+    {
+     "name": "ASSIGNMENTS",
+     "cols": [
+      "assignment_id",
+      "title"
+     ],
+     "rows": [
+      [
+       "A1",
+       "Arrays"
+      ],
+      [
+       "A2",
+       "Loops"
+      ],
+      [
+       "A3",
+       "Strings"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "name",
+     "title",
+     "score"
+    ],
+    "rows": [
+     [
+      "Nikhil",
+      "Arrays",
+      "6"
+     ],
+     [
+      "Pooja",
+      "Arrays",
+      "8"
+     ],
+     [
+      "Pooja",
+      "Loops",
+      "9"
+     ],
+     [
+      "Zoya",
+      "NULL",
+      "NULL"
+     ]
+    ]
+   },
+   "output_note": "With an inner JOIN to assignments after the LEFT JOIN, Zoya's NULL assignment_id fails the match and she disappears.",
+   "task": "List every student with assignment title and score (NULLs when nothing submitted), ordered by name and title.",
+   "hint": "Once a LEFT JOIN brings NULLs, every later join on those columns must also be LEFT.",
+   "solution": "SELECT s.name, a.title, sb.score\nFROM   students s\nLEFT   JOIN submissions sb ON sb.student_id   = s.student_id\nLEFT   JOIN assignments a  ON a.assignment_id = sb.assignment_id\nORDER  BY s.name, a.title;",
+   "simple": "Think of passing a list of students down a line of checks. The first check keeps everyone, even those with no homework. If the next check says \"only those with homework\", the empty-handed students get thrown out after all. Both checks must be the kind that keeps everyone.",
+   "remember": "After a LEFT JOIN, keep joining LEFT.",
+   "why": "The first LEFT JOIN gives Zoya NULL submission columns. An inner join comparing a.assignment_id = NULL is never true, so it removes her row, quietly undoing the outer join.",
+   "tip": "Say you scan a join chain for any INNER JOIN that uses a column from an outer-joined table.",
+   "steps": [
+    {
+     "say": "Step one. Left join submissions, so Zoya stays with blanks.",
+     "find": "LEFT   JOIN submissions sb"
+    },
+    {
+     "say": "Step two. Also left join assignments, or Zoya's blank row is thrown away.",
+     "find": "LEFT   JOIN assignments a"
+    },
+    {
+     "say": "Finally, Zoya appears with no title and no score.",
+     "find": "ORDER  BY s.name, a.title;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-217",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "NOT EXISTS keeps duplicate rows",
+   "domain": "Railways/Tatkal requests",
+   "title": "Every unconfirmed tatkal request",
+   "scenario": "A railway booking app logs each tatkal attempt as a request; a PNR can be requested twice. Support needs every request row whose PNR never got confirmed.",
+   "schema": "BOOKING_REQUESTS(\n  req_id NUMBER,\n  pnr    VARCHAR2(10)\n)\nCONFIRMED(\n  pnr VARCHAR2(10)\n)",
+   "data": [
+    {
+     "name": "BOOKING_REQUESTS",
+     "cols": [
+      "req_id",
+      "pnr"
+     ],
+     "rows": [
+      [
+       "1",
+       "PNR101"
+      ],
+      [
+       "2",
+       "PNR102"
+      ],
+      [
+       "3",
+       "PNR102"
+      ],
+      [
+       "4",
+       "PNR103"
+      ],
+      [
+       "5",
+       "PNR104"
+      ]
+     ]
+    },
+    {
+     "name": "CONFIRMED",
+     "cols": [
+      "pnr"
+     ],
+     "rows": [
+      [
+       "PNR101"
+      ],
+      [
+       "PNR103"
+      ],
+      [
+       "PNR105"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "req_id",
+     "pnr"
+    ],
+    "rows": [
+     [
+      "2",
+      "PNR102"
+     ],
+     [
+      "3",
+      "PNR102"
+     ],
+     [
+      "5",
+      "PNR104"
+     ]
+    ]
+   },
+   "output_note": "SELECT pnr FROM booking_requests MINUS SELECT pnr FROM confirmed gives only 2 rows: MINUS removes duplicates and cannot show req_id.",
+   "task": "List req_id and pnr for every request whose PNR is not in CONFIRMED, keeping repeated requests. Order by req_id.",
+   "hint": "NOT EXISTS filters row by row; MINUS works on distinct values.",
+   "solution": "SELECT r.req_id, r.pnr\nFROM   booking_requests r\nWHERE  NOT EXISTS (SELECT 1\n                   FROM   confirmed c\n                   WHERE  c.pnr = r.pnr)\nORDER  BY r.req_id;",
+   "simple": "Think of a pile of ticket slips with two slips for the same PNR. MINUS is like writing the PNR list on a board, where each PNR appears once. NOT EXISTS checks each slip one by one, so both slips stay.",
+   "remember": "MINUS dedupes; NOT EXISTS keeps every row.",
+   "why": "MINUS is a set operator: it returns distinct rows of the first query, so duplicates collapse and only selected columns survive. NOT EXISTS is an anti-join that tests each outer row and keeps all its columns.",
+   "tip": "Mention NOT EXISTS is also NULL-safe, unlike NOT IN.",
+   "steps": [
+    {
+     "say": "Step one. Look at each request.",
+     "find": "FROM   booking_requests r"
+    },
+    {
+     "say": "Step two. Keep it only if no confirmed row has the same PNR.",
+     "find": "WHERE  NOT EXISTS (SELECT 1",
+     "to": "WHERE  c.pnr = r.pnr)"
+    },
+    {
+     "say": "Finally, both requests for PNR one zero two stay, plus PNR one zero four.",
+     "find": "ORDER  BY r.req_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-218",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Semi-join with a date window",
+   "domain": "Fitness/Gym check-ins",
+   "title": "Members active in their first week",
+   "scenario": "A Bengaluru gym chain tracks whether new members visit within their first 7 days, counting the joining day as day 1. Members can check in many times.",
+   "schema": "MEMBERS(\n  member_id VARCHAR2(3),\n  name      VARCHAR2(30),\n  join_date DATE\n)\nCHECKINS(\n  member_id    VARCHAR2(3),\n  checkin_date DATE\n)",
+   "data": [
+    {
+     "name": "MEMBERS",
+     "cols": [
+      "member_id",
+      "name",
+      "join_date"
+     ],
+     "rows": [
+      [
+       "M1",
+       "Kavya",
+       "01-12-2026"
+      ],
+      [
+       "M2",
+       "Harsh",
+       "05-12-2026"
+      ],
+      [
+       "M3",
+       "Lata",
+       "10-12-2026"
+      ],
+      [
+       "M4",
+       "Omar",
+       "12-12-2026"
+      ]
+     ]
+    },
+    {
+     "name": "CHECKINS",
+     "cols": [
+      "member_id",
+      "checkin_date"
+     ],
+     "rows": [
+      [
+       "M1",
+       "03-12-2026"
+      ],
+      [
+       "M1",
+       "05-12-2026"
+      ],
+      [
+       "M2",
+       "15-12-2026"
+      ],
+      [
+       "M3",
+       "16-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "member_id",
+     "name"
+    ],
+    "rows": [
+     [
+      "M1",
+      "Kavya"
+     ],
+     [
+      "M3",
+      "Lata"
+     ]
+    ]
+   },
+   "output_note": "Lata's 16-12 visit is day 7, so it counts. Kavya's two visits still give one row.",
+   "task": "List members (member_id, name) with at least one check-in from join_date to join_date + 6, once each, ordered by member_id.",
+   "hint": "EXISTS with the date range inside the subquery returns each member once.",
+   "solution": "SELECT m.member_id, m.name\nFROM   members m\nWHERE  EXISTS (SELECT 1\n               FROM   checkins c\n               WHERE  c.member_id = m.member_id\n               AND    c.checkin_date BETWEEN m.join_date\n                                         AND m.join_date + 6)\nORDER  BY m.member_id;",
+   "simple": "Think of a teacher asking \"did you come at least once in your first week?\". The answer is yes or no, no matter how many times you came. EXISTS asks exactly that yes-or-no question for each member.",
+   "remember": "EXISTS = \"at least one?\" and returns me once.",
+   "why": "A semi-join returns each outer row at most once, as soon as one matching row is found. Putting the window join_date to join_date + 6 inside the correlated subquery ties the check to each member's own date.",
+   "tip": "Say a plain JOIN would return Kavya twice and need DISTINCT.",
+   "steps": [
+    {
+     "say": "Step one. For each member, look for a check-in by the same member.",
+     "find": "WHERE  EXISTS (SELECT 1",
+     "to": "WHERE  c.member_id = m.member_id"
+    },
+    {
+     "say": "Step two. The visit must fall in the first seven days.",
+     "find": "AND    c.checkin_date BETWEEN m.join_date",
+     "to": "AND m.join_date + 6)"
+    },
+    {
+     "say": "Finally, Kavya and Lata qualify, once each.",
+     "find": "ORDER  BY m.member_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-219",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Activation rate with filtered LEFT JOIN",
+   "domain": "Digital banking/Wallet KYC",
+   "title": "KYC activation rate by signup month",
+   "scenario": "A wallet app counts a signup as activated once any KYC attempt is VERIFIED. Users retry KYC, some never try, and one user was verified twice.",
+   "schema": "SIGNUPS(\n  user_id     VARCHAR2(5),\n  signup_date DATE\n)\nKYC_ATTEMPTS(\n  attempt_id NUMBER,\n  user_id    VARCHAR2(5),\n  status     VARCHAR2(10)  -- FAILED / PENDING / VERIFIED\n)",
+   "data": [
+    {
+     "name": "SIGNUPS",
+     "cols": [
+      "user_id",
+      "signup_date"
+     ],
+     "rows": [
+      [
+       "U1",
+       "10-11-2026"
+      ],
+      [
+       "U2",
+       "22-11-2026"
+      ],
+      [
+       "U3",
+       "02-12-2026"
+      ],
+      [
+       "U4",
+       "09-12-2026"
+      ],
+      [
+       "U5",
+       "15-12-2026"
+      ]
+     ]
+    },
+    {
+     "name": "KYC_ATTEMPTS",
+     "cols": [
+      "attempt_id",
+      "user_id",
+      "status"
+     ],
+     "rows": [
+      [
+       "1",
+       "U1",
+       "FAILED"
+      ],
+      [
+       "2",
+       "U1",
+       "VERIFIED"
+      ],
+      [
+       "3",
+       "U2",
+       "FAILED"
+      ],
+      [
+       "4",
+       "U3",
+       "VERIFIED"
+      ],
+      [
+       "5",
+       "U3",
+       "VERIFIED"
+      ],
+      [
+       "6",
+       "U5",
+       "PENDING"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "signup_month",
+     "activation_rate"
+    ],
+    "rows": [
+     [
+      "2026-11",
+      "0.5"
+     ],
+     [
+      "2026-12",
+      "0.33"
+     ]
+    ]
+   },
+   "output_note": "Nov: U1 of U1, U2. Dec: only U3 of three signups; U3's two VERIFIED rows count once.",
+   "task": "For each signup month (YYYY-MM), show activation_rate = verified users / signups, rounded to 2 decimals. Order by month.",
+   "hint": "Filter VERIFIED in the ON clause and use COUNT(DISTINCT) on both sides.",
+   "solution": "SELECT TO_CHAR(s.signup_date, 'YYYY-MM') AS signup_month,\n       ROUND(COUNT(DISTINCT k.user_id)\n             / COUNT(DISTINCT s.user_id), 2) AS activation_rate\nFROM   signups s\nLEFT   JOIN kyc_attempts k\n  ON   k.user_id = s.user_id\n AND   k.status  = 'VERIFIED'\nGROUP  BY TO_CHAR(s.signup_date, 'YYYY-MM')\nORDER  BY signup_month;",
+   "simple": "Think of a class where you count how many children finished a form. Some tried many times, some never tried. You keep every child on the list, mark only finished forms, and count each child once. Finished children divided by all children is the rate.",
+   "remember": "Filter in ON, COUNT DISTINCT top and bottom.",
+   "why": "The VERIFIED filter sits in ON, so users without a verified attempt stay with NULLs and still count in the denominator. COUNT(DISTINCT k.user_id) ignores those NULLs and repeated verifications.",
+   "tip": "Say putting status = VERIFIED in WHERE would make every month 100 percent.",
+   "steps": [
+    {
+     "say": "Step one. Keep every signup and attach only verified attempts.",
+     "find": "LEFT   JOIN kyc_attempts k",
+     "to": "AND   k.status  = 'VERIFIED'"
+    },
+    {
+     "say": "Step two. Divide distinct verified users by distinct signups.",
+     "find": "ROUND(COUNT(DISTINCT k.user_id)",
+     "to": "/ COUNT(DISTINCT s.user_id), 2) AS activation_rate"
+    },
+    {
+     "say": "Step three. Do it per signup month.",
+     "find": "GROUP  BY TO_CHAR(s.signup_date, 'YYYY-MM')"
+    },
+    {
+     "say": "Finally, November is half, December is zero point three three.",
+     "find": "ORDER  BY signup_month;"
+    }
+   ],
+   "tech": {
+    "pattern": "Signup Activation Rate",
+    "company": "TikTok",
+    "source": "DataLemur",
+    "url": "https://datalemur.com/questions"
+   },
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-220",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Chained FULL JOIN needs COALESCE key",
+   "domain": "Logistics/Warehouses",
+   "title": "One stock row per SKU, three warehouses",
+   "scenario": "A logistics firm keeps stock in Pune, Nagpur and Indore warehouses, each in its own table. Any SKU can be missing from any warehouse.",
+   "schema": "STOCK_PUNE(\n  sku VARCHAR2(5),\n  qty NUMBER\n)\nSTOCK_NAGPUR(\n  sku VARCHAR2(5),\n  qty NUMBER\n)\nSTOCK_INDORE(\n  sku VARCHAR2(5),\n  qty NUMBER\n)",
+   "data": [
+    {
+     "name": "STOCK_PUNE",
+     "cols": [
+      "sku",
+      "qty"
+     ],
+     "rows": [
+      [
+       "K1",
+       "10"
+      ],
+      [
+       "K2",
+       "5"
+      ],
+      [
+       "K5",
+       "8"
+      ]
+     ]
+    },
+    {
+     "name": "STOCK_NAGPUR",
+     "cols": [
+      "sku",
+      "qty"
+     ],
+     "rows": [
+      [
+       "K1",
+       "2"
+      ],
+      [
+       "K2",
+       "7"
+      ],
+      [
+       "K3",
+       "4"
+      ]
+     ]
+    },
+    {
+     "name": "STOCK_INDORE",
+     "cols": [
+      "sku",
+      "qty"
+     ],
+     "rows": [
+      [
+       "K3",
+       "6"
+      ],
+      [
+       "K4",
+       "2"
+      ],
+      [
+       "K5",
+       "1"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "sku",
+     "pune",
+     "nagpur",
+     "indore"
+    ],
+    "rows": [
+     [
+      "K1",
+      "10",
+      "2",
+      "0"
+     ],
+     [
+      "K2",
+      "5",
+      "7",
+      "0"
+     ],
+     [
+      "K3",
+      "0",
+      "4",
+      "6"
+     ],
+     [
+      "K4",
+      "0",
+      "0",
+      "2"
+     ],
+     [
+      "K5",
+      "8",
+      "0",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "Joining Indore ON i.sku = p.sku would split K3 into two rows, because K3 is not in Pune.",
+   "task": "Show one row per SKU with quantities in pune, nagpur and indore (0 if missing), ordered by sku.",
+   "hint": "The second FULL JOIN must match on whichever SKU the first join produced.",
+   "solution": "SELECT COALESCE(p.sku, n.sku, i.sku) AS sku,\n       NVL(p.qty, 0) AS pune,\n       NVL(n.qty, 0) AS nagpur,\n       NVL(i.qty, 0) AS indore\nFROM   stock_pune p\nFULL   JOIN stock_nagpur n ON n.sku = p.sku\nFULL   JOIN stock_indore i ON i.sku = COALESCE(p.sku, n.sku)\nORDER  BY sku;",
+   "simple": "Think of three shop shelves, each with its own list. You merge the first two lists, and some items now come only from the second list. When adding the third list, you must match against the merged name, not just the first list's name.",
+   "remember": "Third FULL JOIN matches COALESCE of earlier keys.",
+   "why": "After the first FULL JOIN, a SKU present only in Nagpur has p.sku NULL. Matching the third table on p.sku alone misses it and creates a second row, so the key must be COALESCE(p.sku, n.sku).",
+   "tip": "Mention UNION ALL then GROUP BY sku is a simpler alternative for many sources.",
+   "steps": [
+    {
+     "say": "Step one. Full join Pune and Nagpur on SKU.",
+     "find": "FULL   JOIN stock_nagpur n ON n.sku = p.sku"
+    },
+    {
+     "say": "Step two. Join Indore on whichever SKU the first join found.",
+     "find": "FULL   JOIN stock_indore i ON i.sku = COALESCE(p.sku, n.sku)"
+    },
+    {
+     "say": "Step three. Show one SKU and zeros for gaps.",
+     "find": "SELECT COALESCE(p.sku, n.sku, i.sku) AS sku,",
+     "to": "NVL(i.qty, 0) AS indore"
+    },
+    {
+     "say": "Finally, K3 is one row: four in Nagpur, six in Indore.",
+     "find": "ORDER  BY sku;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-221",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Non-equi LEFT JOIN window counts",
+   "domain": "Streaming/Ad campaigns",
+   "title": "Ad impressions inside each campaign window",
+   "scenario": "A cricket streaming app runs ad campaigns in time windows that can overlap. An impression counts for every campaign live at that moment; the end time is exclusive.",
+   "schema": "CAMPAIGNS(\n  campaign_id VARCHAR2(3),\n  start_ts    DATE,  -- inclusive\n  end_ts      DATE   -- exclusive\n)\nIMPRESSIONS(\n  imp_id   NUMBER,\n  shown_at DATE\n)",
+   "data": [
+    {
+     "name": "CAMPAIGNS",
+     "cols": [
+      "campaign_id",
+      "start_ts",
+      "end_ts"
+     ],
+     "rows": [
+      [
+       "C1",
+       "23-12-2026 19:00",
+       "23-12-2026 21:00"
+      ],
+      [
+       "C2",
+       "23-12-2026 20:00",
+       "23-12-2026 22:00"
+      ],
+      [
+       "C3",
+       "23-12-2026 23:00",
+       "23-12-2026 23:30"
+      ]
+     ]
+    },
+    {
+     "name": "IMPRESSIONS",
+     "cols": [
+      "imp_id",
+      "shown_at"
+     ],
+     "rows": [
+      [
+       "1",
+       "23-12-2026 19:15"
+      ],
+      [
+       "2",
+       "23-12-2026 20:00"
+      ],
+      [
+       "3",
+       "23-12-2026 20:59"
+      ],
+      [
+       "4",
+       "23-12-2026 21:00"
+      ],
+      [
+       "5",
+       "23-12-2026 22:10"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "campaign_id",
+     "impressions"
+    ],
+    "rows": [
+     [
+      "C1",
+      "3"
+     ],
+     [
+      "C2",
+      "3"
+     ],
+     [
+      "C3",
+      "0"
+     ]
+    ]
+   },
+   "output_note": "Impressions 2 and 3 count for both C1 and C2. Impression 4 at 21:00 belongs only to C2. C3 shows 0.",
+   "task": "Count impressions per campaign where start_ts <= shown_at < end_ts, showing 0 for campaigns with none. Order by campaign_id.",
+   "hint": "LEFT JOIN on a time range, then COUNT a column from the impressions side.",
+   "solution": "SELECT c.campaign_id, COUNT(i.imp_id) AS impressions\nFROM   campaigns c\nLEFT   JOIN impressions i\n  ON   i.shown_at >= c.start_ts\n AND   i.shown_at <  c.end_ts\nGROUP  BY c.campaign_id\nORDER  BY c.campaign_id;",
+   "simple": "Think of shop timings like 7 to 9 pm, where 9 pm sharp means closed. Each ad shown is dropped into every shop that was open at that minute. Shops nobody visited still get counted, as zero.",
+   "remember": "Time window join: >= start AND < end.",
+   "why": "The non-equi join pairs each campaign with every impression inside its half-open window, so overlapping campaigns can share impressions. LEFT JOIN plus COUNT(i.imp_id) keeps empty campaigns with 0, since COUNT of a column skips NULLs.",
+   "tip": "Say COUNT(*) here would wrongly give C3 a count of 1.",
+   "steps": [
+    {
+     "say": "Step one. Left join impressions whose time falls inside the campaign window.",
+     "find": "LEFT   JOIN impressions i",
+     "to": "AND   i.shown_at <  c.end_ts"
+    },
+    {
+     "say": "Step two. Count impression ids, which skips the empty match.",
+     "find": "SELECT c.campaign_id, COUNT(i.imp_id) AS impressions"
+    },
+    {
+     "say": "Finally, C1 and C2 get three each, and C3 gets zero.",
+     "find": "ORDER  BY c.campaign_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-222",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Division with double NOT EXISTS",
+   "domain": "Ride-hailing/Driver training",
+   "title": "Drivers who finished every required module",
+   "scenario": "A cab aggregator lets drivers go online only after finishing all required training modules. Drivers also take optional modules and sometimes repeat one.",
+   "schema": "DRIVERS(\n  driver_id VARCHAR2(3),\n  name      VARCHAR2(30)\n)\nREQUIRED_MODULES(\n  module_id VARCHAR2(3)\n)\nCOMPLETED(\n  driver_id VARCHAR2(3),\n  module_id VARCHAR2(3)   -- may repeat, may be optional\n)",
+   "data": [
+    {
+     "name": "DRIVERS",
+     "cols": [
+      "driver_id",
+      "name"
+     ],
+     "rows": [
+      [
+       "D1",
+       "Ramesh"
+      ],
+      [
+       "D2",
+       "Suresh"
+      ],
+      [
+       "D3",
+       "Anil"
+      ],
+      [
+       "D4",
+       "Joseph"
+      ]
+     ]
+    },
+    {
+     "name": "REQUIRED_MODULES",
+     "cols": [
+      "module_id"
+     ],
+     "rows": [
+      [
+       "M1"
+      ],
+      [
+       "M2"
+      ],
+      [
+       "M3"
+      ]
+     ]
+    },
+    {
+     "name": "COMPLETED",
+     "cols": [
+      "driver_id",
+      "module_id"
+     ],
+     "rows": [
+      [
+       "D1",
+       "M1"
+      ],
+      [
+       "D1",
+       "M2"
+      ],
+      [
+       "D1",
+       "M3"
+      ],
+      [
+       "D2",
+       "M1"
+      ],
+      [
+       "D2",
+       "M2"
+      ],
+      [
+       "D2",
+       "M2"
+      ],
+      [
+       "D2",
+       "M4"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "driver_id",
+     "name"
+    ],
+    "rows": [
+     [
+      "D1",
+      "Ramesh"
+     ]
+    ]
+   },
+   "output_note": "D2 has 4 completion rows but never did M3. A plain COUNT(*) >= 3 would wrongly pass D2.",
+   "task": "List drivers who completed every module in REQUIRED_MODULES, ordered by driver_id. Repeats and optional modules must not fool the check.",
+   "hint": "Keep a driver if there is no required module that the driver has not completed.",
+   "solution": "SELECT d.driver_id, d.name\nFROM   drivers d\nWHERE  NOT EXISTS (\n         SELECT 1\n         FROM   required_modules r\n         WHERE  NOT EXISTS (\n                  SELECT 1\n                  FROM   completed c\n                  WHERE  c.driver_id = d.driver_id\n                  AND    c.module_id = r.module_id))\nORDER  BY d.driver_id;",
+   "simple": "Think of a checklist with three boxes. Instead of counting ticks, you ask \"is there any box left empty?\". If no box is empty, the driver is done. Extra or repeated ticks do not matter.",
+   "remember": "All done = no required item missing.",
+   "why": "Relational division asks for drivers related to every required module. Double NOT EXISTS says no required module exists without a matching completion, so duplicates and optional modules cannot inflate the result.",
+   "tip": "Mention the COUNT(DISTINCT) version must also filter to required modules only.",
+   "steps": [
+    {
+     "say": "Step one. For each driver, look for a required module.",
+     "find": "FROM   required_modules r"
+    },
+    {
+     "say": "Step two. That module counts as missing if the driver has no completion for it.",
+     "find": "FROM   completed c",
+     "to": "AND    c.module_id = r.module_id))"
+    },
+    {
+     "say": "Step three. Keep drivers with no missing module.",
+     "find": "WHERE  NOT EXISTS ("
+    },
+    {
+     "say": "Finally, only D1 qualifies. D2 never did module three.",
+     "find": "ORDER  BY d.driver_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-223",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "OUTER APPLY top-N keeps empty parents",
+   "domain": "Food delivery/Restaurants",
+   "title": "Top two dishes for every restaurant",
+   "scenario": "A food app shows the two best-selling dishes on each restaurant card. A newly listed restaurant has no sales yet but must still get a card.",
+   "schema": "RESTAURANTS(\n  rest_id VARCHAR2(3),\n  name    VARCHAR2(30)\n)\nDISH_SALES(\n  rest_id VARCHAR2(3),\n  dish    VARCHAR2(30),\n  orders  NUMBER\n)",
+   "data": [
+    {
+     "name": "RESTAURANTS",
+     "cols": [
+      "rest_id",
+      "name"
+     ],
+     "rows": [
+      [
+       "R1",
+       "Biryani House"
+      ],
+      [
+       "R2",
+       "Dosa Corner"
+      ],
+      [
+       "R3",
+       "Momo Point"
+      ]
+     ]
+    },
+    {
+     "name": "DISH_SALES",
+     "cols": [
+      "rest_id",
+      "dish",
+      "orders"
+     ],
+     "rows": [
+      [
+       "R1",
+       "Chicken Biryani",
+       "120"
+      ],
+      [
+       "R1",
+       "Veg Biryani",
+       "80"
+      ],
+      [
+       "R1",
+       "Raita",
+       "80"
+      ],
+      [
+       "R2",
+       "Masala Dosa",
+       "150"
+      ],
+      [
+       "R2",
+       "Idli",
+       "90"
+      ],
+      [
+       "R2",
+       "Vada",
+       "40"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "name",
+     "dish",
+     "orders"
+    ],
+    "rows": [
+     [
+      "Biryani House",
+      "Chicken Biryani",
+      "120"
+     ],
+     [
+      "Biryani House",
+      "Raita",
+      "80"
+     ],
+     [
+      "Dosa Corner",
+      "Masala Dosa",
+      "150"
+     ],
+     [
+      "Dosa Corner",
+      "Idli",
+      "90"
+     ],
+     [
+      "Momo Point",
+      "NULL",
+      "NULL"
+     ]
+    ]
+   },
+   "output_note": "Raita beats Veg Biryani on the 80-order tie by name. CROSS APPLY would drop Momo Point.",
+   "task": "For every restaurant show up to 2 dishes with most orders (ties broken by dish name), keeping restaurants with no sales. Order by name, orders descending.",
+   "hint": "OUTER APPLY runs a small top-N query per restaurant and keeps it even when that query is empty.",
+   "solution": "SELECT r.name, t.dish, t.orders\nFROM   restaurants r\nOUTER  APPLY (SELECT d.dish, d.orders\n              FROM   dish_sales d\n              WHERE  d.rest_id = r.rest_id\n              ORDER  BY d.orders DESC, d.dish\n              FETCH  FIRST 2 ROWS ONLY) t\nORDER  BY r.name, t.orders DESC;",
+   "simple": "Think of asking each restaurant owner \"tell me your two best dishes\". Each owner checks only their own menu. A brand new owner says \"none yet\", and you still write their name on the list with a blank.",
+   "remember": "OUTER APPLY = per-row subquery, keep empty parents.",
+   "why": "APPLY lets the inline view reference r.rest_id, so FETCH FIRST 2 runs once per restaurant. OUTER APPLY behaves like a LEFT JOIN and keeps restaurants whose subquery returns nothing; CROSS APPLY behaves like an inner join.",
+   "tip": "Mention LATERAL is the ANSI keyword; Oracle 12c supports both.",
+   "steps": [
+    {
+     "say": "Step one. For each restaurant, run a small query on its own sales.",
+     "find": "OUTER  APPLY (SELECT d.dish, d.orders",
+     "to": "WHERE  d.rest_id = r.rest_id"
+    },
+    {
+     "say": "Step two. Sort by orders, break ties by name, and keep two.",
+     "find": "ORDER  BY d.orders DESC, d.dish",
+     "to": "FETCH  FIRST 2 ROWS ONLY) t"
+    },
+    {
+     "say": "Finally, Momo Point still appears with blanks, because outer apply keeps it.",
+     "find": "ORDER  BY r.name, t.orders DESC;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-224",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "One-to-one matching with ROW_NUMBER",
+   "domain": "Payments/Settlement",
+   "title": "Pair payouts with bank credits once",
+   "scenario": "A merchant matches payment-gateway payouts to bank credits by amount. Two payouts of the same amount must not both grab the same credit. A credit should arrive within 1 day.",
+   "schema": "GATEWAY_PAYOUTS(\n  payout_id   VARCHAR2(3),\n  payout_date DATE,\n  amount      NUMBER\n)\nBANK_CREDITS(\n  credit_id   VARCHAR2(3),\n  credit_date DATE,\n  amount      NUMBER\n)",
+   "data": [
+    {
+     "name": "GATEWAY_PAYOUTS",
+     "cols": [
+      "payout_id",
+      "payout_date",
+      "amount"
+     ],
+     "rows": [
+      [
+       "P1",
+       "21-12-2026",
+       "5000"
+      ],
+      [
+       "P2",
+       "21-12-2026",
+       "5000"
+      ],
+      [
+       "P3",
+       "22-12-2026",
+       "1200"
+      ],
+      [
+       "P4",
+       "22-12-2026",
+       "900"
+      ]
+     ]
+    },
+    {
+     "name": "BANK_CREDITS",
+     "cols": [
+      "credit_id",
+      "credit_date",
+      "amount"
+     ],
+     "rows": [
+      [
+       "K1",
+       "22-12-2026",
+       "5000"
+      ],
+      [
+       "K2",
+       "22-12-2026",
+       "5000"
+      ],
+      [
+       "K3",
+       "25-12-2026",
+       "1200"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "payout_id",
+     "credit_id",
+     "status"
+    ],
+    "rows": [
+     [
+      "P1",
+      "K1",
+      "MATCHED"
+     ],
+     [
+      "P2",
+      "K2",
+      "MATCHED"
+     ],
+     [
+      "P3",
+      "K3",
+      "LATE"
+     ],
+     [
+      "P4",
+      "NULL",
+      "MISSING"
+     ]
+    ]
+   },
+   "output_note": "Joining on amount alone gives 4 rows for the two 5000 payouts (2 x 2). Numbering pairs the 1st with the 1st.",
+   "task": "Pair the nth payout of an amount with the nth credit of that amount (by date, then id). Show payout_id, credit_id and status: MISSING, MATCHED (0-1 day) or LATE. Order by payout_id.",
+   "hint": "Number both sides with ROW_NUMBER per amount, then join on amount and the number.",
+   "solution": "WITH p AS (SELECT g.*, ROW_NUMBER() OVER (PARTITION BY amount\n                     ORDER BY payout_date, payout_id) AS rn\n           FROM   gateway_payouts g),\n     c AS (SELECT b.*, ROW_NUMBER() OVER (PARTITION BY amount\n                     ORDER BY credit_date, credit_id) AS rn\n           FROM   bank_credits b)\nSELECT p.payout_id, c.credit_id,\n       CASE WHEN c.credit_id IS NULL THEN 'MISSING'\n            WHEN c.credit_date - p.payout_date BETWEEN 0 AND 1 THEN 'MATCHED'\n            ELSE 'LATE' END AS status\nFROM   p\nLEFT   JOIN c ON c.amount = p.amount AND c.rn = p.rn\nORDER  BY p.payout_id;",
+   "simple": "Think of two queues of people holding the same ticket number 5000. Instead of everyone shaking hands with everyone, the first in one queue pairs with the first in the other, second with second. Then you check if each pair arrived close enough in time.",
+   "remember": "Number both sides, join on the number: no double grabs.",
+   "why": "Joining on amount alone is many-to-many for repeated amounts. ROW_NUMBER per amount gives each payout and credit a sequence, so joining on (amount, rn) makes pairing one-to-one before checking the date gap.",
+   "tip": "Say real reconciliation also handles tolerance on amount, but the numbering trick stays the same.",
+   "steps": [
+    {
+     "say": "Step one. Number payouts within each amount by date.",
+     "find": "WITH p AS (SELECT g.*, ROW_NUMBER() OVER (PARTITION BY amount"
+    },
+    {
+     "say": "Step two. Number bank credits the same way.",
+     "find": "c AS (SELECT b.*, ROW_NUMBER() OVER (PARTITION BY amount"
+    },
+    {
+     "say": "Step three. Pair first with first, second with second.",
+     "find": "LEFT   JOIN c ON c.amount = p.amount AND c.rn = p.rn"
+    },
+    {
+     "say": "Step four. Label each pair by how many days apart they are.",
+     "find": "CASE WHEN c.credit_id IS NULL THEN 'MISSING'",
+     "to": "ELSE 'LATE' END AS status"
+    },
+    {
+     "say": "Finally, P3 is late by three days and P4 has no credit.",
+     "find": "ORDER  BY p.payout_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-225",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Half-open ranges avoid double match",
+   "domain": "Logistics/Courier pricing",
+   "title": "Courier rate when slabs share edges",
+   "scenario": "A courier firm stores weight slabs as 0-0.5, 0.5-2 and 2-5 kg, so edges are shared. A parcel of exactly 0.5 kg belongs to the lower slab.",
+   "schema": "WEIGHT_SLABS(\n  slab   VARCHAR2(3),\n  min_kg NUMBER(5,2),  -- exclusive\n  max_kg NUMBER(5,2),  -- inclusive\n  rate   NUMBER        -- rupees\n)\nPARCELS(\n  awb       VARCHAR2(5),\n  weight_kg NUMBER(5,2)\n)",
+   "data": [
+    {
+     "name": "WEIGHT_SLABS",
+     "cols": [
+      "slab",
+      "min_kg",
+      "max_kg",
+      "rate"
+     ],
+     "rows": [
+      [
+       "S1",
+       "0",
+       "0.5",
+       "40"
+      ],
+      [
+       "S2",
+       "0.5",
+       "2",
+       "70"
+      ],
+      [
+       "S3",
+       "2",
+       "5",
+       "120"
+      ]
+     ]
+    },
+    {
+     "name": "PARCELS",
+     "cols": [
+      "awb",
+      "weight_kg"
+     ],
+     "rows": [
+      [
+       "A1",
+       "0.3"
+      ],
+      [
+       "A2",
+       "0.5"
+      ],
+      [
+       "A3",
+       "2"
+      ],
+      [
+       "A4",
+       "3.2"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "awb",
+     "weight_kg",
+     "slab",
+     "rate"
+    ],
+    "rows": [
+     [
+      "A1",
+      "0.3",
+      "S1",
+      "40"
+     ],
+     [
+      "A2",
+      "0.5",
+      "S1",
+      "40"
+     ],
+     [
+      "A3",
+      "2",
+      "S2",
+      "70"
+     ],
+     [
+      "A4",
+      "3.2",
+      "S3",
+      "120"
+     ]
+    ]
+   },
+   "output_note": "With BETWEEN min_kg AND max_kg, A2 and A3 would each match two slabs and be billed twice.",
+   "task": "Find each parcel's slab and rate, treating min_kg as exclusive and max_kg as inclusive. Show awb, weight_kg, slab, rate, ordered by awb.",
+   "hint": "Replace BETWEEN with > min_kg AND <= max_kg.",
+   "solution": "SELECT p.awb, p.weight_kg, s.slab, s.rate\nFROM   parcels p\nJOIN   weight_slabs s\n  ON   p.weight_kg >  s.min_kg\n AND   p.weight_kg <= s.max_kg\nORDER  BY p.awb;",
+   "simple": "Think of age groups \"up to 5\" and \"5 to 10\". A child of exactly 5 cannot be in both groups, or they would get two prizes. You decide that the edge belongs to the lower group, and write the rule with > and <= instead of BETWEEN.",
+   "remember": "Shared edges? Use > low AND <= high, never BETWEEN.",
+   "why": "BETWEEN is inclusive at both ends, so a value equal to a shared boundary matches two ranges and duplicates the row. A half-open condition assigns every boundary to exactly one slab.",
+   "tip": "Mention checking with GROUP BY awb HAVING COUNT(*) > 1 to catch double matches.",
+   "steps": [
+    {
+     "say": "Step one. Join parcels to slabs.",
+     "find": "JOIN   weight_slabs s"
+    },
+    {
+     "say": "Step two. Weight must be above the low edge and up to the high edge.",
+     "find": "ON   p.weight_kg >  s.min_kg",
+     "to": "AND   p.weight_kg <= s.max_kg"
+    },
+    {
+     "say": "Finally, the half kilo parcel gets only slab one, at forty rupees.",
+     "find": "ORDER  BY p.awb;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-226",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Join back to MAX date with ties",
+   "domain": "Real estate/Rent collection",
+   "title": "Last rent payment for every flat",
+   "scenario": "A Hyderabad society tracks rent. Tenants sometimes split one month's rent into two payments on the same day, and some flats have paid nothing yet.",
+   "schema": "FLATS(\n  flat_no VARCHAR2(6)\n)\nRENT_PAYMENTS(\n  flat_no VARCHAR2(6),\n  paid_on DATE,\n  amount  NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "FLATS",
+     "cols": [
+      "flat_no"
+     ],
+     "rows": [
+      [
+       "A-101"
+      ],
+      [
+       "A-102"
+      ],
+      [
+       "B-201"
+      ]
+     ]
+    },
+    {
+     "name": "RENT_PAYMENTS",
+     "cols": [
+      "flat_no",
+      "paid_on",
+      "amount"
+     ],
+     "rows": [
+      [
+       "A-101",
+       "05-11-2026",
+       "15000"
+      ],
+      [
+       "A-101",
+       "05-12-2026",
+       "10000"
+      ],
+      [
+       "A-101",
+       "05-12-2026",
+       "5000"
+      ],
+      [
+       "A-102",
+       "03-12-2026",
+       "15000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "flat_no",
+     "last_paid_on",
+     "paid_that_day"
+    ],
+    "rows": [
+     [
+      "A-101",
+      "05-12-2026",
+      "15000"
+     ],
+     [
+      "A-102",
+      "03-12-2026",
+      "15000"
+     ],
+     [
+      "B-201",
+      "NULL",
+      "0"
+     ]
+    ]
+   },
+   "output_note": "A-101's two payments on 05-12 are summed into one row. B-201 has never paid.",
+   "task": "For every flat show last_paid_on and the total paid on that date (0 if never paid), one row per flat, ordered by flat_no.",
+   "hint": "Join payments back to each flat's MAX(paid_on), SUM that day, then LEFT JOIN from FLATS.",
+   "solution": "SELECT f.flat_no, l.last_paid_on, NVL(l.paid_that_day, 0) AS paid_that_day\nFROM   flats f\nLEFT   JOIN (SELECT p.flat_no, p.paid_on AS last_paid_on,\n                    SUM(p.amount) AS paid_that_day\n             FROM   rent_payments p\n             JOIN  (SELECT flat_no, MAX(paid_on) AS last_on\n                    FROM   rent_payments GROUP BY flat_no) m\n               ON   m.flat_no = p.flat_no AND m.last_on = p.paid_on\n             GROUP  BY p.flat_no, p.paid_on) l\n  ON   l.flat_no = f.flat_no\nORDER  BY f.flat_no;",
+   "simple": "Think of a rent register. For each flat you find the last date written, then add up everything paid on that date, because one tenant paid in two parts. Flats with no entry still get a line, with zero.",
+   "remember": "Join to MAX date, then SUM the ties.",
+   "why": "Joining back to MAX(paid_on) returns every row on the latest date, so split payments appear twice. Aggregating per flat and date folds them into one total, and the outer LEFT JOIN keeps flats with no payments.",
+   "tip": "Say a join to MAX without handling ties is a common source of duplicate rows.",
+   "steps": [
+    {
+     "say": "Step one. Find each flat's latest payment date.",
+     "find": "JOIN  (SELECT flat_no, MAX(paid_on) AS last_on"
+    },
+    {
+     "say": "Step two. Keep payments on that date and add them up.",
+     "find": "ON   m.flat_no = p.flat_no AND m.last_on = p.paid_on",
+     "to": "GROUP  BY p.flat_no, p.paid_on) l"
+    },
+    {
+     "say": "Step three. Left join from all flats, zero for none.",
+     "find": "SELECT f.flat_no, l.last_paid_on, NVL(l.paid_that_day, 0) AS paid_that_day"
+    },
+    {
+     "say": "Finally, A one zero one paid fifteen thousand in two parts on the fifth.",
+     "find": "ORDER  BY f.flat_no;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-227",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "MERGE source must be unique per key",
+   "domain": "Telecom/Plan pricing",
+   "title": "Apply only the latest price per plan",
+   "scenario": "A telecom operator loads a price feed into its plans table. The feed sent P2 twice, so a plain MERGE fails with ORA-30926. New plans must be inserted.",
+   "schema": "PLANS(\n  plan_id VARCHAR2(3),\n  price   NUMBER\n)\nPRICE_FEED(\n  plan_id   VARCHAR2(3),\n  new_price NUMBER,\n  feed_date DATE\n)",
+   "data": [
+    {
+     "name": "PLANS",
+     "cols": [
+      "plan_id",
+      "price"
+     ],
+     "rows": [
+      [
+       "P1",
+       "199"
+      ],
+      [
+       "P2",
+       "299"
+      ],
+      [
+       "P3",
+       "479"
+      ]
+     ]
+    },
+    {
+     "name": "PRICE_FEED",
+     "cols": [
+      "plan_id",
+      "new_price",
+      "feed_date"
+     ],
+     "rows": [
+      [
+       "P2",
+       "319",
+       "20-12-2026"
+      ],
+      [
+       "P2",
+       "329",
+       "22-12-2026"
+      ],
+      [
+       "P3",
+       "499",
+       "21-12-2026"
+      ],
+      [
+       "P4",
+       "599",
+       "22-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "plan_id",
+     "price"
+    ],
+    "rows": [
+     [
+      "P1",
+      "199"
+     ],
+     [
+      "P2",
+      "329"
+     ],
+     [
+      "P3",
+      "499"
+     ],
+     [
+      "P4",
+      "599"
+     ]
+    ]
+   },
+   "output_note": "PLANS after the MERGE. Using price_feed directly raises ORA-30926: unable to get a stable set of rows in the source tables.",
+   "task": "Write a MERGE that updates PLANS with the latest feed price per plan and inserts new plans. Show PLANS afterwards, ordered by plan_id.",
+   "hint": "Deduplicate the USING source with ROW_NUMBER so each plan_id appears once.",
+   "solution": "MERGE INTO plans p\nUSING (SELECT plan_id, new_price\n       FROM  (SELECT f.*, ROW_NUMBER() OVER (PARTITION BY plan_id\n                                              ORDER BY feed_date DESC) AS rn\n              FROM   price_feed f)\n       WHERE  rn = 1) s\nON (p.plan_id = s.plan_id)\nWHEN MATCHED THEN\n  UPDATE SET p.price = s.new_price\nWHEN NOT MATCHED THEN\n  INSERT (plan_id, price) VALUES (s.plan_id, s.new_price);",
+   "simple": "Think of a teacher updating marks from a pile of slips, where one student has two slips. Which mark should win? The teacher gets confused and stops. So first you keep only the newest slip per student, then update.",
+   "remember": "MERGE source: one row per ON key.",
+   "why": "MERGE cannot update the same target row twice in one statement, so duplicate keys in USING raise ORA-30926. Picking the latest row per plan_id with ROW_NUMBER makes the source deterministic and unique.",
+   "tip": "Mention you validate feeds with GROUP BY key HAVING COUNT(*) > 1 before a MERGE.",
+   "steps": [
+    {
+     "say": "Step one. Number feed rows per plan, newest first.",
+     "find": "FROM  (SELECT f.*, ROW_NUMBER() OVER (PARTITION BY plan_id",
+     "to": "ORDER BY feed_date DESC) AS rn"
+    },
+    {
+     "say": "Step two. Keep only the newest row, so each plan appears once.",
+     "find": "WHERE  rn = 1) s"
+    },
+    {
+     "say": "Step three. Match on plan id and update the price.",
+     "find": "ON (p.plan_id = s.plan_id)",
+     "to": "UPDATE SET p.price = s.new_price"
+    },
+    {
+     "say": "Finally, new plan P4 is inserted, and P2 becomes three twenty nine.",
+     "find": "WHEN NOT MATCHED THEN",
+     "to": "INSERT (plan_id, price) VALUES (s.plan_id, s.new_price);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-228",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Outer-join NULL in IF goes to ELSE",
+   "domain": "Insurance/Motor renewals",
+   "title": "No-claim bonus from a LEFT JOIN",
+   "scenario": "A motor insurer writes a renewal note per policy from total claims. Policies with no claims get a NULL total from the LEFT JOIN, and must still get the 20% bonus.",
+   "schema": "POLICIES(\n  policy_no VARCHAR2(3),\n  holder    VARCHAR2(30)\n)\nCLAIMS(\n  claim_id  NUMBER,\n  policy_no VARCHAR2(3),\n  amount    NUMBER   -- 0 = rejected claim\n)\nRENEWAL_NOTES(\n  policy_no VARCHAR2(3),\n  note      VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "POLICIES",
+     "cols": [
+      "policy_no",
+      "holder"
+     ],
+     "rows": [
+      [
+       "P1",
+       "Suresh"
+      ],
+      [
+       "P2",
+       "Anjali"
+      ],
+      [
+       "P3",
+       "Farhan"
+      ],
+      [
+       "P4",
+       "Gita"
+      ]
+     ]
+    },
+    {
+     "name": "CLAIMS",
+     "cols": [
+      "claim_id",
+      "policy_no",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "P1",
+       "4000"
+      ],
+      [
+       "2",
+       "P2",
+       "8000"
+      ],
+      [
+       "3",
+       "P2",
+       "7000"
+      ],
+      [
+       "4",
+       "P4",
+       "0"
+      ]
+     ]
+    },
+    {
+     "name": "RENEWAL_NOTES",
+     "cols": [
+      "policy_no",
+      "note"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "policy_no",
+     "note"
+    ],
+    "rows": [
+     [
+      "P1",
+      "NCB 0%"
+     ],
+     [
+      "P2",
+      "LOADING 10%"
+     ],
+     [
+      "P3",
+      "NCB 20%"
+     ],
+     [
+      "P4",
+      "NCB 20%"
+     ]
+    ]
+   },
+   "output_note": "RENEWAL_NOTES after the block. Without NVL, P3's NULL fails both IF tests and lands in ELSE as LOADING 10%.",
+   "task": "Loop over policies LEFT JOIN claims summed per policy and insert NCB 20% when nothing was claimed, NCB 0% under 10000, else LOADING 10%. Show RENEWAL_NOTES.",
+   "hint": "SUM over no matched rows is NULL; NVL it to 0 before comparing.",
+   "solution": "BEGIN\n  FOR r IN (SELECT p.policy_no, SUM(c.amount) AS claimed\n            FROM   policies p\n            LEFT   JOIN claims c ON c.policy_no = p.policy_no\n            GROUP  BY p.policy_no\n            ORDER  BY p.policy_no) LOOP\n    IF NVL(r.claimed, 0) = 0 THEN\n      INSERT INTO renewal_notes VALUES (r.policy_no, 'NCB 20%');\n    ELSIF r.claimed < 10000 THEN\n      INSERT INTO renewal_notes VALUES (r.policy_no, 'NCB 0%');\n    ELSE\n      INSERT INTO renewal_notes VALUES (r.policy_no, 'LOADING 10%');\n    END IF;\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of a report card where a blank box means \"no complaints\". If the teacher asks \"is it zero?\" a blank box gives no answer, so it falls to the last option, \"naughty\". Turning blank into 0 first gives the right answer.",
+   "remember": "LEFT JOIN SUM may be NULL: NVL before IF.",
+   "why": "P3 has no claims, so the LEFT JOIN gives SUM = NULL. In PL/SQL, NULL = 0 and NULL < 10000 are both not TRUE, so control reaches ELSE. NVL(r.claimed, 0) makes the no-claim case explicit.",
+   "tip": "Say NULL never takes the THEN branch, so an unguarded ELSE catches all NULLs.",
+   "steps": [
+    {
+     "say": "Step one. Total claims per policy, with policies that have none kept as blank.",
+     "find": "FOR r IN (SELECT p.policy_no, SUM(c.amount) AS claimed",
+     "to": "LEFT   JOIN claims c ON c.policy_no = p.policy_no"
+    },
+    {
+     "say": "Step two. Turn the blank into zero, so no-claim policies get the bonus.",
+     "find": "IF NVL(r.claimed, 0) = 0 THEN"
+    },
+    {
+     "say": "Step three. Small claims get no bonus, big claims get a loading.",
+     "find": "ELSIF r.claimed < 10000 THEN",
+     "to": "INSERT INTO renewal_notes VALUES (r.policy_no, 'LOADING 10%');"
+    },
+    {
+     "say": "Finally, P3 gets twenty percent. Without NVL it would wrongly get a loading.",
+     "find": "COMMIT;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-229",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "SELECT INTO with LEFT JOIN and GROUP BY",
+   "domain": "Hotels/Checkout billing",
+   "title": "Checkout bill with optional extras",
+   "scenario": "A Jaipur hotel computes the checkout bill as nights x tariff plus extras. Many guests order no extras, and the front desk sometimes types a wrong booking id.",
+   "schema": "BOOKINGS(\n  booking_id VARCHAR2(3),\n  nights     NUMBER,\n  tariff     NUMBER   -- rupees per night\n)\nEXTRAS(\n  extra_id   NUMBER,\n  booking_id VARCHAR2(3),\n  item       VARCHAR2(20),\n  amount     NUMBER\n)\nCHECKOUT_LOG(\n  booking_id VARCHAR2(3),\n  result     VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "BOOKINGS",
+     "cols": [
+      "booking_id",
+      "nights",
+      "tariff"
+     ],
+     "rows": [
+      [
+       "B1",
+       "2",
+       "4500"
+      ],
+      [
+       "B2",
+       "1",
+       "6000"
+      ],
+      [
+       "B3",
+       "3",
+       "3000"
+      ]
+     ]
+    },
+    {
+     "name": "EXTRAS",
+     "cols": [
+      "extra_id",
+      "booking_id",
+      "item",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "B1",
+       "Breakfast",
+       "800"
+      ],
+      [
+       "2",
+       "B1",
+       "Laundry",
+       "350"
+      ],
+      [
+       "3",
+       "B3",
+       "Spa",
+       "1500"
+      ]
+     ]
+    },
+    {
+     "name": "CHECKOUT_LOG",
+     "cols": [
+      "booking_id",
+      "result"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "booking_id",
+     "result"
+    ],
+    "rows": [
+     [
+      "B1",
+      "10150"
+     ],
+     [
+      "B2",
+      "6000"
+     ],
+     [
+      "B9",
+      "NO BOOKING"
+     ]
+    ]
+   },
+   "output_note": "CHECKOUT_LOG after the block. An inner JOIN to EXTRAS would also send B2 to NO BOOKING. B9 raises NO_DATA_FOUND because GROUP BY over zero rows returns no row.",
+   "task": "For B1, B2 and B9, compute the bill with SELECT INTO and log it, or log NO BOOKING when the booking does not exist. Show CHECKOUT_LOG.",
+   "hint": "LEFT JOIN extras with NVL(SUM()); with GROUP BY, a missing booking still raises NO_DATA_FOUND.",
+   "solution": "DECLARE\n  v_total NUMBER;\nBEGIN\n  FOR k IN (SELECT 'B1' id FROM dual UNION ALL\n            SELECT 'B2' FROM dual UNION ALL\n            SELECT 'B9' FROM dual) LOOP\n    BEGIN\n      SELECT b.nights * b.tariff + NVL(SUM(e.amount), 0)\n      INTO   v_total\n      FROM   bookings b\n      LEFT   JOIN extras e ON e.booking_id = b.booking_id\n      WHERE  b.booking_id = k.id\n      GROUP  BY b.nights, b.tariff;\n      INSERT INTO checkout_log VALUES (k.id, TO_CHAR(v_total));\n    EXCEPTION\n      WHEN NO_DATA_FOUND THEN\n        INSERT INTO checkout_log VALUES (k.id, 'NO BOOKING');\n    END;\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of a hotel bill: room charge plus any snacks. If a guest had no snacks, the bill is just the room, not \"bill not found\". The LEFT JOIN keeps the room charge when there are no snacks, and only a booking that never existed gives \"not found\".",
+   "remember": "Optional child in SELECT INTO? LEFT JOIN it.",
+   "why": "An inner join returns no row for a booking without extras, and SELECT INTO raises NO_DATA_FOUND. With LEFT JOIN, B2 keeps one row and NVL(SUM) adds 0; B9 still gets no row because GROUP BY over an empty set returns nothing.",
+   "tip": "Mention an aggregate without GROUP BY always returns one row, but with GROUP BY it can return none.",
+   "steps": [
+    {
+     "say": "Step one. Room charge plus the sum of extras, zero if none.",
+     "find": "SELECT b.nights * b.tariff + NVL(SUM(e.amount), 0)"
+    },
+    {
+     "say": "Step two. Left join extras, so a booking with no extras still gives one row.",
+     "find": "LEFT   JOIN extras e ON e.booking_id = b.booking_id"
+    },
+    {
+     "say": "Step three. A booking id that does not exist raises no data found, which we log.",
+     "find": "WHEN NO_DATA_FOUND THEN",
+     "to": "INSERT INTO checkout_log VALUES (k.id, 'NO BOOKING');"
+    },
+    {
+     "say": "Finally, B1 pays ten thousand one fifty, B2 six thousand, and B9 is not found.",
+     "find": "COMMIT;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-230",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "BULK COLLECT a join into records",
+   "domain": "HR/Payroll",
+   "title": "Annual hike from a grade table",
+   "scenario": "A payroll team in Noida applies yearly hikes by grade. Contract staff are on grade G9, which has no hike row and must stay unchanged.",
+   "schema": "EMPLOYEES(\n  emp_id VARCHAR2(3),\n  grade  VARCHAR2(3),\n  basic  NUMBER   -- rupees per month\n)\nGRADE_HIKES(\n  grade    VARCHAR2(3),\n  hike_pct NUMBER\n)",
+   "data": [
+    {
+     "name": "EMPLOYEES",
+     "cols": [
+      "emp_id",
+      "grade",
+      "basic"
+     ],
+     "rows": [
+      [
+       "E1",
+       "G1",
+       "30000"
+      ],
+      [
+       "E2",
+       "G2",
+       "45000"
+      ],
+      [
+       "E3",
+       "G2",
+       "50000"
+      ],
+      [
+       "E4",
+       "G9",
+       "25000"
+      ]
+     ]
+    },
+    {
+     "name": "GRADE_HIKES",
+     "cols": [
+      "grade",
+      "hike_pct"
+     ],
+     "rows": [
+      [
+       "G1",
+       "10"
+      ],
+      [
+       "G2",
+       "8"
+      ],
+      [
+       "G3",
+       "12"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "grade",
+     "basic"
+    ],
+    "rows": [
+     [
+      "E1",
+      "G1",
+      "33000"
+     ],
+     [
+      "E2",
+      "G2",
+      "48600"
+     ],
+     [
+      "E3",
+      "G2",
+      "54000"
+     ],
+     [
+      "E4",
+      "G9",
+      "25000"
+     ]
+    ]
+   },
+   "output_note": "EMPLOYEES after the block; DBMS_OUTPUT prints \"3 rows updated\". E4 is not collected by the inner join, so it is untouched.",
+   "task": "BULK COLLECT emp_id and new basic from EMPLOYEES joined to GRADE_HIKES into a collection of records, then FORALL UPDATE. Print rows updated and show EMPLOYEES.",
+   "hint": "Declare a RECORD type and a TABLE OF it; FORALL can use v(i).field.",
+   "solution": "DECLARE\n  TYPE t_rec IS RECORD (emp_id    employees.emp_id%TYPE,\n                        new_basic employees.basic%TYPE);\n  TYPE t_tab IS TABLE OF t_rec;\n  v t_tab;\nBEGIN\n  SELECT e.emp_id, ROUND(e.basic * (1 + h.hike_pct / 100))\n  BULK   COLLECT INTO v\n  FROM   employees e\n  JOIN   grade_hikes h ON h.grade = e.grade;\n\n  FORALL i IN 1 .. v.COUNT\n    UPDATE employees SET basic = v(i).new_basic\n    WHERE  emp_id = v(i).emp_id;\n\n  DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' rows updated');\n  COMMIT;\nEND;",
+   "simple": "Think of a clerk who first writes all new salaries on one sheet, then hands the whole sheet to the accounts team in one trip. BULK COLLECT fills the sheet from the join; FORALL sends all updates together. Contract staff never get on the sheet, so they do not change.",
+   "remember": "Join into a sheet, update the sheet in one go.",
+   "why": "BULK COLLECT fetches all joined rows into a collection of records in one context switch. FORALL then sends the updates as one batch, referencing record fields, and SQL%ROWCOUNT gives the total rows changed.",
+   "tip": "Mention adding LIMIT in a loop when the join can return millions of rows.",
+   "steps": [
+    {
+     "say": "Step one. Join employees to their grade hike and compute the new basic.",
+     "find": "SELECT e.emp_id, ROUND(e.basic * (1 + h.hike_pct / 100))",
+     "to": "JOIN   grade_hikes h ON h.grade = e.grade;"
+    },
+    {
+     "say": "Step two. Collect all rows into the record collection at once.",
+     "find": "BULK   COLLECT INTO v"
+    },
+    {
+     "say": "Step three. Update every collected employee in one batch.",
+     "find": "FORALL i IN 1 .. v.COUNT",
+     "to": "WHERE  emp_id = v(i).emp_id;"
+    },
+    {
+     "say": "Finally, three rows change. E4 on grade G9 stays at twenty five thousand.",
+     "find": "DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' rows updated');"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-231",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Friend-of-friend with anti-join",
+   "domain": "Social media/Friend suggestions",
+   "title": "People you may know, with mutuals",
+   "scenario": "A social app suggests people a user may know: friends of their friends, excluding themselves and people already their friends. Each friendship is stored once.",
+   "schema": "FRIENDSHIPS(\n  user_a VARCHAR2(5),\n  user_b VARCHAR2(5)   -- one row per pair, either order\n)",
+   "data": [
+    {
+     "name": "FRIENDSHIPS",
+     "cols": [
+      "user_a",
+      "user_b"
+     ],
+     "rows": [
+      [
+       "U1",
+       "U2"
+      ],
+      [
+       "U1",
+       "U3"
+      ],
+      [
+       "U2",
+       "U3"
+      ],
+      [
+       "U2",
+       "U4"
+      ],
+      [
+       "U3",
+       "U4"
+      ],
+      [
+       "U3",
+       "U5"
+      ],
+      [
+       "U4",
+       "U6"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "suggested",
+     "mutual"
+    ],
+    "rows": [
+     [
+      "U4",
+      "2"
+     ],
+     [
+      "U5",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "U1's friends are U2 and U3. U4 is a friend of both (2 mutuals); U5 only of U3.",
+   "task": "For user U1, list suggested users and their count of mutual friends, excluding U1 and existing friends. Order by mutual descending, then suggested.",
+   "hint": "Make the pairs two-way, self-join friend to friend, then NOT EXISTS against existing friends.",
+   "solution": "WITH f AS (SELECT user_a AS u, user_b AS v FROM friendships\n           UNION ALL\n           SELECT user_b, user_a FROM friendships)\nSELECT f2.v AS suggested, COUNT(*) AS mutual\nFROM   f f1\nJOIN   f f2 ON f2.u = f1.v\nWHERE  f1.u = 'U1'\nAND    f2.v <> f1.u\nAND    NOT EXISTS (SELECT 1 FROM f x\n                   WHERE x.u = f1.u AND x.v = f2.v)\nGROUP  BY f2.v\nORDER  BY mutual DESC, suggested;",
+   "simple": "Think of asking your friends to bring their friends to a party. You do not invite yourself, and you skip people already your friends. Whoever is brought by two of your friends gets a \"2 mutual friends\" badge.",
+   "remember": "Friend of friend, minus me, minus my friends.",
+   "why": "UNION ALL makes the edge list two-way so a single self-join walks two hops. The NOT EXISTS anti-join removes existing friends, and COUNT(*) per suggestion counts distinct paths, which are the mutual friends.",
+   "tip": "Say storing each friendship once saves space but every query must first make it two-way.",
+   "steps": [
+    {
+     "say": "Step one. Turn each friendship into two directions.",
+     "find": "WITH f AS (SELECT user_a AS u, user_b AS v FROM friendships",
+     "to": "SELECT user_b, user_a FROM friendships)"
+    },
+    {
+     "say": "Step two. Walk from U1 to a friend, then to that friend's friends.",
+     "find": "JOIN   f f2 ON f2.u = f1.v",
+     "to": "WHERE  f1.u = 'U1'"
+    },
+    {
+     "say": "Step three. Drop U1 and anyone already U1's friend.",
+     "find": "AND    f2.v <> f1.u",
+     "to": "WHERE x.u = f1.u AND x.v = f2.v)"
+    },
+    {
+     "say": "Finally, U4 tops with two mutual friends.",
+     "find": "ORDER  BY mutual DESC, suggested;"
+    }
+   ],
+   "by": "claude"
   }
  ],
  "lessons": [

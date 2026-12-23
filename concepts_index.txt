@@ -525,6 +525,37 @@ f20261223-127|A|plsql|RAISE_APPLICATION_ERROR business rule|Wallet app
 f20261223-128|A|plsql|PRAGMA EXCEPTION_INIT for ORA-02292|Hospital
 f20261223-129|A|plsql|BEFORE INSERT trigger fills defaults|Airlines
 f20261223-130|A|plsql|EXECUTE IMMEDIATE INTO USING|Logistics
+f20261223-201|E|sql|INNER JOIN on two key columns|Education/School exams
+f20261223-202|E|sql|RIGHT JOIN keeps every right row|Hotels/Room status
+f20261223-203|E|sql|CROSS JOIN for all combinations|Retail/Apparel
+f20261223-204|E|sql|JOIN with USING clause|Telecom/Recharges
+f20261223-205|E|sql|Three tables joined in a chain|Ed-tech/Courses
+f20261223-206|E|sql|Non-equi join with BETWEEN|Electricity/Billing
+f20261223-207|M|sql|Fallback price with two LEFT JOINs|Streaming/Regional pricing
+f20261223-208|M|sql|Anti-join must test a non-null column|Quick commerce/Grocery
+f20261223-209|M|sql|Aggregate before joining two child tables|Food delivery/Orders
+f20261223-210|M|sql|NULL-safe join with DECODE|Core banking/Reconciliation
+f20261223-211|M|sql|Top per group with self anti-join|Sports/Kabaddi league
+f20261223-212|M|sql|LEFT JOIN on a date range|HR/Attendance
+f20261223-213|M|sql|Join on cleaned keys with UPPER TRIM|Healthcare/Pharmacy stock
+f20261223-214|M|sql|OR join condition matches twice|E-commerce/Guest checkout
+f20261223-215|M|sql|Oracle (+) needed on filter columns|Airlines/Flight delays
+f20261223-216|M|sql|Inner join after LEFT JOIN drops rows|Ed-tech/Assignments
+f20261223-217|M|sql|NOT EXISTS keeps duplicate rows|Railways/Tatkal requests
+f20261223-218|M|sql|Semi-join with a date window|Fitness/Gym check-ins
+f20261223-219|A|sql|Activation rate with filtered LEFT JOIN|Digital banking/Wallet KYC TECH:Signup Activation Rate
+f20261223-220|A|sql|Chained FULL JOIN needs COALESCE key|Logistics/Warehouses
+f20261223-221|A|sql|Non-equi LEFT JOIN window counts|Streaming/Ad campaigns
+f20261223-222|A|sql|Division with double NOT EXISTS|Ride-hailing/Driver training
+f20261223-223|A|sql|OUTER APPLY top-N keeps empty parents|Food delivery/Restaurants
+f20261223-224|A|sql|One-to-one matching with ROW_NUMBER|Payments/Settlement
+f20261223-225|A|sql|Half-open ranges avoid double match|Logistics/Courier pricing
+f20261223-226|A|sql|Join back to MAX date with ties|Real estate/Rent collection
+f20261223-227|A|sql|MERGE source must be unique per key|Telecom/Plan pricing
+f20261223-228|A|plsql|Outer-join NULL in IF goes to ELSE|Insurance/Motor renewals
+f20261223-229|A|plsql|SELECT INTO with LEFT JOIN and GROUP BY|Hotels/Checkout billing
+f20261223-230|A|plsql|BULK COLLECT a join into records|HR/Payroll
+f20261223-231|A|sql|Friend-of-friend with anti-join|Social media/Friend suggestions
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
