@@ -55616,6 +55616,3166 @@
     }
    ],
    "by": "claude"
+  },
+  {
+   "id": "f20261223-301",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "COUNT DISTINCT skips NULLs",
+   "domain": "Education/Coaching classes",
+   "title": "Coupons used in each batch",
+   "scenario": "A coaching institute in Kota gives joining coupons. Some students joined without any coupon, so their coupon_code is empty.",
+   "schema": "ENROLMENTS(\n  student_id  VARCHAR2(5),\n  batch       VARCHAR2(5),\n  coupon_code VARCHAR2(10)  -- NULL = no coupon\n)",
+   "data": [
+    {
+     "name": "ENROLMENTS",
+     "cols": [
+      "student_id",
+      "batch",
+      "coupon_code"
+     ],
+     "rows": [
+      [
+       "S1",
+       "B1",
+       "NEW10"
+      ],
+      [
+       "S2",
+       "B1",
+       "NEW10"
+      ],
+      [
+       "S3",
+       "B1",
+       "NULL"
+      ],
+      [
+       "S4",
+       "B2",
+       "NULL"
+      ],
+      [
+       "S5",
+       "B2",
+       "FEST20"
+      ],
+      [
+       "S6",
+       "B2",
+       "NEW10"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "batch",
+     "students",
+     "coupons_used"
+    ],
+    "rows": [
+     [
+      "B1",
+      "3",
+      "1"
+     ],
+     [
+      "B2",
+      "3",
+      "2"
+     ]
+    ]
+   },
+   "output_note": "B1 used only NEW10, so 1. The NULL coupons are not counted as a coupon.",
+   "task": "For each batch, show the number of students and the number of different coupon codes used, by batch.",
+   "hint": "COUNT(DISTINCT col) counts different non-NULL values only.",
+   "solution": "SELECT batch,\n       COUNT(*)                    AS students,\n       COUNT(DISTINCT coupon_code) AS coupons_used\nFROM   enrolments\nGROUP  BY batch\nORDER  BY batch;",
+   "simple": "Think of a class where some kids bring a sticker and some bring nothing. You count how many different stickers you see. Empty hands are not a sticker, so they are skipped. COUNT(DISTINCT) works the same way.",
+   "remember": "COUNT(DISTINCT) counts different values, never NULL.",
+   "why": "COUNT(*) counts every row in the group, NULL or not. COUNT(DISTINCT coupon_code) removes duplicates and ignores NULLs, so B1 gives 1 even though it has three students.",
+   "tip": "Say COUNT(DISTINCT) never counts NULL as a value; use NVL first if \"no coupon\" must count.",
+   "steps": [
+    {
+     "say": "Step one. Group the students by batch.",
+     "find": "GROUP  BY batch"
+    },
+    {
+     "say": "Step two. Count all students in the batch.",
+     "find": "COUNT(*)"
+    },
+    {
+     "say": "Finally, count different coupons. Empty coupons are skipped, so batch one shows just one.",
+     "find": "COUNT(DISTINCT coupon_code)"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-302",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "SUM of only NULLs is NULL",
+   "domain": "Gaming/In-app purchases",
+   "title": "Total spend per player, zero not blank",
+   "scenario": "A mobile game logs every item a player gets. Free rewards are logged with an empty price. One player has only free rewards.",
+   "schema": "ITEM_LOG(\n  player_id VARCHAR2(5),\n  item      VARCHAR2(20),\n  price     NUMBER  -- rupees, NULL = free reward\n)",
+   "data": [
+    {
+     "name": "ITEM_LOG",
+     "cols": [
+      "player_id",
+      "item",
+      "price"
+     ],
+     "rows": [
+      [
+       "P1",
+       "Skin",
+       "99"
+      ],
+      [
+       "P1",
+       "Gems",
+       "199"
+      ],
+      [
+       "P2",
+       "Season pass",
+       "299"
+      ],
+      [
+       "P2",
+       "Daily reward",
+       "NULL"
+      ],
+      [
+       "P3",
+       "Daily reward",
+       "NULL"
+      ],
+      [
+       "P3",
+       "Login bonus",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player_id",
+     "spent"
+    ],
+    "rows": [
+     [
+      "P1",
+      "298"
+     ],
+     [
+      "P2",
+      "299"
+     ],
+     [
+      "P3",
+      "0"
+     ]
+    ]
+   },
+   "output_note": "Without NVL, P3 would show NULL (blank), not 0.",
+   "task": "Show how much each player spent in rupees, showing 0 for players who spent nothing, by player.",
+   "hint": "SUM over only NULL values gives NULL, so wrap it in NVL.",
+   "solution": "SELECT player_id,\n       NVL(SUM(price), 0) AS spent\nFROM   item_log\nGROUP  BY player_id\nORDER  BY player_id;",
+   "simple": "Think of a piggy bank list where free gifts have no price written. If a kid only got gifts, adding up gives an empty answer, not zero. NVL writes 0 in that empty box.",
+   "remember": "SUM of only NULLs is NULL; NVL makes it 0.",
+   "why": "SUM ignores NULL values, and when every value in the group is NULL it returns NULL. NVL(SUM(price), 0) turns that blank into 0 for the report.",
+   "tip": "Mention COUNT never returns NULL, but SUM, AVG, MIN and MAX can.",
+   "steps": [
+    {
+     "say": "Step one. Group the item log by player.",
+     "find": "GROUP  BY player_id"
+    },
+    {
+     "say": "Step two. Add up the prices. Free rewards are skipped.",
+     "find": "SUM(price)"
+    },
+    {
+     "say": "Finally, player three has only free rewards, so the sum is empty. N V L shows zero.",
+     "find": "NVL(SUM(price), 0) AS spent"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-303",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Top groups with FETCH FIRST",
+   "domain": "Healthcare/Pharmacy",
+   "title": "Two best-selling medicines",
+   "scenario": "A pharmacy chain in Chennai wants its two best-selling medicines by quantity for restocking. Each bill line sells some strips of one medicine.",
+   "schema": "BILL_LINES(\n  bill_id  NUMBER,\n  medicine VARCHAR2(20),\n  qty      NUMBER  -- strips\n)",
+   "data": [
+    {
+     "name": "BILL_LINES",
+     "cols": [
+      "bill_id",
+      "medicine",
+      "qty"
+     ],
+     "rows": [
+      [
+       "1",
+       "Paracetamol",
+       "10"
+      ],
+      [
+       "2",
+       "Cetirizine",
+       "4"
+      ],
+      [
+       "3",
+       "Paracetamol",
+       "5"
+      ],
+      [
+       "4",
+       "ORS",
+       "8"
+      ],
+      [
+       "5",
+       "Cetirizine",
+       "3"
+      ],
+      [
+       "6",
+       "ORS",
+       "6"
+      ],
+      [
+       "7",
+       "Vitamin C",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "medicine",
+     "total_qty"
+    ],
+    "rows": [
+     [
+      "Paracetamol",
+      "15"
+     ],
+     [
+      "ORS",
+      "14"
+     ]
+    ]
+   },
+   "task": "Return the two medicines with the highest total quantity sold, biggest first.",
+   "hint": "GROUP BY medicine, ORDER BY the SUM descending, then FETCH FIRST 2 ROWS ONLY.",
+   "solution": "SELECT medicine, SUM(qty) AS total_qty\nFROM   bill_lines\nGROUP  BY medicine\nORDER  BY total_qty DESC\nFETCH  FIRST 2 ROWS ONLY;",
+   "simple": "Think of a sports day where you add up each house’s points, then line them up from most to least. You call out only the first two houses. Here the houses are medicines.",
+   "remember": "Group, sort by the total, then FETCH FIRST N.",
+   "why": "The total per medicine is computed first, then ORDER BY sorts the grouped rows and FETCH FIRST 2 ROWS ONLY keeps the top two. FETCH runs after ORDER BY, so the limit applies to the sorted totals.",
+   "tip": "Say FETCH FIRST 2 ROWS WITH TIES would also keep a medicine tied with the second one.",
+   "steps": [
+    {
+     "say": "Step one. Add up the strips sold for each medicine.",
+     "find": "SELECT medicine, SUM(qty) AS total_qty",
+     "to": "GROUP  BY medicine"
+    },
+    {
+     "say": "Step two. Sort the totals from biggest to smallest.",
+     "find": "ORDER  BY total_qty DESC"
+    },
+    {
+     "say": "Finally, keep only the first two. Paracetamol fifteen, O R S fourteen.",
+     "find": "FETCH  FIRST 2 ROWS ONLY;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-304",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Fix ORA-00979 not a GROUP BY",
+   "domain": "Hotels/Bookings",
+   "title": "Show the city beside hotel totals",
+   "scenario": "A hotel booking site wants total nights booked per hotel with the city shown. The first draft grouped only by hotel and failed with ORA-00979.",
+   "schema": "BOOKINGS(\n  booking_id NUMBER,\n  hotel      VARCHAR2(20),\n  city       VARCHAR2(20),\n  nights     NUMBER\n)",
+   "data": [
+    {
+     "name": "BOOKINGS",
+     "cols": [
+      "booking_id",
+      "hotel",
+      "city",
+      "nights"
+     ],
+     "rows": [
+      [
+       "1",
+       "Taj View",
+       "Agra",
+       "2"
+      ],
+      [
+       "2",
+       "Taj View",
+       "Agra",
+       "3"
+      ],
+      [
+       "3",
+       "Lake Inn",
+       "Udaipur",
+       "1"
+      ],
+      [
+       "4",
+       "Lake Inn",
+       "Udaipur",
+       "6"
+      ],
+      [
+       "5",
+       "Sea Breeze",
+       "Goa",
+       "2"
+      ],
+      [
+       "6",
+       "Sea Breeze",
+       "Goa",
+       "1"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "hotel",
+     "city",
+     "total_nights"
+    ],
+    "rows": [
+     [
+      "Lake Inn",
+      "Udaipur",
+      "7"
+     ],
+     [
+      "Sea Breeze",
+      "Goa",
+      "3"
+     ],
+     [
+      "Taj View",
+      "Agra",
+      "5"
+     ]
+    ]
+   },
+   "task": "Show hotel, city and total nights for each hotel, by hotel name. Fix the draft that grouped by hotel only.",
+   "hint": "Every selected column that is not inside an aggregate must be in GROUP BY.",
+   "solution": "SELECT hotel, city, SUM(nights) AS total_nights\nFROM   bookings\nGROUP  BY hotel, city\nORDER  BY hotel;",
+   "simple": "Think of sorting letters into boxes by hotel name. If you also want to write the city on each box, the city must be part of the box label. Otherwise the database does not know which city to write.",
+   "remember": "Not inside an aggregate? Then it goes in GROUP BY.",
+   "why": "With GROUP BY hotel only, city is neither grouped nor aggregated, so Oracle raises ORA-00979: not a GROUP BY expression. Adding city to GROUP BY is safe because each hotel has one city.",
+   "tip": "Mention MAX(city) also works, but grouping by it states the intent clearly.",
+   "steps": [
+    {
+     "say": "Step one. We show hotel and city, and add up the nights.",
+     "find": "SELECT hotel, city, SUM(nights) AS total_nights"
+    },
+    {
+     "say": "Step two. City is not inside a sum, so it must be grouped too.",
+     "find": "GROUP  BY hotel, city"
+    },
+    {
+     "say": "Finally, Lake Inn in Udaipur has seven nights.",
+     "find": "ORDER  BY hotel;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-305",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Aggregates without GROUP BY",
+   "domain": "Electricity/Meter reading",
+   "title": "One summary row for all meters",
+   "scenario": "An electricity board in Pune wants one summary line for this month’s meter readings. One house was locked, so its reading is missing.",
+   "schema": "READINGS(\n  meter_id VARCHAR2(5),\n  units    NUMBER  -- kWh, NULL = not read\n)",
+   "data": [
+    {
+     "name": "READINGS",
+     "cols": [
+      "meter_id",
+      "units"
+     ],
+     "rows": [
+      [
+       "M1",
+       "120"
+      ],
+      [
+       "M2",
+       "340"
+      ],
+      [
+       "M3",
+       "95"
+      ],
+      [
+       "M4",
+       "210"
+      ],
+      [
+       "M5",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "meters",
+     "read_meters",
+     "total_units",
+     "avg_units"
+    ],
+    "rows": [
+     [
+      "5",
+      "4",
+      "765",
+      "191.3"
+     ]
+    ]
+   },
+   "output_note": "AVG divides 765 by 4 read meters, not by 5.",
+   "task": "Return one row with the number of meters, meters actually read, total units and average units rounded to 1 decimal.",
+   "hint": "Aggregates with no GROUP BY treat the whole table as one group.",
+   "solution": "SELECT COUNT(*)            AS meters,\n       COUNT(units)        AS read_meters,\n       SUM(units)          AS total_units,\n       ROUND(AVG(units), 1) AS avg_units\nFROM   readings;",
+   "simple": "Think of a teacher adding up all marks in the register to get one class total. There is no splitting by section, so you get just one line. A blank mark is not counted as zero.",
+   "remember": "No GROUP BY = the whole table is one group.",
+   "why": "Without GROUP BY, Oracle aggregates the whole table into exactly one row. COUNT(units) and AVG skip the NULL reading, so the average is 765 / 4 = 191.25.",
+   "tip": "Say an aggregate query with no GROUP BY returns one row even when the table is empty.",
+   "steps": [
+    {
+     "say": "Step one. Count all meters, and only the meters with a reading.",
+     "find": "COUNT(*)            AS meters",
+     "to": "COUNT(units)        AS read_meters"
+    },
+    {
+     "say": "Step two. Add up units and average them. The blank reading is skipped.",
+     "find": "SUM(units)",
+     "to": "ROUND(AVG(units), 1) AS avg_units"
+    },
+    {
+     "say": "Finally, no group by, so we get one row. Average is one ninety one point three.",
+     "find": "FROM   readings;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-306",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "LISTAGG names per group",
+   "domain": "Ed-tech/Live classes",
+   "title": "Student names in one line per batch",
+   "scenario": "An ed-tech app sends each mentor one line listing the students in their live batch. Names should be in alphabetical order.",
+   "schema": "BATCH_STUDENTS(\n  batch   VARCHAR2(10),\n  student VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "BATCH_STUDENTS",
+     "cols": [
+      "batch",
+      "student"
+     ],
+     "rows": [
+      [
+       "DSA",
+       "Riya"
+      ],
+      [
+       "DSA",
+       "Aman"
+      ],
+      [
+       "DSA",
+       "Kabir"
+      ],
+      [
+       "SQL",
+       "Neha"
+      ],
+      [
+       "SQL",
+       "Dev"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "batch",
+     "students"
+    ],
+    "rows": [
+     [
+      "DSA",
+      "Aman, Kabir, Riya"
+     ],
+     [
+      "SQL",
+      "Dev, Neha"
+     ]
+    ]
+   },
+   "task": "Show each batch with its students as one comma-separated list in alphabetical order, by batch.",
+   "hint": "LISTAGG(student, ', ') WITHIN GROUP (ORDER BY student).",
+   "solution": "SELECT batch,\n       LISTAGG(student, ', ') WITHIN GROUP (ORDER BY student) AS students\nFROM   batch_students\nGROUP  BY batch\nORDER  BY batch;",
+   "simple": "Think of writing the names of everyone in your class on one line of the notice board, in ABC order, with commas between. LISTAGG writes that line for each batch.",
+   "remember": "LISTAGG = glue the group’s names into one line.",
+   "why": "LISTAGG is an aggregate that joins the values of a group into one string with a separator. WITHIN GROUP (ORDER BY student) fixes the order of names inside the string.",
+   "tip": "Mention LISTAGG raises ORA-01489 if the result exceeds 4000 bytes, unless ON OVERFLOW TRUNCATE is used.",
+   "steps": [
+    {
+     "say": "Step one. Group the rows by batch.",
+     "find": "GROUP  BY batch"
+    },
+    {
+     "say": "Finally, glue the names with a comma, sorted A to Z. D S A becomes Aman, Kabir, Riya.",
+     "find": "LISTAGG(student, ', ') WITHIN GROUP (ORDER BY student) AS students"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-307",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "COUNT(CASE) with ELSE 0 trap",
+   "domain": "Food delivery/Late orders",
+   "title": "Late deliveries counted correctly",
+   "scenario": "A food delivery app counts late deliveries per restaurant. A colleague wrote COUNT(CASE WHEN late = 'Y' THEN 1 ELSE 0 END) and every restaurant showed its total orders.",
+   "schema": "DELIVERIES(\n  order_id   NUMBER,\n  restaurant VARCHAR2(20),\n  late       CHAR(1)  -- Y or N\n)",
+   "data": [
+    {
+     "name": "DELIVERIES",
+     "cols": [
+      "order_id",
+      "restaurant",
+      "late"
+     ],
+     "rows": [
+      [
+       "1",
+       "Biryani House",
+       "Y"
+      ],
+      [
+       "2",
+       "Biryani House",
+       "N"
+      ],
+      [
+       "3",
+       "Biryani House",
+       "Y"
+      ],
+      [
+       "4",
+       "Dosa Point",
+       "N"
+      ],
+      [
+       "5",
+       "Dosa Point",
+       "N"
+      ],
+      [
+       "6",
+       "Momo Hub",
+       "Y"
+      ],
+      [
+       "7",
+       "Momo Hub",
+       "N"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "restaurant",
+     "orders",
+     "late_orders"
+    ],
+    "rows": [
+     [
+      "Biryani House",
+      "3",
+      "2"
+     ],
+     [
+      "Dosa Point",
+      "2",
+      "0"
+     ],
+     [
+      "Momo Hub",
+      "2",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "The ELSE 0 version would show 3, 2 and 2 late orders, because 0 is a value and COUNT counts it.",
+   "task": "Show each restaurant’s total orders and late orders, by restaurant.",
+   "hint": "COUNT counts every non-NULL value, so the CASE must give NULL for on-time orders.",
+   "solution": "SELECT restaurant,\n       COUNT(*)                                AS orders,\n       COUNT(CASE WHEN late = 'Y' THEN 1 END)  AS late_orders\nFROM   deliveries\nGROUP  BY restaurant\nORDER  BY restaurant;",
+   "simple": "Think of putting a stone in a jar for each late order. If you put a pebble marked zero for on-time orders too, the jar still fills up. COUNT just counts stones, not what is written on them. So on-time orders must put nothing in the jar.",
+   "remember": "COUNT counts zeros too; leave out ELSE.",
+   "why": "COUNT(expr) counts rows where expr is not NULL, and 0 is not NULL. Without ELSE the CASE returns NULL for on-time orders, so only late ones are counted. SUM(CASE ... THEN 1 ELSE 0 END) is the other correct form.",
+   "tip": "Say COUNT with ELSE 0 is a classic bug; pair ELSE 0 with SUM, never with COUNT.",
+   "steps": [
+    {
+     "say": "Step one. Group deliveries by restaurant and count all orders.",
+     "find": "COUNT(*)                                AS orders"
+    },
+    {
+     "say": "Step two. Give one only for late orders. Others become null.",
+     "find": "COUNT(CASE WHEN late = 'Y' THEN 1 END)  AS late_orders"
+    },
+    {
+     "say": "Finally, count skips nulls. Biryani House has two late orders, not three.",
+     "find": "GROUP  BY restaurant"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-308",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "HAVING with OR of two aggregates",
+   "domain": "Ride-hailing/Driver quality",
+   "title": "Flag drivers for a quality call",
+   "scenario": "A ride-hailing app in Hyderabad calls drivers with 2 or more cancellations, or an average rating below 4. Cancelled trips have no rating.",
+   "schema": "TRIPS(\n  driver_id VARCHAR2(5),\n  status    VARCHAR2(10),  -- DONE or CANCELLED\n  rating    NUMBER         -- 1-5, NULL if cancelled\n)",
+   "data": [
+    {
+     "name": "TRIPS",
+     "cols": [
+      "driver_id",
+      "status",
+      "rating"
+     ],
+     "rows": [
+      [
+       "D1",
+       "CANCELLED",
+       "NULL"
+      ],
+      [
+       "D1",
+       "CANCELLED",
+       "NULL"
+      ],
+      [
+       "D1",
+       "DONE",
+       "5"
+      ],
+      [
+       "D2",
+       "DONE",
+       "3"
+      ],
+      [
+       "D2",
+       "DONE",
+       "4"
+      ],
+      [
+       "D3",
+       "DONE",
+       "4"
+      ],
+      [
+       "D3",
+       "CANCELLED",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "driver_id",
+     "cancels",
+     "avg_rating"
+    ],
+    "rows": [
+     [
+      "D1",
+      "2",
+      "5"
+     ],
+     [
+      "D2",
+      "0",
+      "3.5"
+     ]
+    ]
+   },
+   "output_note": "D3 has 1 cancel and an average of exactly 4, so neither rule fires. D1’s average is 5 because NULL ratings are skipped.",
+   "task": "List drivers with 2 or more cancelled trips or an average rating below 4, showing cancels and average rating, by driver.",
+   "hint": "Both conditions are aggregates, so both go in HAVING joined with OR.",
+   "solution": "SELECT driver_id,\n       COUNT(CASE WHEN status = 'CANCELLED' THEN 1 END) AS cancels,\n       ROUND(AVG(rating), 2)                            AS avg_rating\nFROM   trips\nGROUP  BY driver_id\nHAVING COUNT(CASE WHEN status = 'CANCELLED' THEN 1 END) >= 2\n    OR AVG(rating) < 4\nORDER  BY driver_id;",
+   "simple": "Think of a school that calls parents if a child was absent twice or more, or if the average mark is below 4. Either reason is enough. HAVING checks both rules on each driver’s totals.",
+   "remember": "HAVING can mix aggregates with AND / OR.",
+   "why": "HAVING filters groups after aggregation, so each condition can use its own aggregate. AVG(rating) ignores the NULL ratings of cancelled trips, and the boundary rule < 4 excludes D3’s exact 4.",
+   "tip": "Mention you cannot use the alias cancels in HAVING in Oracle; repeat the expression.",
+   "steps": [
+    {
+     "say": "Step one. For each driver, count cancelled trips.",
+     "find": "COUNT(CASE WHEN status = 'CANCELLED' THEN 1 END) AS cancels"
+    },
+    {
+     "say": "Step two. Average the ratings. Blank ratings of cancelled trips are skipped.",
+     "find": "ROUND(AVG(rating), 2)"
+    },
+    {
+     "say": "Finally, keep drivers with two cancels or an average below four. D three is exactly four, so it stays out.",
+     "find": "HAVING COUNT(CASE WHEN status = 'CANCELLED' THEN 1 END) >= 2",
+     "to": "OR AVG(rating) < 4"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-309",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Nested aggregate MAX(SUM)",
+   "domain": "Retail/Supermarket billing",
+   "title": "Best single day of sales",
+   "scenario": "A supermarket in Indore wants to know its best day’s total sales this week. Each counter bill is one row.",
+   "schema": "BILLS(\n  bill_date  DATE,\n  counter_no NUMBER,\n  amount     NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "BILLS",
+     "cols": [
+      "bill_date",
+      "counter_no",
+      "amount"
+     ],
+     "rows": [
+      [
+       "01-12-2026",
+       "1",
+       "500"
+      ],
+      [
+       "01-12-2026",
+       "2",
+       "700"
+      ],
+      [
+       "02-12-2026",
+       "1",
+       "1500"
+      ],
+      [
+       "03-12-2026",
+       "1",
+       "400"
+      ],
+      [
+       "03-12-2026",
+       "2",
+       "600"
+      ],
+      [
+       "03-12-2026",
+       "3",
+       "300"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "best_day_total"
+    ],
+    "rows": [
+     [
+      "1500"
+     ]
+    ]
+   },
+   "output_note": "Day totals are 1200, 1500 and 1300. 03-12 had the most bills but not the most sales.",
+   "task": "Return the highest daily sales total as one number, using one SELECT without a subquery.",
+   "hint": "Oracle allows one aggregate nested inside another when there is a GROUP BY.",
+   "solution": "SELECT MAX(SUM(amount)) AS best_day_total\nFROM   bills\nGROUP  BY bill_date;",
+   "simple": "Think of adding up the money in the shop’s cash box each evening. Then you look at all the evening totals and pick the biggest one. The inner SUM is each evening, the outer MAX picks the best.",
+   "remember": "MAX(SUM()) = total per group, then the biggest total.",
+   "why": "The inner SUM runs per bill_date group, and the outer MAX then aggregates those group totals into one row. With a nested aggregate you cannot also select bill_date, because the result is a single row.",
+   "tip": "Say nested aggregates are Oracle-specific; elsewhere use a subquery or ORDER BY with FETCH FIRST.",
+   "steps": [
+    {
+     "say": "Step one. Group the bills by date.",
+     "find": "GROUP  BY bill_date;"
+    },
+    {
+     "say": "Step two. Add up each day’s sales, then pick the biggest day total.",
+     "find": "SELECT MAX(SUM(amount)) AS best_day_total"
+    },
+    {
+     "say": "Finally, the answer is fifteen hundred, from the second.",
+     "find": "FROM   bills"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-310",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "STATS_MODE most frequent value",
+   "domain": "Streaming/Watch history",
+   "title": "Favourite genre of each viewer",
+   "scenario": "A streaming app shows a \"Because you love\" row using each viewer’s most watched genre. Every row is one show watched.",
+   "schema": "VIEWS(\n  user_id VARCHAR2(5),\n  genre   VARCHAR2(15)\n)",
+   "data": [
+    {
+     "name": "VIEWS",
+     "cols": [
+      "user_id",
+      "genre"
+     ],
+     "rows": [
+      [
+       "U1",
+       "Comedy"
+      ],
+      [
+       "U1",
+       "Thriller"
+      ],
+      [
+       "U1",
+       "Comedy"
+      ],
+      [
+       "U2",
+       "Drama"
+      ],
+      [
+       "U2",
+       "Drama"
+      ],
+      [
+       "U2",
+       "Kids"
+      ],
+      [
+       "U3",
+       "Thriller"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "top_genre"
+    ],
+    "rows": [
+     [
+      "U1",
+      "Comedy"
+     ],
+     [
+      "U2",
+      "Drama"
+     ],
+     [
+      "U3",
+      "Thriller"
+     ]
+    ]
+   },
+   "task": "Show each viewer’s most frequently watched genre, by user id, without using a window function.",
+   "hint": "STATS_MODE returns the most frequent value in a group.",
+   "solution": "SELECT user_id,\n       STATS_MODE(genre) AS top_genre\nFROM   views\nGROUP  BY user_id\nORDER  BY user_id;",
+   "simple": "Think of a show of hands in class: \"Which genre did you watch most?\" The answer with the most hands wins. STATS_MODE counts the hands for each viewer and gives the winner.",
+   "remember": "STATS_MODE = the value that appears most often.",
+   "why": "STATS_MODE is an Oracle aggregate that returns the most frequent value in each group, so no COUNT plus RANK subquery is needed. If two values tie, it returns only one of them, without a guaranteed choice.",
+   "tip": "Mention that for ties you need COUNT with RANK, because STATS_MODE silently picks one.",
+   "steps": [
+    {
+     "say": "Step one. Group the watch history by viewer.",
+     "find": "GROUP  BY user_id"
+    },
+    {
+     "say": "Finally, stats mode picks the genre seen most often. U one watched comedy twice.",
+     "find": "STATS_MODE(genre) AS top_genre"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-311",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "COUNT DISTINCT TRUNC days in HAVING",
+   "domain": "Quick commerce/Repeat buyers",
+   "title": "Customers who ordered on two days",
+   "scenario": "A quick-commerce app in Mumbai rewards customers who order on 2 or more different days. order_time includes the time, and some customers order twice in one day.",
+   "schema": "ORDERS(\n  order_id    NUMBER,\n  customer_id VARCHAR2(5),\n  order_time  DATE  -- date and time\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "customer_id",
+      "order_time"
+     ],
+     "rows": [
+      [
+       "1",
+       "C1",
+       "05-12-2026 09:10"
+      ],
+      [
+       "2",
+       "C1",
+       "05-12-2026 21:40"
+      ],
+      [
+       "3",
+       "C2",
+       "05-12-2026 08:00"
+      ],
+      [
+       "4",
+       "C2",
+       "07-12-2026 19:15"
+      ],
+      [
+       "5",
+       "C3",
+       "06-12-2026 10:00"
+      ],
+      [
+       "6",
+       "C3",
+       "06-12-2026 10:30"
+      ],
+      [
+       "7",
+       "C3",
+       "08-12-2026 22:00"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "customer_id",
+     "order_days"
+    ],
+    "rows": [
+     [
+      "C2",
+      "2"
+     ],
+     [
+      "C3",
+      "2"
+     ]
+    ]
+   },
+   "output_note": "C1 has two different order times but only one day, so it is left out.",
+   "task": "List customers who ordered on at least 2 different calendar days, with the number of days, by customer.",
+   "hint": "TRUNC(order_time) removes the time, then COUNT(DISTINCT ...) counts days.",
+   "solution": "SELECT customer_id,\n       COUNT(DISTINCT TRUNC(order_time)) AS order_days\nFROM   orders\nGROUP  BY customer_id\nHAVING COUNT(DISTINCT TRUNC(order_time)) >= 2\nORDER  BY customer_id;",
+   "simple": "Think of a calendar where you put a tick on each day you bought milk. Two trips on the same day still give one tick. TRUNC throws away the clock time, so only the days are counted.",
+   "remember": "Count days, not timestamps: COUNT(DISTINCT TRUNC(dt)).",
+   "why": "Oracle DATE values carry a time, so COUNT(DISTINCT order_time) would count C1 twice. TRUNC(order_time) sets the time to midnight, making both of C1’s orders the same day before counting.",
+   "tip": "Say TRUNC on a DATE column is a common fix whenever \"per day\" logic meets values with time.",
+   "steps": [
+    {
+     "say": "Step one. Cut off the clock time, so each order keeps only its day.",
+     "find": "TRUNC(order_time)"
+    },
+    {
+     "say": "Step two. Count the different days per customer, and keep two or more.",
+     "find": "HAVING COUNT(DISTINCT TRUNC(order_time)) >= 2"
+    },
+    {
+     "say": "Finally, C one ordered twice on one day, so only C two and C three win.",
+     "find": "ORDER  BY customer_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-312",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "MAX(CASE) flattens key-value rows",
+   "domain": "Real estate/Property listings",
+   "title": "One row per property listing",
+   "scenario": "A property portal stores listing details as key-value rows: BHK, AREA_SQFT and FACING. Not every listing has every detail.",
+   "schema": "LISTING_ATTRS(\n  listing_id VARCHAR2(5),\n  attr       VARCHAR2(10),  -- BHK, AREA_SQFT, FACING\n  val        VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "LISTING_ATTRS",
+     "cols": [
+      "listing_id",
+      "attr",
+      "val"
+     ],
+     "rows": [
+      [
+       "L1",
+       "BHK",
+       "2"
+      ],
+      [
+       "L1",
+       "AREA_SQFT",
+       "950"
+      ],
+      [
+       "L1",
+       "FACING",
+       "East"
+      ],
+      [
+       "L2",
+       "BHK",
+       "3"
+      ],
+      [
+       "L2",
+       "AREA_SQFT",
+       "1400"
+      ],
+      [
+       "L3",
+       "BHK",
+       "1"
+      ],
+      [
+       "L3",
+       "FACING",
+       "North"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "listing_id",
+     "bhk",
+     "area_sqft",
+     "facing"
+    ],
+    "rows": [
+     [
+      "L1",
+      "2",
+      "950",
+      "East"
+     ],
+     [
+      "L2",
+      "3",
+      "1400",
+      "NULL"
+     ],
+     [
+      "L3",
+      "1",
+      "NULL",
+      "North"
+     ]
+    ]
+   },
+   "output_note": "Missing details come out as NULL, like L2’s facing.",
+   "task": "Show one row per listing with columns bhk, area_sqft and facing, by listing id.",
+   "hint": "MAX(CASE WHEN attr = ... THEN val END) picks one key’s value per group.",
+   "solution": "SELECT listing_id,\n       MAX(CASE WHEN attr = 'BHK'       THEN val END) AS bhk,\n       MAX(CASE WHEN attr = 'AREA_SQFT' THEN val END) AS area_sqft,\n       MAX(CASE WHEN attr = 'FACING'    THEN val END) AS facing\nFROM   listing_attrs\nGROUP  BY listing_id\nORDER  BY listing_id;",
+   "simple": "Think of a form with three boxes: rooms, size and facing. Each detail arrives on a separate slip of paper. You copy each slip into its box. An empty box stays empty if the slip never came.",
+   "remember": "Key-value rows to columns: MAX(CASE per key).",
+   "why": "Each CASE keeps the value only for its key and NULL for the others, and MAX picks the single non-NULL value per listing. MAX works on text too, so this flattens any key-value table into columns.",
+   "tip": "Mention PIVOT does the same, but MAX(CASE) is portable and easy to explain.",
+   "steps": [
+    {
+     "say": "Step one. Group all detail rows by listing.",
+     "find": "GROUP  BY listing_id"
+    },
+    {
+     "say": "Step two. Each column keeps only its own key, others become null.",
+     "find": "MAX(CASE WHEN attr = 'BHK'",
+     "to": "MAX(CASE WHEN attr = 'FACING'"
+    },
+    {
+     "say": "Finally, max picks the one value. L two has no facing, so it stays null.",
+     "find": "ORDER  BY listing_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-313",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "SUM DISTINCT drops equal amounts",
+   "domain": "Telecom/Recharges",
+   "title": "Why SUM DISTINCT undercounts recharges",
+   "scenario": "A telecom report used SUM(DISTINCT amount) to remove duplicate rows. Users who recharged the same plan twice were undercounted.",
+   "schema": "RECHARGES(\n  recharge_id NUMBER,\n  user_id     VARCHAR2(5),\n  amount      NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "RECHARGES",
+     "cols": [
+      "recharge_id",
+      "user_id",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "U1",
+       "299"
+      ],
+      [
+       "2",
+       "U1",
+       "299"
+      ],
+      [
+       "3",
+       "U1",
+       "199"
+      ],
+      [
+       "4",
+       "U2",
+       "239"
+      ],
+      [
+       "5",
+       "U2",
+       "479"
+      ],
+      [
+       "6",
+       "U3",
+       "149"
+      ],
+      [
+       "7",
+       "U3",
+       "149"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "total_spent",
+     "distinct_sum"
+    ],
+    "rows": [
+     [
+      "U1",
+      "797",
+      "498"
+     ],
+     [
+      "U2",
+      "718",
+      "718"
+     ],
+     [
+      "U3",
+      "298",
+      "149"
+     ]
+    ]
+   },
+   "output_note": "Every recharge_id is a real recharge, so total_spent is correct. distinct_sum loses one 299 for U1 and one 149 for U3.",
+   "task": "For each user show the true total spent and what SUM(DISTINCT amount) returns, by user.",
+   "hint": "DISTINCT inside SUM removes equal values, not duplicate rows.",
+   "solution": "SELECT user_id,\n       SUM(amount)          AS total_spent,\n       SUM(DISTINCT amount) AS distinct_sum\nFROM   recharges\nGROUP  BY user_id\nORDER  BY user_id;",
+   "simple": "Think of two ₹10 coins in your piggy bank. If you count \"different coins only\", you count ₹10 once and lose ₹10. SUM DISTINCT does that with equal amounts, even when they are two real payments.",
+   "remember": "SUM(DISTINCT) removes equal amounts, not duplicate rows.",
+   "why": "SUM(DISTINCT amount) first reduces each group to its unique amounts, so two genuine ₹299 recharges count once. To remove true duplicate rows, deduplicate on the key (recharge_id) first, then SUM.",
+   "tip": "Say you de-duplicate by the business key in a subquery, never with SUM(DISTINCT).",
+   "steps": [
+    {
+     "say": "Step one. Group recharges by user.",
+     "find": "GROUP  BY user_id"
+    },
+    {
+     "say": "Step two. The plain sum adds every recharge.",
+     "find": "SUM(amount)          AS total_spent"
+    },
+    {
+     "say": "Finally, sum distinct adds each amount once. U one drops from seven ninety seven to four ninety eight.",
+     "find": "SUM(DISTINCT amount) AS distinct_sum"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-314",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Pre-aggregate to stop join fan-out",
+   "domain": "E-commerce/Orders",
+   "title": "Delivery fees counted once per order",
+   "scenario": "An online store reports delivery fees and item value per customer. Joining orders to their items repeated each order’s fee once per item, tripling some fees.",
+   "schema": "ORDERS(\n  order_id     VARCHAR2(5),\n  customer_id  VARCHAR2(5),\n  delivery_fee NUMBER\n)\nORDER_ITEMS(\n  order_id VARCHAR2(5),\n  item     VARCHAR2(20),\n  price    NUMBER\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "customer_id",
+      "delivery_fee"
+     ],
+     "rows": [
+      [
+       "O1",
+       "C1",
+       "40"
+      ],
+      [
+       "O2",
+       "C1",
+       "0"
+      ],
+      [
+       "O3",
+       "C2",
+       "60"
+      ]
+     ]
+    },
+    {
+     "name": "ORDER_ITEMS",
+     "cols": [
+      "order_id",
+      "item",
+      "price"
+     ],
+     "rows": [
+      [
+       "O1",
+       "Shirt",
+       "799"
+      ],
+      [
+       "O1",
+       "Socks",
+       "199"
+      ],
+      [
+       "O1",
+       "Cap",
+       "299"
+      ],
+      [
+       "O2",
+       "Jeans",
+       "1499"
+      ],
+      [
+       "O3",
+       "Kurta",
+       "999"
+      ],
+      [
+       "O3",
+       "Belt",
+       "349"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "customer_id",
+     "fees",
+     "items_value"
+    ],
+    "rows": [
+     [
+      "C1",
+      "40",
+      "2796"
+     ],
+     [
+      "C2",
+      "60",
+      "1348"
+     ]
+    ]
+   },
+   "output_note": "A plain join would show fees of 120 for both customers, because O1 and O3 each have several items.",
+   "task": "Show each customer’s total delivery fees and total item value, counting every fee once, by customer.",
+   "hint": "Sum the items per order in a subquery first, so the join is one row per order.",
+   "solution": "SELECT o.customer_id,\n       SUM(o.delivery_fee) AS fees,\n       SUM(i.items_value)  AS items_value\nFROM   orders o\nJOIN  (SELECT order_id, SUM(price) AS items_value\n       FROM   order_items\n       GROUP  BY order_id) i\n  ON   i.order_id = o.order_id\nGROUP  BY o.customer_id\nORDER  BY o.customer_id;",
+   "simple": "Think of one parcel with three things inside and one delivery charge. If you write the charge next to each thing, you pay it three times. So first pack the items into one total per parcel, then add the charge once.",
+   "remember": "Many rows per parent? Aggregate the child first, then join.",
+   "why": "Joining a parent to N child rows repeats parent columns N times, so SUM(delivery_fee) is inflated. Aggregating ORDER_ITEMS to one row per order before the join keeps the join one-to-one.",
+   "tip": "Mention SUM(DISTINCT fee) is not a fix, because two orders can have the same fee.",
+   "steps": [
+    {
+     "say": "Step one. Add up item prices per order, so each order is one row.",
+     "find": "JOIN  (SELECT order_id, SUM(price) AS items_value",
+     "to": "GROUP  BY order_id) i"
+    },
+    {
+     "say": "Step two. Join each order to its one total row.",
+     "find": "ON   i.order_id = o.order_id"
+    },
+    {
+     "say": "Finally, add fees and item values per customer. C one pays forty in fees, not one twenty.",
+     "find": "SUM(o.delivery_fee) AS fees",
+     "to": "GROUP  BY o.customer_id"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-315",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Conditional SUMs compared in HAVING",
+   "domain": "Banking/Savings accounts",
+   "title": "Accounts that spent more than they got",
+   "scenario": "A bank’s December review flags savings accounts whose debits exceeded credits. One account had only debits in December.",
+   "schema": "TXNS(\n  account_no VARCHAR2(5),\n  txn_type   CHAR(2),  -- CR or DR\n  amount     NUMBER    -- rupees\n)",
+   "data": [
+    {
+     "name": "TXNS",
+     "cols": [
+      "account_no",
+      "txn_type",
+      "amount"
+     ],
+     "rows": [
+      [
+       "A1",
+       "CR",
+       "50000"
+      ],
+      [
+       "A1",
+       "DR",
+       "20000"
+      ],
+      [
+       "A1",
+       "DR",
+       "35000"
+      ],
+      [
+       "A2",
+       "CR",
+       "10000"
+      ],
+      [
+       "A2",
+       "DR",
+       "10000"
+      ],
+      [
+       "A3",
+       "DR",
+       "5000"
+      ],
+      [
+       "A3",
+       "DR",
+       "2000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "account_no",
+     "credits",
+     "debits"
+    ],
+    "rows": [
+     [
+      "A1",
+      "50000",
+      "55000"
+     ],
+     [
+      "A3",
+      "0",
+      "7000"
+     ]
+    ]
+   },
+   "output_note": "Without ELSE 0, A3’s credits would be NULL, the comparison would be unknown and A3 would be missed.",
+   "task": "List accounts whose total debits are greater than total credits, showing both totals, by account.",
+   "hint": "Use SUM(CASE ... ELSE 0 END) for each side so a missing side is 0, not NULL.",
+   "solution": "SELECT account_no,\n       SUM(CASE WHEN txn_type = 'CR' THEN amount ELSE 0 END) AS credits,\n       SUM(CASE WHEN txn_type = 'DR' THEN amount ELSE 0 END) AS debits\nFROM   txns\nGROUP  BY account_no\nHAVING SUM(CASE WHEN txn_type = 'DR' THEN amount ELSE 0 END)\n     > SUM(CASE WHEN txn_type = 'CR' THEN amount ELSE 0 END)\nORDER  BY account_no;",
+   "simple": "Think of a passbook with money-in and money-out columns. You add each column and check if money-out is bigger. If a column is empty, you write 0, not leave it blank, or you cannot compare.",
+   "remember": "ELSE 0 keeps an empty side comparable.",
+   "why": "Each CASE splits amounts into credit or debit, and SUM totals them per account. ELSE 0 makes the credit total 0 for A3; without it SUM returns NULL and NULL > 7000 is unknown, so HAVING drops the row.",
+   "tip": "Say any comparison with NULL is unknown, so default aggregates with ELSE 0 or NVL before comparing.",
+   "steps": [
+    {
+     "say": "Step one. Split each account’s amounts into credits and debits.",
+     "find": "SUM(CASE WHEN txn_type = 'CR' THEN amount ELSE 0 END) AS credits",
+     "to": "AS debits"
+    },
+    {
+     "say": "Step two. Keep accounts where debits are bigger than credits.",
+     "find": "HAVING SUM(CASE WHEN txn_type = 'DR' THEN amount ELSE 0 END)",
+     "to": "> SUM(CASE WHEN txn_type = 'CR'"
+    },
+    {
+     "say": "Finally, A three has no credits, so else zero makes them zero, and it is flagged.",
+     "find": "ORDER  BY account_no;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-316",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "SUM(SUM()) OVER for share of total",
+   "domain": "Sports/IPL",
+   "title": "Each team’s share of all runs",
+   "scenario": "A cricket stats page shows each IPL team’s total runs in the last two matches and its share of all runs scored.",
+   "schema": "INNINGS(\n  match_id NUMBER,\n  team     VARCHAR2(5),\n  runs     NUMBER\n)",
+   "data": [
+    {
+     "name": "INNINGS",
+     "cols": [
+      "match_id",
+      "team",
+      "runs"
+     ],
+     "rows": [
+      [
+       "1",
+       "MI",
+       "180"
+      ],
+      [
+       "2",
+       "MI",
+       "165"
+      ],
+      [
+       "1",
+       "CSK",
+       "172"
+      ],
+      [
+       "3",
+       "CSK",
+       "190"
+      ],
+      [
+       "2",
+       "RCB",
+       "210"
+      ],
+      [
+       "3",
+       "RCB",
+       "83"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "team",
+     "total_runs",
+     "pct_share"
+    ],
+    "rows": [
+     [
+      "CSK",
+      "362",
+      "36.2"
+     ],
+     [
+      "MI",
+      "345",
+      "34.5"
+     ],
+     [
+      "RCB",
+      "293",
+      "29.3"
+     ]
+    ]
+   },
+   "output_note": "All teams together scored 1000 runs.",
+   "task": "Show each team’s total runs and its percentage of all runs (1 decimal), highest total first, in one query.",
+   "hint": "A window function can wrap an aggregate: SUM(SUM(runs)) OVER ().",
+   "solution": "SELECT team,\n       SUM(runs) AS total_runs,\n       ROUND(100 * SUM(runs) / SUM(SUM(runs)) OVER (), 1) AS pct_share\nFROM   innings\nGROUP  BY team\nORDER  BY total_runs DESC;",
+   "simple": "Think of a pizza cut by how many runs each team scored. First you find each team’s total, then the total of all teams, then each team’s slice. SUM inside SUM OVER is the whole pizza.",
+   "remember": "SUM(SUM(x)) OVER () = grand total beside each group.",
+   "why": "Window functions run after GROUP BY, so SUM(runs) OVER () can add up the grouped totals. SUM(SUM(runs)) OVER () gives 1000 on every row, and dividing each team total by it gives the share.",
+   "tip": "Mention RATIO_TO_REPORT(SUM(runs)) OVER () gives the same fraction in Oracle.",
+   "steps": [
+    {
+     "say": "Step one. Group by team and add up its runs.",
+     "find": "SUM(runs) AS total_runs"
+    },
+    {
+     "say": "Step two. Add up the team totals over all rows to get the grand total.",
+     "find": "SUM(SUM(runs)) OVER ()"
+    },
+    {
+     "say": "Finally, divide and round. C S K has thirty six point two percent.",
+     "find": "ROUND(100 * SUM(runs) / SUM(SUM(runs)) OVER (), 1) AS pct_share"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-317",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "GROUPING SETS instead of UNION ALL",
+   "domain": "Airlines/Fare reports",
+   "title": "Fare totals by route and by cabin",
+   "scenario": "An airline revenue team runs two reports, fare by route and fare by cabin, with UNION ALL. They want one query that reads the table once.",
+   "schema": "BOOKINGS(\n  pnr   VARCHAR2(6),\n  route VARCHAR2(10),\n  cabin VARCHAR2(5),  -- ECO or BUS\n  fare  NUMBER        -- rupees\n)",
+   "data": [
+    {
+     "name": "BOOKINGS",
+     "cols": [
+      "pnr",
+      "route",
+      "cabin",
+      "fare"
+     ],
+     "rows": [
+      [
+       "P1",
+       "DEL-BOM",
+       "ECO",
+       "5200"
+      ],
+      [
+       "P2",
+       "DEL-BOM",
+       "BUS",
+       "18000"
+      ],
+      [
+       "P3",
+       "DEL-BOM",
+       "ECO",
+       "4800"
+      ],
+      [
+       "P4",
+       "BLR-GOI",
+       "ECO",
+       "3100"
+      ],
+      [
+       "P5",
+       "BLR-GOI",
+       "BUS",
+       "9500"
+      ],
+      [
+       "P6",
+       "BLR-GOI",
+       "ECO",
+       "2900"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "route",
+     "cabin",
+     "total_fare"
+    ],
+    "rows": [
+     [
+      "BLR-GOI",
+      "NULL",
+      "15500"
+     ],
+     [
+      "DEL-BOM",
+      "NULL",
+      "28000"
+     ],
+     [
+      "NULL",
+      "BUS",
+      "27500"
+     ],
+     [
+      "NULL",
+      "ECO",
+      "16000"
+     ]
+    ]
+   },
+   "output_note": "Route rows have NULL cabin; cabin rows have NULL route. There is no grand total row.",
+   "task": "In one query, return total fare per route and total fare per cabin, route rows first.",
+   "hint": "GROUP BY GROUPING SETS ((route), (cabin)) runs both groupings in one pass.",
+   "solution": "SELECT route, cabin, SUM(fare) AS total_fare\nFROM   bookings\nGROUP  BY GROUPING SETS ((route), (cabin))\nORDER  BY route NULLS LAST, cabin;",
+   "simple": "Think of sorting a pile of tickets twice: once into route boxes, once into cabin boxes. GROUPING SETS does both sortings in one go and lists all the boxes together.",
+   "remember": "GROUPING SETS = several GROUP BYs in one query.",
+   "why": "Each grouping set produces its own groups, and the column not in that set comes back as NULL. It equals a UNION ALL of two GROUP BY queries, but Oracle can scan the table once.",
+   "tip": "Say you add () to the sets when you also need a grand total row.",
+   "steps": [
+    {
+     "say": "Step one. Pick the fare and the two columns to group by.",
+     "find": "SELECT route, cabin, SUM(fare) AS total_fare"
+    },
+    {
+     "say": "Step two. Group once by route and once by cabin, in one query.",
+     "find": "GROUP  BY GROUPING SETS ((route), (cabin))"
+    },
+    {
+     "say": "Finally, route rows come first. Business class totals twenty seven thousand five hundred.",
+     "find": "ORDER  BY route NULLS LAST, cabin;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-318",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "HAVING without GROUP BY",
+   "domain": "Banking/Reconciliation",
+   "title": "Show the batch only if unbalanced",
+   "scenario": "A bank’s end-of-day job checks a journal batch. Total debits must equal total credits; the check should return a row only when they do not match.",
+   "schema": "JOURNAL(\n  entry_id NUMBER,\n  side     CHAR(2),  -- DR or CR\n  amount   NUMBER    -- rupees\n)",
+   "data": [
+    {
+     "name": "JOURNAL",
+     "cols": [
+      "entry_id",
+      "side",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "DR",
+       "10000"
+      ],
+      [
+       "2",
+       "CR",
+       "6000"
+      ],
+      [
+       "3",
+       "CR",
+       "3500"
+      ],
+      [
+       "4",
+       "DR",
+       "2500"
+      ],
+      [
+       "5",
+       "CR",
+       "2500"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "total_dr",
+     "total_cr"
+    ],
+    "rows": [
+     [
+      "12500",
+      "12000"
+     ]
+    ]
+   },
+   "output_note": "Debits are 500 more than credits. If the batch balanced, the query would return no rows at all.",
+   "task": "Return total debits and total credits as one row, but only when they differ.",
+   "hint": "HAVING works without GROUP BY: the whole table is one group.",
+   "solution": "SELECT SUM(CASE WHEN side = 'DR' THEN amount ELSE 0 END) AS total_dr,\n       SUM(CASE WHEN side = 'CR' THEN amount ELSE 0 END) AS total_cr\nFROM   journal\nHAVING SUM(CASE WHEN side = 'DR' THEN amount ELSE 0 END)\n    <> SUM(CASE WHEN side = 'CR' THEN amount ELSE 0 END);",
+   "simple": "Think of a see-saw with debits on one side and credits on the other. You only shout when it is not level. This query is quiet (no rows) when the two sides match.",
+   "remember": "HAVING with no GROUP BY = check the whole table.",
+   "why": "With no GROUP BY, the whole table is one group, and HAVING keeps or drops that single summary row. So the query returns one row only when the totals differ, which is handy for reconciliation alerts.",
+   "tip": "Mention this pattern makes a clean data-quality check: no rows means pass.",
+   "steps": [
+    {
+     "say": "Step one. Add up debits and credits for the whole batch.",
+     "find": "SELECT SUM(CASE WHEN side = 'DR'",
+     "to": "AS total_cr"
+    },
+    {
+     "say": "Step two. There is no group by, so the whole table is one group.",
+     "find": "FROM   journal"
+    },
+    {
+     "say": "Finally, keep the row only if the sides differ. Debits are five hundred more.",
+     "find": "HAVING SUM(CASE WHEN side = 'DR' THEN amount ELSE 0 END)",
+     "to": "<> SUM(CASE WHEN side = 'CR'"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-319",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "GROUPING tells real NULL from total",
+   "domain": "Logistics/Warehouses",
+   "title": "Unassigned parcels versus the grand total",
+   "scenario": "A logistics company reports parcels per warehouse with a grand total. Some shipments have no warehouse yet, so warehouse is NULL in the data too.",
+   "schema": "SHIPMENTS(\n  shipment_id NUMBER,\n  warehouse   VARCHAR2(15),  -- NULL = not assigned yet\n  parcels     NUMBER\n)",
+   "data": [
+    {
+     "name": "SHIPMENTS",
+     "cols": [
+      "shipment_id",
+      "warehouse",
+      "parcels"
+     ],
+     "rows": [
+      [
+       "1",
+       "Bhiwandi",
+       "120"
+      ],
+      [
+       "2",
+       "Hosur",
+       "80"
+      ],
+      [
+       "3",
+       "NULL",
+       "15"
+      ],
+      [
+       "4",
+       "Bhiwandi",
+       "30"
+      ],
+      [
+       "5",
+       "NULL",
+       "5"
+      ],
+      [
+       "6",
+       "Hosur",
+       "20"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "wh_label",
+     "parcels"
+    ],
+    "rows": [
+     [
+      "Bhiwandi",
+      "150"
+     ],
+     [
+      "Hosur",
+      "100"
+     ],
+     [
+      "UNASSIGNED",
+      "20"
+     ],
+     [
+      "ALL WAREHOUSES",
+      "270"
+     ]
+    ]
+   },
+   "output_note": "NVL alone would label both the NULL group and the total row the same way.",
+   "task": "Show parcels per warehouse, labelling real NULL warehouses UNASSIGNED and the ROLLUP total ALL WAREHOUSES, total last.",
+   "hint": "GROUPING(warehouse) is 1 only on the row ROLLUP adds.",
+   "solution": "SELECT CASE\n         WHEN GROUPING(warehouse) = 1 THEN 'ALL WAREHOUSES'\n         ELSE NVL(warehouse, 'UNASSIGNED')\n       END AS wh_label,\n       SUM(parcels) AS parcels\nFROM   shipments\nGROUP  BY ROLLUP (warehouse)\nORDER  BY GROUPING(warehouse), wh_label;",
+   "simple": "Think of a cupboard with labelled boxes and one box with no label. At the end you also write \"Total\" on a card. Both the no-label box and the total card look blank. GROUPING tells you which blank is the total card.",
+   "remember": "GROUPING() = 1 means \"I am a total row\".",
+   "why": "ROLLUP shows its total row with NULL in warehouse, which looks the same as the real NULL group. GROUPING(warehouse) returns 1 only on the generated total, so the CASE labels the two NULLs differently.",
+   "tip": "Say NVL on ROLLUP output is a bug when the column itself can be NULL; GROUPING is the safe test.",
+   "steps": [
+    {
+     "say": "Step one. Group by warehouse and add a total row with rollup.",
+     "find": "GROUP  BY ROLLUP (warehouse)"
+    },
+    {
+     "say": "Step two. If grouping is one, it is the added total row.",
+     "find": "WHEN GROUPING(warehouse) = 1 THEN 'ALL WAREHOUSES'"
+    },
+    {
+     "say": "Finally, a real empty warehouse becomes unassigned, with twenty parcels.",
+     "find": "ELSE NVL(warehouse, 'UNASSIGNED')"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-320",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Partial ROLLUP with fixed column",
+   "domain": "Hotels/Room nights",
+   "title": "State subtotals without a grand total",
+   "scenario": "A hotel chain shows room nights per city with a subtotal for each state. Management does not want an all-India total, because states are reviewed separately.",
+   "schema": "STAYS(\n  state       VARCHAR2(15),\n  city        VARCHAR2(15),\n  room_nights NUMBER\n)",
+   "data": [
+    {
+     "name": "STAYS",
+     "cols": [
+      "state",
+      "city",
+      "room_nights"
+     ],
+     "rows": [
+      [
+       "Goa",
+       "Panaji",
+       "40"
+      ],
+      [
+       "Goa",
+       "Calangute",
+       "65"
+      ],
+      [
+       "Rajasthan",
+       "Jaipur",
+       "50"
+      ],
+      [
+       "Rajasthan",
+       "Udaipur",
+       "30"
+      ],
+      [
+       "Rajasthan",
+       "Jaipur",
+       "20"
+      ],
+      [
+       "Kerala",
+       "Kochi",
+       "25"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "state",
+     "city_label",
+     "room_nights"
+    ],
+    "rows": [
+     [
+      "Goa",
+      "Calangute",
+      "65"
+     ],
+     [
+      "Goa",
+      "Panaji",
+      "40"
+     ],
+     [
+      "Goa",
+      "STATE TOTAL",
+      "105"
+     ],
+     [
+      "Kerala",
+      "Kochi",
+      "25"
+     ],
+     [
+      "Kerala",
+      "STATE TOTAL",
+      "25"
+     ],
+     [
+      "Rajasthan",
+      "Jaipur",
+      "70"
+     ],
+     [
+      "Rajasthan",
+      "Udaipur",
+      "30"
+     ],
+     [
+      "Rajasthan",
+      "STATE TOTAL",
+      "100"
+     ]
+    ]
+   },
+   "output_note": "There is no all-India row, because state stays outside the ROLLUP.",
+   "task": "Show room nights per state and city plus one subtotal per state, and no grand total; order by state with the subtotal last.",
+   "hint": "GROUP BY state, ROLLUP (city) rolls up only city inside each state.",
+   "solution": "SELECT state,\n       CASE WHEN GROUPING(city) = 1 THEN 'STATE TOTAL' ELSE city END AS city_label,\n       SUM(room_nights) AS room_nights\nFROM   stays\nGROUP  BY state, ROLLUP (city)\nORDER  BY state, GROUPING(city), city;",
+   "simple": "Think of a notebook with one page per state. On each page you list cities and write the page total at the bottom. You never make a final page adding all states. That is a partial ROLLUP.",
+   "remember": "GROUP BY a, ROLLUP(b) = subtotals per a, no grand total.",
+   "why": "A column outside ROLLUP is part of every grouping set, so the sets are (state, city) and (state). The () set that makes the grand total is never produced.",
+   "tip": "Mention GROUP BY ROLLUP(state, city) would add the grand total row as well.",
+   "steps": [
+    {
+     "say": "Step one. State is fixed; only city is rolled up.",
+     "find": "GROUP  BY state, ROLLUP (city)"
+    },
+    {
+     "say": "Step two. The rolled up row gets the label state total.",
+     "find": "CASE WHEN GROUPING(city) = 1 THEN 'STATE TOTAL' ELSE city END AS city_label"
+    },
+    {
+     "say": "Finally, each state ends with its subtotal. Rajasthan totals one hundred, and there is no grand total.",
+     "find": "ORDER  BY state, GROUPING(city), city;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-321",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "CUBE filtered to subtotal rows",
+   "domain": "E-commerce/Sales channels",
+   "title": "Only the one-way subtotals from CUBE",
+   "scenario": "An online store’s dashboard needs sales per category and per channel (App or Web) as two side tiles. Detail rows and the grand total are not needed.",
+   "schema": "SALES(\n  category VARCHAR2(15),\n  channel  VARCHAR2(5),  -- App or Web\n  amount   NUMBER        -- rupees\n)",
+   "data": [
+    {
+     "name": "SALES",
+     "cols": [
+      "category",
+      "channel",
+      "amount"
+     ],
+     "rows": [
+      [
+       "Mobiles",
+       "App",
+       "30000"
+      ],
+      [
+       "Mobiles",
+       "Web",
+       "20000"
+      ],
+      [
+       "Fashion",
+       "App",
+       "8000"
+      ],
+      [
+       "Fashion",
+       "Web",
+       "12000"
+      ],
+      [
+       "Books",
+       "App",
+       "1500"
+      ],
+      [
+       "Mobiles",
+       "App",
+       "10000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "category",
+     "channel",
+     "total"
+    ],
+    "rows": [
+     [
+      "Books",
+      "NULL",
+      "1500"
+     ],
+     [
+      "Fashion",
+      "NULL",
+      "20000"
+     ],
+     [
+      "Mobiles",
+      "NULL",
+      "60000"
+     ],
+     [
+      "NULL",
+      "App",
+      "49500"
+     ],
+     [
+      "NULL",
+      "Web",
+      "32000"
+     ]
+    ]
+   },
+   "output_note": "CUBE makes 4 kinds of rows; HAVING keeps only the 2 kinds where exactly one column is rolled up.",
+   "task": "Using CUBE, return only per-category totals and per-channel totals; category rows first.",
+   "hint": "GROUPING(category) + GROUPING(channel) = 1 means exactly one column is rolled up.",
+   "solution": "SELECT category, channel, SUM(amount) AS total\nFROM   sales\nGROUP  BY CUBE (category, channel)\nHAVING GROUPING(category) + GROUPING(channel) = 1\nORDER  BY GROUPING(category), category, channel;",
+   "simple": "Think of a times-table grid of sales with row totals, column totals and one corner total. You cut out only the row totals and column totals. HAVING with GROUPING is the scissors.",
+   "remember": "Sum of GROUPING flags = how many columns are rolled up.",
+   "why": "CUBE(category, channel) produces detail rows, category totals, channel totals and a grand total. GROUPING returns 1 for a rolled-up column, so a sum of 1 keeps only the one-way subtotals.",
+   "tip": "Say GROUPING SETS ((category), (channel)) gives the same rows directly; filtering CUBE shows you understand GROUPING.",
+   "steps": [
+    {
+     "say": "Step one. Cube makes every total: details, by category, by channel, and grand.",
+     "find": "GROUP  BY CUBE (category, channel)"
+    },
+    {
+     "say": "Step two. Keep rows where exactly one column is rolled up.",
+     "find": "HAVING GROUPING(category) + GROUPING(channel) = 1"
+    },
+    {
+     "say": "Finally, category rows come first. Mobiles is sixty thousand, App is forty nine thousand five hundred.",
+     "find": "ORDER  BY GROUPING(category), category, channel;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-322",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Composite column inside ROLLUP",
+   "domain": "Telecom/Data usage",
+   "title": "Plan rows and grand total only",
+   "scenario": "A telecom MIS shows data used per circle and plan, plus one grand total. Circle subtotals confuse readers, so they must not appear.",
+   "schema": "USAGE(\n  circle  VARCHAR2(10),\n  plan    VARCHAR2(10),  -- Prepaid or Postpaid\n  gb_used NUMBER\n)",
+   "data": [
+    {
+     "name": "USAGE",
+     "cols": [
+      "circle",
+      "plan",
+      "gb_used"
+     ],
+     "rows": [
+      [
+       "Mumbai",
+       "Prepaid",
+       "12"
+      ],
+      [
+       "Mumbai",
+       "Postpaid",
+       "30"
+      ],
+      [
+       "Mumbai",
+       "Prepaid",
+       "8"
+      ],
+      [
+       "Delhi",
+       "Prepaid",
+       "15"
+      ],
+      [
+       "Delhi",
+       "Postpaid",
+       "25"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "circle",
+     "plan",
+     "total_gb"
+    ],
+    "rows": [
+     [
+      "Delhi",
+      "Postpaid",
+      "25"
+     ],
+     [
+      "Delhi",
+      "Prepaid",
+      "15"
+     ],
+     [
+      "Mumbai",
+      "Postpaid",
+      "30"
+     ],
+     [
+      "Mumbai",
+      "Prepaid",
+      "20"
+     ],
+     [
+      "NULL",
+      "NULL",
+      "90"
+     ]
+    ]
+   },
+   "output_note": "ROLLUP(circle, plan) would also add Delhi and Mumbai subtotal rows.",
+   "task": "Show total GB per circle and plan plus a single grand total row, with no circle subtotals, grand total last.",
+   "hint": "Extra brackets make (circle, plan) one unit inside ROLLUP.",
+   "solution": "SELECT circle, plan, SUM(gb_used) AS total_gb\nFROM   usage\nGROUP  BY ROLLUP ((circle, plan))\nORDER  BY GROUPING(circle), circle, plan;",
+   "simple": "Think of tying two shoelaces together so they move as one. ROLLUP can only drop the pair together, never one lace. So you get the detail rows and the full total, nothing in between.",
+   "remember": "ROLLUP((a, b)) treats a and b as one column.",
+   "why": "Inner brackets make a composite column, so ROLLUP((circle, plan)) creates only the sets (circle, plan) and (). Without them, ROLLUP(circle, plan) also creates (circle) subtotals.",
+   "tip": "Mention composite columns also work in CUBE and GROUPING SETS to skip unwanted levels.",
+   "steps": [
+    {
+     "say": "Step one. Pick circle, plan and total data used.",
+     "find": "SELECT circle, plan, SUM(gb_used) AS total_gb"
+    },
+    {
+     "say": "Step two. Double brackets tie circle and plan together, so no circle subtotal.",
+     "find": "GROUP  BY ROLLUP ((circle, plan))"
+    },
+    {
+     "say": "Finally, the grand total row comes last with ninety G B.",
+     "find": "ORDER  BY GROUPING(circle), circle, plan;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-323",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "GROUP_ID removes duplicate sets",
+   "domain": "Retail/Store sales",
+   "title": "Duplicate rows from overlapping grouping sets",
+   "scenario": "A report tool builds GROUPING SETS (store, ROLLUP(store)) from two menu choices. Each store row comes out twice, and the store totals look doubled in Excel.",
+   "schema": "SALES(\n  store  VARCHAR2(10),\n  amount NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "SALES",
+     "cols": [
+      "store",
+      "amount"
+     ],
+     "rows": [
+      [
+       "Andheri",
+       "500"
+      ],
+      [
+       "Andheri",
+       "300"
+      ],
+      [
+       "Thane",
+       "700"
+      ],
+      [
+       "Pune",
+       "400"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "store_label",
+     "amount",
+     "g"
+    ],
+    "rows": [
+     [
+      "Andheri",
+      "800",
+      "0"
+     ],
+     [
+      "Pune",
+      "400",
+      "0"
+     ],
+     [
+      "Thane",
+      "700",
+      "0"
+     ],
+     [
+      "TOTAL",
+      "1900",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "Without the HAVING, Andheri, Pune and Thane each appear twice. Column g is GROUPING(store) and is kept for sorting.",
+   "task": "Keep the generated grouping sets but return each store once plus one TOTAL row, total last.",
+   "hint": "GROUP_ID() is 0 for the first copy of a grouping set and 1 for its duplicate.",
+   "solution": "SELECT CASE WHEN GROUPING(store) = 1 THEN 'TOTAL' ELSE store END AS store_label,\n       SUM(amount)     AS amount,\n       GROUPING(store) AS g\nFROM   sales\nGROUP  BY GROUPING SETS (store, ROLLUP (store))\nHAVING GROUP_ID() = 0\nORDER  BY g, store_label;",
+   "simple": "Think of two teachers each sending you the same class list. You get every name twice. GROUP_ID marks the second copy, and you throw it away.",
+   "remember": "Duplicate grouping sets? HAVING GROUP_ID() = 0.",
+   "why": "ROLLUP(store) expands to (store) and (), so the sets become (store), (store), () and every store group is produced twice. GROUP_ID() numbers repeated copies of the same set from 0, so HAVING GROUP_ID() = 0 keeps one copy.",
+   "tip": "Say GROUPING_ID tells which columns are rolled up, while GROUP_ID tells duplicate copies apart.",
+   "steps": [
+    {
+     "say": "Step one. The sets repeat: store, then rollup adds store again and a total.",
+     "find": "GROUP  BY GROUPING SETS (store, ROLLUP (store))"
+    },
+    {
+     "say": "Step two. Group I D is one for the duplicate copy, so keep only zero.",
+     "find": "HAVING GROUP_ID() = 0"
+    },
+    {
+     "say": "Finally, each store appears once, and the total is nineteen hundred.",
+     "find": "ORDER  BY g, store_label;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-324",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "ROLLUP over a conditional pivot",
+   "domain": "Healthcare/OPD appointments",
+   "title": "Doctor status grid with a total row",
+   "scenario": "A hospital OPD in Lucknow wants one row per doctor with counts of done, no-show and cancelled appointments, the no-show percentage, and a total row.",
+   "schema": "APPOINTMENTS(\n  appt_id NUMBER,\n  doctor  VARCHAR2(15),\n  status  VARCHAR2(10)  -- DONE, NO_SHOW, CANCELLED\n)",
+   "data": [
+    {
+     "name": "APPOINTMENTS",
+     "cols": [
+      "appt_id",
+      "doctor",
+      "status"
+     ],
+     "rows": [
+      [
+       "1",
+       "Dr Rao",
+       "DONE"
+      ],
+      [
+       "2",
+       "Dr Rao",
+       "NO_SHOW"
+      ],
+      [
+       "3",
+       "Dr Rao",
+       "DONE"
+      ],
+      [
+       "4",
+       "Dr Iyer",
+       "CANCELLED"
+      ],
+      [
+       "5",
+       "Dr Iyer",
+       "DONE"
+      ],
+      [
+       "6",
+       "Dr Khan",
+       "NO_SHOW"
+      ],
+      [
+       "7",
+       "Dr Khan",
+       "NO_SHOW"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "doctor_name",
+     "done",
+     "no_show",
+     "cancelled",
+     "pct_no_show"
+    ],
+    "rows": [
+     [
+      "Dr Iyer",
+      "1",
+      "0",
+      "1",
+      "0"
+     ],
+     [
+      "Dr Khan",
+      "0",
+      "2",
+      "0",
+      "100"
+     ],
+     [
+      "Dr Rao",
+      "2",
+      "1",
+      "0",
+      "33"
+     ],
+     [
+      "ALL DOCTORS",
+      "3",
+      "3",
+      "1",
+      "43"
+     ]
+    ]
+   },
+   "output_note": "The total row’s 43% is 3 no-shows out of 7, not the average of 33, 0 and 100.",
+   "task": "Show per doctor the done, no-show and cancelled counts and no-show % (whole number), plus an ALL DOCTORS row last.",
+   "hint": "Put the CASE counts in the SELECT and ROLLUP the doctor column; the percentage is recomputed on the total row.",
+   "solution": "SELECT CASE WHEN GROUPING(doctor) = 1 THEN 'ALL DOCTORS' ELSE doctor END AS doctor_name,\n       COUNT(CASE WHEN status = 'DONE'      THEN 1 END) AS done,\n       COUNT(CASE WHEN status = 'NO_SHOW'   THEN 1 END) AS no_show,\n       COUNT(CASE WHEN status = 'CANCELLED' THEN 1 END) AS cancelled,\n       ROUND(100 * COUNT(CASE WHEN status = 'NO_SHOW' THEN 1 END) / COUNT(*)) AS pct_no_show\nFROM   appointments\nGROUP  BY ROLLUP (doctor)\nORDER  BY GROUPING(doctor), doctor;",
+   "simple": "Think of a tally sheet with a column for each result and a row for each doctor. At the bottom you add a row for the whole hospital. Its percentage is worked out from the bottom totals, not by averaging the doctors.",
+   "remember": "ROLLUP recomputes every aggregate on the total row.",
+   "why": "The conditional COUNTs pivot statuses into columns, and ROLLUP(doctor) adds a row where every aggregate is recalculated over all rows. So the total percentage is 3 / 7, a correctly weighted figure.",
+   "tip": "Mention averaging percentages across groups is wrong when groups have different sizes.",
+   "steps": [
+    {
+     "say": "Step one. Each column counts one status for the doctor.",
+     "find": "COUNT(CASE WHEN status = 'DONE'",
+     "to": "AS cancelled"
+    },
+    {
+     "say": "Step two. No show percent is no shows divided by all appointments.",
+     "find": "ROUND(100 * COUNT(CASE WHEN status = 'NO_SHOW' THEN 1 END) / COUNT(*)) AS pct_no_show"
+    },
+    {
+     "say": "Finally, rollup adds the all doctors row. Three of seven gives forty three percent.",
+     "find": "GROUP  BY ROLLUP (doctor)"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-325",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Distinct counts do not add up in ROLLUP",
+   "domain": "Food delivery/Customer reach",
+   "title": "Unique customers per zone and city",
+   "scenario": "A food delivery app counts unique customers per zone, per city and overall. Some customers order in two zones, and one even orders in two cities.",
+   "schema": "ORDERS(\n  order_id    NUMBER,\n  city        VARCHAR2(15),\n  zone        VARCHAR2(15),\n  customer_id VARCHAR2(5)\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "city",
+      "zone",
+      "customer_id"
+     ],
+     "rows": [
+      [
+       "1",
+       "Bengaluru",
+       "Koramangala",
+       "C1"
+      ],
+      [
+       "2",
+       "Bengaluru",
+       "Koramangala",
+       "C2"
+      ],
+      [
+       "3",
+       "Bengaluru",
+       "Indiranagar",
+       "C1"
+      ],
+      [
+       "4",
+       "Bengaluru",
+       "Indiranagar",
+       "C3"
+      ],
+      [
+       "5",
+       "Pune",
+       "Baner",
+       "C4"
+      ],
+      [
+       "6",
+       "Pune",
+       "Kothrud",
+       "C4"
+      ],
+      [
+       "7",
+       "Pune",
+       "Baner",
+       "C1"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city",
+     "zone",
+     "customers"
+    ],
+    "rows": [
+     [
+      "Bengaluru",
+      "Indiranagar",
+      "2"
+     ],
+     [
+      "Bengaluru",
+      "Koramangala",
+      "2"
+     ],
+     [
+      "Bengaluru",
+      "ALL",
+      "3"
+     ],
+     [
+      "Pune",
+      "Baner",
+      "2"
+     ],
+     [
+      "Pune",
+      "Kothrud",
+      "1"
+     ],
+     [
+      "Pune",
+      "ALL",
+      "2"
+     ],
+     [
+      "ALL",
+      "ALL",
+      "4"
+     ]
+    ]
+   },
+   "output_note": "Bengaluru zones show 2 + 2 but the city has 3 customers; overall is 4, not 3 + 2.",
+   "task": "Show unique customers per city and zone, per city, and overall using ROLLUP; label rolled-up values ALL.",
+   "hint": "COUNT(DISTINCT) is recomputed for each ROLLUP level, so subtotals are not sums of children.",
+   "solution": "SELECT CASE WHEN GROUPING(city) = 1 THEN 'ALL' ELSE city END AS city,\n       CASE WHEN GROUPING(zone) = 1 THEN 'ALL' ELSE zone END AS zone,\n       COUNT(DISTINCT customer_id) AS customers\nFROM   orders\nGROUP  BY ROLLUP (city, zone)\nORDER  BY GROUPING(city), city, GROUPING(zone), zone;",
+   "simple": "Think of children who go to two different tuition classes. Each class counts them, but the school counts each child only once. So the school total is smaller than adding up the classes.",
+   "remember": "Distinct subtotals are recounted, never added up.",
+   "why": "ROLLUP evaluates COUNT(DISTINCT customer_id) separately on each grouping set’s rows, so a customer in two zones is counted once at city level. That is why distinct subtotals cannot be computed by summing the detail rows in Excel.",
+   "tip": "Say this is why pre-aggregated distinct counts cannot be rolled up later; you need the raw rows or approximate sketches.",
+   "steps": [
+    {
+     "say": "Step one. Rollup groups by city and zone, then city, then all.",
+     "find": "GROUP  BY ROLLUP (city, zone)"
+    },
+    {
+     "say": "Step two. Count each customer once in every group.",
+     "find": "COUNT(DISTINCT customer_id) AS customers"
+    },
+    {
+     "say": "Finally, Bengaluru zones show two and two, but the city has three, because C one is in both.",
+     "find": "ORDER  BY GROUPING(city), city, GROUPING(zone), zone;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-326",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Device split per month with ROLLUP",
+   "domain": "Streaming/OTT devices",
+   "title": "Laptop versus mobile views by month",
+   "scenario": "An OTT app compares laptop viewing with mobile viewing each month. Phones and tablets both count as mobile; TV views belong to neither.",
+   "schema": "VIEW_LOG(\n  view_id   NUMBER,\n  device    VARCHAR2(10),  -- laptop, phone, tablet, tv\n  view_date DATE\n)",
+   "data": [
+    {
+     "name": "VIEW_LOG",
+     "cols": [
+      "view_id",
+      "device",
+      "view_date"
+     ],
+     "rows": [
+      [
+       "1",
+       "laptop",
+       "03-11-2026"
+      ],
+      [
+       "2",
+       "phone",
+       "08-11-2026"
+      ],
+      [
+       "3",
+       "tablet",
+       "21-11-2026"
+      ],
+      [
+       "4",
+       "tv",
+       "25-11-2026"
+      ],
+      [
+       "5",
+       "laptop",
+       "02-12-2026"
+      ],
+      [
+       "6",
+       "laptop",
+       "09-12-2026"
+      ],
+      [
+       "7",
+       "phone",
+       "15-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "month",
+     "laptop_views",
+     "mobile_views"
+    ],
+    "rows": [
+     [
+      "2026-11",
+      "1",
+      "2"
+     ],
+     [
+      "2026-12",
+      "2",
+      "1"
+     ],
+     [
+      "TOTAL",
+      "3",
+      "3"
+     ]
+    ]
+   },
+   "output_note": "The TV view on 25-11 is not counted in either column.",
+   "task": "Show laptop views and mobile (phone + tablet) views per month as YYYY-MM, plus a TOTAL row last.",
+   "hint": "Conditional COUNTs make the device columns; ROLLUP on the month expression adds the total.",
+   "solution": "SELECT CASE WHEN GROUPING(TO_CHAR(view_date, 'YYYY-MM')) = 1 THEN 'TOTAL'\n            ELSE TO_CHAR(view_date, 'YYYY-MM') END AS month,\n       COUNT(CASE WHEN device = 'laptop' THEN 1 END)            AS laptop_views,\n       COUNT(CASE WHEN device IN ('phone', 'tablet') THEN 1 END) AS mobile_views\nFROM   view_log\nGROUP  BY ROLLUP (TO_CHAR(view_date, 'YYYY-MM'))\nORDER  BY GROUPING(TO_CHAR(view_date, 'YYYY-MM')), month;",
+   "simple": "Think of a monthly chart with two columns: laptop and mobile. Every view drops a tick in the right column; TV views get no tick. A last row adds up all months.",
+   "remember": "Conditional COUNT for columns, ROLLUP for the total row.",
+   "why": "Each COUNT(CASE) counts only matching devices, so tv rows fall into neither column. ROLLUP on the TO_CHAR expression adds a total row, and GROUPING on that same expression labels it.",
+   "tip": "Mention GROUPING must get exactly the same expression that is in GROUP BY.",
+   "steps": [
+    {
+     "say": "Step one. Turn each date into a year and month.",
+     "find": "GROUP  BY ROLLUP (TO_CHAR(view_date, 'YYYY-MM'))"
+    },
+    {
+     "say": "Step two. Count laptop views, and phone plus tablet as mobile. T V is skipped.",
+     "find": "COUNT(CASE WHEN device = 'laptop' THEN 1 END)",
+     "to": "AS mobile_views"
+    },
+    {
+     "say": "Finally, the rolled up row is labelled total: three laptop and three mobile views.",
+     "find": "SELECT CASE WHEN GROUPING(TO_CHAR(view_date, 'YYYY-MM')) = 1 THEN 'TOTAL'"
+    }
+   ],
+   "tech": {
+    "pattern": "Laptop vs mobile viewership (conditional aggregation)",
+    "company": "New York Times",
+    "source": "DataLemur",
+    "url": "https://datalemur.com/questions"
+   },
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-327",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "HAVING against AVG of group totals",
+   "domain": "Insurance/Agent sales",
+   "title": "Agents above the average agent total",
+   "scenario": "An insurance company rewards agents whose total premium beats the average agent’s total. Average per policy is a different, smaller number.",
+   "schema": "POLICIES_SOLD(\n  policy_id NUMBER,\n  agent     VARCHAR2(10),\n  premium   NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "POLICIES_SOLD",
+     "cols": [
+      "policy_id",
+      "agent",
+      "premium"
+     ],
+     "rows": [
+      [
+       "1",
+       "Meera",
+       "20000"
+      ],
+      [
+       "2",
+       "Meera",
+       "15000"
+      ],
+      [
+       "3",
+       "Arjun",
+       "50000"
+      ],
+      [
+       "4",
+       "Sana",
+       "10000"
+      ],
+      [
+       "5",
+       "Sana",
+       "8000"
+      ],
+      [
+       "6",
+       "Sana",
+       "7000"
+      ],
+      [
+       "7",
+       "Vikram",
+       "12000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "agent",
+     "total_premium"
+    ],
+    "rows": [
+     [
+      "Arjun",
+      "50000"
+     ],
+     [
+      "Meera",
+      "35000"
+     ]
+    ]
+   },
+   "output_note": "Average agent total is 30500. Comparing with the average policy (about 17429) would wrongly add Sana.",
+   "task": "List agents whose total premium is above the average of all agents’ totals, highest first.",
+   "hint": "In the HAVING subquery use AVG(SUM(premium)) with GROUP BY agent.",
+   "solution": "SELECT agent, SUM(premium) AS total_premium\nFROM   policies_sold\nGROUP  BY agent\nHAVING SUM(premium) > (SELECT AVG(SUM(premium))\n                       FROM   policies_sold\n                       GROUP  BY agent)\nORDER  BY total_premium DESC;",
+   "simple": "Think of four kids with piggy banks. First you count each bank, then find the average bank. Kids above that average win. Averaging single coins instead would give a much smaller number.",
+   "remember": "Compare totals with the average of totals, not of rows.",
+   "why": "The subquery’s nested AVG(SUM(premium)) averages the four agent totals to 30500. A plain AVG(premium) averages the 7 policies, about 17429, which answers a different question.",
+   "tip": "Say \"average of what?\" out loud in interviews; the grain of the average decides the answer.",
+   "steps": [
+    {
+     "say": "Step one. Add up each agent’s premium.",
+     "find": "SELECT agent, SUM(premium) AS total_premium",
+     "to": "GROUP  BY agent"
+    },
+    {
+     "say": "Step two. The subquery averages the agent totals: thirty thousand five hundred.",
+     "find": "HAVING SUM(premium) > (SELECT AVG(SUM(premium))",
+     "to": "GROUP  BY agent)"
+    },
+    {
+     "say": "Finally, only Arjun and Meera beat that average.",
+     "find": "ORDER  BY total_premium DESC;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-328",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "ROLLUP column order picks subtotals",
+   "domain": "HR and payroll/Salary MIS",
+   "title": "Payroll subtotals by grade, not department",
+   "scenario": "HR wants payroll by grade with each department under it, a subtotal per grade and a company total. The old report used ROLLUP(dept, grade) and gave department subtotals instead.",
+   "schema": "SALARIES(\n  emp_id NUMBER,\n  dept   VARCHAR2(10),\n  grade  VARCHAR2(3),\n  salary NUMBER  -- monthly rupees\n)",
+   "data": [
+    {
+     "name": "SALARIES",
+     "cols": [
+      "emp_id",
+      "dept",
+      "grade",
+      "salary"
+     ],
+     "rows": [
+      [
+       "1",
+       "IT",
+       "G1",
+       "50000"
+      ],
+      [
+       "2",
+       "IT",
+       "G2",
+       "80000"
+      ],
+      [
+       "3",
+       "IT",
+       "G1",
+       "52000"
+      ],
+      [
+       "4",
+       "HR",
+       "G1",
+       "45000"
+      ],
+      [
+       "5",
+       "HR",
+       "G2",
+       "70000"
+      ],
+      [
+       "6",
+       "Finance",
+       "G2",
+       "75000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "grade",
+     "dept",
+     "payroll"
+    ],
+    "rows": [
+     [
+      "G1",
+      "HR",
+      "45000"
+     ],
+     [
+      "G1",
+      "IT",
+      "102000"
+     ],
+     [
+      "G1",
+      "ALL",
+      "147000"
+     ],
+     [
+      "G2",
+      "Finance",
+      "75000"
+     ],
+     [
+      "G2",
+      "HR",
+      "70000"
+     ],
+     [
+      "G2",
+      "IT",
+      "80000"
+     ],
+     [
+      "G2",
+      "ALL",
+      "225000"
+     ],
+     [
+      "ALL",
+      "ALL",
+      "372000"
+     ]
+    ]
+   },
+   "output_note": "ROLLUP rolls up from the right, so grade must be listed first to get grade subtotals.",
+   "task": "Show payroll per grade and department, a subtotal per grade and a grand total; label rolled-up values ALL.",
+   "hint": "ROLLUP(a, b) gives (a, b), (a) and (); put grade first.",
+   "solution": "SELECT CASE WHEN GROUPING(grade) = 1 THEN 'ALL' ELSE grade END AS grade,\n       CASE WHEN GROUPING(dept)  = 1 THEN 'ALL' ELSE dept  END AS dept,\n       SUM(salary) AS payroll\nFROM   salaries\nGROUP  BY ROLLUP (grade, dept)\nORDER  BY GROUPING(grade), grade, GROUPING(dept), dept;",
+   "simple": "Think of folders inside drawers. ROLLUP closes the folders first and then the drawers. So whatever you list first becomes the drawer that gets its own total. Here grade is the drawer.",
+   "remember": "ROLLUP removes columns from the right.",
+   "why": "ROLLUP(grade, dept) builds the sets (grade, dept), (grade) and (), so subtotals are per grade. ROLLUP(dept, grade) would build (dept) subtotals instead; the column order decides the hierarchy.",
+   "tip": "Mention CUBE gives both subtotal kinds if the business wants grade and department totals together.",
+   "steps": [
+    {
+     "say": "Step one. Rollup by grade first, then department.",
+     "find": "GROUP  BY ROLLUP (grade, dept)"
+    },
+    {
+     "say": "Step two. Label rolled up columns as all.",
+     "find": "CASE WHEN GROUPING(grade) = 1 THEN 'ALL' ELSE grade END AS grade",
+     "to": "CASE WHEN GROUPING(dept)  = 1 THEN 'ALL' ELSE dept  END AS dept"
+    },
+    {
+     "say": "Finally, G two totals two lakh twenty five thousand, and the company total comes last.",
+     "find": "ORDER  BY GROUPING(grade), grade, GROUPING(dept), dept;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-329",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "GROUP BY breaks aggregate SELECT INTO",
+   "domain": "Banking/Deposits",
+   "title": "Zero deposits crash the monthly function",
+   "scenario": "A bank function returns an account’s deposit total. Its SELECT SUM INTO had GROUP BY account_no, so accounts with no deposits raised NO_DATA_FOUND and stopped the batch.",
+   "schema": "ACCOUNTS(\n  account_no VARCHAR2(5)\n)\nDEPOSITS(\n  account_no VARCHAR2(5),\n  amount     NUMBER  -- rupees\n)\nDEP_REPORT(\n  account_no VARCHAR2(5),\n  total      NUMBER\n)",
+   "data": [
+    {
+     "name": "ACCOUNTS",
+     "cols": [
+      "account_no"
+     ],
+     "rows": [
+      [
+       "A1"
+      ],
+      [
+       "A2"
+      ],
+      [
+       "A3"
+      ]
+     ]
+    },
+    {
+     "name": "DEPOSITS",
+     "cols": [
+      "account_no",
+      "amount"
+     ],
+     "rows": [
+      [
+       "A1",
+       "5000"
+      ],
+      [
+       "A1",
+       "2500"
+      ],
+      [
+       "A2",
+       "10000"
+      ]
+     ]
+    },
+    {
+     "name": "DEP_REPORT",
+     "cols": [
+      "account_no",
+      "total"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "account_no",
+     "total"
+    ],
+    "rows": [
+     [
+      "A1",
+      "7500"
+     ],
+     [
+      "A2",
+      "10000"
+     ],
+     [
+      "A3",
+      "0"
+     ]
+    ]
+   },
+   "output_note": "DEP_REPORT after the block. With GROUP BY account_no, A3’s SELECT returns no row and raises ORA-01403; without it, SUM returns one NULL row and NVL makes it 0.",
+   "task": "Rewrite total_deposits(p_acct) so an account with no deposits returns 0, then fill DEP_REPORT for every account.",
+   "hint": "An aggregate without GROUP BY always returns exactly one row.",
+   "solution": "CREATE OR REPLACE FUNCTION total_deposits (p_acct VARCHAR2) RETURN NUMBER IS\n  v_total NUMBER;\nBEGIN\n  SELECT NVL(SUM(amount), 0)\n  INTO   v_total\n  FROM   deposits\n  WHERE  account_no = p_acct;  -- no GROUP BY: always one row\n  RETURN v_total;\nEND;\n/\nBEGIN\n  FOR a IN (SELECT account_no FROM accounts ORDER BY account_no) LOOP\n    INSERT INTO dep_report VALUES (a.account_no, total_deposits(a.account_no));\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of asking \"how much is in this piggy bank?\" for an empty one. Without GROUP BY, the answer is \"nothing\", which NVL turns into 0. With GROUP BY, there is no piggy bank group at all, so the question has no answer and the program crashes.",
+   "remember": "GROUP BY + no rows = no row = NO_DATA_FOUND.",
+   "why": "An aggregate query without GROUP BY always returns one row, even over zero rows, so SELECT INTO never raises NO_DATA_FOUND. Adding GROUP BY returns one row per group, and with no matching rows there are no groups, so SELECT INTO raises ORA-01403.",
+   "tip": "Say you remove the GROUP BY in single-key SELECT INTO aggregates, or handle NO_DATA_FOUND explicitly.",
+   "steps": [
+    {
+     "say": "Step one. Sum the deposits for one account, with N V L for zero.",
+     "find": "SELECT NVL(SUM(amount), 0)"
+    },
+    {
+     "say": "Step two. No group by here, so we always get one row, even for A three.",
+     "find": "WHERE  account_no = p_acct;"
+    },
+    {
+     "say": "Finally, loop over accounts and save each total. A three gets zero instead of a crash.",
+     "find": "FOR a IN (SELECT account_no FROM accounts ORDER BY account_no) LOOP",
+     "to": "INSERT INTO dep_report VALUES"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-330",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Report lines from ROLLUP in a cursor",
+   "domain": "Electricity/Zone billing",
+   "title": "Zone billing lines with a grand total",
+   "scenario": "An electricity board writes a text summary of billed amounts per zone, ending with a grand total line. A PL/SQL block reads one ROLLUP query and writes numbered lines.",
+   "schema": "BILLS(\n  zone   VARCHAR2(10),\n  amount NUMBER  -- rupees\n)\nREPORT_LINES(\n  line_no   NUMBER,\n  line_text VARCHAR2(60)\n)",
+   "data": [
+    {
+     "name": "BILLS",
+     "cols": [
+      "zone",
+      "amount"
+     ],
+     "rows": [
+      [
+       "North",
+       "1200"
+      ],
+      [
+       "South",
+       "800"
+      ],
+      [
+       "North",
+       "450"
+      ],
+      [
+       "East",
+       "990"
+      ],
+      [
+       "South",
+       "610"
+      ]
+     ]
+    },
+    {
+     "name": "REPORT_LINES",
+     "cols": [
+      "line_no",
+      "line_text"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "line_no",
+     "line_text"
+    ],
+    "rows": [
+     [
+      "1",
+      "Zone East: Rs 990"
+     ],
+     [
+      "2",
+      "Zone North: Rs 1650"
+     ],
+     [
+      "3",
+      "Zone South: Rs 1410"
+     ],
+     [
+      "4",
+      "GRAND TOTAL: Rs 4050"
+     ]
+    ]
+   },
+   "output_note": "REPORT_LINES after the block. The total row sorts last because its GROUPING flag g is 1.",
+   "task": "Write a block that writes one numbered line per zone and a final GRAND TOTAL line from a single ROLLUP query.",
+   "hint": "Alias GROUPING(zone) in the cursor so the loop can read it as r.g.",
+   "solution": "DECLARE\n  v_n NUMBER := 0;\nBEGIN\n  FOR r IN (SELECT zone, SUM(amount) AS total, GROUPING(zone) AS g\n            FROM   bills\n            GROUP  BY ROLLUP (zone)\n            ORDER  BY g, zone) LOOP\n    v_n := v_n + 1;\n    INSERT INTO report_lines\n    VALUES (v_n,\n            CASE WHEN r.g = 1 THEN 'GRAND TOTAL' ELSE 'Zone ' || r.zone END\n            || ': Rs ' || r.total);\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of writing a class report: one line per section with its total, and a last line for the whole school. The query gives all those numbers at once, and the loop writes them line by line.",
+   "remember": "Alias GROUPING() in the cursor, test it in the loop.",
+   "why": "ROLLUP(zone) returns the zone totals plus one total row, and GROUPING(zone) AS g flags that row with 1. Cursor columns must have names, so the alias lets the loop test r.g, and ORDER BY g puts the total last.",
+   "tip": "Mention one ROLLUP query avoids a second SELECT for the grand total, so the numbers always agree.",
+   "steps": [
+    {
+     "say": "Step one. One query gives zone totals and a total row with rollup.",
+     "find": "FOR r IN (SELECT zone, SUM(amount) AS total, GROUPING(zone) AS g",
+     "to": "GROUP  BY ROLLUP (zone)"
+    },
+    {
+     "say": "Step two. Sort so the total row, with g equal to one, comes last.",
+     "find": "ORDER  BY g, zone) LOOP"
+    },
+    {
+     "say": "Finally, number each line and label the total row grand total, four thousand fifty rupees.",
+     "find": "v_n := v_n + 1;",
+     "to": "|| ': Rs ' || r.total);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-331",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Associative array as GROUP BY",
+   "domain": "Telecom/SIM data usage",
+   "title": "Totals per SIM inside PL/SQL",
+   "scenario": "A telecom job already loops over raw data-usage rows for other checks. It also builds per-SIM totals in memory with an associative array, then saves them.",
+   "schema": "DATA_USAGE(\n  sim_no VARCHAR2(10),\n  mb     NUMBER\n)\nUSAGE_SUMMARY(\n  sim_no   VARCHAR2(10),\n  total_mb NUMBER\n)",
+   "data": [
+    {
+     "name": "DATA_USAGE",
+     "cols": [
+      "sim_no",
+      "mb"
+     ],
+     "rows": [
+      [
+       "S30",
+       "500"
+      ],
+      [
+       "S10",
+       "200"
+      ],
+      [
+       "S30",
+       "700"
+      ],
+      [
+       "S20",
+       "100"
+      ],
+      [
+       "S10",
+       "300"
+      ]
+     ]
+    },
+    {
+     "name": "USAGE_SUMMARY",
+     "cols": [
+      "sim_no",
+      "total_mb"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "sim_no",
+     "total_mb"
+    ],
+    "rows": [
+     [
+      "S10",
+      "500"
+     ],
+     [
+      "S20",
+      "100"
+     ],
+     [
+      "S30",
+      "1200"
+     ]
+    ]
+   },
+   "output_note": "USAGE_SUMMARY after the block. FIRST and NEXT walk VARCHAR2 keys in sorted order, so S10 is inserted first even though S30 came first.",
+   "task": "Write a block that totals mb per SIM in an associative array indexed by sim_no and inserts each total into USAGE_SUMMARY.",
+   "hint": "Check EXISTS before adding; reading a missing key raises NO_DATA_FOUND.",
+   "solution": "DECLARE\n  TYPE t_tot IS TABLE OF NUMBER INDEX BY VARCHAR2(10);\n  v_tot t_tot;\n  k     VARCHAR2(10);\nBEGIN\n  FOR r IN (SELECT sim_no, mb FROM data_usage) LOOP\n    IF v_tot.EXISTS(r.sim_no) THEN\n      v_tot(r.sim_no) := v_tot(r.sim_no) + r.mb;\n    ELSE\n      v_tot(r.sim_no) := r.mb;\n    END IF;\n  END LOOP;\n  k := v_tot.FIRST;\n  WHILE k IS NOT NULL LOOP\n    INSERT INTO usage_summary VALUES (k, v_tot(k));\n    k := v_tot.NEXT(k);\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of a row of labelled jars, one per SIM. For each slip of usage, you find the jar with that label and drop the amount in. If there is no jar yet, you make one. At the end you read the jars in ABC order.",
+   "remember": "INDEX BY VARCHAR2 = a GROUP BY in memory.",
+   "why": "An associative array indexed by sim_no holds one running total per key. EXISTS avoids NO_DATA_FOUND on the first row of a SIM, and FIRST/NEXT return string keys in sorted order.",
+   "tip": "Say a plain GROUP BY in SQL is faster; use the array only when the loop is needed anyway.",
+   "steps": [
+    {
+     "say": "Step one. Make an array with the SIM number as the key.",
+     "find": "TYPE t_tot IS TABLE OF NUMBER INDEX BY VARCHAR2(10);"
+    },
+    {
+     "say": "Step two. If the SIM already has a total, add to it. Otherwise start it.",
+     "find": "IF v_tot.EXISTS(r.sim_no) THEN",
+     "to": "v_tot(r.sim_no) := r.mb;"
+    },
+    {
+     "say": "Finally, walk the keys in order and save. S thirty totals twelve hundred M B.",
+     "find": "k := v_tot.FIRST;",
+     "to": "k := v_tot.NEXT(k);"
+    }
+   ],
+   "by": "claude"
   }
  ],
  "lessons": [

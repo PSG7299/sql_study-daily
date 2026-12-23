@@ -556,6 +556,37 @@ f20261223-228|A|plsql|Outer-join NULL in IF goes to ELSE|Insurance/Motor renewal
 f20261223-229|A|plsql|SELECT INTO with LEFT JOIN and GROUP BY|Hotels/Checkout billing
 f20261223-230|A|plsql|BULK COLLECT a join into records|HR/Payroll
 f20261223-231|A|sql|Friend-of-friend with anti-join|Social media/Friend suggestions
+f20261223-301|E|sql|COUNT DISTINCT skips NULLs|Education/Coaching classes
+f20261223-302|E|sql|SUM of only NULLs is NULL|Gaming/In-app purchases
+f20261223-303|E|sql|Top groups with FETCH FIRST|Healthcare/Pharmacy
+f20261223-304|E|sql|Fix ORA-00979 not a GROUP BY|Hotels/Bookings
+f20261223-305|E|sql|Aggregates without GROUP BY|Electricity/Meter reading
+f20261223-306|E|sql|LISTAGG names per group|Ed-tech/Live classes
+f20261223-307|M|sql|COUNT(CASE) with ELSE 0 trap|Food delivery/Late orders
+f20261223-308|M|sql|HAVING with OR of two aggregates|Ride-hailing/Driver quality
+f20261223-309|M|sql|Nested aggregate MAX(SUM)|Retail/Supermarket billing
+f20261223-310|M|sql|STATS_MODE most frequent value|Streaming/Watch history
+f20261223-311|M|sql|COUNT DISTINCT TRUNC days in HAVING|Quick commerce/Repeat buyers
+f20261223-312|M|sql|MAX(CASE) flattens key-value rows|Real estate/Property listings
+f20261223-313|M|sql|SUM DISTINCT drops equal amounts|Telecom/Recharges
+f20261223-314|M|sql|Pre-aggregate to stop join fan-out|E-commerce/Orders
+f20261223-315|M|sql|Conditional SUMs compared in HAVING|Banking/Savings accounts
+f20261223-316|M|sql|SUM(SUM()) OVER for share of total|Sports/IPL
+f20261223-317|M|sql|GROUPING SETS instead of UNION ALL|Airlines/Fare reports
+f20261223-318|M|sql|HAVING without GROUP BY|Banking/Reconciliation
+f20261223-319|A|sql|GROUPING tells real NULL from total|Logistics/Warehouses
+f20261223-320|A|sql|Partial ROLLUP with fixed column|Hotels/Room nights
+f20261223-321|A|sql|CUBE filtered to subtotal rows|E-commerce/Sales channels
+f20261223-322|A|sql|Composite column inside ROLLUP|Telecom/Data usage
+f20261223-323|A|sql|GROUP_ID removes duplicate sets|Retail/Store sales
+f20261223-324|A|sql|ROLLUP over a conditional pivot|Healthcare/OPD appointments
+f20261223-325|A|sql|Distinct counts do not add up in ROLLUP|Food delivery/Customer reach
+f20261223-326|A|sql|Device split per month with ROLLUP|Streaming/OTT devices TECH:Laptop vs mobile viewership (conditional aggregation)
+f20261223-327|A|sql|HAVING against AVG of group totals|Insurance/Agent sales
+f20261223-328|A|sql|ROLLUP column order picks subtotals|HR and payroll/Salary MIS
+f20261223-329|A|plsql|GROUP BY breaks aggregate SELECT INTO|Banking/Deposits
+f20261223-330|A|plsql|Report lines from ROLLUP in a cursor|Electricity/Zone billing
+f20261223-331|A|plsql|Associative array as GROUP BY|Telecom/SIM data usage
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
