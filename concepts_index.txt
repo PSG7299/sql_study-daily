@@ -480,6 +480,16 @@ f20261220-9|A|sql|Window frame excluding current row for baseline comparison|Tre
 f20261220-22|A|sql|DENSE_RANK window partition for top-N ranking|HR and payroll TECH:Top-N per group
 f20261220-23|A|sql|Recursive WITH for beneficial ownership cascade|Treasury TREND:Sensex Bank Rally
 f20261220-24|A|sql|Sessionization with LAG and running window SUM|Streaming and social media
+f20261223-101|E|sql|HAVING after GROUP BY|Food Delivery
+f20261223-102|E|sql|LEFT JOIN to find missing rows|Ed-tech
+f20261223-103|M|sql|Latest row per group|Telecom
+f20261223-104|M|sql|LAG for day-over-day change|Electricity
+f20261223-105|M|sql|COUNT(column) and AVG skip NULLs|Ride-hailing
+f20261223-106|M|sql|Whole-day filter on DATE with time|Hotels
+f20261223-107|A|sql|Gaps and islands login streak|Gaming
+f20261223-108|A|sql|Default RANGE frame with ties|E-commerce
+f20261223-109|A|plsql|SQL%BULK_ROWCOUNT after FORALL|Retail
+f20261223-110|A|plsql|NO_DATA_FOUND default in a function|E-commerce
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED

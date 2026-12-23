@@ -47552,6 +47552,954 @@
      "to": "ORDER  BY user_id, session_id;"
     }
    ]
+  },
+  {
+   "lvl": "E",
+   "concept": "HAVING after GROUP BY",
+   "domain": "Food Delivery",
+   "title": "Restaurants with more than two orders",
+   "scenario": "A food delivery app in Pune wants to promote busy restaurants. Only restaurants with more than two orders today qualify.",
+   "schema": "ORDERS(\n  order_id   NUMBER,\n  restaurant VARCHAR2(30),\n  amount     NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "restaurant",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "Spice Hub",
+       "320"
+      ],
+      [
+       "2",
+       "Tandoor Tales",
+       "450"
+      ],
+      [
+       "3",
+       "Spice Hub",
+       "210"
+      ],
+      [
+       "4",
+       "Biryani Box",
+       "380"
+      ],
+      [
+       "5",
+       "Spice Hub",
+       "199"
+      ],
+      [
+       "6",
+       "Biryani Box",
+       "260"
+      ],
+      [
+       "7",
+       "Dosa Point",
+       "150"
+      ],
+      [
+       "8",
+       "Biryani Box",
+       "300"
+      ],
+      [
+       "9",
+       "Dosa Point",
+       "175"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "restaurant",
+     "orders"
+    ],
+    "rows": [
+     [
+      "Biryani Box",
+      "3"
+     ],
+     [
+      "Spice Hub",
+      "3"
+     ]
+    ]
+   },
+   "task": "List each restaurant with more than two orders and its order count, by restaurant name.",
+   "hint": "WHERE filters rows; HAVING filters groups.",
+   "solution": "SELECT restaurant, COUNT(*) AS orders\nFROM   orders\nGROUP  BY restaurant\nHAVING COUNT(*) > 2\nORDER  BY restaurant;",
+   "simple": "Imagine sorting order slips into piles, one pile per restaurant. Then you keep only the piles with more than two slips. GROUP BY makes the piles and HAVING checks each pile.",
+   "remember": "WHERE checks rows, HAVING checks groups.",
+   "why": "Aggregates like COUNT are computed after grouping, so they cannot appear in WHERE. HAVING runs after GROUP BY and filters whole groups by their aggregate values.",
+   "tip": "Say you filter rows in WHERE first, so fewer rows reach the GROUP BY.",
+   "steps": [
+    {
+     "say": "Step one. Group the orders by restaurant.",
+     "find": "GROUP  BY restaurant"
+    },
+    {
+     "say": "Step two. Keep only groups with more than two orders.",
+     "find": "HAVING COUNT(*) > 2"
+    },
+    {
+     "say": "Finally, show the name and count. Biryani Box and Spice Hub qualify.",
+     "find": "SELECT restaurant, COUNT(*) AS orders"
+    }
+   ],
+   "id": "f20261223-101",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "E",
+   "concept": "LEFT JOIN to find missing rows",
+   "domain": "Ed-tech",
+   "title": "Students not enrolled in any course",
+   "scenario": "An ed-tech platform in Bengaluru wants to email students who signed up but never joined a course.",
+   "schema": "STUDENTS(\n  student_id NUMBER,\n  name       VARCHAR2(30)\n)\nENROLLMENTS(\n  student_id NUMBER,\n  course     VARCHAR2(30)\n)",
+   "data": [
+    {
+     "name": "STUDENTS",
+     "cols": [
+      "student_id",
+      "name"
+     ],
+     "rows": [
+      [
+       "1",
+       "Aarav"
+      ],
+      [
+       "2",
+       "Diya"
+      ],
+      [
+       "3",
+       "Kabir"
+      ],
+      [
+       "4",
+       "Meera"
+      ]
+     ]
+    },
+    {
+     "name": "ENROLLMENTS",
+     "cols": [
+      "student_id",
+      "course"
+     ],
+     "rows": [
+      [
+       "1",
+       "SQL Basics"
+      ],
+      [
+       "1",
+       "Python"
+      ],
+      [
+       "3",
+       "SQL Basics"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "student_id",
+     "name"
+    ],
+    "rows": [
+     [
+      "2",
+      "Diya"
+     ],
+     [
+      "4",
+      "Meera"
+     ]
+    ]
+   },
+   "task": "List students who have no row in ENROLLMENTS, by student id.",
+   "hint": "LEFT JOIN keeps every student; unmatched ones get NULLs on the right side.",
+   "solution": "SELECT s.student_id, s.name\nFROM   students s\nLEFT   JOIN enrollments e ON e.student_id = s.student_id\nWHERE  e.student_id IS NULL\nORDER  BY s.student_id;",
+   "simple": "Think of a class register and a list of who joined the cricket club. You go down the register and circle names that are not on the club list. LEFT JOIN keeps every name and leaves a blank where there is no match.",
+   "remember": "LEFT JOIN + IS NULL = who is missing.",
+   "why": "A LEFT JOIN returns all rows from the left table, with NULLs for right-side columns when no match exists. Filtering on a right-side key IS NULL keeps only the unmatched rows, an anti-join.",
+   "tip": "Mention NOT EXISTS gives the same result and is safe even when the right table has NULL keys.",
+   "steps": [
+    {
+     "say": "Step one. Start from every student.",
+     "find": "FROM   students s"
+    },
+    {
+     "say": "Step two. Left join their enrollments; students with none get blanks.",
+     "find": "LEFT   JOIN enrollments e"
+    },
+    {
+     "say": "Finally, keep the blanks. Diya and Meera never enrolled.",
+     "find": "WHERE  e.student_id IS NULL"
+    }
+   ],
+   "id": "f20261223-102",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "M",
+   "concept": "Latest row per group",
+   "domain": "Telecom",
+   "title": "Latest recharge of every user",
+   "scenario": "A telecom company sends plan reminders based on each user’s most recent recharge. Users recharge many times a month.",
+   "schema": "RECHARGES(\n  user_id       VARCHAR2(5),\n  recharge_date DATE,\n  amount        NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "RECHARGES",
+     "cols": [
+      "user_id",
+      "recharge_date",
+      "amount"
+     ],
+     "rows": [
+      [
+       "U1",
+       "01-11-2026",
+       "239"
+      ],
+      [
+       "U1",
+       "28-11-2026",
+       "299"
+      ],
+      [
+       "U2",
+       "05-11-2026",
+       "199"
+      ],
+      [
+       "U2",
+       "05-12-2026",
+       "199"
+      ],
+      [
+       "U2",
+       "20-12-2026",
+       "719"
+      ],
+      [
+       "U3",
+       "15-12-2026",
+       "349"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "recharge_date",
+     "amount"
+    ],
+    "rows": [
+     [
+      "U1",
+      "28-11-2026",
+      "299"
+     ],
+     [
+      "U2",
+      "20-12-2026",
+      "719"
+     ],
+     [
+      "U3",
+      "15-12-2026",
+      "349"
+     ]
+    ]
+   },
+   "task": "Return each user’s latest recharge date and amount, by user id.",
+   "hint": "Number each user’s rows newest first with ROW_NUMBER and keep row 1.",
+   "solution": "SELECT user_id, recharge_date, amount\nFROM  (SELECT r.*,\n              ROW_NUMBER() OVER (PARTITION BY user_id\n                                 ORDER BY recharge_date DESC) AS rn\n       FROM   recharges r)\nWHERE  rn = 1\nORDER  BY user_id;",
+   "simple": "Think of each person’s receipts stacked newest on top. You number the stack 1, 2, 3 from the top and pick the receipt numbered 1 for every person.",
+   "remember": "ROW_NUMBER newest first, keep rn = 1.",
+   "why": "ROW_NUMBER assigns 1, 2, 3 within each PARTITION in the ORDER BY order. Filtering rn = 1 in an outer query returns exactly one latest row per user, with all its columns.",
+   "tip": "Say MAX(date) alone loses the other columns, which is why you use ROW_NUMBER.",
+   "steps": [
+    {
+     "say": "Step one. Number each user’s recharges, newest first.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY user_id",
+     "to": "ORDER BY recharge_date DESC) AS rn"
+    },
+    {
+     "say": "Step two. Keep only row number one for each user.",
+     "find": "WHERE  rn = 1"
+    },
+    {
+     "say": "Finally, U2’s latest is the seven hundred nineteen rupee recharge on the twentieth.",
+     "find": "ORDER  BY user_id;"
+    }
+   ],
+   "id": "f20261223-103",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "M",
+   "concept": "LAG for day-over-day change",
+   "domain": "Electricity",
+   "title": "Daily change in electricity use",
+   "scenario": "An electricity board shows customers how their daily use changes. The first day has nothing to compare with.",
+   "schema": "METER_READINGS(\n  meter_id     VARCHAR2(5),\n  reading_date DATE,\n  units        NUMBER  -- kWh used that day\n)",
+   "data": [
+    {
+     "name": "METER_READINGS",
+     "cols": [
+      "meter_id",
+      "reading_date",
+      "units"
+     ],
+     "rows": [
+      [
+       "M7",
+       "18-12-2026",
+       "12"
+      ],
+      [
+       "M7",
+       "19-12-2026",
+       "15"
+      ],
+      [
+       "M7",
+       "20-12-2026",
+       "11"
+      ],
+      [
+       "M7",
+       "21-12-2026",
+       "18"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "reading_date",
+     "units",
+     "change"
+    ],
+    "rows": [
+     [
+      "18-12-2026",
+      "12",
+      "NULL"
+     ],
+     [
+      "19-12-2026",
+      "15",
+      "3"
+     ],
+     [
+      "20-12-2026",
+      "11",
+      "-4"
+     ],
+     [
+      "21-12-2026",
+      "18",
+      "7"
+     ]
+    ]
+   },
+   "output_note": "The first day has no earlier reading, so its change is NULL.",
+   "task": "For meter M7, show each day’s units and the change from the previous day, oldest first.",
+   "hint": "LAG(units) returns the previous row’s units in date order.",
+   "solution": "SELECT reading_date, units,\n       units - LAG(units) OVER (ORDER BY reading_date) AS change\nFROM   meter_readings\nWHERE  meter_id = 'M7'\nORDER  BY reading_date;",
+   "simple": "Think of writing your weight every morning and comparing it with yesterday. On the first morning there is no yesterday, so you leave it blank. LAG looks at the row just before.",
+   "remember": "LAG = peek at the row before me.",
+   "why": "LAG(expr) is an analytic function that returns the value from the previous row in the window order. The first row has no previous row, so LAG returns NULL and the subtraction is NULL.",
+   "tip": "Mention LAG(units, 1, 0) gives 0 instead of NULL when that suits the report.",
+   "steps": [
+    {
+     "say": "Step one. Pick the readings for meter M7.",
+     "find": "WHERE  meter_id = 'M7'"
+    },
+    {
+     "say": "Step two. Subtract yesterday’s units, fetched with LAG.",
+     "find": "units - LAG(units) OVER (ORDER BY reading_date) AS change"
+    },
+    {
+     "say": "Finally, the first day is blank and the last day jumps by seven units.",
+     "find": "ORDER  BY reading_date;"
+    }
+   ],
+   "id": "f20261223-104",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "M",
+   "concept": "COUNT(column) and AVG skip NULLs",
+   "domain": "Ride-hailing",
+   "title": "Driver ratings when riders skip rating",
+   "scenario": "A ride-hailing app shows each driver’s average rating. Many riders skip the rating, leaving it NULL.",
+   "schema": "TRIPS(\n  trip_id NUMBER,\n  driver  VARCHAR2(20),\n  rating  NUMBER  -- 1 to 5, NULL if skipped\n)",
+   "data": [
+    {
+     "name": "TRIPS",
+     "cols": [
+      "trip_id",
+      "driver",
+      "rating"
+     ],
+     "rows": [
+      [
+       "1",
+       "Ramesh",
+       "5"
+      ],
+      [
+       "2",
+       "Ramesh",
+       "NULL"
+      ],
+      [
+       "3",
+       "Ramesh",
+       "3"
+      ],
+      [
+       "4",
+       "Sunita",
+       "4"
+      ],
+      [
+       "5",
+       "Sunita",
+       "NULL"
+      ],
+      [
+       "6",
+       "Sunita",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "driver",
+     "trips",
+     "rated",
+     "avg_rating"
+    ],
+    "rows": [
+     [
+      "Ramesh",
+      "3",
+      "2",
+      "4"
+     ],
+     [
+      "Sunita",
+      "3",
+      "1",
+      "4"
+     ]
+    ]
+   },
+   "output_note": "AVG ignores NULLs: Ramesh is (5 + 3) / 2 = 4, not 8 / 3.",
+   "task": "For each driver show total trips, rated trips and the average rating, by driver name.",
+   "hint": "COUNT(*) counts rows; COUNT(rating) counts only non-NULL ratings.",
+   "solution": "SELECT driver,\n       COUNT(*)      AS trips,\n       COUNT(rating) AS rated,\n       AVG(rating)   AS avg_rating\nFROM   trips\nGROUP  BY driver\nORDER  BY driver;",
+   "simple": "Think of a class where some students did not hand in their test. The teacher averages only the tests she received, not the empty desks. AVG and COUNT(column) skip the blanks.",
+   "remember": "Aggregates skip NULLs; only COUNT(*) counts every row.",
+   "why": "Aggregate functions ignore NULL inputs, so AVG divides by the number of non-NULL values. COUNT(*) counts rows regardless of NULLs, while COUNT(col) counts non-NULL values only.",
+   "tip": "Say you would use AVG(NVL(rating, 0)) only if a skipped rating should count as zero.",
+   "steps": [
+    {
+     "say": "Step one. Count all trips, and separately the rated trips.",
+     "find": "COUNT(*)      AS trips,",
+     "to": "COUNT(rating) AS rated,"
+    },
+    {
+     "say": "Step two. Average only the ratings that exist.",
+     "find": "AVG(rating)   AS avg_rating"
+    },
+    {
+     "say": "Finally, Sunita has one rating, so her average is four.",
+     "find": "GROUP  BY driver"
+    }
+   ],
+   "id": "f20261223-105",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "M",
+   "concept": "Whole-day filter on DATE with time",
+   "domain": "Hotels",
+   "title": "Count bookings made on one day",
+   "scenario": "A hotel chain counts bookings made on 15-12-2026. The booked_at column also stores the time.",
+   "schema": "BOOKINGS(\n  booking_id NUMBER,\n  hotel      VARCHAR2(30),\n  booked_at  DATE  -- date and time\n)",
+   "data": [
+    {
+     "name": "BOOKINGS",
+     "cols": [
+      "booking_id",
+      "hotel",
+      "booked_at"
+     ],
+     "rows": [
+      [
+       "1",
+       "Sea View Goa",
+       "14-12-2026 23:50"
+      ],
+      [
+       "2",
+       "Sea View Goa",
+       "15-12-2026 09:15"
+      ],
+      [
+       "3",
+       "Hill Top Ooty",
+       "15-12-2026 18:40"
+      ],
+      [
+       "4",
+       "Sea View Goa",
+       "15-12-2026 23:59"
+      ],
+      [
+       "5",
+       "Hill Top Ooty",
+       "16-12-2026 00:05"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "bookings"
+    ],
+    "rows": [
+     [
+      "3"
+     ]
+    ]
+   },
+   "output_note": "BETWEEN DATE '2026-12-15' AND DATE '2026-12-15' would find 0 rows: it only matches exactly midnight.",
+   "task": "Count the bookings made at any time on 15-12-2026.",
+   "hint": "Use >= the day and < the next day, so every time on that day is included.",
+   "solution": "SELECT COUNT(*) AS bookings\nFROM   bookings\nWHERE  booked_at >= DATE '2026-12-15'\nAND    booked_at <  DATE '2026-12-16';",
+   "simple": "Think of a day as a room from midnight to the next midnight. You count everyone who walked in after the first midnight and before the next one, not only those who came exactly at 12.",
+   "remember": "Whole day: >= today and < tomorrow.",
+   "why": "An Oracle DATE always holds a time. DATE literals mean midnight, so equality or BETWEEN the same day only matches 00:00:00. A half-open range covers the full day and still uses an index on booked_at, unlike TRUNC(booked_at).",
+   "tip": "Mention TRUNC(booked_at) = DATE works too but blocks a normal index on the column.",
+   "steps": [
+    {
+     "say": "Step one. Start at midnight on the fifteenth.",
+     "find": "WHERE  booked_at >= DATE '2026-12-15'"
+    },
+    {
+     "say": "Step two. Stop before midnight on the sixteenth.",
+     "find": "AND    booked_at <  DATE '2026-12-16';"
+    },
+    {
+     "say": "Finally, count them. Three bookings were made that day.",
+     "find": "SELECT COUNT(*) AS bookings"
+    }
+   ],
+   "id": "f20261223-106",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "A",
+   "concept": "Gaps and islands login streak",
+   "domain": "Gaming",
+   "title": "Longest daily login streak per player",
+   "scenario": "A mobile game rewards players for login streaks. Each player logs in at most once a day, with some days missed.",
+   "schema": "LOGINS(\n  player     VARCHAR2(20),\n  login_date DATE  -- one row per day logged in\n)",
+   "data": [
+    {
+     "name": "LOGINS",
+     "cols": [
+      "player",
+      "login_date"
+     ],
+     "rows": [
+      [
+       "Riya",
+       "01-12-2026"
+      ],
+      [
+       "Riya",
+       "02-12-2026"
+      ],
+      [
+       "Riya",
+       "03-12-2026"
+      ],
+      [
+       "Riya",
+       "05-12-2026"
+      ],
+      [
+       "Riya",
+       "06-12-2026"
+      ],
+      [
+       "Om",
+       "01-12-2026"
+      ],
+      [
+       "Om",
+       "03-12-2026"
+      ],
+      [
+       "Om",
+       "04-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player",
+     "longest_streak"
+    ],
+    "rows": [
+     [
+      "Om",
+      "2"
+     ],
+     [
+      "Riya",
+      "3"
+     ]
+    ]
+   },
+   "output_note": "Riya: 1-3 Dec (3 days) then 5-6 Dec (2). Om: 3-4 Dec (2).",
+   "task": "Find each player’s longest run of consecutive login days, by player name.",
+   "hint": "login_date minus ROW_NUMBER is the same for every day in one unbroken run.",
+   "solution": "SELECT player, MAX(days) AS longest_streak\nFROM  (SELECT player, grp, COUNT(*) AS days\n       FROM  (SELECT player,\n                     login_date - ROW_NUMBER() OVER (PARTITION BY player\n                                                     ORDER BY login_date) AS grp\n              FROM   logins)\n       GROUP  BY player, grp)\nGROUP  BY player\nORDER  BY player;",
+   "simple": "Think of a calendar where you tick the days you played. If you count 1, 2, 3 along your ticks and subtract it from the date, every unbroken run gives the same answer. Same answer means same streak.",
+   "remember": "Date minus row number = same value in one streak.",
+   "why": "Within a run of consecutive dates, the date and ROW_NUMBER both rise by one, so their difference is constant. Grouping by that difference forms one group per island; COUNT gives its length and MAX the longest.",
+   "tip": "Say this gaps-and-islands trick works for any consecutive sequence: days, ids or months.",
+   "steps": [
+    {
+     "say": "Step one. Subtract a running row number from each login date.",
+     "find": "login_date - ROW_NUMBER() OVER (PARTITION BY player"
+    },
+    {
+     "say": "Step two. Days in one streak share that value, so count them per group.",
+     "find": "SELECT player, grp, COUNT(*) AS days",
+     "to": "GROUP  BY player, grp)"
+    },
+    {
+     "say": "Finally, take each player’s longest group. Riya’s best streak is three days.",
+     "find": "SELECT player, MAX(days) AS longest_streak"
+    }
+   ],
+   "id": "f20261223-107",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "A",
+   "concept": "Default RANGE frame with ties",
+   "domain": "E-commerce",
+   "title": "Running total jumps on the same day",
+   "scenario": "An online store shows a running total of sales. Two sales on 2 Dec show the same running total, and the team asks why.",
+   "schema": "SALES(\n  sale_id   NUMBER,\n  sale_date DATE,\n  amount    NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "SALES",
+     "cols": [
+      "sale_id",
+      "sale_date",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "01-12-2026",
+       "500"
+      ],
+      [
+       "2",
+       "02-12-2026",
+       "300"
+      ],
+      [
+       "3",
+       "02-12-2026",
+       "200"
+      ],
+      [
+       "4",
+       "03-12-2026",
+       "400"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "sale_id",
+     "sale_date",
+     "amount",
+     "running_total"
+    ],
+    "rows": [
+     [
+      "1",
+      "01-12-2026",
+      "500",
+      "500"
+     ],
+     [
+      "2",
+      "02-12-2026",
+      "300",
+      "1000"
+     ],
+     [
+      "3",
+      "02-12-2026",
+      "200",
+      "1000"
+     ],
+     [
+      "4",
+      "03-12-2026",
+      "400",
+      "1400"
+     ]
+    ]
+   },
+   "output_note": "With ORDER BY only, the default frame is RANGE: both 2 Dec rows include each other (500 + 300 + 200 = 1000). Add ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, ORDER BY sale_date, sale_id for 800 then 1000.",
+   "task": "Show each sale with SUM(amount) OVER (ORDER BY sale_date) and explain why sales 2 and 3 have the same total.",
+   "hint": "The default window frame is RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW.",
+   "solution": "SELECT sale_id, sale_date, amount,\n       SUM(amount) OVER (ORDER BY sale_date) AS running_total\nFROM   sales\nORDER  BY sale_id;",
+   "simple": "Think of a race where two runners cross the line together. The scoreboard gives both of them the same time. RANGE treats rows with the same date as tied, so they get the same running total.",
+   "remember": "ORDER BY alone = RANGE: ties share one total.",
+   "why": "When a window has ORDER BY but no frame clause, Oracle uses RANGE UNBOUNDED PRECEDING, which includes all peer rows with the same ORDER BY value. ROWS counts physical rows, giving a strict row-by-row total.",
+   "tip": "Say you always write ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW plus a unique tiebreaker for running balances.",
+   "steps": [
+    {
+     "say": "Step one. Add up amounts in date order.",
+     "find": "SUM(amount) OVER (ORDER BY sale_date) AS running_total"
+    },
+    {
+     "say": "Step two. Both sales on the second share the same date, so the default range frame treats them as tied.",
+     "find": "SUM(amount) OVER (ORDER BY sale_date)"
+    },
+    {
+     "say": "Finally, both show one thousand. Use ROWS and a tiebreaker for eight hundred, then one thousand.",
+     "find": "ORDER  BY sale_id;"
+    }
+   ],
+   "id": "f20261223-108",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "id": "f20261223-109",
+   "by": "claude",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "SQL%BULK_ROWCOUNT after FORALL",
+   "domain": "Retail",
+   "title": "Check which restocks actually updated",
+   "scenario": "A supermarket restocks a list of SKUs in one FORALL update. One SKU in the list does not exist, and the team must know which.",
+   "schema": "INVENTORY(\n  sku   VARCHAR2(5),\n  stock NUMBER\n)",
+   "data": [
+    {
+     "name": "INVENTORY",
+     "cols": [
+      "sku",
+      "stock"
+     ],
+     "rows": [
+      [
+       "A1",
+       "10"
+      ],
+      [
+       "B2",
+       "0"
+      ],
+      [
+       "C3",
+       "5"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "sku",
+     "rows_updated"
+    ],
+    "rows": [
+     [
+      "A1",
+      "1"
+     ],
+     [
+      "B2",
+      "1"
+     ],
+     [
+      "Z9",
+      "0"
+     ]
+    ]
+   },
+   "output_note": "Printed with DBMS_OUTPUT. A1 and B2 now have 60 and 50; Z9 matched no row, so its count is 0 and no error is raised.",
+   "task": "Add 50 to the stock of SKUs A1, B2 and Z9 with one FORALL, then print how many rows each SKU's update changed.",
+   "hint": "SQL%BULK_ROWCOUNT(i) holds the row count of the i-th statement in the FORALL.",
+   "solution": "DECLARE\n  TYPE t_skus IS TABLE OF VARCHAR2(5);\n  v_skus t_skus := t_skus('A1', 'B2', 'Z9');\nBEGIN\n  FORALL i IN 1 .. v_skus.COUNT\n    UPDATE inventory SET stock = stock + 50 WHERE sku = v_skus(i);\n  FOR i IN 1 .. v_skus.COUNT LOOP\n    DBMS_OUTPUT.PUT_LINE(v_skus(i) || ' ' || SQL%BULK_ROWCOUNT(i));\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of sending three parcels together and getting back a receipt slip for each one. The slip says how many boxes were delivered, and one slip says zero because the address does not exist. SQL%BULK_ROWCOUNT is that set of slips.",
+   "remember": "BULK_ROWCOUNT(i) = rows changed by the i-th update.",
+   "why": "FORALL sends all statements in one context switch, so plain SQL%ROWCOUNT only gives the total. SQL%BULK_ROWCOUNT is an associative array with one count per FORALL iteration, so missing keys show up as 0.",
+   "tip": "Say a zero count is not an error, so you check BULK_ROWCOUNT to catch keys that matched nothing.",
+   "steps": [
+    {
+     "say": "Step one. Put the three SKUs in a collection.",
+     "find": "v_skus t_skus := t_skus('A1', 'B2', 'Z9');"
+    },
+    {
+     "say": "Step two. Update all three in one FORALL.",
+     "find": "FORALL i IN 1 .. v_skus.COUNT",
+     "to": "UPDATE inventory SET stock = stock + 50"
+    },
+    {
+     "say": "Finally, print each count. Z9 shows zero because it does not exist.",
+     "find": "DBMS_OUTPUT.PUT_LINE(v_skus(i) || ' ' || SQL%BULK_ROWCOUNT(i));"
+    }
+   ]
+  },
+  {
+   "id": "f20261223-110",
+   "by": "claude",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "NO_DATA_FOUND default in a function",
+   "domain": "E-commerce",
+   "title": "Apply coupons that may not exist",
+   "scenario": "An online store applies coupon codes at checkout. Some carts use an expired code or no code at all, and checkout must not fail.",
+   "schema": "COUPONS(\n  code VARCHAR2(10),\n  pct  NUMBER  -- discount %\n)\nCARTS(\n  cart_id NUMBER,\n  code    VARCHAR2(10),\n  total   NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "COUPONS",
+     "cols": [
+      "code",
+      "pct"
+     ],
+     "rows": [
+      [
+       "DIWALI10",
+       "10"
+      ],
+      [
+       "NEWUSER",
+       "15"
+      ]
+     ]
+    },
+    {
+     "name": "CARTS",
+     "cols": [
+      "cart_id",
+      "code",
+      "total"
+     ],
+     "rows": [
+      [
+       "1",
+       "NEWUSER",
+       "1000"
+      ],
+      [
+       "2",
+       "OLD50",
+       "800"
+      ],
+      [
+       "3",
+       "NULL",
+       "500"
+      ],
+      [
+       "4",
+       "DIWALI10",
+       "1200"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "cart_id",
+     "payable"
+    ],
+    "rows": [
+     [
+      "1",
+      "850"
+     ],
+     [
+      "2",
+      "800"
+     ],
+     [
+      "3",
+      "500"
+     ],
+     [
+      "4",
+      "1080"
+     ]
+    ]
+   },
+   "output_note": "OLD50 is not in COUPONS and cart 3 has no code; both raise NO_DATA_FOUND inside the function, which returns 0%.",
+   "task": "Write get_discount(p_code) that returns the coupon percent, or 0 when the code is not found, and use it to show what each cart pays.",
+   "hint": "Catch NO_DATA_FOUND inside the function and RETURN 0.",
+   "solution": "CREATE OR REPLACE FUNCTION get_discount (p_code VARCHAR2) RETURN NUMBER IS\n  v_pct coupons.pct%TYPE;\nBEGIN\n  SELECT pct INTO v_pct FROM coupons WHERE code = p_code;\n  RETURN v_pct;\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN\n    RETURN 0;\nEND;\n/\nSELECT cart_id, total - total * get_discount(code) / 100 AS payable\nFROM   carts\nORDER  BY cart_id;",
+   "simple": "Think of a shopkeeper who checks your coupon in his book. If it is not in the book, he does not throw you out; he just gives no discount. The function catches the not-found case and returns zero.",
+   "remember": "SELECT INTO finds nothing? Catch NO_DATA_FOUND.",
+   "why": "SELECT INTO must return exactly one row; zero rows raise NO_DATA_FOUND. Handling it inside the function turns a missing coupon into a 0% discount. A NULL code also finds no row, because code = NULL is never true.",
+   "tip": "Mention TOO_MANY_ROWS is the other SELECT INTO error, so coupon codes should be unique.",
+   "steps": [
+    {
+     "say": "Step one. Look up the percent for the coupon code.",
+     "find": "SELECT pct INTO v_pct FROM coupons WHERE code = p_code;"
+    },
+    {
+     "say": "Step two. If no coupon is found, return zero instead of failing.",
+     "find": "WHEN NO_DATA_FOUND THEN",
+     "to": "RETURN 0;"
+    },
+    {
+     "say": "Finally, cart one pays eight hundred fifty, and the bad code pays full price.",
+     "find": "SELECT cart_id, total - total * get_discount(code) / 100 AS payable"
+    }
+   ]
   }
  ],
  "lessons": [
