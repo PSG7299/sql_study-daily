@@ -773,6 +773,37 @@ f20261223-928|A|sql|SEARCH BREADTH FIRST visit order|Electricity/Power grid
 f20261223-929|A|plsql|Recursive PL/SQL function over a tree|Retail/Franchise sales
 f20261223-930|A|plsql|Catch ORA-01436 with EXCEPTION_INIT|Telecom/Reseller network
 f20261223-931|A|plsql|Streak counter in a cursor loop|Fitness/Step goals
+f20261223-1001|E|sql|DELETE with a date cutoff|E-commerce/Carts
+f20261223-1002|E|sql|UPDATE with CASE|HR/Payroll
+f20261223-1003|E|sql|INSERT INTO ... SELECT|Education/School results
+f20261223-1004|E|sql|CHECK constraint blocks bad rows|Healthcare/Appointments
+f20261223-1005|E|sql|DEFAULT value on INSERT|Food delivery/Orders
+f20261223-1006|E|sql|COMMIT then ROLLBACK|Telecom/Plans
+f20261223-1007|M|sql|Correlated UPDATE NULLs unmatched rows|Retail/Supermarket
+f20261223-1008|M|sql|DELETE duplicates keep MIN(ROWID)|Education/Ed-tech
+f20261223-1009|M|sql|DELETE duplicates keep the latest|Food delivery/Ratings
+f20261223-1010|M|sql|UPDATE with IN subquery|Airlines/Bookings
+f20261223-1011|M|sql|MERGE with only WHEN NOT MATCHED|Gaming/Players
+f20261223-1012|M|sql|MERGE INSERT with a WHERE filter|Hotels/Room rates
+f20261223-1013|M|sql|UNIQUE constraint allows many NULLs|Telecom/Subscribers
+f20261223-1014|M|sql|FOREIGN KEY ON DELETE CASCADE|E-commerce/Orders
+f20261223-1015|M|sql|FOREIGN KEY ON DELETE SET NULL|HR/Departments
+f20261223-1016|M|sql|Unconditional INSERT ALL|Logistics/Deliveries
+f20261223-1017|M|sql|ROLLBACK TO an earlier SAVEPOINT|Streaming/Subscriptions
+f20261223-1018|M|sql|DELETE orphans with NOT EXISTS|Healthcare/Pharmacy
+f20261223-1019|A|sql|INSERT ALL row matches two WHENs|Food delivery/Order audit
+f20261223-1020|A|sql|INSERT ALL to unpivot, skipping NULLs|Electricity/Meter readings
+f20261223-1021|A|sql|MERGE cannot update an ON column|E-commerce/Coupons
+f20261223-1022|A|sql|Multi-column UPDATE from latest row|Real estate/Rentals
+f20261223-1023|A|sql|UPDATE a key-preserved join view|Airlines/Fares
+f20261223-1024|A|sql|DELETE case-insensitive duplicate emails|Banking/Net banking TECH:Delete duplicate emails
+f20261223-1025|A|sql|Deferred UNIQUE constraint for a swap|Railways/Berth allocation
+f20261223-1026|A|sql|READ COMMITTED: no dirty reads|Banking/Core banking
+f20261223-1027|A|sql|SERIALIZABLE and ORA-08177|Hotels/Room inventory
+f20261223-1028|A|plsql|DELETE RETURNING an aggregate|Logistics/Hub parcels
+f20261223-1029|A|plsql|Exception skips the remaining statements|Airlines/Seat selection
+f20261223-1030|A|plsql|Autonomous txn cannot see caller rows|Education/Online exams
+f20261223-1031|A|plsql|DML in a function called from SELECT|Sports/IPL auction
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED

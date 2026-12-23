@@ -78101,6 +78101,3220 @@
     }
    ],
    "by": "claude"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "DELETE with a date cutoff",
+   "domain": "E-commerce/Carts",
+   "title": "Clear old items from shopping carts",
+   "scenario": "An e-commerce app clears cart items that have been sitting too long. Items added before 10 December 2026 must go.",
+   "schema": "CART_ITEMS(\n  cart_id  VARCHAR2(5),\n  product  VARCHAR2(30),\n  added_on DATE\n)",
+   "data": [
+    {
+     "name": "CART_ITEMS",
+     "cols": [
+      "cart_id",
+      "product",
+      "added_on"
+     ],
+     "rows": [
+      [
+       "C1",
+       "Earphones",
+       "02-12-2026"
+      ],
+      [
+       "C2",
+       "Cotton kurta",
+       "15-12-2026"
+      ],
+      [
+       "C3",
+       "Pressure cooker",
+       "30-11-2026"
+      ],
+      [
+       "C4",
+       "Silk saree",
+       "20-12-2026"
+      ],
+      [
+       "C5",
+       "Phone cover",
+       "10-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "cart_id",
+     "product",
+     "added_on"
+    ],
+    "rows": [
+     [
+      "C2",
+      "Cotton kurta",
+      "15-12-2026"
+     ],
+     [
+      "C4",
+      "Silk saree",
+      "20-12-2026"
+     ],
+     [
+      "C5",
+      "Phone cover",
+      "10-12-2026"
+     ]
+    ]
+   },
+   "output_note": "CART_ITEMS after the DELETE. C5 was added exactly on 10-12-2026, so it stays.",
+   "task": "Delete every cart item added before 10-12-2026 and save the change.",
+   "hint": "Use WHERE added_on < DATE '2026-12-10' so the 10th itself is kept.",
+   "solution": "DELETE FROM cart_items\nWHERE  added_on < DATE '2026-12-10';\nCOMMIT;",
+   "simple": "Think of cleaning your fridge and throwing out food bought before a certain day. Food bought on that day or later stays. DELETE with WHERE throws out only the rows that match, and COMMIT makes it final.",
+   "remember": "DELETE needs WHERE, or everything goes.",
+   "why": "DELETE removes only rows where the WHERE condition is true. The strict < keeps rows dated exactly on the cutoff, and COMMIT makes the delete permanent for other sessions.",
+   "tip": "Say you always run the same WHERE as a SELECT COUNT(*) first to check how many rows will go.",
+   "steps": [
+    {
+     "say": "Step one. Delete from the cart items table.",
+     "find": "DELETE FROM cart_items"
+    },
+    {
+     "say": "Step two. Only items added before the tenth of December.",
+     "find": "WHERE  added_on < DATE '2026-12-10';"
+    },
+    {
+     "say": "Finally, commit. Three items remain, including the phone cover from the tenth.",
+     "find": "COMMIT;"
+    }
+   ],
+   "id": "f20261223-1001",
+   "by": "claude"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "UPDATE with CASE",
+   "domain": "HR/Payroll",
+   "title": "Salary hike by grade",
+   "scenario": "An IT company gives a yearly hike. Grade A gets 10 percent, grade B gets 5 percent, and everyone else stays the same.",
+   "schema": "EMPLOYEES(\n  emp_id VARCHAR2(5),\n  name   VARCHAR2(20),\n  grade  CHAR(1),\n  salary NUMBER  -- rupees per month\n)",
+   "data": [
+    {
+     "name": "EMPLOYEES",
+     "cols": [
+      "emp_id",
+      "name",
+      "grade",
+      "salary"
+     ],
+     "rows": [
+      [
+       "E1",
+       "Ravi",
+       "A",
+       "50000"
+      ],
+      [
+       "E2",
+       "Meena",
+       "B",
+       "40000"
+      ],
+      [
+       "E3",
+       "Arjun",
+       "C",
+       "30000"
+      ],
+      [
+       "E4",
+       "Kavya",
+       "A",
+       "60000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "name",
+     "grade",
+     "salary"
+    ],
+    "rows": [
+     [
+      "E1",
+      "Ravi",
+      "A",
+      "55000"
+     ],
+     [
+      "E2",
+      "Meena",
+      "B",
+      "42000"
+     ],
+     [
+      "E3",
+      "Arjun",
+      "C",
+      "30000"
+     ],
+     [
+      "E4",
+      "Kavya",
+      "A",
+      "66000"
+     ]
+    ]
+   },
+   "output_note": "EMPLOYEES after the UPDATE.",
+   "task": "Give the hike to all employees in one UPDATE statement.",
+   "hint": "Put a CASE on grade inside SET, with ELSE salary.",
+   "solution": "UPDATE employees\nSET    salary = CASE grade\n                  WHEN 'A' THEN salary * 1.10\n                  WHEN 'B' THEN salary * 1.05\n                  ELSE salary\n                END;",
+   "simple": "Think of a teacher adding bonus marks: toppers get 10, the next group gets 5, others get none. CASE picks the right bonus for each person. One UPDATE changes everyone in a single pass.",
+   "remember": "CASE in SET = different change per row.",
+   "why": "The CASE is evaluated for every row, so each grade gets its own new salary in one statement. Without ELSE salary, grade C rows would become NULL because a CASE with no match returns NULL.",
+   "tip": "Point out that one UPDATE with CASE is safer than three separate UPDATEs that might run twice.",
+   "steps": [
+    {
+     "say": "Step one. Update the salary column.",
+     "find": "SET    salary = CASE grade"
+    },
+    {
+     "say": "Step two. Grade A gets ten percent, grade B gets five.",
+     "find": "WHEN 'A' THEN salary * 1.10",
+     "to": "WHEN 'B' THEN salary * 1.05"
+    },
+    {
+     "say": "Finally, else keeps the old salary, so Arjun stays at thirty thousand.",
+     "find": "ELSE salary"
+    }
+   ],
+   "id": "f20261223-1002",
+   "by": "claude"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "INSERT INTO ... SELECT",
+   "domain": "Education/School results",
+   "title": "Copy toppers into a new table",
+   "scenario": "A school keeps a TOPPERS table for its notice board. Every student with 90 or more marks must be copied into it.",
+   "schema": "RESULTS(\n  roll_no NUMBER,\n  name    VARCHAR2(20),\n  marks   NUMBER  -- out of 100\n)\nTOPPERS(\n  roll_no NUMBER,\n  name    VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "RESULTS",
+     "cols": [
+      "roll_no",
+      "name",
+      "marks"
+     ],
+     "rows": [
+      [
+       "101",
+       "Aditi",
+       "92"
+      ],
+      [
+       "102",
+       "Rahul",
+       "78"
+      ],
+      [
+       "103",
+       "Sneha",
+       "90"
+      ],
+      [
+       "104",
+       "Imran",
+       "95"
+      ],
+      [
+       "105",
+       "Pooja",
+       "88"
+      ]
+     ]
+    },
+    {
+     "name": "TOPPERS",
+     "cols": [
+      "roll_no",
+      "name"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "roll_no",
+     "name"
+    ],
+    "rows": [
+     [
+      "101",
+      "Aditi"
+     ],
+     [
+      "103",
+      "Sneha"
+     ],
+     [
+      "104",
+      "Imran"
+     ]
+    ]
+   },
+   "output_note": "TOPPERS after the INSERT. Sneha with exactly 90 is included.",
+   "task": "Copy roll number and name of every student with marks of 90 or more into TOPPERS.",
+   "hint": "INSERT INTO toppers (cols) followed by a SELECT, with no VALUES keyword.",
+   "solution": "INSERT INTO toppers (roll_no, name)\nSELECT roll_no, name\nFROM   results\nWHERE  marks >= 90;",
+   "simple": "Think of copying names from the class register onto a notice board, but only for students who scored 90 or more. The SELECT finds those students. The INSERT writes them onto the new board.",
+   "remember": "INSERT ... SELECT copies many rows at once.",
+   "why": "INSERT INTO ... SELECT inserts every row the query returns, with no VALUES clause. The column lists must match in order and type, and >= keeps the student with exactly 90.",
+   "tip": "Mention you always list target columns so a new column added later does not break the insert.",
+   "steps": [
+    {
+     "say": "Step one. Insert into the toppers table.",
+     "find": "INSERT INTO toppers (roll_no, name)"
+    },
+    {
+     "say": "Step two. The rows come from a select on results.",
+     "find": "SELECT roll_no, name"
+    },
+    {
+     "say": "Finally, only ninety and above. Aditi, Sneha and Imran are copied.",
+     "find": "WHERE  marks >= 90;"
+    }
+   ],
+   "id": "f20261223-1003",
+   "by": "claude"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "CHECK constraint blocks bad rows",
+   "domain": "Healthcare/Appointments",
+   "title": "Allow only valid appointment lengths",
+   "scenario": "A clinic books doctor slots of 10 to 60 minutes. A bad entry of 5 minutes came in last week, so the table needs a rule.",
+   "schema": "APPOINTMENTS(\n  appt_id  VARCHAR2(5),\n  doctor   VARCHAR2(20),\n  slot_min NUMBER  -- minutes\n)",
+   "data": [
+    {
+     "name": "APPOINTMENTS",
+     "cols": [
+      "appt_id",
+      "doctor",
+      "slot_min"
+     ],
+     "rows": [
+      [
+       "A1",
+       "Dr Iyer",
+       "15"
+      ],
+      [
+       "A2",
+       "Dr Khan",
+       "30"
+      ],
+      [
+       "A3",
+       "Dr Rao",
+       "45"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "appt_id",
+     "doctor",
+     "slot_min"
+    ],
+    "rows": [
+     [
+      "A1",
+      "Dr Iyer",
+      "15"
+     ],
+     [
+      "A2",
+      "Dr Khan",
+      "30"
+     ],
+     [
+      "A3",
+      "Dr Rao",
+      "45"
+     ],
+     [
+      "A4",
+      "Dr Rao",
+      "20"
+     ],
+     [
+      "A6",
+      "Dr Iyer",
+      "60"
+     ]
+    ]
+   },
+   "output_note": "APPOINTMENTS after the script. A5 (5 minutes) fails with ORA-02290; each INSERT is its own statement, so the others are saved.",
+   "task": "Add a rule that slot_min must be between 10 and 60, then insert A4 (20 min), A5 (5 min) and A6 (60 min). Which rows end up in the table?",
+   "hint": "ALTER TABLE ... ADD CONSTRAINT name CHECK (condition).",
+   "solution": "ALTER TABLE appointments\n  ADD CONSTRAINT chk_slot CHECK (slot_min BETWEEN 10 AND 60);\nINSERT INTO appointments VALUES ('A4', 'Dr Rao', 20);\nINSERT INTO appointments VALUES ('A5', 'Dr Khan', 5);   -- ORA-02290\nINSERT INTO appointments VALUES ('A6', 'Dr Iyer', 60);\nCOMMIT;",
+   "simple": "Think of a ticket counter that only accepts tickets for 10 to 60 minute rides. A 5-minute ticket is pushed back at the window. A CHECK constraint is that window rule for a table column.",
+   "remember": "CHECK = a rule every row must pass.",
+   "why": "A CHECK constraint is tested on every INSERT and UPDATE, and a failing row raises ORA-02290 for that statement only. BETWEEN is inclusive, so 60 passes.",
+   "tip": "Say constraints in the database protect data even when a buggy app skips its own validation.",
+   "steps": [
+    {
+     "say": "Step one. Add a check that the slot is between ten and sixty minutes.",
+     "find": "ADD CONSTRAINT chk_slot CHECK"
+    },
+    {
+     "say": "Step two. The twenty minute slot goes in fine.",
+     "find": "INSERT INTO appointments VALUES ('A4'"
+    },
+    {
+     "say": "Step three. The five minute slot is rejected by the check.",
+     "find": "INSERT INTO appointments VALUES ('A5'"
+    },
+    {
+     "say": "Finally, sixty is allowed because between includes both ends.",
+     "find": "INSERT INTO appointments VALUES ('A6'"
+    }
+   ],
+   "id": "f20261223-1004",
+   "by": "claude"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "DEFAULT value on INSERT",
+   "domain": "Food delivery/Orders",
+   "title": "New orders start as PLACED",
+   "scenario": "A food delivery app gives every new order the status PLACED unless the app sends another status. The column has a DEFAULT.",
+   "schema": "ORDERS(\n  order_id   NUMBER,\n  restaurant VARCHAR2(20),\n  status     VARCHAR2(10) DEFAULT 'PLACED'\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "restaurant",
+      "status"
+     ],
+     "rows": [
+      [
+       "501",
+       "Biryani House",
+       "DELIVERED"
+      ],
+      [
+       "502",
+       "Dosa Corner",
+       "PLACED"
+      ],
+      [
+       "503",
+       "Chaat Point",
+       "CANCELLED"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "restaurant",
+     "status"
+    ],
+    "rows": [
+     [
+      "501",
+      "Biryani House",
+      "DELIVERED"
+     ],
+     [
+      "502",
+      "Dosa Corner",
+      "PLACED"
+     ],
+     [
+      "503",
+      "Chaat Point",
+      "CANCELLED"
+     ],
+     [
+      "504",
+      "Momo Hub",
+      "PLACED"
+     ],
+     [
+      "505",
+      "Pizza Adda",
+      "DELIVERED"
+     ]
+    ]
+   },
+   "output_note": "ORDERS after both inserts. Order 504 got the default PLACED.",
+   "task": "Insert order 504 from Momo Hub without a status, and order 505 from Pizza Adda as DELIVERED.",
+   "hint": "Leave status out of the column list to get the DEFAULT.",
+   "solution": "INSERT INTO orders (order_id, restaurant)\nVALUES (504, 'Momo Hub');\nINSERT INTO orders (order_id, restaurant, status)\nVALUES (505, 'Pizza Adda', 'DELIVERED');\nCOMMIT;",
+   "simple": "Think of a form where the \"status\" box is already filled with PLACED. If you leave it alone, PLACED is used. If you write something else, your value wins.",
+   "remember": "Skip the column, get the DEFAULT.",
+   "why": "A DEFAULT is used only when the column is left out of the INSERT column list (or the keyword DEFAULT is given). If you write NULL explicitly, the column gets NULL, not the default.",
+   "tip": "Mention that an explicit NULL overrides a DEFAULT unless the column uses DEFAULT ON NULL (12c+).",
+   "steps": [
+    {
+     "say": "Step one. Insert order five oh four without a status.",
+     "find": "INSERT INTO orders (order_id, restaurant)"
+    },
+    {
+     "say": "Step two. Insert five oh five with status delivered.",
+     "find": "INSERT INTO orders (order_id, restaurant, status)"
+    },
+    {
+     "say": "Finally, commit. Order five oh four shows placed from the default.",
+     "find": "COMMIT;"
+    }
+   ],
+   "id": "f20261223-1005",
+   "by": "claude"
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "COMMIT then ROLLBACK",
+   "domain": "Telecom/Plans",
+   "title": "Which price change survives?",
+   "scenario": "A telecom admin changes two plan prices. The first change is committed, the second is rolled back by mistake.",
+   "schema": "PLANS(\n  plan_id VARCHAR2(5),\n  price   NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "PLANS",
+     "cols": [
+      "plan_id",
+      "price"
+     ],
+     "rows": [
+      [
+       "P1",
+       "199"
+      ],
+      [
+       "P2",
+       "299"
+      ],
+      [
+       "P3",
+       "499"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "plan_id",
+     "price"
+    ],
+    "rows": [
+     [
+      "P1",
+      "219"
+     ],
+     [
+      "P2",
+      "299"
+     ],
+     [
+      "P3",
+      "499"
+     ]
+    ]
+   },
+   "output_note": "PLANS after the script. Only the committed change to P1 stays.",
+   "task": "Run the four statements in the solution in one session. What prices does PLANS show at the end?",
+   "hint": "ROLLBACK undoes only work done after the last COMMIT.",
+   "solution": "UPDATE plans SET price = 219 WHERE plan_id = 'P1';\nCOMMIT;\nUPDATE plans SET price = 349 WHERE plan_id = 'P2';\nROLLBACK;",
+   "simple": "Think of writing in pencil and then going over it in pen. COMMIT is the pen: it stays. ROLLBACK is the eraser: it can only rub out the pencil marks written after the last pen.",
+   "remember": "ROLLBACK erases only since the last COMMIT.",
+   "why": "COMMIT ends the transaction and makes the P1 change permanent. The P2 update starts a new transaction, and ROLLBACK undoes only that one.",
+   "tip": "Say that in SQL*Plus or SQL Developer, closing the tool may commit or roll back depending on settings, so commit explicitly.",
+   "steps": [
+    {
+     "say": "Step one. P1 changes to two nineteen and is committed.",
+     "find": "UPDATE plans SET price = 219",
+     "to": "COMMIT;"
+    },
+    {
+     "say": "Step two. P2 changes to three forty nine, but nothing commits it.",
+     "find": "UPDATE plans SET price = 349"
+    },
+    {
+     "say": "Finally, rollback undoes only P2. P1 stays two nineteen.",
+     "find": "ROLLBACK;"
+    }
+   ],
+   "id": "f20261223-1006",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Correlated UPDATE NULLs unmatched rows",
+   "domain": "Retail/Supermarket",
+   "title": "New prices without wiping the rest",
+   "scenario": "A supermarket loads a small file of new prices. Last month a correlated UPDATE without a filter set every other product price to NULL.",
+   "schema": "PRODUCTS(\n  sku   VARCHAR2(5),\n  name  VARCHAR2(20),\n  price NUMBER  -- rupees\n)\nNEW_PRICES(\n  sku       VARCHAR2(5),\n  new_price NUMBER\n)",
+   "data": [
+    {
+     "name": "PRODUCTS",
+     "cols": [
+      "sku",
+      "name",
+      "price"
+     ],
+     "rows": [
+      [
+       "S1",
+       "Atta 5kg",
+       "260"
+      ],
+      [
+       "S2",
+       "Toor dal 1kg",
+       "150"
+      ],
+      [
+       "S3",
+       "Ghee 1L",
+       "620"
+      ],
+      [
+       "S4",
+       "Basmati 5kg",
+       "540"
+      ]
+     ]
+    },
+    {
+     "name": "NEW_PRICES",
+     "cols": [
+      "sku",
+      "new_price"
+     ],
+     "rows": [
+      [
+       "S1",
+       "275"
+      ],
+      [
+       "S3",
+       "640"
+      ],
+      [
+       "S9",
+       "99"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "sku",
+     "name",
+     "price"
+    ],
+    "rows": [
+     [
+      "S1",
+      "Atta 5kg",
+      "275"
+     ],
+     [
+      "S2",
+      "Toor dal 1kg",
+      "150"
+     ],
+     [
+      "S3",
+      "Ghee 1L",
+      "640"
+     ],
+     [
+      "S4",
+      "Basmati 5kg",
+      "540"
+     ]
+    ]
+   },
+   "output_note": "PRODUCTS after the UPDATE. S2 and S4 keep their old prices instead of becoming NULL.",
+   "task": "Update product prices from NEW_PRICES, leaving products with no new price unchanged.",
+   "hint": "Repeat the subquery match in a WHERE EXISTS.",
+   "solution": "UPDATE products p\nSET    p.price = (SELECT n.new_price\n                  FROM   new_prices n\n                  WHERE  n.sku = p.sku)\nWHERE  EXISTS (SELECT 1\n               FROM   new_prices n\n               WHERE  n.sku = p.sku);",
+   "simple": "Think of a shopkeeper with a list of new price stickers. If he relabels every shelf and has no sticker for one, he leaves a blank label. WHERE EXISTS makes him touch only shelves that have a new sticker.",
+   "remember": "Correlated SET needs WHERE EXISTS, or NULLs appear.",
+   "why": "Without a WHERE clause the UPDATE touches every row, and the scalar subquery returns NULL for products with no match. WHERE EXISTS limits the update to rows that have a new price.",
+   "tip": "Mention MERGE with WHEN MATCHED does the same job and reads the source only once.",
+   "steps": [
+    {
+     "say": "Step one. Set the price from the matching new price row.",
+     "find": "SET    p.price = (SELECT n.new_price",
+     "to": "WHERE  n.sku = p.sku)"
+    },
+    {
+     "say": "Step two. Only update products that have a new price.",
+     "find": "WHERE  EXISTS (SELECT 1"
+    },
+    {
+     "say": "Finally, dal and basmati keep their old prices instead of turning null.",
+     "find": "WHERE  n.sku = p.sku);"
+    }
+   ],
+   "id": "f20261223-1007",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "DELETE duplicates keep MIN(ROWID)",
+   "domain": "Education/Ed-tech",
+   "title": "Remove double-click course registrations",
+   "scenario": "An ed-tech site saved some registrations twice or thrice when students double-clicked Submit. The copies are exactly identical rows with no key.",
+   "schema": "REGISTRATIONS(\n  student  VARCHAR2(20),\n  course   VARCHAR2(20),\n  reg_date DATE\n)  -- no primary key",
+   "data": [
+    {
+     "name": "REGISTRATIONS",
+     "cols": [
+      "student",
+      "course",
+      "reg_date"
+     ],
+     "rows": [
+      [
+       "Asha",
+       "Python",
+       "01-12-2026"
+      ],
+      [
+       "Asha",
+       "Python",
+       "01-12-2026"
+      ],
+      [
+       "Vikram",
+       "SQL",
+       "02-12-2026"
+      ],
+      [
+       "Neha",
+       "Python",
+       "03-12-2026"
+      ],
+      [
+       "Neha",
+       "Python",
+       "03-12-2026"
+      ],
+      [
+       "Neha",
+       "Python",
+       "03-12-2026"
+      ],
+      [
+       "Vikram",
+       "Excel",
+       "04-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "student",
+     "course",
+     "reg_date"
+    ],
+    "rows": [
+     [
+      "Asha",
+      "Python",
+      "01-12-2026"
+     ],
+     [
+      "Neha",
+      "Python",
+      "03-12-2026"
+     ],
+     [
+      "Vikram",
+      "Excel",
+      "04-12-2026"
+     ],
+     [
+      "Vikram",
+      "SQL",
+      "02-12-2026"
+     ]
+    ]
+   },
+   "output_note": "REGISTRATIONS after the DELETE, shown by student and course. Neha loses two copies, Asha one.",
+   "task": "Delete the extra copies so each identical registration appears once.",
+   "hint": "Every row has a unique ROWID; keep the smallest one per group.",
+   "solution": "DELETE FROM registrations\nWHERE  ROWID NOT IN (SELECT MIN(ROWID)\n                     FROM   registrations\n                     GROUP  BY student, course, reg_date);",
+   "simple": "Think of three identical photocopies of a form. They look the same, but each sheet sits in a different place in the pile. ROWID is that place. You keep the first sheet in each set and throw the rest away.",
+   "remember": "Identical twins? ROWID tells them apart.",
+   "why": "ROWID is the physical address of a row, so it is unique even when all columns are equal. The subquery picks one ROWID per group of identical values, and every other row is deleted.",
+   "tip": "Say you would add a unique constraint after the cleanup so the duplicates cannot come back.",
+   "steps": [
+    {
+     "say": "Step one. Group identical rows by all their columns.",
+     "find": "GROUP  BY student, course, reg_date);"
+    },
+    {
+     "say": "Step two. Keep the smallest row id in each group.",
+     "find": "WHERE  ROWID NOT IN (SELECT MIN(ROWID)"
+    },
+    {
+     "say": "Finally, delete everything else. Four registrations remain.",
+     "find": "DELETE FROM registrations"
+    }
+   ],
+   "id": "f20261223-1008",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "DELETE duplicates keep the latest",
+   "domain": "Food delivery/Ratings",
+   "title": "Keep only the final rating",
+   "scenario": "A food delivery app lets customers change their rating. Only the most recent rating per order should stay; older ones must be deleted.",
+   "schema": "RATINGS(\n  order_id NUMBER,\n  stars    NUMBER,  -- 1 to 5\n  rated_at DATE     -- with time\n)",
+   "data": [
+    {
+     "name": "RATINGS",
+     "cols": [
+      "order_id",
+      "stars",
+      "rated_at"
+     ],
+     "rows": [
+      [
+       "701",
+       "3",
+       "05-12-2026 19:10"
+      ],
+      [
+       "701",
+       "5",
+       "05-12-2026 21:40"
+      ],
+      [
+       "702",
+       "4",
+       "06-12-2026 13:00"
+      ],
+      [
+       "703",
+       "2",
+       "06-12-2026 20:05"
+      ],
+      [
+       "703",
+       "1",
+       "07-12-2026 09:30"
+      ],
+      [
+       "703",
+       "4",
+       "06-12-2026 22:15"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "stars",
+     "rated_at"
+    ],
+    "rows": [
+     [
+      "701",
+      "5",
+      "05-12-2026 21:40"
+     ],
+     [
+      "702",
+      "4",
+      "06-12-2026 13:00"
+     ],
+     [
+      "703",
+      "1",
+      "07-12-2026 09:30"
+     ]
+    ]
+   },
+   "output_note": "RATINGS after the DELETE. Order 703 keeps the 1-star rating from the next morning, not the 4 stars entered later the same night.",
+   "task": "Delete all but the latest rating for each order.",
+   "hint": "Number rows per order newest first with ROW_NUMBER and delete the ROWIDs with rn > 1.",
+   "solution": "DELETE FROM ratings\nWHERE  ROWID IN (SELECT rid\n                 FROM  (SELECT ROWID AS rid,\n                               ROW_NUMBER() OVER (PARTITION BY order_id\n                                                  ORDER BY rated_at DESC) AS rn\n                        FROM   ratings)\n                 WHERE  rn > 1);",
+   "simple": "Think of a diary where you rewrote your opinion of a restaurant a few times. You keep the last page you wrote and tear out the older ones. ROW_NUMBER numbers pages newest first, and every page after number 1 is torn out.",
+   "remember": "Number newest first, delete rn > 1.",
+   "why": "ROW_NUMBER gives 1 to the newest rated_at in each order, and the DELETE removes rows whose ROWID got a higher number. Ordering by the full date and time is what makes the 07-12 09:30 rating the latest for 703.",
+   "tip": "Mention ROWID is safe here because the delete happens in one statement; never store ROWIDs for later.",
+   "steps": [
+    {
+     "say": "Step one. Number each order's ratings, newest first.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY order_id",
+     "to": "ORDER BY rated_at DESC) AS rn"
+    },
+    {
+     "say": "Step two. Pick the row ids of every older rating.",
+     "find": "WHERE  rn > 1);"
+    },
+    {
+     "say": "Finally, delete those rows. Order seven oh three keeps its next-morning one star.",
+     "find": "WHERE  ROWID IN (SELECT rid"
+    }
+   ],
+   "id": "f20261223-1009",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "UPDATE with IN subquery",
+   "domain": "Airlines/Bookings",
+   "title": "Mark bookings on badly delayed flights",
+   "scenario": "An airline flags confirmed bookings on flights delayed by more than one hour so customers get a meal voucher. Cancelled bookings must not change.",
+   "schema": "BOOKINGS(\n  pnr       VARCHAR2(6),\n  flight_no VARCHAR2(6),\n  status    VARCHAR2(10)\n)\nDELAYS(\n  flight_no VARCHAR2(6),\n  delay_min NUMBER\n)",
+   "data": [
+    {
+     "name": "BOOKINGS",
+     "cols": [
+      "pnr",
+      "flight_no",
+      "status"
+     ],
+     "rows": [
+      [
+       "PNR1",
+       "6E201",
+       "CONFIRMED"
+      ],
+      [
+       "PNR2",
+       "AI440",
+       "CONFIRMED"
+      ],
+      [
+       "PNR3",
+       "6E201",
+       "CONFIRMED"
+      ],
+      [
+       "PNR4",
+       "UK815",
+       "CONFIRMED"
+      ],
+      [
+       "PNR5",
+       "SG102",
+       "CANCELLED"
+      ]
+     ]
+    },
+    {
+     "name": "DELAYS",
+     "cols": [
+      "flight_no",
+      "delay_min"
+     ],
+     "rows": [
+      [
+       "6E201",
+       "95"
+      ],
+      [
+       "AI440",
+       "60"
+      ],
+      [
+       "SG102",
+       "120"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "pnr",
+     "flight_no",
+     "status"
+    ],
+    "rows": [
+     [
+      "PNR1",
+      "6E201",
+      "DELAYED"
+     ],
+     [
+      "PNR2",
+      "AI440",
+      "CONFIRMED"
+     ],
+     [
+      "PNR3",
+      "6E201",
+      "DELAYED"
+     ],
+     [
+      "PNR4",
+      "UK815",
+      "CONFIRMED"
+     ],
+     [
+      "PNR5",
+      "SG102",
+      "CANCELLED"
+     ]
+    ]
+   },
+   "output_note": "BOOKINGS after the UPDATE. AI440 is delayed exactly 60 minutes, which is not more than one hour.",
+   "task": "Set status to 'DELAYED' for confirmed bookings on flights delayed more than 60 minutes.",
+   "hint": "Filter the flights in a subquery and check status = CONFIRMED in the outer WHERE.",
+   "solution": "UPDATE bookings\nSET    status = 'DELAYED'\nWHERE  status = 'CONFIRMED'\nAND    flight_no IN (SELECT flight_no\n                     FROM   delays\n                     WHERE  delay_min > 60);",
+   "simple": "Think of a teacher with a list of late buses. She puts a sticker on every student who rode a bus more than an hour late, but skips students who were absent. The subquery is the late-bus list.",
+   "remember": "IN subquery = update rows found in another list.",
+   "why": "The subquery returns only flights with delay_min > 60, so AI440 at exactly 60 is left out. The status = CONFIRMED check stops the cancelled SG102 booking from being overwritten.",
+   "tip": "Mention the boundary: say whether \"more than an hour\" means > 60 or >= 60 before you code it.",
+   "steps": [
+    {
+     "say": "Step one. Find flights delayed more than sixty minutes.",
+     "find": "AND    flight_no IN (SELECT flight_no",
+     "to": "WHERE  delay_min > 60);"
+    },
+    {
+     "say": "Step two. Touch only confirmed bookings.",
+     "find": "WHERE  status = 'CONFIRMED'"
+    },
+    {
+     "say": "Finally, set them to delayed. Both six E two oh one bookings change.",
+     "find": "SET    status = 'DELAYED'"
+    }
+   ],
+   "id": "f20261223-1010",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "MERGE with only WHEN NOT MATCHED",
+   "domain": "Gaming/Players",
+   "title": "Add only brand-new players",
+   "scenario": "A mobile game gets a daily signup file. Some players in it already exist and may show a changed gamer tag, but existing players must not be touched.",
+   "schema": "PLAYERS(\n  player_id VARCHAR2(5),\n  gamer_tag VARCHAR2(20),\n  lvl       NUMBER\n)\nSIGNUPS(\n  player_id VARCHAR2(5),\n  gamer_tag VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "PLAYERS",
+     "cols": [
+      "player_id",
+      "gamer_tag",
+      "lvl"
+     ],
+     "rows": [
+      [
+       "G1",
+       "NinjaRaj",
+       "12"
+      ],
+      [
+       "G2",
+       "DesiSniper",
+       "30"
+      ],
+      [
+       "G3",
+       "ChaiQueen",
+       "5"
+      ]
+     ]
+    },
+    {
+     "name": "SIGNUPS",
+     "cols": [
+      "player_id",
+      "gamer_tag"
+     ],
+     "rows": [
+      [
+       "G2",
+       "DesiSniper2"
+      ],
+      [
+       "G4",
+       "MumbaiMaverick"
+      ],
+      [
+       "G5",
+       "PuneProwler"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player_id",
+     "gamer_tag",
+     "lvl"
+    ],
+    "rows": [
+     [
+      "G1",
+      "NinjaRaj",
+      "12"
+     ],
+     [
+      "G2",
+      "DesiSniper",
+      "30"
+     ],
+     [
+      "G3",
+      "ChaiQueen",
+      "5"
+     ],
+     [
+      "G4",
+      "MumbaiMaverick",
+      "1"
+     ],
+     [
+      "G5",
+      "PuneProwler",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "PLAYERS after the MERGE. G2 keeps DesiSniper and level 30.",
+   "task": "Insert signups that are not yet in PLAYERS at level 1, and leave existing players unchanged.",
+   "hint": "A MERGE can have just the WHEN NOT MATCHED branch.",
+   "solution": "MERGE INTO players p\nUSING signups s\nON (p.player_id = s.player_id)\nWHEN NOT MATCHED THEN\n  INSERT (player_id, gamer_tag, lvl)\n  VALUES (s.player_id, s.gamer_tag, 1);",
+   "simple": "Think of a class register and a list of new admissions. If a name is already in the register, you leave it. If not, you add it at the bottom. A MERGE with only the \"not matched\" part does exactly that.",
+   "remember": "No WHEN MATCHED = existing rows untouched.",
+   "why": "Since Oracle 10g both MERGE branches are optional. With only WHEN NOT MATCHED, matched rows are skipped completely, so G2 is not updated even though its tag differs.",
+   "tip": "Say this is cleaner than INSERT ... WHERE NOT EXISTS when you may add an update branch later.",
+   "steps": [
+    {
+     "say": "Step one. Match signups to players on player id.",
+     "find": "ON (p.player_id = s.player_id)"
+    },
+    {
+     "say": "Step two. Only when there is no match, insert at level one.",
+     "find": "WHEN NOT MATCHED THEN",
+     "to": "VALUES (s.player_id, s.gamer_tag, 1);"
+    },
+    {
+     "say": "Finally, G2 already exists, so it keeps its old tag and level thirty.",
+     "find": "MERGE INTO players p"
+    }
+   ],
+   "id": "f20261223-1011",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "MERGE INSERT with a WHERE filter",
+   "domain": "Hotels/Room rates",
+   "title": "Load room rates, skip inactive rooms",
+   "scenario": "A hotel chain sends a rate file. Existing rooms get the new rate; new rooms are added only if they are marked active.",
+   "schema": "ROOMS(\n  room_no   NUMBER,\n  room_type VARCHAR2(10),\n  rate      NUMBER  -- rupees per night\n)\nROOM_FEED(\n  room_no   NUMBER,\n  room_type VARCHAR2(10),\n  rate      NUMBER,\n  active    CHAR(1)  -- 'Y' or 'N'\n)",
+   "data": [
+    {
+     "name": "ROOMS",
+     "cols": [
+      "room_no",
+      "room_type",
+      "rate"
+     ],
+     "rows": [
+      [
+       "101",
+       "Deluxe",
+       "4500"
+      ],
+      [
+       "102",
+       "Deluxe",
+       "4500"
+      ],
+      [
+       "201",
+       "Suite",
+       "9000"
+      ]
+     ]
+    },
+    {
+     "name": "ROOM_FEED",
+     "cols": [
+      "room_no",
+      "room_type",
+      "rate",
+      "active"
+     ],
+     "rows": [
+      [
+       "102",
+       "Deluxe",
+       "4800",
+       "Y"
+      ],
+      [
+       "201",
+       "Suite",
+       "9500",
+       "Y"
+      ],
+      [
+       "202",
+       "Suite",
+       "9500",
+       "N"
+      ],
+      [
+       "301",
+       "Standard",
+       "3200",
+       "Y"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "room_no",
+     "room_type",
+     "rate"
+    ],
+    "rows": [
+     [
+      "101",
+      "Deluxe",
+      "4500"
+     ],
+     [
+      "102",
+      "Deluxe",
+      "4800"
+     ],
+     [
+      "201",
+      "Suite",
+      "9500"
+     ],
+     [
+      "301",
+      "Standard",
+      "3200"
+     ]
+    ]
+   },
+   "output_note": "ROOMS after the MERGE. Room 202 is inactive, so it is not inserted.",
+   "task": "Update rates for rooms that exist and insert new rooms only when active = 'Y'.",
+   "hint": "Oracle allows a WHERE clause right after the INSERT VALUES of a MERGE.",
+   "solution": "MERGE INTO rooms r\nUSING room_feed f\nON (r.room_no = f.room_no)\nWHEN MATCHED THEN\n  UPDATE SET r.rate = f.rate\nWHEN NOT MATCHED THEN\n  INSERT (room_no, room_type, rate)\n  VALUES (f.room_no, f.room_type, f.rate)\n  WHERE f.active = 'Y';",
+   "simple": "Think of a hotel receptionist with a new price card. Rooms already on the board get the new price. A new room is put on the board only if it is ready for guests.",
+   "remember": "MERGE INSERT can have its own WHERE.",
+   "why": "In Oracle each MERGE branch can carry a WHERE clause. The WHERE after INSERT VALUES filters which unmatched source rows are inserted, so 202 with active N is skipped while 301 is added.",
+   "tip": "Mention the UPDATE branch can have its own WHERE too, for example to skip rows whose rate did not change.",
+   "steps": [
+    {
+     "say": "Step one. Match feed rows to rooms on room number.",
+     "find": "ON (r.room_no = f.room_no)"
+    },
+    {
+     "say": "Step two. Existing rooms get the new rate.",
+     "find": "UPDATE SET r.rate = f.rate"
+    },
+    {
+     "say": "Finally, new rooms are inserted only when active. Room three oh one comes in, two oh two does not.",
+     "find": "INSERT (room_no, room_type, rate)",
+     "to": "WHERE f.active = 'Y';"
+    }
+   ],
+   "id": "f20261223-1012",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "UNIQUE constraint allows many NULLs",
+   "domain": "Telecom/Subscribers",
+   "title": "Alternate number must be unique",
+   "scenario": "A telecom company stores an optional alternate mobile number. Two customers must never share one, but many customers have none.",
+   "schema": "SUBSCRIBERS(\n  sub_id     VARCHAR2(5),\n  mobile     VARCHAR2(10),\n  alt_mobile VARCHAR2(10) UNIQUE  -- optional\n)",
+   "data": [
+    {
+     "name": "SUBSCRIBERS",
+     "cols": [
+      "sub_id",
+      "mobile",
+      "alt_mobile"
+     ],
+     "rows": [
+      [
+       "S1",
+       "9810000001",
+       "9820000001"
+      ],
+      [
+       "S2",
+       "9810000002",
+       "NULL"
+      ],
+      [
+       "S3",
+       "9810000003",
+       "9820000003"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "sub_id",
+     "mobile",
+     "alt_mobile"
+    ],
+    "rows": [
+     [
+      "S1",
+      "9810000001",
+      "9820000001"
+     ],
+     [
+      "S2",
+      "9810000002",
+      "NULL"
+     ],
+     [
+      "S3",
+      "9810000003",
+      "9820000003"
+     ],
+     [
+      "S4",
+      "9810000004",
+      "NULL"
+     ],
+     [
+      "S6",
+      "9810000006",
+      "9820000006"
+     ]
+    ]
+   },
+   "output_note": "SUBSCRIBERS after the script. S4 with a second NULL is fine; S5 fails with ORA-00001 because 9820000001 is taken.",
+   "task": "Run the three inserts in the solution. Which rows are in SUBSCRIBERS afterwards?",
+   "hint": "A single-column UNIQUE key ignores rows where the column is NULL.",
+   "solution": "INSERT INTO subscribers VALUES ('S4', '9810000004', NULL);\nINSERT INTO subscribers VALUES ('S5', '9810000005', '9820000001');  -- ORA-00001\nINSERT INTO subscribers VALUES ('S6', '9810000006', '9820000006');\nCOMMIT;",
+   "simple": "Think of lockers where no two students may share a key number. Students without a locker have no key at all, and that is fine for many of them. Only a repeated real key number is refused.",
+   "remember": "UNIQUE blocks repeated values, not repeated NULLs.",
+   "why": "Oracle does not store all-NULL keys in the unique index, so any number of NULLs is allowed. A repeated non-NULL value raises ORA-00001 for that statement only.",
+   "tip": "Contrast with PRIMARY KEY, which also forces NOT NULL.",
+   "steps": [
+    {
+     "say": "Step one. S4 has no alternate number. Nulls do not clash, so it goes in.",
+     "find": "INSERT INTO subscribers VALUES ('S4'"
+    },
+    {
+     "say": "Step two. S5 reuses S1's number and fails with a unique error.",
+     "find": "INSERT INTO subscribers VALUES ('S5'"
+    },
+    {
+     "say": "Finally, S6 has a fresh number and is saved.",
+     "find": "INSERT INTO subscribers VALUES ('S6'"
+    }
+   ],
+   "id": "f20261223-1013",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "FOREIGN KEY ON DELETE CASCADE",
+   "domain": "E-commerce/Orders",
+   "title": "Deleting an order removes its items",
+   "scenario": "An e-commerce team deletes test orders. Each order has items in a child table, and deleting the parent alone fails with ORA-02292.",
+   "schema": "ORDERS(\n  order_id NUMBER PRIMARY KEY,\n  customer VARCHAR2(20)\n)\nORDER_ITEMS(\n  item_id  NUMBER,\n  order_id NUMBER,  -- parent order\n  product  VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "customer"
+     ],
+     "rows": [
+      [
+       "9001",
+       "Ankit"
+      ],
+      [
+       "9002",
+       "Farah"
+      ],
+      [
+       "9003",
+       "Test User"
+      ]
+     ]
+    },
+    {
+     "name": "ORDER_ITEMS",
+     "cols": [
+      "item_id",
+      "order_id",
+      "product"
+     ],
+     "rows": [
+      [
+       "1",
+       "9001",
+       "Running shoes"
+      ],
+      [
+       "2",
+       "9001",
+       "Socks"
+      ],
+      [
+       "3",
+       "9002",
+       "Smart watch"
+      ],
+      [
+       "4",
+       "9003",
+       "Laptop bag"
+      ],
+      [
+       "5",
+       "9003",
+       "Wallet"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "item_id",
+     "order_id",
+     "product"
+    ],
+    "rows": [
+     [
+      "1",
+      "9001",
+      "Running shoes"
+     ],
+     [
+      "2",
+      "9001",
+      "Socks"
+     ],
+     [
+      "3",
+      "9002",
+      "Smart watch"
+     ]
+    ]
+   },
+   "output_note": "ORDER_ITEMS after deleting order 9003. Its two items were removed automatically.",
+   "task": "Add a foreign key so deleting an order also deletes its items, then delete order 9003.",
+   "hint": "Add ON DELETE CASCADE to the FOREIGN KEY clause.",
+   "solution": "ALTER TABLE order_items ADD CONSTRAINT fk_items_order\n  FOREIGN KEY (order_id) REFERENCES orders (order_id)\n  ON DELETE CASCADE;\nDELETE FROM orders WHERE order_id = 9003;\nCOMMIT;",
+   "simple": "Think of a folder full of papers. If you throw the folder in the bin, the papers inside go with it. ON DELETE CASCADE means deleting an order also deletes the items inside it.",
+   "remember": "CASCADE: parent goes, children follow.",
+   "why": "Without a cascade rule, Oracle blocks deleting a parent that still has child rows (ORA-02292). ON DELETE CASCADE makes Oracle delete the child rows in the same statement.",
+   "tip": "Warn that cascade can delete far more than expected, so many teams prefer deleting children explicitly.",
+   "steps": [
+    {
+     "say": "Step one. Link order items to orders with a foreign key.",
+     "find": "FOREIGN KEY (order_id) REFERENCES orders (order_id)"
+    },
+    {
+     "say": "Step two. Ask Oracle to cascade deletes to the items.",
+     "find": "ON DELETE CASCADE;"
+    },
+    {
+     "say": "Finally, delete the test order. Its laptop bag and wallet go too.",
+     "find": "DELETE FROM orders WHERE order_id = 9003;"
+    }
+   ],
+   "id": "f20261223-1014",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "FOREIGN KEY ON DELETE SET NULL",
+   "domain": "HR/Departments",
+   "title": "Close a department, keep the staff",
+   "scenario": "A company closes its Testing department. The employees stay on the payroll and will be reassigned later, so their department should become empty.",
+   "schema": "DEPARTMENTS(\n  dept_id   NUMBER PRIMARY KEY,\n  dept_name VARCHAR2(20)\n)\nEMPLOYEES(\n  emp_id  VARCHAR2(5),\n  name    VARCHAR2(20),\n  dept_id NUMBER  -- FK to DEPARTMENTS, ON DELETE SET NULL\n)",
+   "data": [
+    {
+     "name": "DEPARTMENTS",
+     "cols": [
+      "dept_id",
+      "dept_name"
+     ],
+     "rows": [
+      [
+       "10",
+       "Payroll"
+      ],
+      [
+       "20",
+       "Testing"
+      ],
+      [
+       "30",
+       "Support"
+      ]
+     ]
+    },
+    {
+     "name": "EMPLOYEES",
+     "cols": [
+      "emp_id",
+      "name",
+      "dept_id"
+     ],
+     "rows": [
+      [
+       "E1",
+       "Suresh",
+       "10"
+      ],
+      [
+       "E2",
+       "Lata",
+       "20"
+      ],
+      [
+       "E3",
+       "Mohan",
+       "20"
+      ],
+      [
+       "E4",
+       "Divya",
+       "30"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "name",
+     "dept_id"
+    ],
+    "rows": [
+     [
+      "E1",
+      "Suresh",
+      "10"
+     ],
+     [
+      "E2",
+      "Lata",
+      "NULL"
+     ],
+     [
+      "E3",
+      "Mohan",
+      "NULL"
+     ],
+     [
+      "E4",
+      "Divya",
+      "30"
+     ]
+    ]
+   },
+   "output_note": "EMPLOYEES after deleting department 20. Lata and Mohan stay, with dept_id NULL.",
+   "task": "Delete department 20 and list EMPLOYEES afterwards, given the foreign key is ON DELETE SET NULL.",
+   "hint": "SET NULL clears the child column instead of deleting the child row.",
+   "solution": "DELETE FROM departments\nWHERE  dept_id = 20;\nCOMMIT;\nSELECT emp_id, name, dept_id\nFROM   employees\nORDER  BY emp_id;",
+   "simple": "Think of a school closing one classroom. The students are not sent home; their room number is just wiped until they get a new room. ON DELETE SET NULL wipes the department number but keeps the employee.",
+   "remember": "SET NULL: parent goes, children stay orphan-free.",
+   "why": "With ON DELETE SET NULL, deleting a parent sets the foreign key column in its child rows to NULL in the same statement. The child column must allow NULLs, or the delete fails.",
+   "tip": "Compare the three choices: no action (ORA-02292), CASCADE (delete children) and SET NULL (keep children).",
+   "steps": [
+    {
+     "say": "Step one. Delete the testing department.",
+     "find": "DELETE FROM departments",
+     "to": "WHERE  dept_id = 20;"
+    },
+    {
+     "say": "Step two. The foreign key sets those employees' department to null.",
+     "find": "COMMIT;"
+    },
+    {
+     "say": "Finally, list employees. Lata and Mohan remain with no department.",
+     "find": "SELECT emp_id, name, dept_id"
+    }
+   ],
+   "id": "f20261223-1015",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Unconditional INSERT ALL",
+   "domain": "Logistics/Deliveries",
+   "title": "One shipment, two driver tasks",
+   "scenario": "A logistics company creates a pickup task and a drop task for every shipment. The team wants both rows from a single statement.",
+   "schema": "SHIPMENTS(\n  ship_id     VARCHAR2(5),\n  pickup_city VARCHAR2(15),\n  drop_city   VARCHAR2(15)\n)\nTASKS(\n  ship_id   VARCHAR2(5),\n  task_type VARCHAR2(6),\n  city      VARCHAR2(15)\n)",
+   "data": [
+    {
+     "name": "SHIPMENTS",
+     "cols": [
+      "ship_id",
+      "pickup_city",
+      "drop_city"
+     ],
+     "rows": [
+      [
+       "SH1",
+       "Surat",
+       "Indore"
+      ],
+      [
+       "SH2",
+       "Nagpur",
+       "Raipur"
+      ],
+      [
+       "SH3",
+       "Kochi",
+       "Madurai"
+      ]
+     ]
+    },
+    {
+     "name": "TASKS",
+     "cols": [
+      "ship_id",
+      "task_type",
+      "city"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "ship_id",
+     "task_type",
+     "city"
+    ],
+    "rows": [
+     [
+      "SH1",
+      "PICKUP",
+      "Surat"
+     ],
+     [
+      "SH1",
+      "DROP",
+      "Indore"
+     ],
+     [
+      "SH2",
+      "PICKUP",
+      "Nagpur"
+     ],
+     [
+      "SH2",
+      "DROP",
+      "Raipur"
+     ],
+     [
+      "SH3",
+      "PICKUP",
+      "Kochi"
+     ],
+     [
+      "SH3",
+      "DROP",
+      "Madurai"
+     ]
+    ]
+   },
+   "output_note": "TASKS after the INSERT ALL, shown by ship_id with PICKUP first. Three shipments made six rows.",
+   "task": "Insert a PICKUP task (pickup city) and a DROP task (drop city) for every shipment in one statement.",
+   "hint": "INSERT ALL with two INTO clauses and no WHEN.",
+   "solution": "INSERT ALL\n  INTO tasks (ship_id, task_type, city) VALUES (ship_id, 'PICKUP', pickup_city)\n  INTO tasks (ship_id, task_type, city) VALUES (ship_id, 'DROP', drop_city)\nSELECT ship_id, pickup_city, drop_city\nFROM   shipments;",
+   "simple": "Think of a courier slip with two tear-off parts: one for the pickup person and one for the drop person. Every shipment makes both parts. INSERT ALL writes both parts from each source row.",
+   "remember": "INSERT ALL: every INTO runs for every row.",
+   "why": "With no WHEN conditions, INSERT ALL runs each INTO clause once per row of the SELECT. The source is read only once, so three shipments give six tasks.",
+   "tip": "Mention INSERT ALL can also write to different tables in one pass, which is handy in migrations.",
+   "steps": [
+    {
+     "say": "Step one. Read every shipment once.",
+     "find": "SELECT ship_id, pickup_city, drop_city"
+    },
+    {
+     "say": "Step two. Each row writes a pickup task.",
+     "find": "INTO tasks (ship_id, task_type, city) VALUES (ship_id, 'PICKUP', pickup_city)"
+    },
+    {
+     "say": "Finally, the same row writes a drop task. Three shipments, six tasks.",
+     "find": "INTO tasks (ship_id, task_type, city) VALUES (ship_id, 'DROP', drop_city)"
+    }
+   ],
+   "id": "f20261223-1016",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "ROLLBACK TO an earlier SAVEPOINT",
+   "domain": "Streaming/Subscriptions",
+   "title": "Undo back to the first savepoint",
+   "scenario": "A streaming support agent changes three subscriptions in one transaction with two savepoints, then rolls back to the first savepoint and commits.",
+   "schema": "SUBSCRIPTIONS(\n  user_id VARCHAR2(5),\n  plan    VARCHAR2(10)\n)",
+   "data": [
+    {
+     "name": "SUBSCRIPTIONS",
+     "cols": [
+      "user_id",
+      "plan"
+     ],
+     "rows": [
+      [
+       "U1",
+       "Basic"
+      ],
+      [
+       "U2",
+       "Premium"
+      ],
+      [
+       "U3",
+       "Mobile"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "plan"
+    ],
+    "rows": [
+     [
+      "U1",
+      "Premium"
+     ],
+     [
+      "U2",
+      "Premium"
+     ],
+     [
+      "U3",
+      "Mobile"
+     ]
+    ]
+   },
+   "output_note": "SUBSCRIPTIONS after the COMMIT. Only the change made before s1 survives; savepoint s2 is gone too.",
+   "task": "Run the script in the solution. What does SUBSCRIPTIONS contain after the COMMIT?",
+   "hint": "Rolling back to s1 undoes everything after s1, including the later savepoint s2.",
+   "solution": "UPDATE subscriptions SET plan = 'Premium' WHERE user_id = 'U1';\nSAVEPOINT s1;\nUPDATE subscriptions SET plan = 'Basic' WHERE user_id = 'U2';\nSAVEPOINT s2;\nDELETE FROM subscriptions WHERE user_id = 'U3';\nROLLBACK TO s1;\nCOMMIT;",
+   "simple": "Think of a video game with two save points. If you reload the first save, everything after it is gone, including the second save. Only what you did before the first save is kept.",
+   "remember": "ROLLBACK TO s1 also erases every later savepoint.",
+   "why": "ROLLBACK TO SAVEPOINT undoes all changes made after that savepoint and erases savepoints created after it, but the transaction stays open. COMMIT then saves only the U1 change; a ROLLBACK TO s2 after this would raise ORA-01086.",
+   "tip": "Say savepoints are useful in batch jobs to undo one bad step without losing the whole run.",
+   "steps": [
+    {
+     "say": "Step one. U1 moves to premium, then savepoint s1.",
+     "find": "UPDATE subscriptions SET plan = 'Premium'",
+     "to": "SAVEPOINT s1;"
+    },
+    {
+     "say": "Step two. U2 is downgraded and U3 is deleted after it.",
+     "find": "UPDATE subscriptions SET plan = 'Basic'",
+     "to": "DELETE FROM subscriptions WHERE user_id = 'U3';"
+    },
+    {
+     "say": "Step three. Roll back to s1. Both later changes are undone.",
+     "find": "ROLLBACK TO s1;"
+    },
+    {
+     "say": "Finally, commit. Only U1's upgrade is saved.",
+     "find": "COMMIT;"
+    }
+   ],
+   "id": "f20261223-1017",
+   "by": "claude"
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "DELETE orphans with NOT EXISTS",
+   "domain": "Healthcare/Pharmacy",
+   "title": "Remove prescriptions with no patient",
+   "scenario": "A hospital migrated prescriptions from an old system. Some point to patients that do not exist, and one has no patient at all.",
+   "schema": "PATIENTS(\n  patient_id VARCHAR2(5),\n  name       VARCHAR2(20)\n)\nPRESCRIPTIONS(\n  rx_id      VARCHAR2(5),\n  patient_id VARCHAR2(5),  -- may be NULL\n  medicine   VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "PATIENTS",
+     "cols": [
+      "patient_id",
+      "name"
+     ],
+     "rows": [
+      [
+       "P1",
+       "Kiran"
+      ],
+      [
+       "P2",
+       "Abdul"
+      ],
+      [
+       "P4",
+       "Lakshmi"
+      ]
+     ]
+    },
+    {
+     "name": "PRESCRIPTIONS",
+     "cols": [
+      "rx_id",
+      "patient_id",
+      "medicine"
+     ],
+     "rows": [
+      [
+       "R1",
+       "P1",
+       "Paracetamol"
+      ],
+      [
+       "R2",
+       "P3",
+       "Cetirizine"
+      ],
+      [
+       "R3",
+       "P2",
+       "Azithromycin"
+      ],
+      [
+       "R4",
+       "NULL",
+       "Vitamin D"
+      ],
+      [
+       "R5",
+       "P5",
+       "ORS"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "rx_id",
+     "patient_id",
+     "medicine"
+    ],
+    "rows": [
+     [
+      "R1",
+      "P1",
+      "Paracetamol"
+     ],
+     [
+      "R3",
+      "P2",
+      "Azithromycin"
+     ]
+    ]
+   },
+   "output_note": "PRESCRIPTIONS after the DELETE. R4 with a NULL patient is also removed because it matches no patient.",
+   "task": "Delete every prescription that does not belong to an existing patient, including those with no patient_id.",
+   "hint": "NOT EXISTS is true when the correlated subquery finds no row, and NULL never matches.",
+   "solution": "DELETE FROM prescriptions r\nWHERE  NOT EXISTS (SELECT 1\n                   FROM   patients p\n                   WHERE  p.patient_id = r.patient_id);",
+   "simple": "Think of a pile of medicine slips. For each slip you look for the patient in the register. If you cannot find anyone, including slips with no name, the slip goes in the bin.",
+   "remember": "NOT EXISTS: no match found, row goes.",
+   "why": "For each prescription the subquery looks for a matching patient. P3, P5 and the NULL patient_id find nothing, so NOT EXISTS is true and those rows are deleted.",
+   "tip": "Mention a foreign key would have stopped these orphans from being loaded in the first place.",
+   "steps": [
+    {
+     "say": "Step one. For each prescription, look for its patient.",
+     "find": "WHERE  p.patient_id = r.patient_id);"
+    },
+    {
+     "say": "Step two. Keep the condition where no patient is found.",
+     "find": "WHERE  NOT EXISTS (SELECT 1"
+    },
+    {
+     "say": "Finally, delete those. Only Kiran's and Abdul's prescriptions remain.",
+     "find": "DELETE FROM prescriptions r"
+    }
+   ],
+   "id": "f20261223-1018",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "INSERT ALL row matches two WHENs",
+   "domain": "Food delivery/Order audit",
+   "title": "Big orders and late orders together",
+   "scenario": "A food delivery app copies orders of 1000 rupees or more into BIG_ORDERS and orders delayed over 30 minutes into LATE_ORDERS, in one pass.",
+   "schema": "ORDERS(\n  order_id  NUMBER,\n  amount    NUMBER,  -- rupees\n  delay_min NUMBER\n)\nBIG_ORDERS(order_id NUMBER, amount NUMBER)\nLATE_ORDERS(order_id NUMBER, delay_min NUMBER)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "amount",
+      "delay_min"
+     ],
+     "rows": [
+      [
+       "801",
+       "1250",
+       "10"
+      ],
+      [
+       "802",
+       "450",
+       "45"
+      ],
+      [
+       "803",
+       "1800",
+       "35"
+      ],
+      [
+       "804",
+       "999",
+       "30"
+      ],
+      [
+       "805",
+       "300",
+       "5"
+      ]
+     ]
+    },
+    {
+     "name": "BIG_ORDERS",
+     "cols": [
+      "order_id",
+      "amount"
+     ],
+     "rows": []
+    },
+    {
+     "name": "LATE_ORDERS",
+     "cols": [
+      "order_id",
+      "delay_min"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "tbl",
+     "order_id"
+    ],
+    "rows": [
+     [
+      "BIG_ORDERS",
+      "801"
+     ],
+     [
+      "BIG_ORDERS",
+      "803"
+     ],
+     [
+      "LATE_ORDERS",
+      "802"
+     ],
+     [
+      "LATE_ORDERS",
+      "803"
+     ]
+    ]
+   },
+   "output_note": "Rows in BIG_ORDERS and LATE_ORDERS after the insert. Order 803 is in both; 804 misses both by one.",
+   "task": "Write one INSERT that fills both tables. An order meeting both rules must go into both.",
+   "hint": "Conditional INSERT ALL checks every WHEN for every row; INSERT FIRST would stop at the first match.",
+   "solution": "INSERT ALL\n  WHEN amount >= 1000 THEN\n    INTO big_orders (order_id, amount) VALUES (order_id, amount)\n  WHEN delay_min > 30 THEN\n    INTO late_orders (order_id, delay_min) VALUES (order_id, delay_min)\nSELECT order_id, amount, delay_min\nFROM   orders;",
+   "simple": "Think of a sorting clerk with two boxes: \"big bill\" and \"came late\". She checks every slip against both labels, so one slip can be copied into both boxes. INSERT ALL is that clerk.",
+   "remember": "INSERT ALL checks every WHEN; INSERT FIRST stops early.",
+   "why": "Conditional INSERT ALL evaluates every WHEN clause for each source row and runs every INTO whose condition is true. So 803 (1800 rupees, 35 minutes) lands in both tables, while INSERT FIRST would put it only in BIG_ORDERS.",
+   "tip": "Say the source query runs once, which beats two separate INSERT ... SELECTs on a big table.",
+   "steps": [
+    {
+     "say": "Step one. Read every order once.",
+     "find": "SELECT order_id, amount, delay_min"
+    },
+    {
+     "say": "Step two. Orders of a thousand or more go to big orders.",
+     "find": "WHEN amount >= 1000 THEN",
+     "to": "INTO big_orders"
+    },
+    {
+     "say": "Step three. Orders more than thirty minutes late go to late orders.",
+     "find": "WHEN delay_min > 30 THEN",
+     "to": "INTO late_orders"
+    },
+    {
+     "say": "Finally, order eight oh three meets both rules, so it lands in both tables.",
+     "find": "INSERT ALL"
+    }
+   ],
+   "id": "f20261223-1019",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "INSERT ALL to unpivot, skipping NULLs",
+   "domain": "Electricity/Meter readings",
+   "title": "Turn monthly columns into rows",
+   "scenario": "An electricity board receives meter readings with one column per month. The new billing table needs one row per meter per month, and missing readings must not create rows.",
+   "schema": "METER_WIDE(\n  meter_id  VARCHAR2(5),\n  oct_units NUMBER,\n  nov_units NUMBER,\n  dec_units NUMBER\n)\nMETER_LONG(\n  meter_id VARCHAR2(5),\n  mon      VARCHAR2(3),\n  units    NUMBER\n)",
+   "data": [
+    {
+     "name": "METER_WIDE",
+     "cols": [
+      "meter_id",
+      "oct_units",
+      "nov_units",
+      "dec_units"
+     ],
+     "rows": [
+      [
+       "M1",
+       "120",
+       "135",
+       "NULL"
+      ],
+      [
+       "M2",
+       "NULL",
+       "90",
+       "110"
+      ],
+      [
+       "M3",
+       "200",
+       "210",
+       "190"
+      ]
+     ]
+    },
+    {
+     "name": "METER_LONG",
+     "cols": [
+      "meter_id",
+      "mon",
+      "units"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "meter_id",
+     "mon",
+     "units"
+    ],
+    "rows": [
+     [
+      "M1",
+      "OCT",
+      "120"
+     ],
+     [
+      "M1",
+      "NOV",
+      "135"
+     ],
+     [
+      "M2",
+      "NOV",
+      "90"
+     ],
+     [
+      "M2",
+      "DEC",
+      "110"
+     ],
+     [
+      "M3",
+      "OCT",
+      "200"
+     ],
+     [
+      "M3",
+      "NOV",
+      "210"
+     ],
+     [
+      "M3",
+      "DEC",
+      "190"
+     ]
+    ]
+   },
+   "output_note": "METER_LONG after the insert, shown by meter and month. M1 December and M2 October are NULL, so no row is created for them.",
+   "task": "Copy each non-NULL monthly reading from METER_WIDE into METER_LONG as one row with OCT, NOV or DEC in mon.",
+   "hint": "One WHEN ... IS NOT NULL THEN INTO per month column.",
+   "solution": "INSERT ALL\n  WHEN oct_units IS NOT NULL THEN\n    INTO meter_long VALUES (meter_id, 'OCT', oct_units)\n  WHEN nov_units IS NOT NULL THEN\n    INTO meter_long VALUES (meter_id, 'NOV', nov_units)\n  WHEN dec_units IS NOT NULL THEN\n    INTO meter_long VALUES (meter_id, 'DEC', dec_units)\nSELECT meter_id, oct_units, nov_units, dec_units\nFROM   meter_wide;",
+   "simple": "Think of a report card with marks for three months side by side. You copy each mark onto its own small card, but skip the months with no mark. INSERT ALL makes one card per filled column.",
+   "remember": "One WHEN per column = unpivot while inserting.",
+   "why": "Each WHEN is checked independently for every source row, so a row can create zero to three target rows. The IS NOT NULL tests stop missing readings becoming NULL rows, giving 7 rows from 3 meters.",
+   "tip": "Mention UNPIVOT in a SELECT does the same and skips NULLs by default; INSERT ALL works when you load directly.",
+   "steps": [
+    {
+     "say": "Step one. Read each meter row once.",
+     "find": "SELECT meter_id, oct_units, nov_units, dec_units"
+    },
+    {
+     "say": "Step two. October becomes a row only if it has a reading.",
+     "find": "WHEN oct_units IS NOT NULL THEN",
+     "to": "INTO meter_long VALUES (meter_id, 'OCT', oct_units)"
+    },
+    {
+     "say": "Step three. November and December work the same way.",
+     "find": "WHEN nov_units IS NOT NULL THEN",
+     "to": "INTO meter_long VALUES (meter_id, 'DEC', dec_units)"
+    },
+    {
+     "say": "Finally, three meters give seven rows. The two missing readings are skipped.",
+     "find": "INSERT ALL"
+    }
+   ],
+   "id": "f20261223-1020",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "MERGE cannot update an ON column",
+   "domain": "E-commerce/Coupons",
+   "title": "Mark redeemed coupons without ORA-38104",
+   "scenario": "A shopping app marks coupons as USED from a redemption file. A developer wrote ON (c.code = r.code AND c.status = 'NEW') and the MERGE failed with ORA-38104.",
+   "schema": "COUPONS(\n  code    VARCHAR2(10),\n  status  VARCHAR2(5),  -- NEW or USED\n  used_by VARCHAR2(5)\n)\nREDEMPTIONS(\n  code    VARCHAR2(10),\n  user_id VARCHAR2(5)\n)",
+   "data": [
+    {
+     "name": "COUPONS",
+     "cols": [
+      "code",
+      "status",
+      "used_by"
+     ],
+     "rows": [
+      [
+       "DIWALI50",
+       "NEW",
+       "NULL"
+      ],
+      [
+       "FLAT100",
+       "NEW",
+       "NULL"
+      ],
+      [
+       "SAVE20",
+       "USED",
+       "U7"
+      ],
+      [
+       "WELCOME",
+       "NEW",
+       "NULL"
+      ]
+     ]
+    },
+    {
+     "name": "REDEMPTIONS",
+     "cols": [
+      "code",
+      "user_id"
+     ],
+     "rows": [
+      [
+       "FLAT100",
+       "U1"
+      ],
+      [
+       "SAVE20",
+       "U2"
+      ],
+      [
+       "WELCOME",
+       "U3"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "code",
+     "status",
+     "used_by"
+    ],
+    "rows": [
+     [
+      "DIWALI50",
+      "NEW",
+      "NULL"
+     ],
+     [
+      "FLAT100",
+      "USED",
+      "U1"
+     ],
+     [
+      "SAVE20",
+      "USED",
+      "U7"
+     ],
+     [
+      "WELCOME",
+      "USED",
+      "U3"
+     ]
+    ]
+   },
+   "output_note": "COUPONS after the fixed MERGE. SAVE20 was already USED by U7, so it is not overwritten by U2.",
+   "task": "Rewrite the MERGE so only NEW coupons in REDEMPTIONS become USED with the redeeming user.",
+   "hint": "Keep only the key in ON and move the status test to a WHERE on the UPDATE branch.",
+   "solution": "MERGE INTO coupons c\nUSING redemptions r\nON (c.code = r.code)\nWHEN MATCHED THEN\n  UPDATE SET c.status  = 'USED',\n             c.used_by = r.user_id\n  WHERE c.status = 'NEW';",
+   "simple": "Think of a ticket checker who matches tickets by number and then punches them. He cannot use \"unpunched\" as the matching rule and also punch the ticket at the same time. So he matches by number only, and punches only if it is still unpunched.",
+   "remember": "Never SET a column you used in ON.",
+   "why": "Oracle raises ORA-38104 when the UPDATE SET changes a column referenced in the ON clause, because that could change which rows match. Matching on code alone and filtering with WHERE c.status = NEW in the UPDATE branch gives the intended result.",
+   "tip": "Say the WHERE on the UPDATE branch also avoids pointless updates, which saves redo and fires fewer triggers.",
+   "steps": [
+    {
+     "say": "Step one. Match coupons on the code only.",
+     "find": "ON (c.code = r.code)"
+    },
+    {
+     "say": "Step two. Set status to used and record the user.",
+     "find": "UPDATE SET c.status  = 'USED',",
+     "to": "c.used_by = r.user_id"
+    },
+    {
+     "say": "Finally, only for coupons still new. SAVE20 keeps its first user.",
+     "find": "WHERE c.status = 'NEW';"
+    }
+   ],
+   "id": "f20261223-1021",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Multi-column UPDATE from latest row",
+   "domain": "Real estate/Rentals",
+   "title": "Apply each flat's latest renewal",
+   "scenario": "A property manager keeps every lease renewal. Each flat should show the rent and agent from its most recent renewal; flats never renewed stay as they are.",
+   "schema": "FLATS(\n  flat_no VARCHAR2(5),\n  rent    NUMBER,  -- rupees per month\n  agent   VARCHAR2(15)\n)\nRENEWALS(\n  flat_no    VARCHAR2(5),\n  renewed_on DATE,\n  new_rent   NUMBER,\n  agent      VARCHAR2(15)\n)",
+   "data": [
+    {
+     "name": "FLATS",
+     "cols": [
+      "flat_no",
+      "rent",
+      "agent"
+     ],
+     "rows": [
+      [
+       "A101",
+       "18000",
+       "Sunil"
+      ],
+      [
+       "A102",
+       "22000",
+       "Priya"
+      ],
+      [
+       "B201",
+       "15000",
+       "Sunil"
+      ],
+      [
+       "B202",
+       "25000",
+       "Rekha"
+      ]
+     ]
+    },
+    {
+     "name": "RENEWALS",
+     "cols": [
+      "flat_no",
+      "renewed_on",
+      "new_rent",
+      "agent"
+     ],
+     "rows": [
+      [
+       "A101",
+       "01-06-2026",
+       "19000",
+       "Sunil"
+      ],
+      [
+       "A101",
+       "01-12-2026",
+       "20500",
+       "Farhan"
+      ],
+      [
+       "B201",
+       "15-11-2026",
+       "16000",
+       "Priya"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "flat_no",
+     "rent",
+     "agent"
+    ],
+    "rows": [
+     [
+      "A101",
+      "20500",
+      "Farhan"
+     ],
+     [
+      "A102",
+      "22000",
+      "Priya"
+     ],
+     [
+      "B201",
+      "16000",
+      "Priya"
+     ],
+     [
+      "B202",
+      "25000",
+      "Rekha"
+     ]
+    ]
+   },
+   "output_note": "FLATS after the UPDATE. A101 takes the December renewal, not the June one.",
+   "task": "Update rent and agent of each flat from its latest renewal in a single UPDATE. Flats without renewals must not change.",
+   "hint": "SET (rent, agent) = (subquery) with a MAX(renewed_on) filter, plus WHERE EXISTS.",
+   "solution": "UPDATE flats f\nSET    (rent, agent) = (SELECT r.new_rent, r.agent\n                        FROM   renewals r\n                        WHERE  r.flat_no = f.flat_no\n                        AND    r.renewed_on = (SELECT MAX(r2.renewed_on)\n                                               FROM   renewals r2\n                                               WHERE  r2.flat_no = f.flat_no))\nWHERE  EXISTS (SELECT 1\n               FROM   renewals r\n               WHERE  r.flat_no = f.flat_no);",
+   "simple": "Think of a rent register where each flat has many old agreements in a file. You pull out only the newest agreement and copy its rent and agent onto the flat's page. Flats with an empty file are left alone.",
+   "remember": "SET (a, b) = (SELECT x, y ...) updates two columns at once.",
+   "why": "Oracle lets a row-value subquery set several columns in one pass, and it must return at most one row per flat, which the MAX(renewed_on) filter ensures. WHERE EXISTS keeps A102 and B202 from becoming NULL.",
+   "tip": "Mention that two renewals on the same latest date would raise ORA-01427, so ask whether the date is unique per flat.",
+   "steps": [
+    {
+     "say": "Step one. Set rent and agent together from one subquery.",
+     "find": "SET    (rent, agent) = (SELECT r.new_rent, r.agent"
+    },
+    {
+     "say": "Step two. Pick only the latest renewal date for the flat.",
+     "find": "AND    r.renewed_on = (SELECT MAX(r2.renewed_on)"
+    },
+    {
+     "say": "Step three. Only update flats that have a renewal.",
+     "find": "WHERE  EXISTS (SELECT 1"
+    },
+    {
+     "say": "Finally, A101 gets twenty thousand five hundred with Farhan, from December.",
+     "find": "UPDATE flats f"
+    }
+   ],
+   "id": "f20261223-1022",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "UPDATE a key-preserved join view",
+   "domain": "Airlines/Fares",
+   "title": "Apply promo discounts through a join",
+   "scenario": "An airline runs a weekend promo on a few flights. The fare team wants to update fares directly through a join with the PROMOS table.",
+   "schema": "FARES(\n  flight_no VARCHAR2(6),\n  fare      NUMBER  -- rupees\n)\nPROMOS(\n  flight_no    VARCHAR2(6) PRIMARY KEY,\n  discount_pct NUMBER\n)",
+   "data": [
+    {
+     "name": "FARES",
+     "cols": [
+      "flight_no",
+      "fare"
+     ],
+     "rows": [
+      [
+       "6E501",
+       "5200"
+      ],
+      [
+       "AI302",
+       "6400"
+      ],
+      [
+       "UK908",
+       "7100"
+      ],
+      [
+       "SG215",
+       "4800"
+      ]
+     ]
+    },
+    {
+     "name": "PROMOS",
+     "cols": [
+      "flight_no",
+      "discount_pct"
+     ],
+     "rows": [
+      [
+       "AI302",
+       "10"
+      ],
+      [
+       "SG215",
+       "25"
+      ],
+      [
+       "QP111",
+       "15"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "flight_no",
+     "fare"
+    ],
+    "rows": [
+     [
+      "6E501",
+      "5200"
+     ],
+     [
+      "AI302",
+      "5760"
+     ],
+     [
+      "SG215",
+      "3600"
+     ],
+     [
+      "UK908",
+      "7100"
+     ]
+    ]
+   },
+   "output_note": "FARES after the UPDATE. Only flights in PROMOS change; QP111 has no fare row and does nothing.",
+   "task": "Reduce the fare of every promo flight by its discount_pct, by updating an inline join view.",
+   "hint": "UPDATE (SELECT ... FROM fares JOIN promos ...) SET fare = ...; PROMOS must be unique on flight_no.",
+   "solution": "UPDATE (SELECT f.fare, p.discount_pct\n        FROM   fares f\n        JOIN   promos p ON p.flight_no = f.flight_no)\nSET    fare = fare * (100 - discount_pct) / 100;",
+   "simple": "Think of laying a list of discount stickers over the fare chart. Where a sticker lines up with a flight, you change that fare. Because each flight has at most one sticker, there is no confusion about which discount to use.",
+   "remember": "Join view update needs the other side unique.",
+   "why": "Oracle can update FARES through the join only if FARES is key-preserved, meaning each fare row appears at most once in the join. The primary key on PROMOS.flight_no guarantees that; without it Oracle raises ORA-01779.",
+   "tip": "Mention MERGE is the usual alternative when you cannot add a unique key on the source.",
+   "steps": [
+    {
+     "say": "Step one. Join fares to promos on flight number.",
+     "find": "JOIN   promos p ON p.flight_no = f.flight_no)"
+    },
+    {
+     "say": "Step two. Promos has a primary key, so each fare appears once and can be updated.",
+     "find": "UPDATE (SELECT f.fare, p.discount_pct"
+    },
+    {
+     "say": "Finally, cut the fare by the discount. SG215 drops to three thousand six hundred.",
+     "find": "SET    fare = fare * (100 - discount_pct) / 100;"
+    }
+   ],
+   "id": "f20261223-1023",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "DELETE case-insensitive duplicate emails",
+   "domain": "Banking/Net banking",
+   "title": "One net banking login per email",
+   "scenario": "A bank found the same email registered several times for net banking, sometimes in different letter cases. Only the oldest registration (lowest user_id) should stay.",
+   "schema": "NETBANK_USERS(\n  user_id NUMBER,\n  email   VARCHAR2(40)\n)",
+   "data": [
+    {
+     "name": "NETBANK_USERS",
+     "cols": [
+      "user_id",
+      "email"
+     ],
+     "rows": [
+      [
+       "1",
+       "ravi.k@mail.in"
+      ],
+      [
+       "2",
+       "asha@mail.in"
+      ],
+      [
+       "3",
+       "Ravi.K@mail.in"
+      ],
+      [
+       "4",
+       "ASHA@MAIL.IN"
+      ],
+      [
+       "5",
+       "john@mail.in"
+      ],
+      [
+       "6",
+       "ravi.k@mail.in"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "email"
+    ],
+    "rows": [
+     [
+      "1",
+      "ravi.k@mail.in"
+     ],
+     [
+      "2",
+      "asha@mail.in"
+     ],
+     [
+      "5",
+      "john@mail.in"
+     ]
+    ]
+   },
+   "output_note": "NETBANK_USERS after the DELETE. Users 3, 4 and 6 are removed as copies of 1 and 2.",
+   "task": "Delete every row whose email, ignoring case, already belongs to a smaller user_id.",
+   "hint": "EXISTS a row with the same LOWER(email) and a smaller user_id.",
+   "solution": "DELETE FROM netbank_users u\nWHERE  EXISTS (SELECT 1\n               FROM   netbank_users d\n               WHERE  LOWER(d.email) = LOWER(u.email)\n               AND    d.user_id < u.user_id);",
+   "simple": "Think of a guest list where the same person signed in three times, once in capital letters. You keep the first signature and cross out any later one that is the same name, whatever the letters look like.",
+   "remember": "Older twin exists? Delete me.",
+   "why": "For each row the subquery looks for an older row with the same email after LOWER. If one exists, the row is a later duplicate and is deleted, so the lowest user_id per email survives.",
+   "tip": "Mention a unique function-based index on LOWER(email) stops new case duplicates.",
+   "tech": {
+    "pattern": "Delete duplicate emails",
+    "company": "Amazon",
+    "source": "LeetCode",
+    "url": "https://leetcode.com/studyplan/top-sql-50/"
+   },
+   "steps": [
+    {
+     "say": "Step one. Compare emails in lower case.",
+     "find": "WHERE  LOWER(d.email) = LOWER(u.email)"
+    },
+    {
+     "say": "Step two. Look for the same email with a smaller user id.",
+     "find": "AND    d.user_id < u.user_id);"
+    },
+    {
+     "say": "Finally, if an older one exists, delete this row. Users one, two and five remain.",
+     "find": "DELETE FROM netbank_users u"
+    }
+   ],
+   "id": "f20261223-1024",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Deferred UNIQUE constraint for a swap",
+   "domain": "Railways/Berth allocation",
+   "title": "Swap two berths without a unique error",
+   "scenario": "A railway booking team must swap the berths of two passengers in coach S1. Berths are unique per coach, so the first UPDATE alone would clash.",
+   "schema": "BERTHS(\n  coach     VARCHAR2(3),\n  berth_no  NUMBER,\n  passenger VARCHAR2(20),\n  CONSTRAINT uq_berth UNIQUE (coach, berth_no)\n    DEFERRABLE INITIALLY IMMEDIATE\n)",
+   "data": [
+    {
+     "name": "BERTHS",
+     "cols": [
+      "coach",
+      "berth_no",
+      "passenger"
+     ],
+     "rows": [
+      [
+       "S1",
+       "11",
+       "Meera"
+      ],
+      [
+       "S1",
+       "12",
+       "Tarun"
+      ],
+      [
+       "S1",
+       "13",
+       "Joseph"
+      ],
+      [
+       "S2",
+       "21",
+       "Nisha"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "coach",
+     "berth_no",
+     "passenger"
+    ],
+    "rows": [
+     [
+      "S1",
+      "11",
+      "Tarun"
+     ],
+     [
+      "S1",
+      "12",
+      "Meera"
+     ],
+     [
+      "S1",
+      "13",
+      "Joseph"
+     ],
+     [
+      "S2",
+      "21",
+      "Nisha"
+     ]
+    ]
+   },
+   "output_note": "BERTHS after COMMIT. Between the two UPDATEs berth 12 was briefly used twice, which is allowed because the check waits until COMMIT.",
+   "task": "Swap Meera (berth 11) and Tarun (berth 12) using two separate UPDATE statements without breaking uq_berth.",
+   "hint": "SET CONSTRAINT ... DEFERRED moves the check to COMMIT for this transaction.",
+   "solution": "SET CONSTRAINT uq_berth DEFERRED;\nUPDATE berths SET berth_no = 12 WHERE coach = 'S1' AND passenger = 'Meera';\nUPDATE berths SET berth_no = 11 WHERE coach = 'S1' AND passenger = 'Tarun';\nCOMMIT;",
+   "simple": "Think of two friends swapping seats on a train. For a moment both stand next to one seat, which looks wrong. A deferred rule waits until both have sat down before checking that each seat has one person.",
+   "remember": "DEFERRED = check the rule at COMMIT, not per statement.",
+   "why": "A DEFERRABLE constraint can be switched to DEFERRED for one transaction, so Oracle checks it only at COMMIT. After the first UPDATE two rows share berth 12, but by COMMIT the data is valid again.",
+   "tip": "Note a constraint must be created DEFERRABLE; you cannot ALTER an existing non-deferrable one to deferrable.",
+   "steps": [
+    {
+     "say": "Step one. Defer the unique check until commit.",
+     "find": "SET CONSTRAINT uq_berth DEFERRED;"
+    },
+    {
+     "say": "Step two. Move Meera to berth twelve. For now twelve is used twice.",
+     "find": "UPDATE berths SET berth_no = 12"
+    },
+    {
+     "say": "Step three. Move Tarun to berth eleven.",
+     "find": "UPDATE berths SET berth_no = 11"
+    },
+    {
+     "say": "Finally, commit. The rule is checked now and passes.",
+     "find": "COMMIT;"
+    }
+   ],
+   "id": "f20261223-1025",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "READ COMMITTED: no dirty reads",
+   "domain": "Banking/Core banking",
+   "title": "What a second session sees",
+   "scenario": "A bank teller (Session A) debits 2000 rupees from account A1 while a statement job (Session B) reads the balance three times. Oracle uses its default READ COMMITTED level.",
+   "schema": "ACCOUNTS(\n  acc_id  VARCHAR2(5),\n  balance NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "ACCOUNTS",
+     "cols": [
+      "acc_id",
+      "balance"
+     ],
+     "rows": [
+      [
+       "A1",
+       "10000"
+      ],
+      [
+       "A2",
+       "5000"
+      ],
+      [
+       "A3",
+       "7500"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "read_no",
+     "balance"
+    ],
+    "rows": [
+     [
+      "1",
+      "10000"
+     ],
+     [
+      "2",
+      "10000"
+     ],
+     [
+      "3",
+      "8000"
+     ]
+    ]
+   },
+   "output_note": "Balances returned by Session B. Read 2 runs while A has not committed, so B still sees 10000.",
+   "task": "The two sessions run the statements in the order shown. What balance does each of Session B's three reads return?",
+   "hint": "A reader sees only data committed before its query started.",
+   "solution": "-- Session B\nSELECT balance FROM accounts WHERE acc_id = 'A1';   -- read 1\n-- Session A\nUPDATE accounts SET balance = balance - 2000 WHERE acc_id = 'A1';\n-- Session B\nSELECT balance FROM accounts WHERE acc_id = 'A1';   -- read 2\n-- Session A\nCOMMIT;\n-- Session B\nSELECT balance FROM accounts WHERE acc_id = 'A1';   -- read 3",
+   "simple": "Think of a teacher correcting marks in pencil at her desk. Students looking at the notice board still see the old marks. Only when she pins up the final sheet, the commit, do they see the new number.",
+   "remember": "Uncommitted changes are invisible to everyone else.",
+   "why": "Oracle never allows dirty reads: read 2 gets the old value from undo because A has not committed, and B is not blocked. Read 3 starts after the COMMIT, so it sees 8000, which is a non-repeatable read inside B's transaction.",
+   "tip": "Say in Oracle readers never block writers and writers never block readers, thanks to undo-based read consistency.",
+   "steps": [
+    {
+     "say": "Step one. Session B reads ten thousand.",
+     "find": "-- read 1"
+    },
+    {
+     "say": "Step two. Session A debits two thousand but has not committed.",
+     "find": "UPDATE accounts SET balance = balance - 2000"
+    },
+    {
+     "say": "Step three. B reads again and still sees ten thousand. No dirty read.",
+     "find": "-- read 2"
+    },
+    {
+     "say": "Finally, after A commits, B's third read shows eight thousand.",
+     "find": "COMMIT;",
+     "to": "-- read 3"
+    }
+   ],
+   "id": "f20261223-1026",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "SERIALIZABLE and ORA-08177",
+   "domain": "Hotels/Room inventory",
+   "title": "Last room on Christmas night",
+   "scenario": "Two booking sessions want the last room at hotel H1 on 25-12-2026. Session B uses SERIALIZABLE isolation; Session A books and commits first.",
+   "schema": "ROOM_STOCK(\n  hotel      VARCHAR2(5),\n  room_date  DATE,\n  rooms_left NUMBER\n)",
+   "data": [
+    {
+     "name": "ROOM_STOCK",
+     "cols": [
+      "hotel",
+      "room_date",
+      "rooms_left"
+     ],
+     "rows": [
+      [
+       "H1",
+       "24-12-2026",
+       "3"
+      ],
+      [
+       "H1",
+       "25-12-2026",
+       "1"
+      ],
+      [
+       "H2",
+       "25-12-2026",
+       "5"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "session_b_step",
+     "result"
+    ],
+    "rows": [
+     [
+      "read 1",
+      "1"
+     ],
+     [
+      "read 2",
+      "1"
+     ],
+     [
+      "update",
+      "ORA-08177: can't serialize access for this transaction"
+     ]
+    ]
+   },
+   "output_note": "What Session B gets at each step. In the table, H1 on 25-12-2026 ends at 0 from Session A.",
+   "task": "Statements run in the order shown. What does Session B get from its two reads and its UPDATE?",
+   "hint": "A serializable transaction sees the data as of its start, and cannot change a row someone else changed and committed after that.",
+   "solution": "-- Session B\nSET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nSELECT rooms_left FROM room_stock\nWHERE  hotel = 'H1' AND room_date = DATE '2026-12-25';   -- read 1\n-- Session A\nUPDATE room_stock SET rooms_left = rooms_left - 1\nWHERE  hotel = 'H1' AND room_date = DATE '2026-12-25';\nCOMMIT;\n-- Session B\nSELECT rooms_left FROM room_stock\nWHERE  hotel = 'H1' AND room_date = DATE '2026-12-25';   -- read 2\nUPDATE room_stock SET rooms_left = rooms_left - 1   -- fails ORA-08177\nWHERE  hotel = 'H1' AND room_date = DATE '2026-12-25';",
+   "simple": "Think of taking a photo of the hotel board at the start. All day you look only at your photo, so you still see one room left. When you try to book it, the clerk says the board changed after your photo and refuses.",
+   "remember": "SERIALIZABLE: frozen view, and ORA-08177 on a changed row.",
+   "why": "Under SERIALIZABLE every query in B sees data as of B's first statement, so read 2 still shows 1 after A commits. When B updates a row that was changed and committed after its transaction began, Oracle raises ORA-08177 instead of allowing a lost update.",
+   "tip": "Say the app must catch ORA-08177 and retry the whole transaction.",
+   "steps": [
+    {
+     "say": "Step one. Session B starts a serializable transaction and sees one room.",
+     "find": "SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;",
+     "to": "-- read 1"
+    },
+    {
+     "say": "Step two. Session A books the room and commits.",
+     "find": "UPDATE room_stock SET rooms_left = rooms_left - 1",
+     "to": "COMMIT;"
+    },
+    {
+     "say": "Step three. B reads again and still sees one, from its snapshot.",
+     "find": "-- read 2"
+    },
+    {
+     "say": "Finally, B tries to book and gets ORA eight one seven seven.",
+     "find": "-- fails ORA-08177"
+    }
+   ],
+   "id": "f20261223-1027",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "DELETE RETURNING an aggregate",
+   "domain": "Logistics/Hub parcels",
+   "title": "Clear delivered parcels and log the weight",
+   "scenario": "A logistics hub deletes delivered parcels every night and logs how many went and their total weight, without a separate SELECT before the delete.",
+   "schema": "HUB_PARCELS(\n  parcel_id VARCHAR2(5),\n  hub       VARCHAR2(15),\n  status    VARCHAR2(10),\n  weight_kg NUMBER\n)\nHUB_LOG(\n  hub      VARCHAR2(15),\n  parcels  NUMBER,\n  total_kg NUMBER\n)",
+   "data": [
+    {
+     "name": "HUB_PARCELS",
+     "cols": [
+      "parcel_id",
+      "hub",
+      "status",
+      "weight_kg"
+     ],
+     "rows": [
+      [
+       "PX1",
+       "Bhiwandi",
+       "DELIVERED",
+       "2.5"
+      ],
+      [
+       "PX2",
+       "Bhiwandi",
+       "IN_TRANSIT",
+       "1"
+      ],
+      [
+       "PX3",
+       "Bhiwandi",
+       "DELIVERED",
+       "4"
+      ],
+      [
+       "PX4",
+       "Hosur",
+       "DELIVERED",
+       "3.2"
+      ],
+      [
+       "PX5",
+       "Bhiwandi",
+       "DELIVERED",
+       "0.5"
+      ]
+     ]
+    },
+    {
+     "name": "HUB_LOG",
+     "cols": [
+      "hub",
+      "parcels",
+      "total_kg"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "hub",
+     "parcels",
+     "total_kg"
+    ],
+    "rows": [
+     [
+      "Bhiwandi",
+      "3",
+      "7"
+     ]
+    ]
+   },
+   "output_note": "HUB_LOG after the block. PX1, PX3 and PX5 are deleted (2.5 + 4 + 0.5 = 7 kg); PX2 and Hosur's PX4 stay.",
+   "task": "Delete Bhiwandi's DELIVERED parcels and, from the same DELETE, capture the total weight. Log the hub, row count and weight in HUB_LOG.",
+   "hint": "RETURNING can use an aggregate like SUM(col) INTO a scalar variable; SQL%ROWCOUNT gives the count.",
+   "solution": "DECLARE\n  v_kg  NUMBER;\n  v_cnt NUMBER;\nBEGIN\n  DELETE FROM hub_parcels\n  WHERE  hub = 'Bhiwandi' AND status = 'DELIVERED'\n  RETURNING SUM(weight_kg) INTO v_kg;\n  v_cnt := SQL%ROWCOUNT;\n  INSERT INTO hub_log VALUES ('Bhiwandi', v_cnt, v_kg);\n  COMMIT;\nEND;",
+   "simple": "Think of emptying a sack of parcels onto a scale as you take them out. You know the total weight the moment the sack is empty, without weighing it first. RETURNING SUM gives the total from the delete itself.",
+   "remember": "RETURNING SUM(...) INTO = total of what you just deleted.",
+   "why": "Oracle allows single-set aggregates such as SUM in a DML RETURNING clause, returning one value for all affected rows into a scalar. SQL%ROWCOUNT must be read right after the DELETE, before the INSERT resets it.",
+   "tip": "Mention this avoids a SELECT then DELETE race, where rows could change between the two statements.",
+   "steps": [
+    {
+     "say": "Step one. Delete Bhiwandi's delivered parcels.",
+     "find": "DELETE FROM hub_parcels",
+     "to": "WHERE  hub = 'Bhiwandi' AND status = 'DELIVERED'"
+    },
+    {
+     "say": "Step two. The same delete returns their total weight.",
+     "find": "RETURNING SUM(weight_kg) INTO v_kg;"
+    },
+    {
+     "say": "Step three. Save the row count before anything else runs.",
+     "find": "v_cnt := SQL%ROWCOUNT;"
+    },
+    {
+     "say": "Finally, log three parcels and seven kilos.",
+     "find": "INSERT INTO hub_log VALUES ('Bhiwandi', v_cnt, v_kg);"
+    }
+   ],
+   "id": "f20261223-1028",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Exception skips the remaining statements",
+   "domain": "Airlines/Seat selection",
+   "title": "Seat bookings after a clash",
+   "scenario": "An airline block assigns four seats in a row. One seat is already taken, and the handler logs the error and commits.",
+   "schema": "SEATS(\n  flight_no VARCHAR2(6),\n  seat_no   VARCHAR2(3),\n  passenger VARCHAR2(20),\n  CONSTRAINT pk_seats PRIMARY KEY (flight_no, seat_no)\n)\nSEAT_LOG(\n  msg VARCHAR2(200)\n)",
+   "data": [
+    {
+     "name": "SEATS",
+     "cols": [
+      "flight_no",
+      "seat_no",
+      "passenger"
+     ],
+     "rows": [
+      [
+       "6E101",
+       "1A",
+       "Rohan"
+      ],
+      [
+       "6E101",
+       "1B",
+       "Zoya"
+      ],
+      [
+       "6E101",
+       "2A",
+       "Manoj"
+      ]
+     ]
+    },
+    {
+     "name": "SEAT_LOG",
+     "cols": [
+      "msg"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "flight_no",
+     "seat_no",
+     "passenger"
+    ],
+    "rows": [
+     [
+      "6E101",
+      "1A",
+      "Rohan"
+     ],
+     [
+      "6E101",
+      "1B",
+      "Zoya"
+     ],
+     [
+      "6E101",
+      "2A",
+      "Manoj"
+     ],
+     [
+      "6E101",
+      "3A",
+      "Priyanka"
+     ],
+     [
+      "6E101",
+      "3B",
+      "Kabir"
+     ]
+    ]
+   },
+   "output_note": "SEATS after the block. The 1B insert fails, control jumps to the handler, and 4C for Harish is never tried. The handler COMMIT saves 3A and 3B.",
+   "task": "Trace the block. Which rows are in SEATS at the end?",
+   "hint": "After an exception, PL/SQL jumps straight to the handler and never returns to the next statement.",
+   "solution": "BEGIN\n  INSERT INTO seats VALUES ('6E101', '3A', 'Priyanka');\n  INSERT INTO seats VALUES ('6E101', '3B', 'Kabir');\n  INSERT INTO seats VALUES ('6E101', '1B', 'Deepa');\n  INSERT INTO seats VALUES ('6E101', '4C', 'Harish');\n  COMMIT;\nEXCEPTION\n  WHEN DUP_VAL_ON_INDEX THEN\n    INSERT INTO seat_log VALUES ('Seat taken: ' || SQLERRM);\n    COMMIT;\nEND;",
+   "simple": "Think of a waiter taking four orders who finds the third dish is sold out. He stops, writes a note to the kitchen, and sends only the orders he already took. The fourth order is never asked.",
+   "remember": "Error jumps to EXCEPTION; later lines never run.",
+   "why": "Only the failing INSERT is rolled back (statement-level rollback); 3A and 3B stay pending in the transaction. Control moves to the handler, which logs and commits them, so the 4C insert after the error never executes.",
+   "tip": "Say if each seat must be tried, wrap each insert in its own BEGIN ... EXCEPTION ... END block.",
+   "steps": [
+    {
+     "say": "Step one. Seats three A and three B are inserted.",
+     "find": "INSERT INTO seats VALUES ('6E101', '3A'",
+     "to": "INSERT INTO seats VALUES ('6E101', '3B'"
+    },
+    {
+     "say": "Step two. One B is already Zoya's, so a duplicate error is raised.",
+     "find": "INSERT INTO seats VALUES ('6E101', '1B'"
+    },
+    {
+     "say": "Step three. Control jumps to the handler. Harish's seat is never tried.",
+     "find": "WHEN DUP_VAL_ON_INDEX THEN"
+    },
+    {
+     "say": "Finally, the handler logs and commits, saving three A and three B.",
+     "find": "INSERT INTO seat_log VALUES ('Seat taken: ' || SQLERRM);",
+     "to": "COMMIT;"
+    }
+   ],
+   "id": "f20261223-1029",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Autonomous txn cannot see caller rows",
+   "domain": "Education/Online exams",
+   "title": "Submission count from an autonomous logger",
+   "scenario": "An online exam system logs a submission count through an autonomous procedure. A developer inserts a new submission, calls the logger, then rolls back.",
+   "schema": "SUBMISSIONS(\n  exam_id VARCHAR2(5),\n  student VARCHAR2(20)\n)\nCOUNT_LOG(\n  exam_id VARCHAR2(5),\n  seen    NUMBER\n)",
+   "data": [
+    {
+     "name": "SUBMISSIONS",
+     "cols": [
+      "exam_id",
+      "student"
+     ],
+     "rows": [
+      [
+       "EX1",
+       "Anu"
+      ],
+      [
+       "EX1",
+       "Bala"
+      ],
+      [
+       "EX2",
+       "Chitra"
+      ]
+     ]
+    },
+    {
+     "name": "COUNT_LOG",
+     "cols": [
+      "exam_id",
+      "seen"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "exam_id",
+     "seen"
+    ],
+    "rows": [
+     [
+      "EX1",
+      "2"
+     ]
+    ]
+   },
+   "output_note": "COUNT_LOG after the block. The logger counts 2, not 3, because Dev's row is uncommitted in the caller. The ROLLBACK removes Dev but not the log row.",
+   "task": "Trace the code. What does COUNT_LOG contain at the end, and is Dev in SUBMISSIONS?",
+   "hint": "An autonomous transaction is a separate transaction, like another session.",
+   "solution": "CREATE OR REPLACE PROCEDURE log_count (p_exam VARCHAR2) IS\n  PRAGMA AUTONOMOUS_TRANSACTION;\n  v_cnt NUMBER;\nBEGIN\n  SELECT COUNT(*) INTO v_cnt FROM submissions WHERE exam_id = p_exam;\n  INSERT INTO count_log VALUES (p_exam, v_cnt);\n  COMMIT;\nEND;\n/\nBEGIN\n  INSERT INTO submissions VALUES ('EX1', 'Dev');\n  log_count('EX1');\n  ROLLBACK;\nEND;",
+   "simple": "Think of a friend counting the answer sheets on the table while you are still holding Dev's sheet in your hand. She counts two. Then you tear up Dev's sheet, but her note saying two is already posted.",
+   "remember": "Autonomous = another session: it cannot see your uncommitted rows.",
+   "why": "The autonomous procedure runs in its own transaction, so it sees only committed data and counts 2 for EX1. Its COMMIT saves the log row independently, and the caller's ROLLBACK then undoes only Dev's insert.",
+   "tip": "Warn that if the autonomous code tried to update a row the caller had locked, it would deadlock with ORA-00060.",
+   "steps": [
+    {
+     "say": "Step one. The caller inserts Dev, not yet committed.",
+     "find": "INSERT INTO submissions VALUES ('EX1', 'Dev');"
+    },
+    {
+     "say": "Step two. The logger runs in its own transaction.",
+     "find": "PRAGMA AUTONOMOUS_TRANSACTION;"
+    },
+    {
+     "say": "Step three. It counts only committed rows, so it sees two.",
+     "find": "SELECT COUNT(*) INTO v_cnt FROM submissions WHERE exam_id = p_exam;",
+     "to": "COMMIT;"
+    },
+    {
+     "say": "Finally, the rollback removes Dev, but the log of two stays.",
+     "find": "ROLLBACK;"
+    }
+   ],
+   "id": "f20261223-1030",
+   "by": "claude"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "DML in a function called from SELECT",
+   "domain": "Sports/IPL auction",
+   "title": "Log price lookups from a query",
+   "scenario": "An IPL auction app calls get_price in a SELECT and wants each lookup logged. The first version, with a plain INSERT, failed with ORA-14551.",
+   "schema": "PLAYERS(\n  player_id       VARCHAR2(5),\n  name            VARCHAR2(20),\n  base_price_lakh NUMBER\n)\nLOOKUP_LOG(\n  player_id VARCHAR2(5)\n)",
+   "data": [
+    {
+     "name": "PLAYERS",
+     "cols": [
+      "player_id",
+      "name",
+      "base_price_lakh"
+     ],
+     "rows": [
+      [
+       "PL1",
+       "Arav Sethi",
+       "200"
+      ],
+      [
+       "PL2",
+       "Kunal Desai",
+       "75"
+      ],
+      [
+       "PL3",
+       "Yash Bhatia",
+       "150"
+      ]
+     ]
+    },
+    {
+     "name": "LOOKUP_LOG",
+     "cols": [
+      "player_id"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "name",
+     "price"
+    ],
+    "rows": [
+     [
+      "Arav Sethi",
+      "200"
+     ],
+     [
+      "Kunal Desai",
+      "75"
+     ],
+     [
+      "Yash Bhatia",
+      "150"
+     ]
+    ]
+   },
+   "output_note": "Query result. Each call also commits one row in LOOKUP_LOG, so it ends with PL1, PL2 and PL3. All names and prices are invented.",
+   "task": "Fix get_price so it can insert into LOOKUP_LOG while being called from a SELECT, then run the query.",
+   "hint": "A function called from SQL may not do DML unless it runs as an autonomous transaction that commits.",
+   "solution": "CREATE OR REPLACE FUNCTION get_price (p_id VARCHAR2) RETURN NUMBER IS\n  PRAGMA AUTONOMOUS_TRANSACTION;\n  v_price players.base_price_lakh%TYPE;\nBEGIN\n  SELECT base_price_lakh INTO v_price FROM players WHERE player_id = p_id;\n  INSERT INTO lookup_log VALUES (p_id);\n  COMMIT;\n  RETURN v_price;\nEND;\n/\nSELECT name, get_price(player_id) AS price\nFROM   players\nORDER  BY player_id;",
+   "simple": "Think of a library rule: while you are only reading in the reading room, you may not write in the register. A helper outside the room can write it for you. The autonomous function is that helper.",
+   "remember": "DML in a SELECT function? ORA-14551, unless autonomous.",
+   "why": "A query must not change data, so a function doing an INSERT raises ORA-14551 when called from SELECT. PRAGMA AUTONOMOUS_TRANSACTION runs the insert in a separate transaction, and its COMMIT is required before returning.",
+   "tip": "Mention the function may run more or fewer times than you expect, so do not rely on it for exact counts.",
+   "steps": [
+    {
+     "say": "Step one. Make the function its own transaction.",
+     "find": "PRAGMA AUTONOMOUS_TRANSACTION;"
+    },
+    {
+     "say": "Step two. Read the price and log the lookup.",
+     "find": "SELECT base_price_lakh INTO v_price",
+     "to": "INSERT INTO lookup_log VALUES (p_id);"
+    },
+    {
+     "say": "Step three. Commit before returning, or the call fails.",
+     "find": "COMMIT;",
+     "to": "RETURN v_price;"
+    },
+    {
+     "say": "Finally, the select works and logs three lookups.",
+     "find": "SELECT name, get_price(player_id) AS price"
+    }
+   ],
+   "id": "f20261223-1031",
+   "by": "claude"
   }
  ],
  "lessons": [
