@@ -680,6 +680,37 @@ f20261223-628|A|sql|Anchored ADD_MONTHS schedule|Fitness/Gym memberships
 f20261223-629|A|plsql|Loop to next working day|Logistics/Courier deliveries
 f20261223-630|A|plsql|EMI schedule with month-end anchor|Loans/EMI schedule
 f20261223-631|A|plsql|Bad date strings during migration|Healthcare/Patient records migration
+f20261223-701|E|sql|First name with INSTR space|HR/Employee directory
+f20261223-702|E|sql|LPAD zero-padded codes|Retail/Supermarket billing
+f20261223-703|E|sql|REPLACE removes a character|Telecom/Subscriber records
+f20261223-704|E|sql|TO_CHAR number format mask|Food delivery/Restaurant payouts
+f20261223-705|E|sql|LENGTH to find bad codes|Logistics/Shipments
+f20261223-706|E|sql|INITCAP to tidy names|Hotels/Guest check-in
+f20261223-707|M|sql|Middle segment with INSTR occurrence|E-commerce/Catalogue
+f20261223-708|M|sql|INSTR negative start for last dot|Education/Assignment uploads
+f20261223-709|M|sql|TRANSLATE empty-string NULL trap|Ride-hailing/Driver onboarding
+f20261223-710|M|sql|REGEXP_LIKE format validation|Banking/KYC
+f20261223-711|M|sql|REGEXP_COUNT items in a list|Food delivery/Orders
+f20261223-712|M|sql|TO_CHAR fm removes Month padding|Healthcare/Appointment reminders
+f20261223-713|M|sql|TO_NUMBER with comma format mask|HR/Expense claims
+f20261223-714|M|sql|Number literal on VARCHAR2 column|Telecom/Number porting
+f20261223-715|M|sql|REGEXP_SUBSTR nth number occurrence|Quick commerce/Delivery logs
+f20261223-716|M|sql|REGEXP_REPLACE collapse repeated spaces|Real estate/Listings
+f20261223-717|M|sql|RPAD truncates long values|Payments/NEFT bulk file
+f20261223-718|M|sql|Numeric sort of alphanumeric codes|Airlines/Boarding
+f20261223-719|A|sql|Delimiter-wrapped LIKE tag match|Streaming/Content tags
+f20261223-720|A|sql|TO_CHAR date range compares text|Hotels/Bookings
+f20261223-721|A|sql|REGEXP_REPLACE backreference masking|E-commerce/Customer support
+f20261223-722|A|sql|TO_NUMBER DEFAULT ON CONVERSION ERROR|Electricity/Meter readings
+f20261223-723|A|sql|VALIDATE_CONVERSION for bad dates|Education/School admissions
+f20261223-724|A|plsql|Implicit char-to-number VALUE_ERROR|Logistics/Warehouse stock count
+f20261223-725|A|sql|REGEXP_COUNT whole word, case-insensitive|Food delivery/Reviews
+f20261223-726|A|sql|Latest version by numeric parts|Gaming/App releases
+f20261223-727|A|plsql|UPDATE SET reads pre-update values|Payments/Beneficiary validation
+f20261223-728|A|sql|TRANSLATE leftover-character check|Healthcare/Patient registry
+f20261223-729|A|sql|Initials with global backreference replace|HR/Payroll login codes
+f20261223-730|A|plsql|Parse delimited lines with INSTR|Payments/UPI settlement
+f20261223-731|A|sql|Indian FY quarter with ADD_MONTHS|Retail/Store sales
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED

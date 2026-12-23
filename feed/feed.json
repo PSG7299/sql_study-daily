@@ -68759,6 +68759,2801 @@
      ]
     ]
    }
+  },
+  {
+   "id": "f20261223-701",
+   "lvl": "E",
+   "concept": "First name with INSTR space",
+   "domain": "HR/Employee directory",
+   "title": "First names for the office directory",
+   "scenario": "HR stores each employee's full name in one column. The new office directory app wants only the first name to show on name badges.",
+   "schema": "EMPLOYEES(\n  emp_id    NUMBER,\n  full_name VARCHAR2(40)  -- first name, a space, then the rest\n)",
+   "data": [
+    {
+     "name": "EMPLOYEES",
+     "cols": [
+      "emp_id",
+      "full_name"
+     ],
+     "rows": [
+      [
+       "101",
+       "Ravi Kumar"
+      ],
+      [
+       "102",
+       "Anita Desai"
+      ],
+      [
+       "103",
+       "Mohammed Irfan Shaikh"
+      ],
+      [
+       "104",
+       "Kavya Nair"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "first_name"
+    ],
+    "rows": [
+     [
+      "101",
+      "Ravi"
+     ],
+     [
+      "102",
+      "Anita"
+     ],
+     [
+      "103",
+      "Mohammed"
+     ],
+     [
+      "104",
+      "Kavya"
+     ]
+    ]
+   },
+   "task": "Show each employee's id and first name (the text before the first space), by emp_id.",
+   "hint": "INSTR finds the first space; SUBSTR takes everything before it.",
+   "solution": "SELECT emp_id,\n       SUBSTR(full_name, 1, INSTR(full_name, ' ') - 1) AS first_name\nFROM   employees\nORDER  BY emp_id;",
+   "simple": "Think of reading a name aloud and stopping at the first gap. INSTR tells you where the first gap is. SUBSTR then copies the letters from the start up to just before that gap.",
+   "remember": "INSTR finds the gap, SUBSTR copies up to it.",
+   "why": "INSTR(full_name, ' ') returns the position of the first space. SUBSTR(full_name, 1, pos - 1) returns that many characters from position 1, which is the first word.",
+   "tip": "Mention a single-word name has no space, so INSTR returns 0 and the result is NULL.",
+   "steps": [
+    {
+     "say": "Step one. Find where the first space is with INSTR.",
+     "find": "INSTR(full_name, ' ')"
+    },
+    {
+     "say": "Step two. Copy everything from the start up to just before that space.",
+     "find": "SUBSTR(full_name, 1, INSTR(full_name, ' ') - 1) AS first_name"
+    },
+    {
+     "say": "Finally, Mohammed Irfan Shaikh becomes just Mohammed.",
+     "find": "ORDER  BY emp_id;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-702",
+   "lvl": "E",
+   "concept": "LPAD zero-padded codes",
+   "domain": "Retail/Supermarket billing",
+   "title": "Invoice codes with leading zeros",
+   "scenario": "A supermarket chain prints invoice codes like INV-00042 on every bill. The bill number is stored as a plain number, so the zeros must be added in the query.",
+   "schema": "BILLS(\n  bill_no NUMBER,\n  store   VARCHAR2(10),\n  amount  NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "BILLS",
+     "cols": [
+      "bill_no",
+      "store",
+      "amount"
+     ],
+     "rows": [
+      [
+       "7",
+       "Pune",
+       "450"
+      ],
+      [
+       "42",
+       "Pune",
+       "1200"
+      ],
+      [
+       "315",
+       "Nashik",
+       "89"
+      ],
+      [
+       "2048",
+       "Nashik",
+       "640"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "invoice_code",
+     "amount"
+    ],
+    "rows": [
+     [
+      "INV-00007",
+      "450"
+     ],
+     [
+      "INV-00042",
+      "1200"
+     ],
+     [
+      "INV-00315",
+      "89"
+     ],
+     [
+      "INV-02048",
+      "640"
+     ]
+    ]
+   },
+   "task": "Show an invoice code 'INV-' followed by the bill number padded to 5 digits with zeros, and the amount, by bill number.",
+   "hint": "LPAD(value, 5, '0') adds zeros on the left until it is 5 characters long.",
+   "solution": "SELECT 'INV-' || LPAD(bill_no, 5, '0') AS invoice_code,\n       amount\nFROM   bills\nORDER  BY bill_no;",
+   "simple": "Think of a car's odometer that always shows five digits, like 00042. LPAD fills empty places on the left with zeros until the number is five long. Then we stick INV- in front.",
+   "remember": "LPAD = fill on the left until it fits.",
+   "why": "LPAD(bill_no, 5, '0') converts the number to text and left-pads it with '0' to length 5. The || operator then joins the 'INV-' prefix to it.",
+   "tip": "Mention TO_CHAR(bill_no, 'FM00000') gives the same result using a number format.",
+   "steps": [
+    {
+     "say": "Step one. Pad the bill number with zeros on the left to five digits.",
+     "find": "LPAD(bill_no, 5, '0')"
+    },
+    {
+     "say": "Step two. Join INV dash in front of it.",
+     "find": "SELECT 'INV-' ||"
+    },
+    {
+     "say": "Finally, bill forty two becomes INV zero zero zero four two.",
+     "find": "ORDER  BY bill_no;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-703",
+   "lvl": "E",
+   "concept": "REPLACE removes a character",
+   "domain": "Telecom/Subscriber records",
+   "title": "Remove hyphens from mobile numbers",
+   "scenario": "A telecom company imported subscriber mobile numbers from old forms. Some were typed with a hyphen in the middle, and the SMS gateway needs plain 10-digit numbers.",
+   "schema": "SUBSCRIBERS(\n  sub_id VARCHAR2(5),\n  mobile VARCHAR2(15)  -- may contain a hyphen\n)",
+   "data": [
+    {
+     "name": "SUBSCRIBERS",
+     "cols": [
+      "sub_id",
+      "mobile"
+     ],
+     "rows": [
+      [
+       "S1",
+       "98765-43210"
+      ],
+      [
+       "S2",
+       "91234-56789"
+      ],
+      [
+       "S3",
+       "9000011111"
+      ],
+      [
+       "S4",
+       "99887-76655"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "sub_id",
+     "clean_mobile"
+    ],
+    "rows": [
+     [
+      "S1",
+      "9876543210"
+     ],
+     [
+      "S2",
+      "9123456789"
+     ],
+     [
+      "S3",
+      "9000011111"
+     ],
+     [
+      "S4",
+      "9988776655"
+     ]
+    ]
+   },
+   "task": "Show each subscriber id with the mobile number with all hyphens removed, by sub_id.",
+   "hint": "REPLACE with only two arguments removes the search text.",
+   "solution": "SELECT sub_id,\n       REPLACE(mobile, '-') AS clean_mobile\nFROM   subscribers\nORDER  BY sub_id;",
+   "simple": "Think of an eraser that rubs out every dash on a page. REPLACE looks for the dash and puts nothing in its place. Numbers without a dash stay the same.",
+   "remember": "REPLACE(text, '-') = erase every dash.",
+   "why": "REPLACE(str, search, replace) swaps every occurrence of search. When the third argument is left out, Oracle replaces it with nothing, so every hyphen is removed.",
+   "tip": "Mention REPLACE changes every occurrence, not just the first one.",
+   "steps": [
+    {
+     "say": "Step one. Look for every dash in the mobile number.",
+     "find": "REPLACE(mobile, '-') AS clean_mobile"
+    },
+    {
+     "say": "Finally, S1 becomes ninety eight seven six five four three two one zero, with no dash.",
+     "find": "ORDER  BY sub_id;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-704",
+   "lvl": "E",
+   "concept": "TO_CHAR number format mask",
+   "domain": "Food delivery/Restaurant payouts",
+   "title": "Show payouts with commas and paise",
+   "scenario": "A food delivery app emails restaurants their weekly payout. The amount must show thousands commas and always two decimal places.",
+   "schema": "RESTAURANT_PAYOUTS(\n  rest_name VARCHAR2(20),\n  payout    NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "RESTAURANT_PAYOUTS",
+     "cols": [
+      "rest_name",
+      "payout"
+     ],
+     "rows": [
+      [
+       "Biryani House",
+       "125000.5"
+      ],
+      [
+       "Dosa Corner",
+       "8450"
+      ],
+      [
+       "Chai Point",
+       "0.75"
+      ],
+      [
+       "Momo Hub",
+       "45999.9"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "rest_name",
+     "payout_text"
+    ],
+    "rows": [
+     [
+      "Biryani House",
+      "125,000.50"
+     ],
+     [
+      "Momo Hub",
+      "45,999.90"
+     ],
+     [
+      "Dosa Corner",
+      "8,450.00"
+     ],
+     [
+      "Chai Point",
+      "0.75"
+     ]
+    ]
+   },
+   "task": "Show each restaurant with its payout formatted like 125,000.50, highest payout first.",
+   "hint": "Use TO_CHAR with the mask 'FM999,990.00'.",
+   "solution": "SELECT rest_name,\n       TO_CHAR(payout, 'FM999,990.00') AS payout_text\nFROM   restaurant_payouts\nORDER  BY payout DESC;",
+   "simple": "Think of a printed cheque where the amount has commas and paise. The mask is a stencil: each 9 is a digit, the comma is a comma, and .00 always shows two decimals. FM removes extra spaces.",
+   "remember": "9 = digit, 0 = always show, FM = no padding.",
+   "why": "In a TO_CHAR mask, 9 prints a digit if present, 0 forces a digit (so 0.75 keeps its leading zero), and , and . place the group and decimal separators. FM removes the leading blank Oracle keeps for the sign.",
+   "tip": "Mention Oracle groups by thousands, so Indian lakh commas need extra string work.",
+   "steps": [
+    {
+     "say": "Step one. Format the payout with commas and two decimals.",
+     "find": "TO_CHAR(payout, 'FM999,990.00') AS payout_text"
+    },
+    {
+     "say": "Step two. Sort with the biggest payout first.",
+     "find": "ORDER  BY payout DESC;"
+    },
+    {
+     "say": "Finally, Chai Point shows zero point seven five, thanks to the zero in the mask.",
+     "find": "TO_CHAR(payout, 'FM999,990.00')"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-705",
+   "lvl": "E",
+   "concept": "LENGTH to find bad codes",
+   "domain": "Logistics/Shipments",
+   "title": "Find shipments with a wrong PIN code",
+   "scenario": "A courier company's sorting machine rejects parcels whose PIN code is not exactly six characters. Ops wants the list before the evening dispatch.",
+   "schema": "SHIPMENTS(\n  awb     VARCHAR2(10),  -- airway bill number\n  pincode VARCHAR2(10)\n)",
+   "data": [
+    {
+     "name": "SHIPMENTS",
+     "cols": [
+      "awb",
+      "pincode"
+     ],
+     "rows": [
+      [
+       "A101",
+       "411001"
+      ],
+      [
+       "A102",
+       "56003"
+      ],
+      [
+       "A103",
+       "110092"
+      ],
+      [
+       "A104",
+       "4000011"
+      ],
+      [
+       "A105",
+       "600028"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "awb",
+     "pincode"
+    ],
+    "rows": [
+     [
+      "A102",
+      "56003"
+     ],
+     [
+      "A104",
+      "4000011"
+     ]
+    ]
+   },
+   "task": "List the shipments whose PIN code is not exactly 6 characters long, by awb.",
+   "hint": "LENGTH(pincode) counts the characters.",
+   "solution": "SELECT awb, pincode\nFROM   shipments\nWHERE  LENGTH(pincode) <> 6\nORDER  BY awb;",
+   "simple": "Think of a form with exactly six boxes for the PIN code. If someone writes five or seven digits, it does not fit. LENGTH counts the characters, and we keep the ones that are not six.",
+   "remember": "LENGTH counts characters; <> 6 finds the misfits.",
+   "why": "LENGTH returns the number of characters in a string. Filtering on LENGTH(pincode) <> 6 keeps only codes that are too short or too long.",
+   "tip": "Mention LENGTH of an empty string is NULL in Oracle, so NULL PIN codes need IS NULL too.",
+   "steps": [
+    {
+     "say": "Step one. Count the characters in each PIN code.",
+     "find": "WHERE  LENGTH(pincode) <> 6"
+    },
+    {
+     "say": "Finally, A102 has only five digits and A104 has seven, so both are flagged.",
+     "find": "ORDER  BY awb;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-706",
+   "lvl": "E",
+   "concept": "INITCAP to tidy names",
+   "domain": "Hotels/Guest check-in",
+   "title": "Tidy guest names for welcome cards",
+   "scenario": "A hotel prints welcome cards for every guest. Names were typed at the front desk in all kinds of cases, so they look messy on the cards.",
+   "schema": "GUESTS(\n  guest_id   VARCHAR2(5),\n  guest_name VARCHAR2(40)\n)",
+   "data": [
+    {
+     "name": "GUESTS",
+     "cols": [
+      "guest_id",
+      "guest_name"
+     ],
+     "rows": [
+      [
+       "G1",
+       "priya sharma"
+      ],
+      [
+       "G2",
+       "RAHUL MEHTA"
+      ],
+      [
+       "G3",
+       "sNeHa iyer"
+      ],
+      [
+       "G4",
+       "arjun reddy"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "guest_id",
+     "display_name"
+    ],
+    "rows": [
+     [
+      "G1",
+      "Priya Sharma"
+     ],
+     [
+      "G2",
+      "Rahul Mehta"
+     ],
+     [
+      "G3",
+      "Sneha Iyer"
+     ],
+     [
+      "G4",
+      "Arjun Reddy"
+     ]
+    ]
+   },
+   "task": "Show each guest id with the name written with a capital first letter on every word, by guest_id.",
+   "hint": "INITCAP capitalises the first letter of each word and lowers the rest.",
+   "solution": "SELECT guest_id,\n       INITCAP(guest_name) AS display_name\nFROM   guests\nORDER  BY guest_id;",
+   "simple": "Think of how you write a name neatly on a birthday card: a big letter at the start of each word and small letters after. INITCAP does exactly that for every name.",
+   "remember": "INITCAP = Capital first letter, small after.",
+   "why": "INITCAP converts the first letter of each word to upper case and all other letters to lower case. Words are split on any non-alphanumeric character such as a space.",
+   "tip": "Mention INITCAP would turn McDonald into Mcdonald, so special names need care.",
+   "steps": [
+    {
+     "say": "Step one. Make each word start with a capital letter.",
+     "find": "INITCAP(guest_name) AS display_name"
+    },
+    {
+     "say": "Finally, s N e H a iyer becomes Sneha Iyer.",
+     "find": "ORDER  BY guest_id;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-707",
+   "lvl": "M",
+   "concept": "Middle segment with INSTR occurrence",
+   "domain": "E-commerce/Catalogue",
+   "title": "Count products by SKU sub-category",
+   "scenario": "An online store builds SKUs as CATEGORY-SUBCATEGORY-NUMBER. The catalogue team wants a count of products in each sub-category, which is the part between the two hyphens.",
+   "schema": "PRODUCTS(\n  sku   VARCHAR2(20),  -- e.g. ELEC-TV-0042\n  price NUMBER         -- rupees\n)",
+   "data": [
+    {
+     "name": "PRODUCTS",
+     "cols": [
+      "sku",
+      "price"
+     ],
+     "rows": [
+      [
+       "ELEC-TV-0042",
+       "32999"
+      ],
+      [
+       "HOME-SOFA-0007",
+       "18500"
+      ],
+      [
+       "ELEC-MOB-0311",
+       "15499"
+      ],
+      [
+       "BOOK-NOVEL-1200",
+       "299"
+      ],
+      [
+       "ELEC-TV-0050",
+       "45999"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "sub_cat",
+     "products"
+    ],
+    "rows": [
+     [
+      "MOB",
+      "1"
+     ],
+     [
+      "NOVEL",
+      "1"
+     ],
+     [
+      "SOFA",
+      "1"
+     ],
+     [
+      "TV",
+      "2"
+     ]
+    ]
+   },
+   "task": "Show each sub-category (text between the first and second hyphen) with its product count, by sub-category.",
+   "hint": "INSTR(sku, '-', 1, 2) finds the second hyphen.",
+   "solution": "SELECT SUBSTR(sku, INSTR(sku, '-') + 1,\n              INSTR(sku, '-', 1, 2) - INSTR(sku, '-') - 1) AS sub_cat,\n       COUNT(*) AS products\nFROM   products\nGROUP  BY SUBSTR(sku, INSTR(sku, '-') + 1,\n                 INSTR(sku, '-', 1, 2) - INSTR(sku, '-') - 1)\nORDER  BY sub_cat;",
+   "simple": "Think of a train with three coaches joined by hooks. You want only the middle coach. INSTR finds the first hook and the second hook, and SUBSTR cuts out what sits between them.",
+   "remember": "INSTR(s, '-', 1, 2) = where is the second hyphen?",
+   "why": "The fourth INSTR argument is the occurrence, so INSTR(sku, '-', 1, 2) returns the second hyphen. The length of the middle part is second minus first minus 1, which SUBSTR uses after the first hyphen.",
+   "tip": "Mention REGEXP_SUBSTR(sku, '[^-]+', 1, 2) does the same in one call.",
+   "steps": [
+    {
+     "say": "Step one. Start just after the first hyphen.",
+     "find": "SELECT SUBSTR(sku, INSTR(sku, '-') + 1,"
+    },
+    {
+     "say": "Step two. The length is the gap between the first and second hyphen.",
+     "find": "INSTR(sku, '-', 1, 2) - INSTR(sku, '-') - 1) AS sub_cat,"
+    },
+    {
+     "say": "Step three. Group by that same middle part and count.",
+     "find": "GROUP  BY SUBSTR(sku, INSTR(sku, '-') + 1,",
+     "to": "INSTR(sku, '-', 1, 2) - INSTR(sku, '-') - 1)"
+    },
+    {
+     "say": "Finally, TV has two products.",
+     "find": "ORDER  BY sub_cat;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-708",
+   "lvl": "M",
+   "concept": "INSTR negative start for last dot",
+   "domain": "Education/Assignment uploads",
+   "title": "Count assignment uploads by file type",
+   "scenario": "An ed-tech portal stores uploaded assignment file names. Some names contain several dots, like project.final.v2.docx, and the teacher wants a count per file type.",
+   "schema": "UPLOADS(\n  upload_id NUMBER,\n  file_name VARCHAR2(60)\n)",
+   "data": [
+    {
+     "name": "UPLOADS",
+     "cols": [
+      "upload_id",
+      "file_name"
+     ],
+     "rows": [
+      [
+       "1",
+       "notes.pdf"
+      ],
+      [
+       "2",
+       "project.final.v2.docx"
+      ],
+      [
+       "3",
+       "diagram.png"
+      ],
+      [
+       "4",
+       "marks.2026.xlsx"
+      ],
+      [
+       "5",
+       "essay.v1.pdf"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "ext",
+     "files"
+    ],
+    "rows": [
+     [
+      "pdf",
+      "2"
+     ],
+     [
+      "docx",
+      "1"
+     ],
+     [
+      "png",
+      "1"
+     ],
+     [
+      "xlsx",
+      "1"
+     ]
+    ]
+   },
+   "task": "Show each file extension (text after the LAST dot) with its number of uploads, most files first, then by extension.",
+   "hint": "A negative start position makes INSTR search from the end.",
+   "solution": "SELECT SUBSTR(file_name, INSTR(file_name, '.', -1) + 1) AS ext,\n       COUNT(*) AS files\nFROM   uploads\nGROUP  BY SUBSTR(file_name, INSTR(file_name, '.', -1) + 1)\nORDER  BY files DESC, ext;",
+   "simple": "Think of reading a name from the right end to find the last full stop. INSTR with minus one starts searching from the end. Everything after that last dot is the file type.",
+   "remember": "INSTR(s, '.', -1) = last dot, searching backwards.",
+   "why": "A negative position tells INSTR to search backwards from the end, so it returns the last dot even when there are several. Using the first dot would return 'final.v2.docx' for upload 2.",
+   "tip": "Mention REGEXP_SUBSTR(file_name, '[^.]+$') is a regex alternative.",
+   "steps": [
+    {
+     "say": "Step one. Find the last dot by searching from the end.",
+     "find": "INSTR(file_name, '.', -1)"
+    },
+    {
+     "say": "Step two. Take everything after it as the extension and count.",
+     "find": "SELECT SUBSTR(file_name, INSTR(file_name, '.', -1) + 1) AS ext,",
+     "to": "COUNT(*) AS files"
+    },
+    {
+     "say": "Finally, pdf leads with two files.",
+     "find": "ORDER  BY files DESC, ext;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-709",
+   "lvl": "M",
+   "concept": "TRANSLATE empty-string NULL trap",
+   "domain": "Ride-hailing/Driver onboarding",
+   "title": "Clean vehicle numbers with TRANSLATE",
+   "scenario": "A ride-hailing app matches driver vehicle numbers with the transport database, which stores them without spaces or hyphens. Drivers typed them in many styles.",
+   "schema": "VEHICLES(\n  driver_id  VARCHAR2(5),\n  vehicle_no VARCHAR2(15)\n)",
+   "data": [
+    {
+     "name": "VEHICLES",
+     "cols": [
+      "driver_id",
+      "vehicle_no"
+     ],
+     "rows": [
+      [
+       "D1",
+       "MH 12-AB 1234"
+      ],
+      [
+       "D2",
+       "KA-05-MN-9876"
+      ],
+      [
+       "D3",
+       "DL3CAF0001"
+      ],
+      [
+       "D4",
+       "TN 09 BZ 4455"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "driver_id",
+     "clean_no"
+    ],
+    "rows": [
+     [
+      "D1",
+      "MH12AB1234"
+     ],
+     [
+      "D2",
+      "KA05MN9876"
+     ],
+     [
+      "D3",
+      "DL3CAF0001"
+     ],
+     [
+      "D4",
+      "TN09BZ4455"
+     ]
+    ]
+   },
+   "output_note": "TRANSLATE(vehicle_no, ' -', '') would return NULL for every row, because '' is NULL in Oracle.",
+   "task": "Show each driver with the vehicle number after removing all spaces and hyphens in one TRANSLATE call, by driver_id.",
+   "hint": "Characters with no partner in the third argument are deleted, but the third argument cannot be empty.",
+   "solution": "SELECT driver_id,\n       TRANSLATE(vehicle_no, 'x -', 'x') AS clean_no\nFROM   vehicles\nORDER  BY driver_id;",
+   "simple": "Think of a swap list: x becomes x, and space and dash have no partner, so they vanish. You cannot give an empty list, because Oracle treats empty as nothing at all and the answer becomes blank. So we add a dummy x.",
+   "remember": "TRANSLATE needs a dummy pair; '' is NULL.",
+   "why": "TRANSLATE maps each character in the second argument to the character in the same position of the third; extra characters are removed. If any argument is NULL the result is NULL, and Oracle treats '' as NULL, so a dummy mapping like 'x' to 'x' is needed.",
+   "tip": "Mention REGEXP_REPLACE(vehicle_no, '[ -]') is the readable alternative.",
+   "steps": [
+    {
+     "say": "Step one. Map x to itself so the third argument is not empty.",
+     "find": "TRANSLATE(vehicle_no, 'x -', 'x') AS clean_no"
+    },
+    {
+     "say": "Step two. Space and dash have no partner, so they are deleted.",
+     "find": "TRANSLATE(vehicle_no, 'x -', 'x')"
+    },
+    {
+     "say": "Finally, M H twelve dash A B twelve thirty four becomes one clean string.",
+     "find": "ORDER  BY driver_id;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-710",
+   "lvl": "M",
+   "concept": "REGEXP_LIKE format validation",
+   "domain": "Banking/KYC",
+   "title": "Flag PAN numbers with the wrong format",
+   "scenario": "A bank's KYC team must reject PAN numbers that do not match the format: five capital letters, four digits, one capital letter. Some branches typed them in lower case.",
+   "schema": "CUSTOMERS(\n  cust_id VARCHAR2(5),\n  pan     VARCHAR2(12)\n)",
+   "data": [
+    {
+     "name": "CUSTOMERS",
+     "cols": [
+      "cust_id",
+      "pan"
+     ],
+     "rows": [
+      [
+       "C1",
+       "ABCPK1234F"
+      ],
+      [
+       "C2",
+       "abcpk1234f"
+      ],
+      [
+       "C3",
+       "ABCP1234F"
+      ],
+      [
+       "C4",
+       "XYZTR9876Q"
+      ],
+      [
+       "C5",
+       "ABCPK12345"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "cust_id",
+     "pan"
+    ],
+    "rows": [
+     [
+      "C2",
+      "abcpk1234f"
+     ],
+     [
+      "C3",
+      "ABCP1234F"
+     ],
+     [
+      "C5",
+      "ABCPK12345"
+     ]
+    ]
+   },
+   "output_note": "C2 fails because the match is case-sensitive by default.",
+   "task": "List customers whose PAN does not match exactly 5 capital letters, 4 digits and 1 capital letter, by cust_id.",
+   "hint": "Anchor the pattern with ^ and $ so nothing extra is allowed.",
+   "solution": "SELECT cust_id, pan\nFROM   customers\nWHERE  NOT REGEXP_LIKE(pan, '^[A-Z]{5}[0-9]{4}[A-Z]$')\nORDER  BY cust_id;",
+   "simple": "Think of a stencil with ten holes: five letter holes, four number holes, one letter hole. A PAN passes only if it fits the stencil exactly. Small letters do not fit capital-letter holes.",
+   "remember": "^ and $ make the pattern cover the whole string.",
+   "why": "REGEXP_LIKE returns true when the pattern matches; ^ and $ force the match to cover the entire value. [A-Z] is case-sensitive by default, so a lower-case PAN fails unless you pass the 'i' match parameter or apply UPPER.",
+   "tip": "Mention a CHECK constraint with REGEXP_LIKE stops bad PANs at insert time.",
+   "steps": [
+    {
+     "say": "Step one. Describe the PAN shape: five letters, four digits, one letter.",
+     "find": "'^[A-Z]{5}[0-9]{4}[A-Z]$'"
+    },
+    {
+     "say": "Step two. Keep rows that do not match the shape.",
+     "find": "WHERE  NOT REGEXP_LIKE(pan,"
+    },
+    {
+     "say": "Finally, C2 fails only because it is in small letters.",
+     "find": "ORDER  BY cust_id;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-711",
+   "lvl": "M",
+   "concept": "REGEXP_COUNT items in a list",
+   "domain": "Food delivery/Orders",
+   "title": "Count items in each food order",
+   "scenario": "A food delivery app stores the ordered dishes as one comma-separated text. One order's items were not captured and are NULL. Packing staff want the item count per order.",
+   "schema": "ORDERS(\n  order_id NUMBER,\n  items    VARCHAR2(100)  -- comma-separated dishes\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "items"
+     ],
+     "rows": [
+      [
+       "5001",
+       "paneer tikka,butter naan,lassi"
+      ],
+      [
+       "5002",
+       "veg biryani"
+      ],
+      [
+       "5003",
+       "dosa,filter coffee"
+      ],
+      [
+       "5004",
+       "NULL"
+      ],
+      [
+       "5005",
+       "momos,thukpa,spring roll,coke"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "item_count"
+    ],
+    "rows": [
+     [
+      "5001",
+      "3"
+     ],
+     [
+      "5002",
+      "1"
+     ],
+     [
+      "5003",
+      "2"
+     ],
+     [
+      "5004",
+      "0"
+     ],
+     [
+      "5005",
+      "4"
+     ]
+    ]
+   },
+   "task": "Show each order with its number of items, showing 0 when items is NULL, by order_id.",
+   "hint": "Items = commas + 1, and NVL handles the NULL list.",
+   "solution": "SELECT order_id,\n       NVL(REGEXP_COUNT(items, ',') + 1, 0) AS item_count\nFROM   orders\nORDER  BY order_id;",
+   "simple": "Think of beads on a string with knots between them. Three beads need two knots, so items are knots plus one. If there is no string at all, we say zero.",
+   "remember": "Items = commas + 1; NULL list needs NVL.",
+   "why": "REGEXP_COUNT returns how many times the pattern occurs, so commas + 1 gives the item count. For a NULL string REGEXP_COUNT returns NULL, NULL + 1 is NULL, and NVL turns it into 0.",
+   "tip": "Mention LENGTH(items) - LENGTH(REPLACE(items, ',')) is the pre-10g way to count commas.",
+   "steps": [
+    {
+     "say": "Step one. Count the commas in the items list.",
+     "find": "REGEXP_COUNT(items, ',')"
+    },
+    {
+     "say": "Step two. Add one, and use zero when the list is missing.",
+     "find": "NVL(REGEXP_COUNT(items, ',') + 1, 0) AS item_count"
+    },
+    {
+     "say": "Finally, order five thousand five has four items.",
+     "find": "ORDER  BY order_id;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-712",
+   "lvl": "M",
+   "concept": "TO_CHAR fm removes Month padding",
+   "domain": "Healthcare/Appointment reminders",
+   "title": "Appointment reminder SMS with neat dates",
+   "scenario": "A clinic sends reminder SMS like 'your visit is on 5 January 2027 at 10:30 AM'. Without care, Oracle pads month names and days, leaving odd gaps in the message.",
+   "schema": "APPOINTMENTS(\n  appt_id   NUMBER,\n  patient   VARCHAR2(20),\n  appt_date DATE  -- date and time\n)",
+   "data": [
+    {
+     "name": "APPOINTMENTS",
+     "cols": [
+      "appt_id",
+      "patient",
+      "appt_date"
+     ],
+     "rows": [
+      [
+       "1",
+       "Meera",
+       "05-01-2027 10:30"
+      ],
+      [
+       "2",
+       "Karan",
+       "12-01-2027 16:00"
+      ],
+      [
+       "3",
+       "Fatima",
+       "03-02-2027 09:15"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "appt_id",
+     "sms"
+    ],
+    "rows": [
+     [
+      "1",
+      "Dear Meera, your visit is on 5 January 2027 at 10:30 AM"
+     ],
+     [
+      "2",
+      "Dear Karan, your visit is on 12 January 2027 at 04:00 PM"
+     ],
+     [
+      "3",
+      "Dear Fatima, your visit is on 3 February 2027 at 09:15 AM"
+     ]
+    ]
+   },
+   "output_note": "Without fm, row 1 would read '05 January   2027', because Month is padded to 9 characters.",
+   "task": "Build the SMS 'Dear <patient>, your visit is on <d Month yyyy> at <hh:mi AM>' with no padding in the date part, by appt_id.",
+   "hint": "The fm modifier removes padding spaces and leading zeros.",
+   "solution": "SELECT appt_id,\n       'Dear ' || patient || ', your visit is on ' ||\n       TO_CHAR(appt_date, 'fmDD Month YYYY') || ' at ' ||\n       TO_CHAR(appt_date, 'HH:MI AM') AS sms\nFROM   appointments\nORDER  BY appt_id;",
+   "simple": "Think of a form where every month name gets a box nine letters wide, so May has empty space after it. fm says: no boxes, just write the word. We then glue the pieces of the message together.",
+   "remember": "fm = no padding, no leading zeros.",
+   "why": "Without fm, Month is blank-padded to the longest month name and DD keeps its leading zero. fmDD Month YYYY gives '5 January 2027'; the second TO_CHAR has no fm, so the time keeps '04:00 PM'.",
+   "tip": "Mention fm is a toggle, so a second fm in the same mask turns padding back on.",
+   "steps": [
+    {
+     "say": "Step one. Format the date with fm so there is no padding.",
+     "find": "TO_CHAR(appt_date, 'fmDD Month YYYY')"
+    },
+    {
+     "say": "Step two. Format the time in twelve-hour style with AM or PM.",
+     "find": "TO_CHAR(appt_date, 'HH:MI AM') AS sms"
+    },
+    {
+     "say": "Step three. Glue the name, date and time into one message.",
+     "find": "'Dear ' || patient ||"
+    },
+    {
+     "say": "Finally, Karan's reminder says twelve January at four PM.",
+     "find": "ORDER  BY appt_id;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-713",
+   "lvl": "M",
+   "concept": "TO_NUMBER with comma format mask",
+   "domain": "HR/Expense claims",
+   "title": "Total expense claims stored as text",
+   "scenario": "An expense app saved claim amounts as text with thousands commas, like 1,250.50. Finance wants each employee's total claimed amount.",
+   "schema": "CLAIMS(\n  claim_id   NUMBER,\n  emp        VARCHAR2(10),\n  amount_txt VARCHAR2(15)  -- e.g. 12,400.00\n)",
+   "data": [
+    {
+     "name": "CLAIMS",
+     "cols": [
+      "claim_id",
+      "emp",
+      "amount_txt"
+     ],
+     "rows": [
+      [
+       "1",
+       "Ravi",
+       "1,250.50"
+      ],
+      [
+       "2",
+       "Ravi",
+       "980.00"
+      ],
+      [
+       "3",
+       "Neha",
+       "12,400.00"
+      ],
+      [
+       "4",
+       "Neha",
+       "2,100.75"
+      ],
+      [
+       "5",
+       "Amit",
+       "450.25"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp",
+     "total"
+    ],
+    "rows": [
+     [
+      "Neha",
+      "14500.75"
+     ],
+     [
+      "Ravi",
+      "2230.5"
+     ],
+     [
+      "Amit",
+      "450.25"
+     ]
+    ]
+   },
+   "output_note": "TO_NUMBER(amount_txt) without a mask fails with ORA-01722 on '1,250.50'.",
+   "task": "Show each employee's total claimed amount as a number, highest total first.",
+   "hint": "Give TO_NUMBER a mask with a comma, like '99,999.99'.",
+   "solution": "SELECT emp,\n       SUM(TO_NUMBER(amount_txt, '99,999.99')) AS total\nFROM   claims\nGROUP  BY emp\nORDER  BY total DESC;",
+   "simple": "Think of a calculator that does not understand commas. The mask tells Oracle: this comma is just a thousands mark, ignore it. Then the text becomes a real number we can add up.",
+   "remember": "Text with commas? TO_NUMBER needs a mask.",
+   "why": "Without a mask, TO_NUMBER expects plain digits and a decimal point, so a comma raises ORA-01722. The mask '99,999.99' tells Oracle where the group separator is, and shorter values like 980.00 still fit it.",
+   "tip": "Mention the comma in the mask follows NLS_NUMERIC_CHARACTERS, so a G mask is safer across regions.",
+   "steps": [
+    {
+     "say": "Step one. Turn the text into a number using a comma mask.",
+     "find": "TO_NUMBER(amount_txt, '99,999.99')"
+    },
+    {
+     "say": "Step two. Add the claims for each employee.",
+     "find": "SUM(TO_NUMBER(amount_txt, '99,999.99')) AS total",
+     "to": "GROUP  BY emp"
+    },
+    {
+     "say": "Finally, Neha has claimed the most, fourteen thousand five hundred.",
+     "find": "ORDER  BY total DESC;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-714",
+   "lvl": "M",
+   "concept": "Number literal on VARCHAR2 column",
+   "domain": "Telecom/Number porting",
+   "title": "Search a text mobile column safely",
+   "scenario": "A telecom support agent searches port requests by mobile number. The mobile column is text, and one bad row holds 'NA'. The agent's query WHERE mobile = 9876543210 crashes.",
+   "schema": "PORT_REQUESTS(\n  req_id VARCHAR2(5),\n  mobile VARCHAR2(12),  -- text column\n  status VARCHAR2(10)\n)",
+   "data": [
+    {
+     "name": "PORT_REQUESTS",
+     "cols": [
+      "req_id",
+      "mobile",
+      "status"
+     ],
+     "rows": [
+      [
+       "R1",
+       "9876543210",
+       "DONE"
+      ],
+      [
+       "R2",
+       "NA",
+       "PENDING"
+      ],
+      [
+       "R3",
+       "9123456789",
+       "DONE"
+      ],
+      [
+       "R4",
+       "9876543210",
+       "REJECTED"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "req_id",
+     "status"
+    ],
+    "rows": [
+     [
+      "R1",
+      "DONE"
+     ],
+     [
+      "R4",
+      "REJECTED"
+     ]
+    ]
+   },
+   "output_note": "WHERE mobile = 9876543210 converts every mobile with TO_NUMBER and raises ORA-01722 at 'NA'.",
+   "task": "Fix the search so it returns the requests for mobile 9876543210 without an error, by req_id.",
+   "hint": "Compare text with text: put the number in quotes.",
+   "solution": "SELECT req_id, status\nFROM   port_requests\nWHERE  mobile = '9876543210'\nORDER  BY req_id;",
+   "simple": "Think of comparing a word with a number: Oracle tries to turn every word into a number first. 'NA' cannot become a number, so it crashes. Putting the number in quotes compares words with words.",
+   "remember": "Text column? Quote the value.",
+   "why": "When a VARCHAR2 column is compared with a number, Oracle applies TO_NUMBER to the column, not the literal. Any non-numeric value raises ORA-01722, and an index on mobile cannot be used.",
+   "tip": "Mention implicit conversion on the column side also kills index use.",
+   "steps": [
+    {
+     "say": "Step one. Compare the text column with a quoted text value.",
+     "find": "WHERE  mobile = '9876543210'"
+    },
+    {
+     "say": "Finally, R1 and R4 match, and the NA row is skipped without an error.",
+     "find": "ORDER  BY req_id;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-715",
+   "lvl": "M",
+   "concept": "REGEXP_SUBSTR nth number occurrence",
+   "domain": "Quick commerce/Delivery logs",
+   "title": "Slow deliveries from log messages",
+   "scenario": "A quick-commerce app logs each delivery as a sentence like 'Order 4512 delivered in 9 min'. Ops wants orders that took more than 10 minutes.",
+   "schema": "DELIVERY_MSGS(\n  msg_id NUMBER,\n  msg    VARCHAR2(80)\n)",
+   "data": [
+    {
+     "name": "DELIVERY_MSGS",
+     "cols": [
+      "msg_id",
+      "msg"
+     ],
+     "rows": [
+      [
+       "1",
+       "Order 4512 delivered in 9 min"
+      ],
+      [
+       "2",
+       "Order 4513 delivered in 14 min"
+      ],
+      [
+       "3",
+       "Order 4520 delivered in 22 min"
+      ],
+      [
+       "4",
+       "Order 4521 delivered in 7 min"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_no",
+     "mins"
+    ],
+    "rows": [
+     [
+      "4520",
+      "22"
+     ],
+     [
+      "4513",
+      "14"
+     ]
+    ]
+   },
+   "task": "Show the order number (first number) and minutes (second number) for deliveries over 10 minutes, slowest first.",
+   "hint": "The fourth argument of REGEXP_SUBSTR picks which match to return.",
+   "solution": "SELECT REGEXP_SUBSTR(msg, '\\d+', 1, 1) AS order_no,\n       TO_NUMBER(REGEXP_SUBSTR(msg, '\\d+', 1, 2)) AS mins\nFROM   delivery_msgs\nWHERE  TO_NUMBER(REGEXP_SUBSTR(msg, '\\d+', 1, 2)) > 10\nORDER  BY mins DESC;",
+   "simple": "Think of a sentence with two numbers in it. You ask: give me the first number, then the second number. The second one is the minutes, and we keep the slow ones.",
+   "remember": "REGEXP_SUBSTR(s, '\\d+', 1, n) = the nth number.",
+   "why": "'\\d+' matches a run of digits, and the occurrence argument returns the 1st or 2nd run. TO_NUMBER is needed so 9 compares as a number; as text, '9' > '10'.",
+   "tip": "Mention comparing digits as text gives wrong results, so always convert first.",
+   "steps": [
+    {
+     "say": "Step one. The first number in the message is the order number.",
+     "find": "REGEXP_SUBSTR(msg, '\\d+', 1, 1) AS order_no"
+    },
+    {
+     "say": "Step two. The second number is the minutes, turned into a real number.",
+     "find": "TO_NUMBER(REGEXP_SUBSTR(msg, '\\d+', 1, 2)) AS mins"
+    },
+    {
+     "say": "Step three. Keep deliveries over ten minutes.",
+     "find": "WHERE  TO_NUMBER(REGEXP_SUBSTR(msg, '\\d+', 1, 2)) > 10"
+    },
+    {
+     "say": "Finally, order forty five twenty took twenty two minutes.",
+     "find": "ORDER  BY mins DESC;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-716",
+   "lvl": "M",
+   "concept": "REGEXP_REPLACE collapse repeated spaces",
+   "domain": "Real estate/Listings",
+   "title": "Clean extra spaces in property addresses",
+   "scenario": "A property portal copies addresses from broker messages. They are full of double spaces and stray spaces at the ends, which breaks duplicate checks.",
+   "schema": "LISTINGS(\n  listing_id VARCHAR2(5),\n  address    VARCHAR2(80)\n)",
+   "data": [
+    {
+     "name": "LISTINGS",
+     "cols": [
+      "listing_id",
+      "address"
+     ],
+     "rows": [
+      [
+       "L1",
+       "  Flat 302,   Shanti Niwas, Andheri  "
+      ],
+      [
+       "L2",
+       "Plot 14,  Sector 21, Noida"
+      ],
+      [
+       "L3",
+       "Villa 7, Whitefield"
+      ],
+      [
+       "L4",
+       "B-1204    Lodha Park, Worli"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "listing_id",
+     "clean_address"
+    ],
+    "rows": [
+     [
+      "L1",
+      "Flat 302, Shanti Niwas, Andheri"
+     ],
+     [
+      "L2",
+      "Plot 14, Sector 21, Noida"
+     ],
+     [
+      "L3",
+      "Villa 7, Whitefield"
+     ],
+     [
+      "L4",
+      "B-1204 Lodha Park, Worli"
+     ]
+    ]
+   },
+   "task": "Show each listing with runs of two or more spaces replaced by one space and the ends trimmed, by listing_id.",
+   "hint": "The pattern ' {2,}' means two or more spaces in a row.",
+   "solution": "SELECT listing_id,\n       TRIM(REGEXP_REPLACE(address, ' {2,}', ' ')) AS clean_address\nFROM   listings\nORDER  BY listing_id;",
+   "simple": "Think of a sentence where someone pressed the space bar too many times. We squeeze every long gap down to one space. Then TRIM cuts off the spaces hanging at the start and end.",
+   "remember": "' {2,}' to ' ' squeezes gaps; TRIM cleans the ends.",
+   "why": "REGEXP_REPLACE replaces every match of ' {2,}' (two or more spaces) with a single space. Leading and trailing runs become one space each, which TRIM then removes.",
+   "tip": "Mention REPLACE('  ', ' ') only halves gaps, which is why regex is better here.",
+   "steps": [
+    {
+     "say": "Step one. Squeeze every run of two or more spaces into one.",
+     "find": "REGEXP_REPLACE(address, ' {2,}', ' ')"
+    },
+    {
+     "say": "Step two. Trim the spaces left at both ends.",
+     "find": "TRIM(REGEXP_REPLACE(address, ' {2,}', ' ')) AS clean_address"
+    },
+    {
+     "say": "Finally, every address now has single spaces only.",
+     "find": "ORDER  BY listing_id;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-717",
+   "lvl": "M",
+   "concept": "RPAD truncates long values",
+   "domain": "Payments/NEFT bulk file",
+   "title": "Fixed-width lines for an NEFT file",
+   "scenario": "A company uploads salary payments to its bank as a fixed-width file. Each line is a 12-character name followed by an 8-digit amount with leading zeros.",
+   "schema": "NEFT_BATCH(\n  seq         NUMBER,\n  beneficiary VARCHAR2(30),\n  amount      NUMBER  -- whole rupees\n)",
+   "data": [
+    {
+     "name": "NEFT_BATCH",
+     "cols": [
+      "seq",
+      "beneficiary",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "Asha Patil",
+       "25000"
+      ],
+      [
+       "2",
+       "Venkataraman Subramanian",
+       "1500"
+      ],
+      [
+       "3",
+       "Ola Foods",
+       "980"
+      ],
+      [
+       "4",
+       "Ravi",
+       "120000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "seq",
+     "record_line"
+    ],
+    "rows": [
+     [
+      "1",
+      "Asha Patil  00025000"
+     ],
+     [
+      "2",
+      "Venkataraman00001500"
+     ],
+     [
+      "3",
+      "Ola Foods   00000980"
+     ],
+     [
+      "4",
+      "Ravi        00120000"
+     ]
+    ]
+   },
+   "output_note": "Every line is exactly 20 characters. Row 2's name is cut to 12 characters.",
+   "task": "Build each record line: beneficiary padded with spaces to 12 characters, then amount left-padded with zeros to 8 digits, by seq.",
+   "hint": "RPAD pads on the right and also cuts values longer than the length.",
+   "solution": "SELECT seq,\n       RPAD(beneficiary, 12) || LPAD(amount, 8, '0') AS record_line\nFROM   neft_batch\nORDER  BY seq;",
+   "simple": "Think of a form with exactly 12 boxes for the name and 8 boxes for the amount. Short names leave empty boxes; long names get cut off at box 12. The amount fills its boxes from the right with zeros in front.",
+   "remember": "RPAD/LPAD pad short values and cut long ones.",
+   "why": "RPAD(beneficiary, 12) adds trailing spaces up to 12 characters, and if the value is longer it truncates it to 12. LPAD(amount, 8, '0') does the same on the left with zeros, so every line has a fixed width of 20.",
+   "tip": "Mention silent truncation can corrupt a bank file, so check LENGTH(beneficiary) > 12 first.",
+   "steps": [
+    {
+     "say": "Step one. Pad the name with spaces to exactly twelve characters.",
+     "find": "RPAD(beneficiary, 12)"
+    },
+    {
+     "say": "Step two. Pad the amount with zeros to eight digits and join them.",
+     "find": "RPAD(beneficiary, 12) || LPAD(amount, 8, '0') AS record_line"
+    },
+    {
+     "say": "Finally, the long name Venkataraman Subramanian is cut to just Venkataraman.",
+     "find": "ORDER  BY seq;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-718",
+   "lvl": "M",
+   "concept": "Numeric sort of alphanumeric codes",
+   "domain": "Airlines/Boarding",
+   "title": "Board passengers by seat row number",
+   "scenario": "An airline boards passengers from the front row backwards. Seats are stored as text like 3C and 12A, and a plain ORDER BY puts row 10 before row 3.",
+   "schema": "SEAT_MAP(\n  pnr  VARCHAR2(6),\n  seat VARCHAR2(4)  -- row number + letter\n)",
+   "data": [
+    {
+     "name": "SEAT_MAP",
+     "cols": [
+      "pnr",
+      "seat"
+     ],
+     "rows": [
+      [
+       "P1",
+       "12A"
+      ],
+      [
+       "P2",
+       "3C"
+      ],
+      [
+       "P3",
+       "10B"
+      ],
+      [
+       "P4",
+       "3A"
+      ],
+      [
+       "P5",
+       "1F"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "pnr",
+     "seat"
+    ],
+    "rows": [
+     [
+      "P5",
+      "1F"
+     ],
+     [
+      "P4",
+      "3A"
+     ],
+     [
+      "P2",
+      "3C"
+     ],
+     [
+      "P3",
+      "10B"
+     ],
+     [
+      "P1",
+      "12A"
+     ]
+    ]
+   },
+   "output_note": "ORDER BY seat alone gives 10B, 12A, 1F, 3A, 3C.",
+   "task": "List passengers in boarding order: by seat row number (as a number), then seat letter.",
+   "hint": "Pull the digits with REGEXP_SUBSTR and convert them with TO_NUMBER.",
+   "solution": "SELECT pnr, seat\nFROM   seat_map\nORDER  BY TO_NUMBER(REGEXP_SUBSTR(seat, '\\d+')),\n          REGEXP_SUBSTR(seat, '[A-Z]');",
+   "simple": "Think of sorting house numbers written on paper: as words, 10 comes before 3 because 1 comes before 3. We pull out the number part and sort it as a real number, then by the letter.",
+   "remember": "Sort numbers as numbers, not as text.",
+   "why": "Text sorts character by character, so '10B' sorts before '3A'. Extracting the digits with REGEXP_SUBSTR and applying TO_NUMBER makes row 3 sort before row 10, and the letter breaks ties within a row.",
+   "tip": "Mention storing row and letter in separate columns avoids this at query time.",
+   "steps": [
+    {
+     "say": "Step one. Pull the row number out of the seat and make it a real number.",
+     "find": "ORDER  BY TO_NUMBER(REGEXP_SUBSTR(seat, '\\d+')),"
+    },
+    {
+     "say": "Step two. Inside the same row, sort by the seat letter.",
+     "find": "REGEXP_SUBSTR(seat, '[A-Z]');"
+    },
+    {
+     "say": "Finally, row one boards first and row twelve boards last.",
+     "find": "SELECT pnr, seat"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-719",
+   "lvl": "A",
+   "concept": "Delimiter-wrapped LIKE tag match",
+   "domain": "Streaming/Content tags",
+   "title": "Shows per tag without false matches",
+   "scenario": "A streaming app stores each show's tags as a comma-separated string. A simple LIKE '%comedy%' wrongly counts the dark-comedy show. The content team also wants tags with no shows listed.",
+   "schema": "SHOWS(\n  show_id NUMBER,\n  title   VARCHAR2(30),\n  tags    VARCHAR2(60)  -- comma-separated\n)\nTAGS(\n  tag VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "SHOWS",
+     "cols": [
+      "show_id",
+      "title",
+      "tags"
+     ],
+     "rows": [
+      [
+       "1",
+       "Gully Gang",
+       "comedy,drama"
+      ],
+      [
+       "2",
+       "Night Shift",
+       "dark-comedy,thriller"
+      ],
+      [
+       "3",
+       "Chai Talks",
+       "talk,comedy"
+      ],
+      [
+       "4",
+       "Cricket Fever",
+       "sports,drama"
+      ],
+      [
+       "5",
+       "Laugh Riot",
+       "comedy"
+      ]
+     ]
+    },
+    {
+     "name": "TAGS",
+     "cols": [
+      "tag"
+     ],
+     "rows": [
+      [
+       "comedy"
+      ],
+      [
+       "drama"
+      ],
+      [
+       "thriller"
+      ],
+      [
+       "sports"
+      ],
+      [
+       "horror"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "tag",
+     "shows"
+    ],
+    "rows": [
+     [
+      "comedy",
+      "3"
+     ],
+     [
+      "drama",
+      "2"
+     ],
+     [
+      "sports",
+      "1"
+     ],
+     [
+      "thriller",
+      "1"
+     ],
+     [
+      "horror",
+      "0"
+     ]
+    ]
+   },
+   "output_note": "With LIKE '%comedy%' the comedy count would wrongly be 4.",
+   "task": "For every tag in TAGS, count the shows that carry exactly that tag, including tags with 0 shows. Most shows first, then tag.",
+   "hint": "Wrap both the list and the tag in commas before using LIKE.",
+   "solution": "SELECT t.tag, COUNT(s.show_id) AS shows\nFROM   tags t\nLEFT   JOIN shows s\n       ON ',' || s.tags || ',' LIKE '%,' || t.tag || ',%'\nGROUP  BY t.tag\nORDER  BY shows DESC, t.tag;",
+   "simple": "Think of looking for the word 'cat' in 'concatenate': it is hiding inside a bigger word. If you put commas around every tag, you search for ',comedy,' and 'dark-comedy' no longer counts. The LEFT JOIN keeps horror even with no shows.",
+   "remember": "Wrap in delimiters: ',' || list || ','.",
+   "why": "Adding a comma at both ends of the list means every tag, including the first and last, is surrounded by commas, so '%,comedy,%' only matches a whole tag. LEFT JOIN with COUNT(s.show_id) keeps tags with no match and counts them as 0.",
+   "tip": "Mention the real fix is a child table of show tags instead of a CSV column.",
+   "steps": [
+    {
+     "say": "Step one. Start from every tag so none is lost.",
+     "find": "FROM   tags t",
+     "to": "LEFT   JOIN shows s"
+    },
+    {
+     "say": "Step two. Put commas around the list and the tag, so only whole tags match.",
+     "find": "ON ',' || s.tags || ',' LIKE '%,' || t.tag || ',%'"
+    },
+    {
+     "say": "Step three. Count matching shows per tag.",
+     "find": "SELECT t.tag, COUNT(s.show_id) AS shows",
+     "to": "GROUP  BY t.tag"
+    },
+    {
+     "say": "Finally, comedy has three shows, not four, and horror shows zero.",
+     "find": "ORDER  BY shows DESC, t.tag;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-720",
+   "lvl": "A",
+   "concept": "TO_CHAR date range compares text",
+   "domain": "Hotels/Bookings",
+   "title": "Date filter broken by TO_CHAR strings",
+   "scenario": "A hotel analyst filtered check-ins with TO_CHAR(checkin, 'DD-MM-YYYY') BETWEEN '01-12-2026' AND '15-12-2026'. The report showed November, October and January guests too.",
+   "schema": "BOOKINGS(\n  booking_id VARCHAR2(5),\n  guest      VARCHAR2(20),\n  checkin    DATE\n)",
+   "data": [
+    {
+     "name": "BOOKINGS",
+     "cols": [
+      "booking_id",
+      "guest",
+      "checkin"
+     ],
+     "rows": [
+      [
+       "B1",
+       "Asha",
+       "02-12-2026"
+      ],
+      [
+       "B2",
+       "Vikram",
+       "10-11-2026"
+      ],
+      [
+       "B3",
+       "Lata",
+       "14-12-2026"
+      ],
+      [
+       "B4",
+       "Dev",
+       "05-01-2027"
+      ],
+      [
+       "B5",
+       "Neel",
+       "20-12-2026"
+      ],
+      [
+       "B6",
+       "Rhea",
+       "12-10-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "booking_id",
+     "guest",
+     "checkin"
+    ],
+    "rows": [
+     [
+      "B1",
+      "Asha",
+      "02-12-2026"
+     ],
+     [
+      "B3",
+      "Lata",
+      "14-12-2026"
+     ]
+    ]
+   },
+   "output_note": "The TO_CHAR version returns B1, B2, B3, B4 and B6, because '10-11-2026' sorts between the two strings.",
+   "task": "Rewrite the filter to return check-ins from 1 to 15 December 2026 inclusive, by check-in date.",
+   "hint": "Compare DATE values with DATE literals, and use < the next day for the end.",
+   "solution": "SELECT booking_id, guest, checkin\nFROM   bookings\nWHERE  checkin >= DATE '2026-12-01'\nAND    checkin <  DATE '2026-12-16'\nORDER  BY checkin;",
+   "simple": "Think of sorting dates written as words in a dictionary: '10-11' comes between '01-12' and '15-12' because only the first letters are compared. Real dates know that November comes before December. So we compare dates, not words.",
+   "remember": "Compare dates as dates, never as TO_CHAR text.",
+   "why": "TO_CHAR turns dates into strings, and BETWEEN on strings compares character by character, so day digits decide first. DATE literals compare chronologically, and < '2026-12-16' includes any time on 15 December while letting an index on checkin be used.",
+   "tip": "Mention TO_CHAR on the column also stops the optimizer from using an index.",
+   "steps": [
+    {
+     "say": "Step one. Compare the real date column with a date literal, not text.",
+     "find": "WHERE  checkin >= DATE '2026-12-01'"
+    },
+    {
+     "say": "Step two. End before the sixteenth, so all of the fifteenth is included.",
+     "find": "AND    checkin <  DATE '2026-12-16'"
+    },
+    {
+     "say": "Finally, only Asha and Lata checked in during the first half of December.",
+     "find": "ORDER  BY checkin;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-721",
+   "lvl": "A",
+   "concept": "REGEXP_REPLACE backreference masking",
+   "domain": "E-commerce/Customer support",
+   "title": "Mask customer emails for support agents",
+   "scenario": "An online store shows support agents masked emails like r***r@gmail.com: first and last letter of the name, stars, then the domain. One customer's name part is a single letter.",
+   "schema": "CUSTOMERS(\n  cust_id NUMBER,\n  email   VARCHAR2(60)\n)",
+   "data": [
+    {
+     "name": "CUSTOMERS",
+     "cols": [
+      "cust_id",
+      "email"
+     ],
+     "rows": [
+      [
+       "1",
+       "ravi.kumar@gmail.com"
+      ],
+      [
+       "2",
+       "anita99@yahoo.co.in"
+      ],
+      [
+       "3",
+       "mo@outlook.com"
+      ],
+      [
+       "4",
+       "k@zoho.com"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "cust_id",
+     "masked"
+    ],
+    "rows": [
+     [
+      "1",
+      "r***r@gmail.com"
+     ],
+     [
+      "2",
+      "a***9@yahoo.co.in"
+     ],
+     [
+      "3",
+      "m***o@outlook.com"
+     ],
+     [
+      "4",
+      "k@zoho.com"
+     ]
+    ]
+   },
+   "output_note": "Row 4 does not match the pattern (it needs at least 2 characters before @), so REGEXP_REPLACE returns it unchanged.",
+   "task": "Mask each email keeping the first and last character before @ with *** between them, plus the domain, by cust_id.",
+   "hint": "Capture the first char, the last char before @, and the @domain, then rebuild with \\1***\\2\\3.",
+   "solution": "SELECT cust_id,\n       REGEXP_REPLACE(email, '^(.)[^@]*(.)(@.+)$', '\\1***\\2\\3') AS masked\nFROM   customers\nORDER  BY cust_id;",
+   "simple": "Think of covering a name with tape but leaving the first and last letters showing. The pattern marks three pieces to keep, and the replacement puts them back with stars in between. A one-letter name has no separate last letter, so it is left untouched.",
+   "remember": "( ) captures; \\1 \\2 \\3 puts the pieces back.",
+   "why": "Parentheses create capture groups and \\1, \\2, \\3 refer to them in the replacement. [^@]* is greedy but must leave one character for (.) before @. When the pattern does not match, REGEXP_REPLACE returns the original string, which can leak data.",
+   "tip": "Mention you should test masking on edge cases, because a non-match returns the raw value.",
+   "steps": [
+    {
+     "say": "Step one. Capture the first character of the email.",
+     "find": "'^(.)[^@]*(.)(@.+)$'"
+    },
+    {
+     "say": "Step two. Capture the last character before the at sign and the domain.",
+     "find": "(.)(@.+)$"
+    },
+    {
+     "say": "Step three. Rebuild it with three stars in the middle.",
+     "find": "'\\1***\\2\\3') AS masked"
+    },
+    {
+     "say": "Finally, k at zoho stays unmasked, because the pattern needs two letters.",
+     "find": "ORDER  BY cust_id;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-722",
+   "lvl": "A",
+   "concept": "TO_NUMBER DEFAULT ON CONVERSION ERROR",
+   "domain": "Electricity/Meter readings",
+   "title": "Sum meter readings, skipping bad text",
+   "scenario": "An electricity board's handheld devices upload readings as text. Some uploads say N/A or ERR. Billing wants units per meter and how many readings were unusable, without the query failing.",
+   "schema": "METER_READINGS(\n  meter_id  VARCHAR2(5),\n  bill_mon  VARCHAR2(7),   -- YYYY-MM\n  units_txt VARCHAR2(10)   -- reading as text\n)",
+   "data": [
+    {
+     "name": "METER_READINGS",
+     "cols": [
+      "meter_id",
+      "bill_mon",
+      "units_txt"
+     ],
+     "rows": [
+      [
+       "M1",
+       "2026-11",
+       "245"
+      ],
+      [
+       "M1",
+       "2026-12",
+       "N/A"
+      ],
+      [
+       "M2",
+       "2026-11",
+       "310"
+      ],
+      [
+       "M2",
+       "2026-12",
+       "298.5"
+      ],
+      [
+       "M3",
+       "2026-11",
+       "ERR"
+      ],
+      [
+       "M3",
+       "2026-12",
+       "150"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "meter_id",
+     "total_units",
+     "bad_readings"
+    ],
+    "rows": [
+     [
+      "M1",
+      "245",
+      "1"
+     ],
+     [
+      "M2",
+      "608.5",
+      "0"
+     ],
+     [
+      "M3",
+      "150",
+      "1"
+     ]
+    ]
+   },
+   "task": "For each meter show total units from readings that are valid numbers and the count of readings that are not, by meter_id.",
+   "hint": "Oracle 12.2+ lets TO_NUMBER return a default instead of raising ORA-01722.",
+   "solution": "SELECT meter_id,\n       SUM(TO_NUMBER(units_txt DEFAULT NULL ON CONVERSION ERROR)) AS total_units,\n       COUNT(*) - COUNT(TO_NUMBER(units_txt DEFAULT NULL ON CONVERSION ERROR)) AS bad_readings\nFROM   meter_readings\nGROUP  BY meter_id\nORDER  BY meter_id;",
+   "simple": "Think of a teacher adding up marks where some sheets say 'absent'. Instead of stopping, she writes a blank for those and keeps adding. Then she counts how many blanks there were.",
+   "remember": "DEFAULT NULL ON CONVERSION ERROR = blank, not crash.",
+   "why": "TO_NUMBER(... DEFAULT NULL ON CONVERSION ERROR) returns NULL for text that cannot convert, so SUM ignores it. COUNT(*) minus COUNT(expression) counts the rows where the conversion produced NULL.",
+   "tip": "Mention VALIDATE_CONVERSION(units_txt AS NUMBER) = 0 lists the bad rows themselves.",
+   "steps": [
+    {
+     "say": "Step one. Convert the text, and use NULL instead of an error for bad values.",
+     "find": "TO_NUMBER(units_txt DEFAULT NULL ON CONVERSION ERROR)"
+    },
+    {
+     "say": "Step two. Add the good readings for each meter.",
+     "find": "SUM(TO_NUMBER(units_txt DEFAULT NULL ON CONVERSION ERROR)) AS total_units,"
+    },
+    {
+     "say": "Step three. All rows minus converted rows gives the bad ones.",
+     "find": "COUNT(*) - COUNT(TO_NUMBER(units_txt DEFAULT NULL ON CONVERSION ERROR)) AS bad_readings"
+    },
+    {
+     "say": "Finally, M2 has six hundred eight point five units and no bad readings.",
+     "find": "ORDER  BY meter_id;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-723",
+   "lvl": "A",
+   "concept": "VALIDATE_CONVERSION for bad dates",
+   "domain": "Education/School admissions",
+   "title": "Find impossible birth dates in applications",
+   "scenario": "A school's online admission form saved date of birth as free text. Before loading it into a DATE column, the office wants every value that is not a real DD-MM-YYYY date, such as 31 February.",
+   "schema": "APPLICATIONS(\n  app_id  VARCHAR2(5),\n  student VARCHAR2(20),\n  dob_txt VARCHAR2(12)  -- expected DD-MM-YYYY\n)",
+   "data": [
+    {
+     "name": "APPLICATIONS",
+     "cols": [
+      "app_id",
+      "student",
+      "dob_txt"
+     ],
+     "rows": [
+      [
+       "A1",
+       "Ishaan",
+       "14-08-2010"
+      ],
+      [
+       "A2",
+       "Diya",
+       "31-02-2011"
+      ],
+      [
+       "A3",
+       "Kabir",
+       "15/13/2010"
+      ],
+      [
+       "A4",
+       "Sara",
+       "07-11-2009"
+      ],
+      [
+       "A5",
+       "Om",
+       "29-02-2012"
+      ],
+      [
+       "A6",
+       "Tara",
+       "29-02-2011"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "app_id",
+     "student",
+     "dob_txt"
+    ],
+    "rows": [
+     [
+      "A2",
+      "Diya",
+      "31-02-2011"
+     ],
+     [
+      "A3",
+      "Kabir",
+      "15/13/2010"
+     ],
+     [
+      "A6",
+      "Tara",
+      "29-02-2011"
+     ]
+    ]
+   },
+   "output_note": "A5 is valid because 2012 is a leap year; 2011 is not.",
+   "task": "List the applications whose dob_txt cannot be converted to a date with format DD-MM-YYYY, by app_id.",
+   "hint": "VALIDATE_CONVERSION returns 1 if the conversion would work and 0 if it would fail.",
+   "solution": "SELECT app_id, student, dob_txt\nFROM   applications\nWHERE  VALIDATE_CONVERSION(dob_txt AS DATE, 'DD-MM-YYYY') = 0\nORDER  BY app_id;",
+   "simple": "Think of a calendar checker: you show it a date and it says yes, that day exists, or no, it does not. 31 February and month 13 do not exist. We keep the ones it says no to.",
+   "remember": "VALIDATE_CONVERSION = will it convert? 1 yes, 0 no.",
+   "why": "VALIDATE_CONVERSION (12.2+) tests a conversion without raising an error, returning 1 or 0. It checks calendar rules too, so 31-02 and 29-02 in a non-leap year fail while 29-02-2012 passes.",
+   "tip": "Mention TO_DATE in a WHERE clause would stop the whole query at the first bad row.",
+   "steps": [
+    {
+     "say": "Step one. Ask Oracle if each text value would convert to a real date.",
+     "find": "VALIDATE_CONVERSION(dob_txt AS DATE, 'DD-MM-YYYY')"
+    },
+    {
+     "say": "Step two. Keep the rows where the answer is zero, meaning no.",
+     "find": "WHERE  VALIDATE_CONVERSION(dob_txt AS DATE, 'DD-MM-YYYY') = 0"
+    },
+    {
+     "say": "Finally, Tara's twenty ninth February twenty eleven fails, because twenty eleven was not a leap year.",
+     "find": "ORDER  BY app_id;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-724",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Implicit char-to-number VALUE_ERROR",
+   "domain": "Logistics/Warehouse stock count",
+   "title": "Load scanned bin counts, log bad ones",
+   "scenario": "Warehouse staff scan bin quantities on handhelds, and they arrive as text. Some contain typos like 12A or a comma. The load must keep going and log the bad bins.",
+   "schema": "BIN_COUNTS(\n  bin_id  VARCHAR2(5),\n  qty_txt VARCHAR2(10)  -- scanned text\n)\nBIN_STOCK(\n  bin_id VARCHAR2(5),\n  qty    NUMBER\n)\nBIN_ERRORS(\n  bin_id VARCHAR2(5),\n  err    VARCHAR2(100)\n)",
+   "data": [
+    {
+     "name": "BIN_COUNTS",
+     "cols": [
+      "bin_id",
+      "qty_txt"
+     ],
+     "rows": [
+      [
+       "B1",
+       "40"
+      ],
+      [
+       "B2",
+       "12A"
+      ],
+      [
+       "B3",
+       "75"
+      ],
+      [
+       "B4",
+       "1,200"
+      ],
+      [
+       "B5",
+       "15"
+      ]
+     ]
+    },
+    {
+     "name": "BIN_STOCK",
+     "cols": [
+      "bin_id",
+      "qty"
+     ],
+     "rows": []
+    },
+    {
+     "name": "BIN_ERRORS",
+     "cols": [
+      "bin_id",
+      "err"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "bin_id",
+     "err"
+    ],
+    "rows": [
+     [
+      "B2",
+      "ORA-06502: PL/SQL: numeric or value error: character to number conversion error"
+     ],
+     [
+      "B4",
+      "ORA-06502: PL/SQL: numeric or value error: character to number conversion error"
+     ]
+    ]
+   },
+   "output_note": "BIN_ERRORS after the block. BIN_STOCK gets B1 40, B3 75 and B5 15.",
+   "task": "Write a block that assigns each qty_txt to a NUMBER variable, inserts good rows into BIN_STOCK and logs SQLERRM for bad ones into BIN_ERRORS, without stopping.",
+   "hint": "Assigning text to a NUMBER variable converts implicitly and raises VALUE_ERROR when it cannot.",
+   "solution": "DECLARE\n  v_qty NUMBER;\nBEGIN\n  FOR r IN (SELECT bin_id, qty_txt FROM bin_counts ORDER BY bin_id) LOOP\n    BEGIN\n      v_qty := r.qty_txt;\n      INSERT INTO bin_stock VALUES (r.bin_id, v_qty);\n    EXCEPTION\n      WHEN VALUE_ERROR THEN\n        INSERT INTO bin_errors VALUES (r.bin_id, SQLERRM);\n    END;\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of a cashier copying amounts from slips into a calculator. If a slip says 12A, the calculator beeps. Instead of closing the shop, the cashier puts that slip in a 'problem' tray and moves on.",
+   "remember": "Text into NUMBER variable fails? VALUE_ERROR, ORA-06502.",
+   "why": "Assigning a VARCHAR2 to a NUMBER variable makes PL/SQL convert implicitly, and invalid text raises ORA-06502 (VALUE_ERROR) in PL/SQL, not ORA-01722 as in SQL. The inner BEGIN-EXCEPTION block catches it per row, so the loop continues.",
+   "tip": "Mention SQL raises ORA-01722 for the same text while PL/SQL raises ORA-06502.",
+   "steps": [
+    {
+     "say": "Step one. Copy the text into a number variable, which converts it.",
+     "find": "v_qty := r.qty_txt;"
+    },
+    {
+     "say": "Step two. Good numbers go into the stock table.",
+     "find": "INSERT INTO bin_stock VALUES (r.bin_id, v_qty);"
+    },
+    {
+     "say": "Step three. A bad value raises value error, which we log and move on.",
+     "find": "WHEN VALUE_ERROR THEN",
+     "to": "INSERT INTO bin_errors VALUES (r.bin_id, SQLERRM);"
+    },
+    {
+     "say": "Finally, B2 and B4 are logged, and the other three bins load fine.",
+     "find": "END LOOP;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-725",
+   "lvl": "A",
+   "concept": "REGEXP_COUNT whole word, case-insensitive",
+   "domain": "Food delivery/Reviews",
+   "title": "Count 'late' complaints, not chocolate",
+   "scenario": "A food delivery app counts how often reviews say 'late' for each restaurant. A plain count also catches 'chocolate', and reviewers write Late or LATE too.",
+   "schema": "REVIEWS(\n  review_id  NUMBER,\n  restaurant VARCHAR2(20),\n  review     VARCHAR2(100)\n)",
+   "data": [
+    {
+     "name": "REVIEWS",
+     "cols": [
+      "review_id",
+      "restaurant",
+      "review"
+     ],
+     "rows": [
+      [
+       "1",
+       "Tandoor Tales",
+       "Late again! Food was cold."
+      ],
+      [
+       "2",
+       "Tandoor Tales",
+       "Loved the chocolate lava cake"
+      ],
+      [
+       "3",
+       "Sweet Spot",
+       "Delivery late, rider was LATE twice"
+      ],
+      [
+       "4",
+       "Sweet Spot",
+       "Chocolate shake was late"
+      ],
+      [
+       "5",
+       "Tandoor Tales",
+       "Rider came late"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "restaurant",
+     "late_mentions"
+    ],
+    "rows": [
+     [
+      "Sweet Spot",
+      "3"
+     ],
+     [
+      "Tandoor Tales",
+      "2"
+     ]
+    ]
+   },
+   "output_note": "REGEXP_COUNT(review, 'late', 1, 'i') would give 4 and 3, because it also counts chocolate.",
+   "task": "For each restaurant, count whole-word mentions of 'late' in any letter case, most mentions first.",
+   "hint": "Oracle regex has no \\b, so require a non-letter or the string edge on both sides, and pass 'i'.",
+   "solution": "SELECT restaurant,\n       SUM(REGEXP_COUNT(review, '(^|[^a-z])late([^a-z]|$)', 1, 'i')) AS late_mentions\nFROM   reviews\nGROUP  BY restaurant\nORDER  BY late_mentions DESC;",
+   "simple": "Think of searching a story for the word 'late' with a highlighter. You must not highlight the 'late' hiding inside 'chocolate'. So you only count it when there is a space, a comma or the edge of the sentence on both sides, and big or small letters both count.",
+   "remember": "No \\b in Oracle: use (^|[^a-z]) and ([^a-z]|$).",
+   "why": "Oracle's POSIX-style regex has no word-boundary token, so (^|[^a-z]) and ([^a-z]|$) force a non-letter or string edge around the word. The 'i' match parameter makes both the word and [^a-z] case-insensitive.",
+   "tip": "Mention adjacent matches can share a separator, so 'late late' needs care with this pattern.",
+   "steps": [
+    {
+     "say": "Step one. Look for late with a non-letter or the edge on each side.",
+     "find": "'(^|[^a-z])late([^a-z]|$)'"
+    },
+    {
+     "say": "Step two. The i flag makes Late and LATE count too.",
+     "find": "1, 'i')) AS late_mentions"
+    },
+    {
+     "say": "Step three. Add the counts for each restaurant.",
+     "find": "SUM(REGEXP_COUNT(review,",
+     "to": "GROUP  BY restaurant"
+    },
+    {
+     "say": "Finally, Sweet Spot has three real late complaints.",
+     "find": "ORDER  BY late_mentions DESC;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-726",
+   "lvl": "A",
+   "concept": "Latest version by numeric parts",
+   "domain": "Gaming/App releases",
+   "title": "Latest release of each mobile game",
+   "scenario": "A gaming studio stores app versions as text like 10.2.1. MAX(version) says 9.12.0 is newer than 10.10.0, which broke the update prompt. They need the true latest version per game.",
+   "schema": "RELEASES(\n  game    VARCHAR2(20),\n  version VARCHAR2(10)  -- major.minor.patch\n)",
+   "data": [
+    {
+     "name": "RELEASES",
+     "cols": [
+      "game",
+      "version"
+     ],
+     "rows": [
+      [
+       "Ludo Champ",
+       "9.12.0"
+      ],
+      [
+       "Ludo Champ",
+       "10.2.1"
+      ],
+      [
+       "Ludo Champ",
+       "10.10.0"
+      ],
+      [
+       "Cricket Clash",
+       "2.9.5"
+      ],
+      [
+       "Cricket Clash",
+       "2.10.0"
+      ],
+      [
+       "Cricket Clash",
+       "2.9.12"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "game",
+     "version"
+    ],
+    "rows": [
+     [
+      "Cricket Clash",
+      "2.10.0"
+     ],
+     [
+      "Ludo Champ",
+      "10.10.0"
+     ]
+    ]
+   },
+   "output_note": "MAX(version) would return 2.9.5 and 9.12.0.",
+   "task": "Return the highest version of each game, comparing major, minor and patch as numbers, by game.",
+   "hint": "Split with REGEXP_SUBSTR(version, '\\d+', 1, n) and order by each part as a number.",
+   "solution": "SELECT game, version\nFROM  (SELECT r.*,\n              ROW_NUMBER() OVER (PARTITION BY game\n                ORDER BY TO_NUMBER(REGEXP_SUBSTR(version, '\\d+', 1, 1)) DESC,\n                         TO_NUMBER(REGEXP_SUBSTR(version, '\\d+', 1, 2)) DESC,\n                         TO_NUMBER(REGEXP_SUBSTR(version, '\\d+', 1, 3)) DESC) AS rn\n       FROM   releases r)\nWHERE  rn = 1\nORDER  BY game;",
+   "simple": "Think of comparing two book chapters 9.12 and 10.10: as words, 9 looks bigger than 1. We split the version into three numbers and compare the first, then the second, then the third, like comparing dates by year, month, day.",
+   "remember": "Version text? Split into numbers, compare part by part.",
+   "why": "String comparison is character by character, so '9' beats '1' and 9.12.0 looks newest. Extracting each dotted part with REGEXP_SUBSTR and TO_NUMBER, then ordering by all three, gives true numeric order; ROW_NUMBER keeps the top one per game.",
+   "tip": "Mention LPAD on each part to a fixed width is another way to make text sort correctly.",
+   "steps": [
+    {
+     "say": "Step one. Pull out the major number and compare it as a number.",
+     "find": "ORDER BY TO_NUMBER(REGEXP_SUBSTR(version, '\\d+', 1, 1)) DESC,"
+    },
+    {
+     "say": "Step two. Break ties with the minor, then the patch number.",
+     "find": "TO_NUMBER(REGEXP_SUBSTR(version, '\\d+', 1, 2)) DESC,",
+     "to": "TO_NUMBER(REGEXP_SUBSTR(version, '\\d+', 1, 3)) DESC) AS rn"
+    },
+    {
+     "say": "Step three. Keep the top-ranked version for each game.",
+     "find": "WHERE  rn = 1"
+    },
+    {
+     "say": "Finally, Ludo Champ's latest is ten point ten, not nine point twelve.",
+     "find": "ORDER  BY game;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-727",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "UPDATE SET reads pre-update values",
+   "domain": "Payments/Beneficiary validation",
+   "title": "Clean and validate beneficiary IFSC codes",
+   "scenario": "A bank's payee screen saved IFSC codes with stray spaces and lower case. Ops wants each code cleaned and marked VALID or INVALID in one UPDATE using a helper function.",
+   "schema": "BENEFICIARIES(\n  ben_id VARCHAR2(5),\n  ifsc   VARCHAR2(15),\n  status VARCHAR2(10)\n)",
+   "data": [
+    {
+     "name": "BENEFICIARIES",
+     "cols": [
+      "ben_id",
+      "ifsc",
+      "status"
+     ],
+     "rows": [
+      [
+       "B1",
+       " sbin0001234 ",
+       "NULL"
+      ],
+      [
+       "B2",
+       "HDFC0ABC123",
+       "NULL"
+      ],
+      [
+       "B3",
+       "ICIC1234567",
+       "NULL"
+      ],
+      [
+       "B4",
+       "UTIB0BR12",
+       "NULL"
+      ],
+      [
+       "B5",
+       "kkbk0000958",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "ben_id",
+     "ifsc",
+     "status"
+    ],
+    "rows": [
+     [
+      "B1",
+      "SBIN0001234",
+      "VALID"
+     ],
+     [
+      "B2",
+      "HDFC0ABC123",
+      "VALID"
+     ],
+     [
+      "B3",
+      "ICIC1234567",
+      "INVALID"
+     ],
+     [
+      "B4",
+      "UTIB0BR12",
+      "INVALID"
+     ],
+     [
+      "B5",
+      "KKBK0000958",
+      "VALID"
+     ]
+    ]
+   },
+   "output_note": "BENEFICIARIES after the block. Both SET expressions see the old ifsc, so status is checked on the original text.",
+   "task": "Write clean_ifsc(p) returning UPPER(TRIM(p)) if it matches 4 letters, a 0, then 6 letters or digits, else NULL. Then update every row: cleaned ifsc (or the original) and VALID/INVALID status.",
+   "hint": "In an UPDATE, every SET expression uses the row's values from before the update.",
+   "solution": "CREATE OR REPLACE FUNCTION clean_ifsc (p_ifsc VARCHAR2) RETURN VARCHAR2 IS\n  v VARCHAR2(15) := UPPER(TRIM(p_ifsc));\nBEGIN\n  IF REGEXP_LIKE(v, '^[A-Z]{4}0[A-Z0-9]{6}$') THEN\n    RETURN v;\n  END IF;\n  RETURN NULL;\nEND;\n/\nBEGIN\n  UPDATE beneficiaries\n  SET    ifsc   = NVL(clean_ifsc(ifsc), ifsc),\n         status = CASE WHEN clean_ifsc(ifsc) IS NULL THEN 'INVALID' ELSE 'VALID' END;\n  COMMIT;\nEND;",
+   "simple": "Think of a teacher correcting a form: first wipe off smudges and write in capitals, then check the code has the right shape. Good codes are saved neatly and marked valid. While correcting, the teacher always looks at the original form, not the half-corrected one.",
+   "remember": "UPDATE SET always reads the old row values.",
+   "why": "The function trims, upper-cases and checks the IFSC shape (4 letters, a zero, 6 alphanumerics) with REGEXP_LIKE. In a single UPDATE, all SET expressions are evaluated on the pre-update row, so the status CASE checks the original ifsc, not the new one.",
+   "tip": "Mention calling a PL/SQL function per row causes context switches; a pure SQL CASE avoids them.",
+   "steps": [
+    {
+     "say": "Step one. Trim spaces and make the code capital letters.",
+     "find": "v VARCHAR2(15) := UPPER(TRIM(p_ifsc));"
+    },
+    {
+     "say": "Step two. Return it only if it has the IFSC shape.",
+     "find": "IF REGEXP_LIKE(v, '^[A-Z]{4}0[A-Z0-9]{6}$') THEN",
+     "to": "RETURN NULL;"
+    },
+    {
+     "say": "Step three. Save the clean code, or keep the original if invalid.",
+     "find": "SET    ifsc   = NVL(clean_ifsc(ifsc), ifsc),"
+    },
+    {
+     "say": "Finally, mark the status. B3 fails because its fifth character is not zero.",
+     "find": "status = CASE WHEN clean_ifsc(ifsc) IS NULL THEN 'INVALID' ELSE 'VALID' END;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-728",
+   "lvl": "A",
+   "concept": "TRANSLATE leftover-character check",
+   "domain": "Healthcare/Patient registry",
+   "title": "Find hospital IDs with non-digit characters",
+   "scenario": "A hospital's patient IDs (UHIDs) must be digits only. Front-desk staff sometimes typed letter O instead of zero, or added a hyphen. Records wants each bad ID and the exact wrong characters.",
+   "schema": "PATIENTS(\n  uhid VARCHAR2(12),  -- must be digits only\n  name VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "PATIENTS",
+     "cols": [
+      "uhid",
+      "name"
+     ],
+     "rows": [
+      [
+       "100245",
+       "Rekha"
+      ],
+      [
+       "10O245",
+       "Manoj"
+      ],
+      [
+       "2004-11",
+       "Sunil"
+      ],
+      [
+       "300981",
+       "Farah"
+      ],
+      [
+       "45A12",
+       "Gita"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "uhid",
+     "name",
+     "bad_chars"
+    ],
+    "rows": [
+     [
+      "10O245",
+      "Manoj",
+      "O"
+     ],
+     [
+      "2004-11",
+      "Sunil",
+      "-"
+     ],
+     [
+      "45A12",
+      "Gita",
+      "A"
+     ]
+    ]
+   },
+   "task": "List the patients whose UHID has any non-digit character, with the leftover non-digit characters, by uhid.",
+   "hint": "Delete all digits with TRANSLATE; anything left over is a bad character.",
+   "solution": "SELECT uhid, name,\n       TRANSLATE(uhid, '#0123456789', '#') AS bad_chars\nFROM   patients\nWHERE  TRANSLATE(uhid, '#0123456789', '#') IS NOT NULL\nORDER  BY uhid;",
+   "simple": "Think of a sieve that lets every digit fall through. If nothing is left in the sieve, the ID was all digits. If a letter or dash is stuck, that ID is bad, and the stuck bits are what we show.",
+   "remember": "Remove the digits; whatever is left is wrong.",
+   "why": "TRANSLATE maps '#' to '#' and has no partner for the digits, so it deletes them. An all-digit ID becomes an empty string, which is NULL in Oracle, so IS NOT NULL keeps only IDs with leftover characters.",
+   "tip": "Mention REGEXP_LIKE(uhid, '^[0-9]+$') is the regex equivalent but TRANSLATE is often faster.",
+   "steps": [
+    {
+     "say": "Step one. Delete every digit, keeping a dummy hash so the list is not empty.",
+     "find": "TRANSLATE(uhid, '#0123456789', '#') AS bad_chars"
+    },
+    {
+     "say": "Step two. All digits leaves nothing, which is null. Keep the ones with leftovers.",
+     "find": "WHERE  TRANSLATE(uhid, '#0123456789', '#') IS NOT NULL"
+    },
+    {
+     "say": "Finally, Manoj's ID has a letter O where a zero should be.",
+     "find": "ORDER  BY uhid;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-729",
+   "lvl": "A",
+   "concept": "Initials with global backreference replace",
+   "domain": "HR/Payroll login codes",
+   "title": "Build login codes from employee initials",
+   "scenario": "A payroll portal creates login codes from an employee's initials plus their id, like RSI101. Names have any number of words, mixed case and sometimes double spaces.",
+   "schema": "EMPLOYEES(\n  emp_id    NUMBER,\n  full_name VARCHAR2(40)\n)",
+   "data": [
+    {
+     "name": "EMPLOYEES",
+     "cols": [
+      "emp_id",
+      "full_name"
+     ],
+     "rows": [
+      [
+       "101",
+       "Ravi Shankar Iyer"
+      ],
+      [
+       "102",
+       "anita desai"
+      ],
+      [
+       "103",
+       "Mohammed  Irfan"
+      ],
+      [
+       "104",
+       "Kavya"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "login_code"
+    ],
+    "rows": [
+     [
+      "101",
+      "RSI101"
+     ],
+     [
+      "102",
+      "AD102"
+     ],
+     [
+      "103",
+      "MI103"
+     ],
+     [
+      "104",
+      "K104"
+     ]
+    ]
+   },
+   "task": "Show each employee's login code: the upper-case first letter of every word, followed by emp_id, by emp_id.",
+   "hint": "Replace each word and its trailing spaces with just its first letter, using a capture group.",
+   "solution": "SELECT emp_id,\n       UPPER(REGEXP_REPLACE(full_name, '(\\w)\\w*\\s*', '\\1')) || emp_id AS login_code\nFROM   employees\nORDER  BY emp_id;",
+   "simple": "Think of writing only the first letter of each word in your name on your school bag. Each word, and the gap after it, is swapped for just its first letter. Then we make it capitals and add the employee number.",
+   "remember": "(\\w)\\w*\\s* to \\1 keeps each word's first letter.",
+   "why": "REGEXP_REPLACE replaces every match by default. Each match is one word plus its trailing spaces, and \\1 keeps only the captured first letter, so any word count or double space works; UPPER fixes lower-case names.",
+   "tip": "Mention \\w also matches digits and underscore, so check names with special characters.",
+   "steps": [
+    {
+     "say": "Step one. Match each word with its spaces, and capture its first letter.",
+     "find": "'(\\w)\\w*\\s*'"
+    },
+    {
+     "say": "Step two. Replace each word with just that letter, in capitals.",
+     "find": "UPPER(REGEXP_REPLACE(full_name, '(\\w)\\w*\\s*', '\\1'))"
+    },
+    {
+     "say": "Step three. Add the employee number at the end.",
+     "find": "|| emp_id AS login_code"
+    },
+    {
+     "say": "Finally, Ravi Shankar Iyer becomes R S I one zero one.",
+     "find": "ORDER  BY emp_id;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-730",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Parse delimited lines with INSTR",
+   "domain": "Payments/UPI settlement",
+   "title": "Load a pipe-separated UPI settlement file",
+   "scenario": "A payment aggregator receives a daily UPI settlement file with lines like TXN901|2500|Pune. One line has an empty amount. Each line must be split into a proper table row.",
+   "schema": "SETTLEMENT_FILE(\n  line_no NUMBER,\n  line    VARCHAR2(100)  -- txn|amount|city\n)\nUPI_TXNS(\n  txn_id VARCHAR2(10),\n  amount NUMBER,\n  city   VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "SETTLEMENT_FILE",
+     "cols": [
+      "line_no",
+      "line"
+     ],
+     "rows": [
+      [
+       "1",
+       "TXN901|2500|Pune"
+      ],
+      [
+       "2",
+       "TXN902|180|Nagpur"
+      ],
+      [
+       "3",
+       "TXN903||Indore"
+      ],
+      [
+       "4",
+       "TXN904|12000|Thane"
+      ]
+     ]
+    },
+    {
+     "name": "UPI_TXNS",
+     "cols": [
+      "txn_id",
+      "amount",
+      "city"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "txn_id",
+     "amount",
+     "city"
+    ],
+    "rows": [
+     [
+      "TXN901",
+      "2500",
+      "Pune"
+     ],
+     [
+      "TXN902",
+      "180",
+      "Nagpur"
+     ],
+     [
+      "TXN903",
+      "NULL",
+      "Indore"
+     ],
+     [
+      "TXN904",
+      "12000",
+      "Thane"
+     ]
+    ]
+   },
+   "output_note": "UPI_TXNS after the block. For TXN903, SUBSTR with length 0 returns NULL, so amount is NULL rather than an error.",
+   "task": "Write a block that splits each line at the two pipes using INSTR and SUBSTR and inserts txn_id, amount (as a number) and city into UPI_TXNS.",
+   "hint": "INSTR(line, '|', 1, 2) gives the second pipe; the middle part has length p2 - p1 - 1.",
+   "solution": "DECLARE\n  p1 PLS_INTEGER;\n  p2 PLS_INTEGER;\nBEGIN\n  FOR r IN (SELECT line FROM settlement_file ORDER BY line_no) LOOP\n    p1 := INSTR(r.line, '|', 1, 1);\n    p2 := INSTR(r.line, '|', 1, 2);\n    INSERT INTO upi_txns VALUES (\n      SUBSTR(r.line, 1, p1 - 1),\n      TO_NUMBER(SUBSTR(r.line, p1 + 1, p2 - p1 - 1)),\n      SUBSTR(r.line, p2 + 1));\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of a sentence with two walls in it. Find the first wall and the second wall. The part before the first wall is the transaction, between them is the amount, and after the second is the city. If nothing sits between the walls, the amount is blank.",
+   "remember": "Two INSTRs, three SUBSTRs: before, between, after.",
+   "why": "INSTR with occurrence 1 and 2 gives both pipe positions, and three SUBSTR calls cut before, between and after them. For '||' the middle length is 0, and SUBSTR with length 0 returns NULL, so TO_NUMBER(NULL) is NULL instead of an error.",
+   "tip": "Mention an external table with FIELDS TERMINATED BY '|' does this without a loop for large files.",
+   "steps": [
+    {
+     "say": "Step one. Find the positions of the first and second pipe.",
+     "find": "p1 := INSTR(r.line, '|', 1, 1);",
+     "to": "p2 := INSTR(r.line, '|', 1, 2);"
+    },
+    {
+     "say": "Step two. The text before the first pipe is the transaction id.",
+     "find": "SUBSTR(r.line, 1, p1 - 1),"
+    },
+    {
+     "say": "Step three. Between the pipes is the amount, after the second is the city.",
+     "find": "TO_NUMBER(SUBSTR(r.line, p1 + 1, p2 - p1 - 1)),",
+     "to": "SUBSTR(r.line, p2 + 1));"
+    },
+    {
+     "say": "Finally, TXN903 has nothing between its pipes, so its amount is null.",
+     "find": "END LOOP;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-731",
+   "lvl": "A",
+   "concept": "Indian FY quarter with ADD_MONTHS",
+   "domain": "Retail/Store sales",
+   "title": "Sales by Indian financial-year quarter",
+   "scenario": "A retail chain reports sales by Indian financial year, April to March, with labels like FY2026-27 Q1. Calendar quarters from TO_CHAR 'Q' alone put April in Q2.",
+   "schema": "SALES(\n  bill_date DATE,\n  amount    NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "SALES",
+     "cols": [
+      "bill_date",
+      "amount"
+     ],
+     "rows": [
+      [
+       "31-03-2026",
+       "700"
+      ],
+      [
+       "05-04-2026",
+       "1200"
+      ],
+      [
+       "28-06-2026",
+       "800"
+      ],
+      [
+       "15-10-2026",
+       "1500"
+      ],
+      [
+       "02-01-2027",
+       "900"
+      ],
+      [
+       "20-03-2027",
+       "600"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "fy_qtr",
+     "total"
+    ],
+    "rows": [
+     [
+      "FY2025-26 Q4",
+      "700"
+     ],
+     [
+      "FY2026-27 Q1",
+      "2000"
+     ],
+     [
+      "FY2026-27 Q3",
+      "1500"
+     ],
+     [
+      "FY2026-27 Q4",
+      "1500"
+     ]
+    ]
+   },
+   "task": "Show total sales per Indian financial-year quarter labelled like FY2026-27 Q1, in label order.",
+   "hint": "Shift each date back 3 months; then calendar year and quarter become FY start year and FY quarter.",
+   "solution": "SELECT fy_qtr, SUM(amount) AS total\nFROM  (SELECT amount,\n              'FY' || TO_CHAR(ADD_MONTHS(bill_date, -3), 'YYYY') || '-' ||\n              TO_CHAR(ADD_MONTHS(bill_date, 9), 'YY') ||\n              ' Q' || TO_CHAR(ADD_MONTHS(bill_date, -3), 'Q') AS fy_qtr\n       FROM   sales)\nGROUP  BY fy_qtr\nORDER  BY fy_qtr;",
+   "simple": "Think of a school year that starts in April instead of January. If you move every date back three months, April becomes January, so normal calendar quarters now match school quarters. Moving forward nine months gives the year the school year ends in.",
+   "remember": "FY quarter = TO_CHAR(ADD_MONTHS(d, -3), 'Q').",
+   "why": "ADD_MONTHS(d, -3) maps April-March onto January-December, so its YYYY is the FY start year and its Q is the FY quarter. ADD_MONTHS(d, 9) lands in the FY end year for the second part of the label, so 31-03-2026 is FY2025-26 Q4.",
+   "tip": "Mention ADD_MONTHS keeps month-end dates at month-end, so 31 March maps safely.",
+   "steps": [
+    {
+     "say": "Step one. Move the date back three months to get the financial year start.",
+     "find": "'FY' || TO_CHAR(ADD_MONTHS(bill_date, -3), 'YYYY') || '-' ||"
+    },
+    {
+     "say": "Step two. Move it forward nine months to get the year it ends.",
+     "find": "TO_CHAR(ADD_MONTHS(bill_date, 9), 'YY') ||"
+    },
+    {
+     "say": "Step three. The quarter of the shifted date is the financial quarter.",
+     "find": "' Q' || TO_CHAR(ADD_MONTHS(bill_date, -3), 'Q') AS fy_qtr"
+    },
+    {
+     "say": "Finally, April and June add up to two thousand in quarter one.",
+     "find": "GROUP  BY fy_qtr",
+     "to": "ORDER  BY fy_qtr;"
+    }
+   ],
+   "kind": "sql",
+   "by": "claude"
   }
  ],
  "lessons": [
