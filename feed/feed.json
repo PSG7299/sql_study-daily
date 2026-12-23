@@ -48500,6 +48500,1679 @@
      "find": "SELECT cart_id, total - total * get_discount(code) / 100 AS payable"
     }
    ]
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Searched CASE with slab boundaries",
+   "domain": "Electricity and utilities",
+   "title": "Label electricity bills by usage slab",
+   "scenario": "A power distribution company in Nagpur prints a usage slab on every monthly bill. Up to 100 units is LOW, up to 300 units is MEDIUM, and anything above is HIGH.",
+   "schema": "METER_BILL(\n  bill_id   NUMBER,        -- bill number\n  consumer  VARCHAR2(30),  -- customer name\n  units     NUMBER         -- units used this month\n)",
+   "data": [
+    {
+     "name": "METER_BILL",
+     "cols": [
+      "bill_id",
+      "consumer",
+      "units"
+     ],
+     "rows": [
+      [
+       "1",
+       "Ravi",
+       "85"
+      ],
+      [
+       "2",
+       "Meena",
+       "100"
+      ],
+      [
+       "3",
+       "Arjun",
+       "101"
+      ],
+      [
+       "4",
+       "Kavya",
+       "250"
+      ],
+      [
+       "5",
+       "Imran",
+       "300"
+      ],
+      [
+       "6",
+       "Sita",
+       "301"
+      ]
+     ]
+    }
+   ],
+   "task": "Show every bill with a slab column: LOW for units up to 100, MEDIUM up to 300, HIGH above 300. Exactly 100 and 300 belong to the lower slab.",
+   "hint": "CASE checks WHEN conditions from top to bottom and stops at the first true one.",
+   "solution": "SELECT bill_id, consumer, units,\n       CASE\n           WHEN units <= 100 THEN 'LOW'\n           WHEN units <= 300 THEN 'MEDIUM'\n           ELSE 'HIGH'\n       END AS slab\nFROM   meter_bill\nORDER  BY bill_id;",
+   "output_note": "Meena (100) stays LOW and Imran (300) stays MEDIUM because <= includes the boundary.",
+   "simple": "Think of a school height chart: up to this line you are short, up to the next line medium, above that tall. CASE reads the lines from the bottom up and stops at the first one that fits. So each bill gets exactly one label.",
+   "remember": "CASE stops at the first WHEN that is true.",
+   "why": "A searched CASE evaluates WHEN branches in order and returns the first match, so the second branch only needs the upper limit. Using <= puts boundary values in the lower slab; ELSE catches everything left.",
+   "tip": "Mention that ordering the WHEN branches from smallest to largest avoids writing BETWEEN ranges.",
+   "steps": [
+    {
+     "say": "Step one. Pick the bill number, customer and units from the meter bill table.",
+     "find": "SELECT bill_id, consumer, units,"
+    },
+    {
+     "say": "Step two. CASE checks up to 100 first, then up to 300, and stops at the first match.",
+     "find": "CASE",
+     "to": "WHEN units <= 300 THEN 'MEDIUM'"
+    },
+    {
+     "say": "Finally, everything above 300 falls into ELSE and is labelled HIGH.",
+     "find": "ELSE 'HIGH'",
+     "to": "END AS slab"
+    }
+   ],
+   "id": "f20261223-1",
+   "output": {
+    "cols": [
+     "bill_id",
+     "consumer",
+     "units",
+     "slab"
+    ],
+    "rows": [
+     [
+      "1",
+      "Ravi",
+      "85",
+      "LOW"
+     ],
+     [
+      "2",
+      "Meena",
+      "100",
+      "LOW"
+     ],
+     [
+      "3",
+      "Arjun",
+      "101",
+      "MEDIUM"
+     ],
+     [
+      "4",
+      "Kavya",
+      "250",
+      "MEDIUM"
+     ],
+     [
+      "5",
+      "Imran",
+      "300",
+      "MEDIUM"
+     ],
+     [
+      "6",
+      "Sita",
+      "301",
+      "HIGH"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "INNER JOIN then COUNT per group",
+   "domain": "Fitness",
+   "title": "Count gym members per trainer",
+   "scenario": "A gym chain in Pune assigns each member a personal trainer. The manager wants to see how many members each trainer handles, busiest first.",
+   "schema": "TRAINER(\n  trainer_id    NUMBER,\n  trainer_name  VARCHAR2(30),\n  city          VARCHAR2(20)\n)\nMEMBER(\n  member_id     NUMBER,\n  member_name   VARCHAR2(30),\n  trainer_id    NUMBER   -- NULL if not assigned yet\n)",
+   "data": [
+    {
+     "name": "TRAINER",
+     "cols": [
+      "trainer_id",
+      "trainer_name",
+      "city"
+     ],
+     "rows": [
+      [
+       "1",
+       "Rohit",
+       "Pune"
+      ],
+      [
+       "2",
+       "Anjali",
+       "Pune"
+      ],
+      [
+       "3",
+       "Farhan",
+       "Mumbai"
+      ]
+     ]
+    },
+    {
+     "name": "MEMBER",
+     "cols": [
+      "member_id",
+      "member_name",
+      "trainer_id"
+     ],
+     "rows": [
+      [
+       "101",
+       "Neha",
+       "1"
+      ],
+      [
+       "102",
+       "Vikram",
+       "1"
+      ],
+      [
+       "103",
+       "Pooja",
+       "2"
+      ],
+      [
+       "104",
+       "Sameer",
+       "1"
+      ],
+      [
+       "105",
+       "Divya",
+       "NULL"
+      ],
+      [
+       "106",
+       "Karan",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "task": "Join trainers to members and show each trainer name with the number of members, highest count first. Only trainers who have members should appear.",
+   "hint": "JOIN on trainer_id, then GROUP BY the trainer name and COUNT(*).",
+   "solution": "SELECT t.trainer_name,\n       COUNT(*) AS members\nFROM   trainer t\nJOIN   member m ON m.trainer_id = t.trainer_id\nGROUP  BY t.trainer_name\nORDER  BY members DESC;",
+   "output_note": "Farhan has no members and Divya has no trainer, so the inner join drops both.",
+   "simple": "Imagine matching students to class teachers using the class register. We pair each member with their trainer, then count how many pairs each trainer has. A trainer with nobody, or a member with no trainer, has no pair, so they are left out.",
+   "remember": "INNER JOIN keeps only rows that match on both sides.",
+   "why": "The inner join produces one row per matched member-trainer pair, and GROUP BY collapses them per trainer. Rows with no match on either side, including NULL trainer_id, never enter the result.",
+   "tip": "Say that a LEFT JOIN from TRAINER with COUNT(m.member_id) would be needed to show Farhan with zero.",
+   "steps": [
+    {
+     "say": "Step one. Join each member to their trainer using the trainer id.",
+     "find": "FROM   trainer t",
+     "to": "JOIN   member m ON m.trainer_id = t.trainer_id"
+    },
+    {
+     "say": "Step two. Group the pairs by trainer name and count them.",
+     "find": "COUNT(*) AS members",
+     "to": "GROUP  BY t.trainer_name"
+    },
+    {
+     "say": "Finally, sort so the busiest trainer comes first.",
+     "find": "ORDER  BY members DESC;"
+    }
+   ],
+   "id": "f20261223-2",
+   "output": {
+    "cols": [
+     "trainer_name",
+     "members"
+    ],
+    "rows": [
+     [
+      "Rohit",
+      "3"
+     ],
+     [
+      "Anjali",
+      "2"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "ADD_MONTHS at month end",
+   "domain": "Gadgets/Electronics retail",
+   "title": "Find the last day to return gadgets",
+   "scenario": "An electronics store in Bengaluru gives buyers one month to return a gadget. The billing team needs the last return date printed on every invoice.",
+   "schema": "PURCHASE(\n  order_id  NUMBER,\n  product   VARCHAR2(30),\n  buy_date  DATE   -- date of purchase\n)",
+   "data": [
+    {
+     "name": "PURCHASE",
+     "cols": [
+      "order_id",
+      "product",
+      "buy_date"
+     ],
+     "rows": [
+      [
+       "1",
+       "Earbuds",
+       "31-01-2026"
+      ],
+      [
+       "2",
+       "Smartwatch",
+       "15-02-2026"
+      ],
+      [
+       "3",
+       "Power bank",
+       "28-02-2026"
+      ],
+      [
+       "4",
+       "Speaker",
+       "30-04-2026"
+      ],
+      [
+       "5",
+       "Charger",
+       "10-05-2026"
+      ]
+     ]
+    }
+   ],
+   "task": "Show each order with return_by, the date exactly one calendar month after buy_date.",
+   "hint": "ADD_MONTHS(date, 1) moves a date forward by one calendar month.",
+   "solution": "SELECT order_id, product, buy_date,\n       ADD_MONTHS(buy_date, 1) AS return_by\nFROM   purchase\nORDER  BY order_id;",
+   "output_note": "If the buy date is the last day of its month, ADD_MONTHS returns the last day of the next month: 28-02 becomes 31-03 and 31-01 becomes 28-02.",
+   "simple": "Think of a calendar where you flip exactly one page forward. ADD_MONTHS lands on the same day number in the next month. If that day does not exist, or you started on the last day, it lands on the last day of the next month.",
+   "remember": "ADD_MONTHS from a month end lands on a month end.",
+   "why": "ADD_MONTHS keeps the day number when possible. When the start date is the last day of its month, or the target month is shorter, Oracle returns the last day of the target month.",
+   "tip": "Point out that adding 30 days is not the same as ADD_MONTHS and breaks billing cycles.",
+   "steps": [
+    {
+     "say": "Step one. Read the order, product and purchase date.",
+     "find": "SELECT order_id, product, buy_date,"
+    },
+    {
+     "say": "Step two. ADD_MONTHS moves the date one calendar month ahead, snapping month ends to month ends.",
+     "find": "ADD_MONTHS(buy_date, 1) AS return_by"
+    },
+    {
+     "say": "Finally, list the orders in order number sequence.",
+     "find": "ORDER  BY order_id;"
+    }
+   ],
+   "id": "f20261223-3",
+   "output": {
+    "cols": [
+     "order_id",
+     "product",
+     "buy_date",
+     "return_by"
+    ],
+    "rows": [
+     [
+      "1",
+      "Earbuds",
+      "31-01-2026",
+      "28-02-2026"
+     ],
+     [
+      "2",
+      "Smartwatch",
+      "15-02-2026",
+      "15-03-2026"
+     ],
+     [
+      "3",
+      "Power bank",
+      "28-02-2026",
+      "31-03-2026"
+     ],
+     [
+      "4",
+      "Speaker",
+      "30-04-2026",
+      "31-05-2026"
+     ],
+     [
+      "5",
+      "Charger",
+      "10-05-2026",
+      "10-06-2026"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Busiest day per city with RANK ties",
+   "domain": "Airlines and travel",
+   "title": "Busiest New Year travel day per city",
+   "scenario": "A travel app sees a New Year rush as people fly out for holidays. Ops wants each departure city's busiest date in the 26 Dec to 2 Jan window to plan extra staff.",
+   "schema": "FLIGHT_BOOKING(\n  booking_id   NUMBER,\n  from_city    VARCHAR2(20),\n  travel_date  DATE,\n  seats        NUMBER   -- seats in this booking batch\n)",
+   "data": [
+    {
+     "name": "FLIGHT_BOOKING",
+     "cols": [
+      "booking_id",
+      "from_city",
+      "travel_date",
+      "seats"
+     ],
+     "rows": [
+      [
+       "1",
+       "Delhi",
+       "30-12-2026",
+       "120"
+      ],
+      [
+       "2",
+       "Delhi",
+       "31-12-2026",
+       "90"
+      ],
+      [
+       "3",
+       "Delhi",
+       "31-12-2026",
+       "30"
+      ],
+      [
+       "4",
+       "Mumbai",
+       "29-12-2026",
+       "80"
+      ],
+      [
+       "5",
+       "Mumbai",
+       "31-12-2026",
+       "150"
+      ],
+      [
+       "6",
+       "Bengaluru",
+       "30-12-2026",
+       "70"
+      ],
+      [
+       "7",
+       "Bengaluru",
+       "24-12-2026",
+       "200"
+      ]
+     ]
+    }
+   ],
+   "task": "For each from_city, find the travel_date(s) with the most total seats between 26-12-2026 and 02-01-2027. If two dates tie, show both.",
+   "hint": "SUM seats per city and date first, then RANK within each city and keep rank 1.",
+   "solution": "WITH daily AS (\n    SELECT from_city, travel_date, SUM(seats) AS total_seats\n    FROM   flight_booking\n    WHERE  travel_date BETWEEN DATE '2026-12-26' AND DATE '2027-01-02'\n    GROUP  BY from_city, travel_date\n),\nranked AS (\n    SELECT d.*,\n           RANK() OVER (PARTITION BY from_city ORDER BY total_seats DESC) AS rnk\n    FROM   daily d\n)\nSELECT from_city, travel_date, total_seats\nFROM   ranked\nWHERE  rnk = 1\nORDER  BY from_city, travel_date;",
+   "output_note": "Delhi has 120 seats on both 30-12 and 31-12 (90 + 30), so RANK keeps both. Bengaluru's 200 seats on 24-12 are outside the window. All numbers are sample data.",
+   "simple": "Imagine a race where two runners cross the line together: both get a gold medal. First we add up seats for each city and day. Then we give medals inside each city, and keep only the gold winners, ties included.",
+   "remember": "RANK gives tied rows the same number.",
+   "why": "Aggregating before ranking ensures multiple bookings on the same date are combined. RANK assigns equal ranks to ties, so filtering rnk = 1 returns every top date, unlike ROW_NUMBER which would pick one arbitrarily.",
+   "tip": "Explain why the date filter belongs in WHERE before GROUP BY, not after ranking.",
+   "steps": [
+    {
+     "say": "Step one. Keep only New Year window dates and add up seats per city and day.",
+     "find": "WITH daily AS (",
+     "to": "GROUP  BY from_city, travel_date"
+    },
+    {
+     "say": "Step two. Rank each day inside its city, highest seats first. Ties share a rank.",
+     "find": "ranked AS (",
+     "to": "FROM   daily d"
+    },
+    {
+     "say": "Finally, keep rank one, so Delhi shows two tied dates.",
+     "find": "WHERE  rnk = 1",
+     "to": "ORDER  BY from_city, travel_date;"
+    }
+   ],
+   "trend": {
+    "topic": "New Year 2027 Travel Rush",
+    "hook": "Everyone is flying out for New Year! Can you find each city's busiest travel day?",
+    "hashtags": [
+     "newyear2027",
+     "travel",
+     "sql"
+    ]
+   },
+   "id": "f20261223-4",
+   "output": {
+    "cols": [
+     "from_city",
+     "travel_date",
+     "total_seats"
+    ],
+    "rows": [
+     [
+      "Bengaluru",
+      "30-12-2026",
+      "70"
+     ],
+     [
+      "Delhi",
+      "30-12-2026",
+      "120"
+     ],
+     [
+      "Delhi",
+      "31-12-2026",
+      "120"
+     ],
+     [
+      "Mumbai",
+      "31-12-2026",
+      "150"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "KEEP DENSE_RANK LAST for latest rate",
+   "domain": "Treasury/Forex desk",
+   "title": "Revalue importer dollar bills at latest rate",
+   "scenario": "The rupee has been slipping against the dollar. A bank forex desk in Mumbai revalues importers' unpaid USD bills at the latest USD/INR rate to see the extra rupee cost.",
+   "schema": "USD_INR_RATE(\n  rate_date  DATE,\n  rate       NUMBER   -- rupees per 1 USD (sample)\n)\nFX_EXPOSURE(\n  client       VARCHAR2(30),\n  usd_payable  NUMBER,   -- unpaid USD amount\n  booked_rate  NUMBER    -- rate when bill was booked\n)",
+   "data": [
+    {
+     "name": "USD_INR_RATE",
+     "cols": [
+      "rate_date",
+      "rate"
+     ],
+     "rows": [
+      [
+       "18-12-2026",
+       "90.10"
+      ],
+      [
+       "19-12-2026",
+       "90.95"
+      ],
+      [
+       "22-12-2026",
+       "90.60"
+      ],
+      [
+       "23-12-2026",
+       "90.80"
+      ]
+     ]
+    },
+    {
+     "name": "FX_EXPOSURE",
+     "cols": [
+      "client",
+      "usd_payable",
+      "booked_rate"
+     ],
+     "rows": [
+      [
+       "Shah Textiles",
+       "10000",
+       "90.00"
+      ],
+      [
+       "Nair Pharma",
+       "25000",
+       "90.50"
+      ],
+      [
+       "Kapoor Electronics",
+       "5000",
+       "91.00"
+      ]
+     ]
+    }
+   ],
+   "task": "Using the rate on the latest rate_date, show each client, usd_payable, last_rate and extra_inr = usd_payable * (last_rate - booked_rate), biggest extra cost first.",
+   "hint": "MAX(rate) KEEP (DENSE_RANK LAST ORDER BY rate_date) returns the rate on the newest date, not the highest rate.",
+   "solution": "WITH latest AS (\n    SELECT MAX(rate) KEEP (DENSE_RANK LAST ORDER BY rate_date) AS last_rate\n    FROM   usd_inr_rate\n)\nSELECT e.client,\n       e.usd_payable,\n       l.last_rate,\n       e.usd_payable * (l.last_rate - e.booked_rate) AS extra_inr\nFROM   fx_exposure e\nCROSS  JOIN latest l\nORDER  BY extra_inr DESC;",
+   "output_note": "Plain MAX(rate) would pick 90.95 from 19-12, but the latest rate is 90.80. Kapoor booked above it, so the result is a saving. All rates are invented sample data.",
+   "simple": "Think of a passbook: you want the balance on the last line, not the biggest number on the page. KEEP DENSE_RANK LAST looks only at the newest date and takes its rate. Then we multiply each dollar bill by how much the rate moved.",
+   "remember": "KEEP LAST = value from the newest row, not the biggest.",
+   "why": "KEEP (DENSE_RANK LAST ORDER BY rate_date) restricts the aggregate to rows with the highest rate_date, so MAX applies only within that set. This gets the latest value in one pass without a self-join or ROW_NUMBER subquery.",
+   "tip": "Mention that KEEP works as an analytic too, with OVER (PARTITION BY currency) for many currencies.",
+   "steps": [
+    {
+     "say": "Step one. Take the rate from the newest date only, using KEEP dense rank last.",
+     "find": "WITH latest AS (",
+     "to": "FROM   usd_inr_rate"
+    },
+    {
+     "say": "Step two. Attach that one latest rate to every client with a cross join.",
+     "find": "FROM   fx_exposure e",
+     "to": "CROSS  JOIN latest l"
+    },
+    {
+     "say": "Finally, multiply dollars by the rate change and sort the biggest extra cost first.",
+     "find": "e.usd_payable * (l.last_rate - e.booked_rate) AS extra_inr",
+     "to": "ORDER  BY extra_inr DESC;"
+    }
+   ],
+   "trend": {
+    "topic": "Rupee Falls Against Dollar",
+    "hook": "The rupee slipped against the dollar this week. How much more do importers pay now?",
+    "hashtags": [
+     "rupee",
+     "usdinr",
+     "forex"
+    ]
+   },
+   "id": "f20261223-5",
+   "output": {
+    "cols": [
+     "client",
+     "usd_payable",
+     "last_rate",
+     "extra_inr"
+    ],
+    "rows": [
+     [
+      "Shah Textiles",
+      "10000",
+      "90.8",
+      "8000"
+     ],
+     [
+      "Nair Pharma",
+      "25000",
+      "90.8",
+      "7500"
+     ],
+     [
+      "Kapoor Electronics",
+      "5000",
+      "90.8",
+      "-1000"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Repeat within 7 days using LEAD",
+   "domain": "Food delivery",
+   "title": "Did new customers reorder within a week?",
+   "scenario": "A food delivery app in Hyderabad checks whether new customers come back quickly. A customer counts as a quick repeater if the second order is within 7 days of the first.",
+   "schema": "FOOD_ORDER(\n  order_id     NUMBER,\n  customer_id  VARCHAR2(10),\n  order_date   DATE\n)",
+   "data": [
+    {
+     "name": "FOOD_ORDER",
+     "cols": [
+      "order_id",
+      "customer_id",
+      "order_date"
+     ],
+     "rows": [
+      [
+       "1",
+       "C1",
+       "01-12-2026"
+      ],
+      [
+       "2",
+       "C1",
+       "05-12-2026"
+      ],
+      [
+       "3",
+       "C2",
+       "02-12-2026"
+      ],
+      [
+       "4",
+       "C2",
+       "12-12-2026"
+      ],
+      [
+       "5",
+       "C3",
+       "03-12-2026"
+      ],
+      [
+       "6",
+       "C4",
+       "04-12-2026"
+      ],
+      [
+       "7",
+       "C4",
+       "11-12-2026"
+      ]
+     ]
+    }
+   ],
+   "task": "For each customer show first_order, second_order and repeat_7d (YES if the second order is at most 7 days after the first, else NO). Customers with one order show NO.",
+   "hint": "ROW_NUMBER finds the first order and LEAD on the same row gives the next order date.",
+   "solution": "WITH seq AS (\n    SELECT customer_id, order_date,\n           ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date) AS rn,\n           LEAD(order_date) OVER (PARTITION BY customer_id ORDER BY order_date) AS next_date\n    FROM   food_order\n)\nSELECT customer_id,\n       order_date AS first_order,\n       next_date  AS second_order,\n       CASE WHEN next_date - order_date <= 7 THEN 'YES' ELSE 'NO' END AS repeat_7d\nFROM   seq\nWHERE  rn = 1\nORDER  BY customer_id;",
+   "output_note": "C4 reordered exactly 7 days later, so YES. C3 has no second order: next_date is NULL, the comparison is unknown and CASE falls to NO.",
+   "simple": "Imagine a queue where each person can peek at the person behind them. For every customer we stand on their first order and peek at the next one. If the gap is a week or less, we say YES.",
+   "remember": "LEAD = peek at the next row.",
+   "why": "LEAD over the same partition and order returns the following order date on the first-order row, so one pass gives both dates. A NULL next_date makes the comparison unknown, and CASE sends unknown to ELSE.",
+   "tip": "Explain that you filter rn = 1 in an outer query because window functions cannot be used in WHERE.",
+   "steps": [
+    {
+     "say": "Step one. Number each customer's orders by date and peek at the next order date with LEAD.",
+     "find": "WITH seq AS (",
+     "to": "FROM   food_order"
+    },
+    {
+     "say": "Step two. Compare the gap. Seven days or less is YES; a missing second order is NO.",
+     "find": "CASE WHEN next_date - order_date <= 7 THEN 'YES' ELSE 'NO' END AS repeat_7d"
+    },
+    {
+     "say": "Finally, keep only the first order row for each customer.",
+     "find": "WHERE  rn = 1",
+     "to": "ORDER  BY customer_id;"
+    }
+   ],
+   "id": "f20261223-6",
+   "output": {
+    "cols": [
+     "customer_id",
+     "first_order",
+     "second_order",
+     "repeat_7d"
+    ],
+    "rows": [
+     [
+      "C1",
+      "01-12-2026",
+      "05-12-2026",
+      "YES"
+     ],
+     [
+      "C2",
+      "02-12-2026",
+      "12-12-2026",
+      "NO"
+     ],
+     [
+      "C3",
+      "03-12-2026",
+      "NULL",
+      "NO"
+     ],
+     [
+      "C4",
+      "04-12-2026",
+      "11-12-2026",
+      "YES"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "NTILE with uneven bucket sizes",
+   "domain": "Telecom",
+   "title": "Split subscribers into three usage bands",
+   "scenario": "A telecom operator in Kolkata wants to target offers by data usage. Marketing asks to split this month's subscribers into three equal-sized bands, heaviest users in band 1.",
+   "schema": "DATA_USAGE(\n  subscriber  VARCHAR2(30),\n  gb_used     NUMBER   -- GB used this month\n)",
+   "data": [
+    {
+     "name": "DATA_USAGE",
+     "cols": [
+      "subscriber",
+      "gb_used"
+     ],
+     "rows": [
+      [
+       "Asha",
+       "42"
+      ],
+      [
+       "Bharat",
+       "35"
+      ],
+      [
+       "Chitra",
+       "30"
+      ],
+      [
+       "Deepak",
+       "22"
+      ],
+      [
+       "Esha",
+       "18"
+      ],
+      [
+       "Gopal",
+       "9"
+      ],
+      [
+       "Hina",
+       "4"
+      ]
+     ]
+    }
+   ],
+   "task": "Show each subscriber, gb_used and usage_band (1 to 3), with band 1 for the heaviest users. Sort by gb_used descending.",
+   "hint": "NTILE(3) OVER (ORDER BY gb_used DESC) deals rows into 3 buckets.",
+   "solution": "SELECT subscriber, gb_used,\n       NTILE(3) OVER (ORDER BY gb_used DESC) AS usage_band\nFROM   data_usage\nORDER  BY gb_used DESC;",
+   "output_note": "7 rows do not split evenly into 3, so NTILE gives the extra row to the first band: sizes are 3, 2 and 2.",
+   "simple": "Imagine dealing 7 cards to 3 friends in order: the first friend gets one extra card. NTILE lines everyone up from heaviest to lightest and deals them into 3 groups. The leftover person goes to the first group.",
+   "remember": "NTILE puts leftover rows in the first buckets.",
+   "why": "NTILE(n) divides the ordered rows into n buckets whose sizes differ by at most one. When the count is not divisible by n, the remainder is added one row each to the lowest-numbered buckets.",
+   "tip": "Say that NTILE splits by row count, not by value, so equal usage values can land in different bands.",
+   "steps": [
+    {
+     "say": "Step one. Line up subscribers from heaviest to lightest data use.",
+     "find": "NTILE(3) OVER (ORDER BY gb_used DESC) AS usage_band"
+    },
+    {
+     "say": "Step two. NTILE deals seven rows into three bands, so band one gets the extra row.",
+     "find": "NTILE(3)"
+    },
+    {
+     "say": "Finally, show the list sorted by usage.",
+     "find": "ORDER  BY gb_used DESC;"
+    }
+   ],
+   "id": "f20261223-7",
+   "output": {
+    "cols": [
+     "subscriber",
+     "gb_used",
+     "usage_band"
+    ],
+    "rows": [
+     [
+      "Asha",
+      "42",
+      "1"
+     ],
+     [
+      "Bharat",
+      "35",
+      "1"
+     ],
+     [
+      "Chitra",
+      "30",
+      "1"
+     ],
+     [
+      "Deepak",
+      "22",
+      "2"
+     ],
+     [
+      "Esha",
+      "18",
+      "2"
+     ],
+     [
+      "Gopal",
+      "9",
+      "3"
+     ],
+     [
+      "Hina",
+      "4",
+      "3"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "NULL status lost in <> filter",
+   "domain": "Hotels",
+   "title": "Count active bookings including pending ones",
+   "scenario": "A hotel chain counts active bookings per property. A NULL status means payment is pending, and those bookings still hold a room. Only CANCELLED bookings should be left out.",
+   "schema": "BOOKING(\n  booking_id  NUMBER,\n  hotel       VARCHAR2(30),\n  status      VARCHAR2(12)  -- CONFIRMED, CANCELLED or NULL (pending)\n)",
+   "data": [
+    {
+     "name": "BOOKING",
+     "cols": [
+      "booking_id",
+      "hotel",
+      "status"
+     ],
+     "rows": [
+      [
+       "1",
+       "Goa Bay",
+       "CONFIRMED"
+      ],
+      [
+       "2",
+       "Goa Bay",
+       "CANCELLED"
+      ],
+      [
+       "3",
+       "Goa Bay",
+       "NULL"
+      ],
+      [
+       "4",
+       "Ooty Hills",
+       "CONFIRMED"
+      ],
+      [
+       "5",
+       "Ooty Hills",
+       "NULL"
+      ],
+      [
+       "6",
+       "Ooty Hills",
+       "NULL"
+      ],
+      [
+       "7",
+       "Jaipur Fort",
+       "CANCELLED"
+      ]
+     ]
+    }
+   ],
+   "task": "Show each hotel with active_bookings, counting every booking that is not CANCELLED, including NULL (pending) ones.",
+   "hint": "status <> 'CANCELLED' is unknown for NULL, so wrap status in NVL first.",
+   "solution": "SELECT hotel,\n       COUNT(*) AS active_bookings\nFROM   booking\nWHERE  NVL(status, 'PENDING') <> 'CANCELLED'\nGROUP  BY hotel\nORDER  BY hotel;",
+   "output_note": "With a plain status <> 'CANCELLED', Goa Bay would show 1 and Ooty Hills 1. Jaipur Fort has only a cancelled booking, so it does not appear.",
+   "simple": "Think of a register where some names have a blank in the status box. Asking \"is it not cancelled?\" about a blank gets a shrug, not a yes, so those rows vanish. NVL writes PENDING into the blank first, so the question gets a clear yes.",
+   "remember": "NULL <> anything is unknown, never true.",
+   "why": "Comparisons with NULL evaluate to UNKNOWN, and WHERE keeps only TRUE rows, so NULL statuses are silently dropped. NVL (or OR status IS NULL) turns the NULL into a real value before the comparison.",
+   "tip": "Mention this as a classic data-migration reconciliation bug where counts mismatch by exactly the NULL rows.",
+   "steps": [
+    {
+     "say": "Step one. Turn a blank status into PENDING, then drop only cancelled bookings.",
+     "find": "WHERE  NVL(status, 'PENDING') <> 'CANCELLED'"
+    },
+    {
+     "say": "Step two. Group by hotel and count the bookings left.",
+     "find": "COUNT(*) AS active_bookings",
+     "to": "GROUP  BY hotel"
+    },
+    {
+     "say": "Finally, list hotels alphabetically.",
+     "find": "ORDER  BY hotel;"
+    }
+   ],
+   "id": "f20261223-8",
+   "output": {
+    "cols": [
+     "hotel",
+     "active_bookings"
+    ],
+    "rows": [
+     [
+      "Goa Bay",
+      "2"
+     ],
+     [
+      "Ooty Hills",
+      "3"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Fill capacity by priority with FLOOR",
+   "domain": "Quick commerce",
+   "title": "Fill a dark store festive packs first",
+   "scenario": "A quick-commerce dark store in Chennai has 500 sq ft of shelf space. Festive packs must be stocked as complete batches first; leftover space is filled with complete batches of regular packs.",
+   "schema": "DARK_STORE_ITEM(\n  item_id    VARCHAR2(5),\n  item_type  VARCHAR2(15),  -- festive_pack or regular_pack\n  sq_ft      NUMBER         -- space one unit takes\n)",
+   "data": [
+    {
+     "name": "DARK_STORE_ITEM",
+     "cols": [
+      "item_id",
+      "item_type",
+      "sq_ft"
+     ],
+     "rows": [
+      [
+       "F1",
+       "festive_pack",
+       "30"
+      ],
+      [
+       "F2",
+       "festive_pack",
+       "20"
+      ],
+      [
+       "F3",
+       "festive_pack",
+       "25"
+      ],
+      [
+       "R1",
+       "regular_pack",
+       "15"
+      ],
+      [
+       "R2",
+       "regular_pack",
+       "10"
+      ]
+     ]
+    }
+   ],
+   "task": "A batch is one unit of every item of a type. Fit as many festive batches as possible into 500 sq ft, then regular batches into the rest. Return item_type and total item_count.",
+   "hint": "Sum sq_ft and count items per type, use FLOOR(500 / batch_sqft), then reuse the space left.",
+   "solution": "WITH summary AS (\n    SELECT item_type,\n           SUM(sq_ft) AS batch_sqft,\n           COUNT(*)   AS items_per_batch\n    FROM   dark_store_item\n    GROUP  BY item_type\n),\nfestive AS (\n    SELECT FLOOR(500 / batch_sqft) AS batches,\n           FLOOR(500 / batch_sqft) * batch_sqft AS used_sqft,\n           items_per_batch\n    FROM   summary\n    WHERE  item_type = 'festive_pack'\n)\nSELECT 'festive_pack' AS item_type,\n       f.batches * f.items_per_batch AS item_count\nFROM   festive f\nUNION ALL\nSELECT 'regular_pack',\n       FLOOR((500 - f.used_sqft) / s.batch_sqft) * s.items_per_batch\nFROM   summary s\nCROSS  JOIN festive f\nWHERE  s.item_type = 'regular_pack';",
+   "output_note": "A festive batch needs 75 sq ft: 6 batches use 450 sq ft (18 items). The 50 sq ft left fits 2 regular batches of 25 sq ft (4 items).",
+   "simple": "Think of packing a school bag: textbooks go in first, as many full sets as fit, then you fill the gaps with notebooks. We work out how big one full set is, see how many sets fit, and use the leftover space for the second type.",
+   "remember": "Priority first, FLOOR the batches, reuse the leftover.",
+   "why": "Aggregating per type turns the items into one batch size and item count. FLOOR enforces whole batches, and the second branch reuses the festive CTE to compute the remaining space, keeping the priority logic in one statement.",
+   "tip": "Say you would avoid hard-coding 500 by putting capacity in a parameter table or bind variable.",
+   "steps": [
+    {
+     "say": "Step one. Work out the size and item count of one full batch for each type.",
+     "find": "WITH summary AS (",
+     "to": "GROUP  BY item_type"
+    },
+    {
+     "say": "Step two. Fit as many whole festive batches as possible and note the space used.",
+     "find": "festive AS (",
+     "to": "WHERE  item_type = 'festive_pack'"
+    },
+    {
+     "say": "Step three. Report festive items: batches times items per batch.",
+     "find": "SELECT 'festive_pack' AS item_type,",
+     "to": "FROM   festive f"
+    },
+    {
+     "say": "Finally, fill the leftover space with whole regular batches.",
+     "find": "SELECT 'regular_pack',",
+     "to": "WHERE  s.item_type = 'regular_pack';"
+    }
+   ],
+   "tech": {
+    "pattern": "Maximize Prime Item Inventory",
+    "company": "Amazon",
+    "source": "DataLemur",
+    "url": "https://datalemur.com/questions"
+   },
+   "id": "f20261223-9",
+   "output": {
+    "cols": [
+     "item_type",
+     "item_count"
+    ],
+    "rows": [
+     [
+      "festive_pack",
+      "18"
+     ],
+     [
+      "regular_pack",
+      "4"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Partitioned outer join with running total",
+   "domain": "Railways",
+   "title": "Daily counter sales with zero-fill days",
+   "scenario": "A railway station in Lucknow tracks tickets sold at each booking counter. Days with no sales have no row, but the daily report must show every counter for every day with a running total.",
+   "schema": "TICKET_SALE(\n  counter_id  VARCHAR2(5),\n  sale_date   DATE,\n  tickets     NUMBER\n)",
+   "data": [
+    {
+     "name": "TICKET_SALE",
+     "cols": [
+      "counter_id",
+      "sale_date",
+      "tickets"
+     ],
+     "rows": [
+      [
+       "C1",
+       "01-12-2026",
+       "40"
+      ],
+      [
+       "C1",
+       "03-12-2026",
+       "25"
+      ],
+      [
+       "C1",
+       "04-12-2026",
+       "10"
+      ],
+      [
+       "C2",
+       "02-12-2026",
+       "30"
+      ],
+      [
+       "C2",
+       "04-12-2026",
+       "20"
+      ]
+     ]
+    }
+   ],
+   "task": "For 01-12-2026 to 04-12-2026, show every counter on every day with tickets (0 if none) and running_tickets, a running total per counter by date.",
+   "hint": "Generate the 4 days, then use PARTITION BY (counter_id) RIGHT OUTER JOIN so each counter gets every day.",
+   "solution": "WITH days AS (\n    SELECT DATE '2026-12-01' + LEVEL - 1 AS sale_date\n    FROM   dual\n    CONNECT BY LEVEL <= 4\n)\nSELECT t.counter_id,\n       d.sale_date,\n       NVL(SUM(t.tickets), 0) AS tickets,\n       SUM(NVL(SUM(t.tickets), 0)) OVER (PARTITION BY t.counter_id ORDER BY d.sale_date) AS running_tickets\nFROM   ticket_sale t\n       PARTITION BY (t.counter_id)\n       RIGHT OUTER JOIN days d\n       ON t.sale_date = d.sale_date\nGROUP  BY t.counter_id, d.sale_date\nORDER  BY t.counter_id, d.sale_date;",
+   "output_note": "C1 had no sales on 02-12 and C2 none on 01-12 and 03-12; they show 0 and the running total carries forward.",
+   "simple": "Think of a school attendance register where every child has a box for every day, even days they were absent. We make the list of days, then give each counter its own full set of days. Missing days get 0, and we keep a running total like a piggy bank.",
+   "remember": "Partitioned outer join = every group gets every date.",
+   "why": "A partitioned outer join performs the outer join separately for each counter_id, densifying sparse data without a CROSS JOIN of distinct counters. The window SUM over the grouped value then builds a running total that carries through zero days.",
+   "tip": "Mention that a plain outer join would create only one NULL-counter row per missing date, not one per counter.",
+   "steps": [
+    {
+     "say": "Step one. Generate the four report days with CONNECT BY level.",
+     "find": "WITH days AS (",
+     "to": "CONNECT BY LEVEL <= 4"
+    },
+    {
+     "say": "Step two. Partitioned outer join gives every counter its own copy of every day.",
+     "find": "FROM   ticket_sale t",
+     "to": "ON t.sale_date = d.sale_date"
+    },
+    {
+     "say": "Step three. Missing days become zero tickets with NVL.",
+     "find": "NVL(SUM(t.tickets), 0) AS tickets"
+    },
+    {
+     "say": "Finally, a window sum adds up tickets day by day for each counter.",
+     "find": "SUM(NVL(SUM(t.tickets), 0)) OVER",
+     "to": "ORDER  BY t.counter_id, d.sale_date;"
+    }
+   ],
+   "id": "f20261223-10",
+   "output": {
+    "cols": [
+     "counter_id",
+     "sale_date",
+     "tickets",
+     "running_tickets"
+    ],
+    "rows": [
+     [
+      "C1",
+      "01-12-2026",
+      "40",
+      "40"
+     ],
+     [
+      "C1",
+      "02-12-2026",
+      "0",
+      "40"
+     ],
+     [
+      "C1",
+      "03-12-2026",
+      "25",
+      "65"
+     ],
+     [
+      "C1",
+      "04-12-2026",
+      "10",
+      "75"
+     ],
+     [
+      "C2",
+      "01-12-2026",
+      "0",
+      "0"
+     ],
+     [
+      "C2",
+      "02-12-2026",
+      "30",
+      "30"
+     ],
+     [
+      "C2",
+      "03-12-2026",
+      "0",
+      "30"
+     ],
+     [
+      "C2",
+      "04-12-2026",
+      "20",
+      "50"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "PERCENTILE_DISC versus PERCENTILE_CONT median",
+   "domain": "Streaming and social media",
+   "title": "Median watch time per plan, two ways",
+   "scenario": "A streaming app compares typical session length per subscription plan. The product team wants the median as a real observed session length and also as an interpolated value.",
+   "schema": "WATCH_SESSION(\n  session_id  NUMBER,\n  plan        VARCHAR2(10),  -- BASIC or PREMIUM\n  minutes     NUMBER         -- minutes watched\n)",
+   "data": [
+    {
+     "name": "WATCH_SESSION",
+     "cols": [
+      "session_id",
+      "plan",
+      "minutes"
+     ],
+     "rows": [
+      [
+       "1",
+       "BASIC",
+       "20"
+      ],
+      [
+       "2",
+       "BASIC",
+       "35"
+      ],
+      [
+       "3",
+       "BASIC",
+       "50"
+      ],
+      [
+       "4",
+       "BASIC",
+       "90"
+      ],
+      [
+       "5",
+       "PREMIUM",
+       "60"
+      ],
+      [
+       "6",
+       "PREMIUM",
+       "75"
+      ],
+      [
+       "7",
+       "PREMIUM",
+       "120"
+      ]
+     ]
+    }
+   ],
+   "task": "For each plan, return median_disc using PERCENTILE_DISC(0.5) and median_cont using PERCENTILE_CONT(0.5) on minutes.",
+   "hint": "DISC returns an actual value from the data; CONT can interpolate between the two middle values.",
+   "solution": "SELECT plan,\n       PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY minutes) AS median_disc,\n       PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY minutes) AS median_cont\nFROM   watch_session\nGROUP  BY plan\nORDER  BY plan;",
+   "output_note": "BASIC has 4 sessions: DISC picks 35 (a real value), CONT averages 35 and 50 to give 42.5. PREMIUM has an odd count, so both give 75.",
+   "simple": "Imagine kids lined up by height and you want the middle one. With an odd number there is one middle kid. With an even number, DISC points at the shorter of the two middle kids, while CONT says the height halfway between them.",
+   "remember": "DISC picks a real row; CONT can land between rows.",
+   "why": "PERCENTILE_DISC returns the first value whose cumulative distribution reaches the percentile, so it is always an existing value. PERCENTILE_CONT linearly interpolates between neighbouring values, which matters only for even counts at the median.",
+   "tip": "Mention that MEDIAN(minutes) is equivalent to PERCENTILE_CONT(0.5).",
+   "steps": [
+    {
+     "say": "Step one. DISC sorts minutes per plan and picks an actual middle value.",
+     "find": "PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY minutes) AS median_disc"
+    },
+    {
+     "say": "Step two. CONT does the same but interpolates between the two middle values.",
+     "find": "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY minutes) AS median_cont"
+    },
+    {
+     "say": "Finally, group by plan so each plan gets its own medians.",
+     "find": "GROUP  BY plan",
+     "to": "ORDER  BY plan;"
+    }
+   ],
+   "id": "f20261223-11",
+   "output": {
+    "cols": [
+     "plan",
+     "median_disc",
+     "median_cont"
+    ],
+    "rows": [
+     [
+      "BASIC",
+      "35",
+      "42.5"
+     ],
+     [
+      "PREMIUM",
+      "75",
+      "75"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Day-weighted average balance with LEAD",
+   "domain": "Core banking/Savings",
+   "title": "Monthly average balance penalty check",
+   "scenario": "A bank charges a penalty when a savings account's monthly average balance (AMB) for December falls below 10,000 rupees. Balances are stored only on days they change and hold until the next change.",
+   "schema": "BALANCE_CHANGE(\n  account_no       VARCHAR2(10),\n  change_date      DATE,     -- day the balance changed\n  closing_balance  NUMBER    -- balance from this day on\n)",
+   "data": [
+    {
+     "name": "BALANCE_CHANGE",
+     "cols": [
+      "account_no",
+      "change_date",
+      "closing_balance"
+     ],
+     "rows": [
+      [
+       "A101",
+       "01-12-2026",
+       "5000"
+      ],
+      [
+       "A101",
+       "11-12-2026",
+       "20000"
+      ],
+      [
+       "A101",
+       "21-12-2026",
+       "8000"
+      ],
+      [
+       "A102",
+       "01-12-2026",
+       "12000"
+      ],
+      [
+       "A102",
+       "06-12-2026",
+       "3000"
+      ]
+     ]
+    }
+   ],
+   "task": "For December 2026 (31 days), compute each account's AMB = SUM(balance * days held) / 31, rounded to 2 decimals, and status PENALTY if AMB < 10000 else OK.",
+   "hint": "LEAD(change_date) gives the next change; use 01-01-2027 when there is none, and subtract to get days held.",
+   "solution": "WITH spans AS (\n    SELECT account_no, closing_balance,\n           NVL(LEAD(change_date) OVER (PARTITION BY account_no ORDER BY change_date),\n               DATE '2027-01-01') - change_date AS days_held\n    FROM   balance_change\n)\nSELECT account_no,\n       ROUND(SUM(closing_balance * days_held) / 31, 2) AS amb,\n       CASE WHEN SUM(closing_balance * days_held) / 31 < 10000\n            THEN 'PENALTY' ELSE 'OK' END AS status\nFROM   spans\nGROUP  BY account_no\nORDER  BY account_no;",
+   "output_note": "A101 ends the month at 8,000 but held 20,000 for 10 days, so its AMB is above 10,000. A102 dropped to 3,000 after 5 days and gets the penalty.",
+   "simple": "Think of a piggy bank you check every night for a month. Each amount counts once for every night it stayed the same. We add up those nightly amounts and divide by 31 days to get the true average.",
+   "remember": "Average balance = balance times days held, divided by days.",
+   "why": "LEAD turns each change row into a span ending at the next change, and NVL closes the last span at month end. Weighting balances by days held gives the time-weighted average banks use, unlike a simple AVG of rows.",
+   "tip": "Mention that a balance carried in from November would need a row dated 01-12 or a clip with GREATEST.",
+   "steps": [
+    {
+     "say": "Step one. For each balance, find the next change date with LEAD, or first January if none.",
+     "find": "WITH spans AS (",
+     "to": "FROM   balance_change"
+    },
+    {
+     "say": "Step two. Multiply each balance by its days held, add up and divide by thirty-one.",
+     "find": "ROUND(SUM(closing_balance * days_held) / 31, 2) AS amb"
+    },
+    {
+     "say": "Finally, flag accounts whose average is below ten thousand as penalty.",
+     "find": "CASE WHEN SUM(closing_balance * days_held) / 31 < 10000",
+     "to": "THEN 'PENALTY' ELSE 'OK' END AS status"
+    }
+   ],
+   "id": "f20261223-12",
+   "output": {
+    "cols": [
+     "account_no",
+     "amb",
+     "status"
+    ],
+    "rows": [
+     [
+      "A101",
+      "10903.23",
+      "OK"
+     ],
+     [
+      "A102",
+      "4451.61",
+      "PENALTY"
+     ]
+    ]
+   }
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Autonomous procedure without COMMIT (ORA-06519)",
+   "domain": "Cards/Fraud alerts",
+   "title": "Keep fraud alerts after a rollback",
+   "scenario": "A card fraud job logs an alert for every transaction above 50,000 rupees, then marks it. The main work may roll back, but alerts must survive. The first version of the logger failed with ORA-06519.",
+   "schema": "CARD_TXN(\n  txn_id   NUMBER,\n  card_no  VARCHAR2(10),\n  amount   NUMBER,\n  city     VARCHAR2(20)\n)\nFRAUD_ALERT(\n  alert_id  NUMBER,\n  txn_id    NUMBER,\n  reason    VARCHAR2(30)\n)",
+   "data": [
+    {
+     "name": "CARD_TXN",
+     "cols": [
+      "txn_id",
+      "card_no",
+      "amount",
+      "city"
+     ],
+     "rows": [
+      [
+       "1",
+       "XX1234",
+       "2500",
+       "Pune"
+      ],
+      [
+       "2",
+       "XX1234",
+       "95000",
+       "Dubai"
+      ],
+      [
+       "3",
+       "XX5678",
+       "1200",
+       "Delhi"
+      ],
+      [
+       "4",
+       "XX5678",
+       "78000",
+       "Lagos"
+      ]
+     ]
+    },
+    {
+     "name": "FRAUD_ALERT",
+     "cols": [
+      "alert_id",
+      "txn_id",
+      "reason"
+     ],
+     "rows": []
+    }
+   ],
+   "task": "Write log_alert as an autonomous procedure that really saves the alert, then run the block that logs high-value transactions, updates them and finally rolls back.",
+   "hint": "An autonomous transaction must end with its own COMMIT or ROLLBACK before returning.",
+   "solution": "CREATE OR REPLACE PROCEDURE log_alert (\n    p_txn_id IN NUMBER,\n    p_reason IN VARCHAR2\n) IS\n    PRAGMA AUTONOMOUS_TRANSACTION;\nBEGIN\n    INSERT INTO fraud_alert (alert_id, txn_id, reason)\n    VALUES (p_txn_id * 10, p_txn_id, p_reason);\n    COMMIT;\nEND log_alert;\n/\n\nBEGIN\n    FOR t IN (SELECT txn_id FROM card_txn WHERE amount > 50000 ORDER BY txn_id) LOOP\n        log_alert(t.txn_id, 'HIGH VALUE');\n        UPDATE card_txn SET city = 'BLOCKED' WHERE txn_id = t.txn_id;\n    END LOOP;\n    ROLLBACK;\nEND;\n/",
+   "output": {
+    "cols": [
+     "alert_id",
+     "txn_id",
+     "reason"
+    ],
+    "rows": [
+     [
+      "20",
+      "2",
+      "HIGH VALUE"
+     ],
+     [
+      "40",
+      "4",
+      "HIGH VALUE"
+     ]
+    ]
+   },
+   "output_note": "FRAUD_ALERT after the block: both alerts are kept, while the city updates in CARD_TXN are rolled back. Without the COMMIT, the first call fails with ORA-06519: active autonomous transaction detected and rolled back.",
+   "simple": "Think of a security guard writing in his own diary while the shopkeeper writes in the shop ledger. If the shopkeeper tears up his page, the guard's diary is untouched. But the guard must actually close and sign his diary entry, or it is thrown away.",
+   "remember": "Autonomous block must COMMIT before it returns.",
+   "why": "PRAGMA AUTONOMOUS_TRANSACTION runs the procedure in an independent transaction, so its COMMIT does not commit the caller's update and the caller's ROLLBACK does not undo the alert. Returning with uncommitted autonomous work raises ORA-06519 and rolls that work back.",
+   "tip": "Say autonomous transactions are for logging and auditing only, never for business data that must stay consistent with the caller.",
+   "steps": [
+    {
+     "say": "Step one. The pragma makes the logger run in its own separate transaction.",
+     "find": "PRAGMA AUTONOMOUS_TRANSACTION;"
+    },
+    {
+     "say": "Step two. Insert the alert and commit inside the logger, so it cannot fail with ORA-06519.",
+     "find": "INSERT INTO fraud_alert (alert_id, txn_id, reason)",
+     "to": "COMMIT;"
+    },
+    {
+     "say": "Step three. The main loop logs each big transaction and marks its city as blocked.",
+     "find": "FOR t IN (SELECT txn_id FROM card_txn WHERE amount > 50000 ORDER BY txn_id) LOOP",
+     "to": "END LOOP;"
+    },
+    {
+     "say": "Finally, the rollback undoes the city updates, but the alerts stay saved.",
+     "find": "ROLLBACK;"
+    }
+   ],
+   "id": "f20261223-13"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Associative array missing key NO_DATA_FOUND",
+   "domain": "E-commerce",
+   "title": "Apply coupons safely from a lookup array",
+   "scenario": "An e-commerce site loads coupon codes into a PL/SQL associative array to price year-end sale orders. One order has a code that does not exist, and the first version crashed with ORA-01403.",
+   "schema": "COUPON(\n  code  VARCHAR2(20),\n  pct   NUMBER   -- discount percent\n)\nCART_ORDER(\n  order_id     NUMBER,\n  coupon_code  VARCHAR2(20),\n  amount       NUMBER,\n  payable      NUMBER   -- to be filled\n)",
+   "data": [
+    {
+     "name": "COUPON",
+     "cols": [
+      "code",
+      "pct"
+     ],
+     "rows": [
+      [
+       "FEST10",
+       "10"
+      ],
+      [
+       "NEWYR20",
+       "20"
+      ],
+      [
+       "SAVE5",
+       "5"
+      ]
+     ]
+    },
+    {
+     "name": "CART_ORDER",
+     "cols": [
+      "order_id",
+      "coupon_code",
+      "amount",
+      "payable"
+     ],
+     "rows": [
+      [
+       "1",
+       "FEST10",
+       "2000",
+       "NULL"
+      ],
+      [
+       "2",
+       "BOGUS",
+       "1500",
+       "NULL"
+      ],
+      [
+       "3",
+       "SAVE5",
+       "800",
+       "NULL"
+      ],
+      [
+       "4",
+       "NEWYR20",
+       "5000",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "task": "Load coupons into an array indexed by code, then set payable for every order. Unknown codes get 0% discount instead of failing.",
+   "hint": "Check l_map.EXISTS(code) before reading l_map(code).",
+   "solution": "DECLARE\n    TYPE t_coupon IS TABLE OF NUMBER INDEX BY VARCHAR2(20);\n    l_map t_coupon;\n    l_pct NUMBER;\nBEGIN\n    FOR c IN (SELECT code, pct FROM coupon) LOOP\n        l_map(c.code) := c.pct;\n    END LOOP;\n\n    FOR o IN (SELECT order_id, coupon_code, amount FROM cart_order) LOOP\n        IF l_map.EXISTS(o.coupon_code) THEN\n            l_pct := l_map(o.coupon_code);\n        ELSE\n            l_pct := 0;\n        END IF;\n\n        UPDATE cart_order\n        SET    payable = o.amount * (100 - l_pct) / 100\n        WHERE  order_id = o.order_id;\n    END LOOP;\n    COMMIT;\nEND;\n/",
+   "output": {
+    "cols": [
+     "order_id",
+     "coupon_code",
+     "amount",
+     "payable"
+    ],
+    "rows": [
+     [
+      "1",
+      "FEST10",
+      "2000",
+      "1800"
+     ],
+     [
+      "2",
+      "BOGUS",
+      "1500",
+      "1500"
+     ],
+     [
+      "3",
+      "SAVE5",
+      "800",
+      "760"
+     ],
+     [
+      "4",
+      "NEWYR20",
+      "5000",
+      "4000"
+     ]
+    ]
+   },
+   "output_note": "CART_ORDER after the block. Reading l_map('BOGUS') directly would raise NO_DATA_FOUND (ORA-01403) and stop the whole loop.",
+   "simple": "Think of a phone contact list: asking for a name that is not saved gives an error. So before calling, we first check if the name exists. If it does not, we simply give no discount and move on.",
+   "remember": "Check EXISTS before reading an associative array key.",
+   "why": "Reading a non-existent element of an associative array raises NO_DATA_FOUND, just like SELECT INTO with no rows. The EXISTS method returns TRUE or FALSE without raising, so the code can choose a default.",
+   "tip": "Mention that in a function called from SQL, this NO_DATA_FOUND would silently return NULL instead of an error.",
+   "steps": [
+    {
+     "say": "Step one. Declare an array indexed by coupon code and load every coupon into it.",
+     "find": "TYPE t_coupon IS TABLE OF NUMBER INDEX BY VARCHAR2(20);",
+     "to": "l_map(c.code) := c.pct;"
+    },
+    {
+     "say": "Step two. For each order, check the code exists before reading it; otherwise use zero percent.",
+     "find": "IF l_map.EXISTS(o.coupon_code) THEN",
+     "to": "END IF;"
+    },
+    {
+     "say": "Finally, update the payable amount and commit.",
+     "find": "UPDATE cart_order",
+     "to": "COMMIT;"
+    }
+   ],
+   "id": "f20261223-14"
+  },
+  {
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Statement trigger fires once per multi-row INSERT",
+   "domain": "Education and ed-tech",
+   "title": "How often do enrolment triggers fire?",
+   "scenario": "An ed-tech platform in Noida bulk-loads course enrolments from a staging table. Auditors want one audit row per student and one per load, so the team adds a row-level and a statement-level trigger.",
+   "schema": "STAGE_ENROLMENT(\n  student_id  NUMBER,\n  course_id   VARCHAR2(10)\n)\nENROLMENT(\n  student_id  NUMBER,\n  course_id   VARCHAR2(10)\n)\nENROL_AUDIT(\n  level_name  VARCHAR2(10),  -- ROW or STATEMENT\n  student_id  NUMBER\n)",
+   "data": [
+    {
+     "name": "STAGE_ENROLMENT",
+     "cols": [
+      "student_id",
+      "course_id"
+     ],
+     "rows": [
+      [
+       "501",
+       "SQL101"
+      ],
+      [
+       "502",
+       "SQL101"
+      ],
+      [
+       "503",
+       "PLS201"
+      ]
+     ]
+    },
+    {
+     "name": "ENROLMENT",
+     "cols": [
+      "student_id",
+      "course_id"
+     ],
+     "rows": []
+    },
+    {
+     "name": "ENROL_AUDIT",
+     "cols": [
+      "level_name",
+      "student_id"
+     ],
+     "rows": []
+    }
+   ],
+   "task": "Create an AFTER INSERT row trigger and an AFTER INSERT statement trigger on ENROLMENT that write to ENROL_AUDIT, load all staging rows in one INSERT ... SELECT, and count audit rows by level.",
+   "hint": "Only FOR EACH ROW triggers fire per row; without it, the trigger fires once per statement.",
+   "solution": "CREATE OR REPLACE TRIGGER trg_enrol_row\nAFTER INSERT ON enrolment\nFOR EACH ROW\nBEGIN\n    INSERT INTO enrol_audit (level_name, student_id)\n    VALUES ('ROW', :NEW.student_id);\nEND;\n/\n\nCREATE OR REPLACE TRIGGER trg_enrol_stmt\nAFTER INSERT ON enrolment\nBEGIN\n    INSERT INTO enrol_audit (level_name, student_id)\n    VALUES ('STATEMENT', NULL);\nEND;\n/\n\nINSERT INTO enrolment (student_id, course_id)\nSELECT student_id, course_id FROM stage_enrolment;\n\nSELECT level_name, COUNT(*) AS times_fired\nFROM   enrol_audit\nGROUP  BY level_name\nORDER  BY level_name;",
+   "output": {
+    "cols": [
+     "level_name",
+     "times_fired"
+    ],
+    "rows": [
+     [
+      "ROW",
+      "3"
+     ],
+     [
+      "STATEMENT",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "One INSERT ... SELECT of 3 rows fires the row trigger 3 times and the statement trigger once. The statement trigger would fire even if the SELECT returned 0 rows.",
+   "simple": "Think of a school bus: the conductor stamps every child's ticket, but the driver logs the trip only once. The row trigger is the conductor, firing for each student. The statement trigger is the driver, firing once per insert.",
+   "remember": "FOR EACH ROW = per row; without it = once per statement.",
+   "why": "Row-level triggers run once for each affected row and can use :NEW and :OLD. Statement-level triggers run once per DML statement regardless of row count, even zero, and cannot reference :NEW.",
+   "tip": "Mention that a compound trigger can combine both timing points and share state between them.",
+   "steps": [
+    {
+     "say": "Step one. The row trigger has FOR EACH ROW, so it logs every inserted student.",
+     "find": "CREATE OR REPLACE TRIGGER trg_enrol_row",
+     "to": "VALUES ('ROW', :NEW.student_id);"
+    },
+    {
+     "say": "Step two. The statement trigger has no FOR EACH ROW, so it logs once per insert.",
+     "find": "CREATE OR REPLACE TRIGGER trg_enrol_stmt",
+     "to": "VALUES ('STATEMENT', NULL);"
+    },
+    {
+     "say": "Step three. One insert select loads all three staging rows.",
+     "find": "INSERT INTO enrolment (student_id, course_id)",
+     "to": "SELECT student_id, course_id FROM stage_enrolment;"
+    },
+    {
+     "say": "Finally, counting the audit table shows three row entries and one statement entry.",
+     "find": "SELECT level_name, COUNT(*) AS times_fired",
+     "to": "ORDER  BY level_name;"
+    }
+   ],
+   "id": "f20261223-15"
   }
  ],
  "lessons": [
@@ -48909,6 +50582,17 @@
    "example": "WITH staging_data AS (\n  SELECT LEVEL AS emp_id, 'STAFF_' || LEVEL AS emp_name\n  FROM   dual\n  CONNECT BY LEVEL <= 3\n)\nSELECT emp_id, emp_name\nFROM   staging_data;",
    "gotcha": "Executing any SELECT or DML on the modified table before committing raises ORA-12838: cannot read/modify an object after modifying it in parallel or direct path.",
    "line": "Interviewers frequently ask why ORA-12838 occurs right after an APPEND insert—explain that uncommitted direct-path blocks above the high-water mark cannot be read through the buffer cache."
+  },
+  {
+   "id": "fl20261223",
+   "concept": "KEEP DENSE_RANK FIRST and LAST",
+   "why": "KEEP lets an aggregate return a value from the first or last row by some order, such as the latest rate, in one pass.",
+   "simple": "Think of a passbook: the biggest amount on the page is not the same as the amount on the last line. KEEP LAST tells Oracle to look only at the last line by date and give its value. KEEP FIRST does the same for the first line.",
+   "remember": "KEEP picks the row by order, then aggregates it.",
+   "explain": "The syntax is AGG(col) KEEP (DENSE_RANK FIRST|LAST ORDER BY sort_col). Oracle first ranks rows by sort_col, keeps only rows with the first or last rank, and then applies the aggregate to those rows. The outer MAX or MIN only matters as a tie-breaker when several rows share the same sort value. It works with GROUP BY and also as an analytic function with OVER (PARTITION BY ...).",
+   "example": "WITH rates AS (\n  SELECT DATE '2026-12-19' AS rate_date, 90.95 AS rate FROM dual UNION ALL\n  SELECT DATE '2026-12-22', 90.60 FROM dual UNION ALL\n  SELECT DATE '2026-12-23', 90.80 FROM dual\n)\nSELECT MAX(rate) AS highest_rate,\n       MAX(rate) KEEP (DENSE_RANK LAST ORDER BY rate_date) AS latest_rate\nFROM   rates;",
+   "gotcha": "If rate_date can be NULL, DENSE_RANK LAST sorts NULLs last by default, so the NULL-dated row becomes the latest unless you add NULLS FIRST.",
+   "line": "Interviewers like KEEP as the one-pass alternative to ROW_NUMBER for latest-value-per-group, without a subquery."
   }
  ]
 }

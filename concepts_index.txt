@@ -490,6 +490,21 @@ f20261223-107|A|sql|Gaps and islands login streak|Gaming
 f20261223-108|A|sql|Default RANGE frame with ties|E-commerce
 f20261223-109|A|plsql|SQL%BULK_ROWCOUNT after FORALL|Retail
 f20261223-110|A|plsql|NO_DATA_FOUND default in a function|E-commerce
+f20261223-1|E|sql|Searched CASE with slab boundaries|Electricity and utilities
+f20261223-2|E|sql|INNER JOIN then COUNT per group|Fitness
+f20261223-3|E|sql|ADD_MONTHS at month end|Gadgets/Electronics retail
+f20261223-4|M|sql|Busiest day per city with RANK ties|Airlines and travel TREND:New Year 2027 Travel Rush
+f20261223-5|M|sql|KEEP DENSE_RANK LAST for latest rate|Treasury/Forex desk TREND:Rupee Falls Against Dollar
+f20261223-6|M|sql|Repeat within 7 days using LEAD|Food delivery
+f20261223-7|M|sql|NTILE with uneven bucket sizes|Telecom
+f20261223-8|M|sql|NULL status lost in <> filter|Hotels
+f20261223-9|A|sql|Fill capacity by priority with FLOOR|Quick commerce TECH:Maximize Prime Item Inventory
+f20261223-10|A|sql|Partitioned outer join with running total|Railways
+f20261223-11|A|sql|PERCENTILE_DISC versus PERCENTILE_CONT median|Streaming and social media
+f20261223-12|A|sql|Day-weighted average balance with LEAD|Core banking/Savings
+f20261223-13|A|plsql|Autonomous procedure without COMMIT (ORA-06519)|Cards/Fraud alerts
+f20261223-14|A|plsql|Associative array missing key NO_DATA_FOUND|E-commerce
+f20261223-15|A|plsql|Statement trigger fires once per multi-row INSERT|Education and ed-tech
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -535,3 +550,4 @@ fl20261217|lesson|FORALL with SAVE EXCEPTIONS in PL/SQL
 fl20261218|lesson|COUNT(*) versus COUNT(column)
 fl20261219|lesson|NOCOPY compiler hint in PL/SQL
 fl20261220|lesson|Direct-path INSERT with APPEND hint
+fl20261223|lesson|KEEP DENSE_RANK FIRST and LAST
