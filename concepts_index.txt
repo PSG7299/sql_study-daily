@@ -742,6 +742,37 @@ f20261223-828|A|sql|MERGE with aggregated USING subquery|Logistics/Warehouse sto
 f20261223-829|A|plsql|CASE WHEN EXISTS existence check|E-commerce/Coupons
 f20261223-830|A|plsql|PLS-00405 fixed with SELECT INTO|Insurance/Policy premiums
 f20261223-831|A|plsql|BULK COLLECT from a MINUS subquery|Education/School attendance
+f20261223-901|E|sql|Number rows with CONNECT BY LEVEL|Healthcare/OPD tokens
+f20261223-902|E|sql|START WITH picks the starting node|Education/School staff
+f20261223-903|E|sql|LEVEL with LPAD indentation|E-commerce/Category menu
+f20261223-904|E|sql|CONNECT_BY_ISLEAF finds the last level|Logistics/Warehouse bins
+f20261223-905|E|sql|Missing numbers with LEVEL and MINUS|Electricity/Bill book
+f20261223-906|E|sql|PRIOR column shows the parent|Sports/Cricket academy
+f20261223-907|M|sql|Breadcrumb with SYS_CONNECT_BY_PATH|Real estate/Location tree
+f20261223-908|M|sql|CONNECT_BY_ROOT names the top boss|HR/Org chart
+f20261223-909|M|sql|Walk up the tree by flipping PRIOR|Logistics/Hub network
+f20261223-910|M|sql|Prune a branch inside CONNECT BY|Retail/Category tree
+f20261223-911|M|sql|GROUP BY LEVEL counts per depth|Social media/Comment replies
+f20261223-912|M|sql|Recursive WITH stops at a threshold|Streaming/Video shares
+f20261223-913|M|sql|Number islands with value minus ROW_NUMBER|Airlines/Seat map
+f20261223-914|M|sql|Missing date ranges with LEAD|Telecom/Tower uptime log
+f20261223-915|M|sql|Status runs with two ROW_NUMBERs|Ride-hailing/Driver status
+f20261223-916|M|sql|MATCH_RECOGNIZE quantifier {3,}|Food delivery/Rider performance
+f20261223-917|M|sql|First gap when number 1 is free|Banking/Bank lockers
+f20261223-918|M|sql|Month islands with ADD_MONTHS|Banking/Salary accounts
+f20261223-919|A|sql|NOCYCLE with CONNECT_BY_ISCYCLE|HR/Leave delegation
+f20261223-920|A|sql|CYCLE clause in recursive WITH|Airlines/Route network
+f20261223-921|A|sql|Cheapest path with recursive WITH|Logistics/Road freight
+f20261223-922|A|sql|MATCH_NUMBER with ALL ROWS PER MATCH|Healthcare/Patient vitals
+f20261223-923|A|sql|MATCH_RECOGNIZE with PREV for date runs|Hotels/Guest stays
+f20261223-924|A|sql|Running SUM inside DEFINE|E-commerce/Order picking
+f20261223-925|A|sql|Three consecutive days after DISTINCT dates|Banking/UPI payments TECH:User Shopping Sprees
+f20261223-926|A|sql|Split CSV on many rows with PRIOR SYS_GUID|Ed-tech/Elective choices
+f20261223-927|A|sql|Capped running total with recursive WITH|Gaming/Player energy
+f20261223-928|A|sql|SEARCH BREADTH FIRST visit order|Electricity/Power grid
+f20261223-929|A|plsql|Recursive PL/SQL function over a tree|Retail/Franchise sales
+f20261223-930|A|plsql|Catch ORA-01436 with EXCEPTION_INIT|Telecom/Reseller network
+f20261223-931|A|plsql|Streak counter in a cursor loop|Fitness/Step goals
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED

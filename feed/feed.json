@@ -74915,6 +74915,3192 @@
    ],
    "id": "f20261223-831",
    "by": "claude"
+  },
+  {
+   "id": "f20261223-901",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Number rows with CONNECT BY LEVEL",
+   "domain": "Healthcare/OPD tokens",
+   "title": "Print five OPD token slots",
+   "scenario": "A clinic in Indore prints token slips before the morning OPD opens at 09:00. Dr. Mehta sees one patient every 15 minutes and takes 5 patients.",
+   "schema": "DUAL(\n  dummy VARCHAR2(1)  -- Oracle's one-row table\n)",
+   "data": [
+    {
+     "name": "DUAL",
+     "cols": [
+      "dummy"
+     ],
+     "rows": [
+      [
+       "X"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "token_no",
+     "slot_time"
+    ],
+    "rows": [
+     [
+      "1",
+      "09:00"
+     ],
+     [
+      "2",
+      "09:15"
+     ],
+     [
+      "3",
+      "09:30"
+     ],
+     [
+      "4",
+      "09:45"
+     ],
+     [
+      "5",
+      "10:00"
+     ]
+    ]
+   },
+   "task": "Return token numbers 1 to 5 with the slot time for 24-12-2026, starting 09:00, 15 minutes apart.",
+   "hint": "CONNECT BY LEVEL <= 5 on DUAL makes 5 rows, and LEVEL is the row number.",
+   "solution": "SELECT LEVEL AS token_no,\n       TO_CHAR(DATE '2026-12-24' + 9/24 + (LEVEL - 1) * 15/1440, 'HH24:MI') AS slot_time\nFROM   dual\nCONNECT BY LEVEL <= 5;",
+   "simple": "Think of a roll of raffle tickets: you tear off ticket 1, 2, 3 until you reach 5. DUAL has just one row, and CONNECT BY LEVEL keeps copying it until LEVEL reaches 5. Each copy gets its number and a time 15 minutes later.",
+   "remember": "CONNECT BY LEVEL <= n counts 1 to n.",
+   "why": "On a one-row table, CONNECT BY LEVEL <= 5 keeps joining the row to itself, producing rows with LEVEL 1 to 5. A DATE plus a fraction adds part of a day, so 15/1440 is 15 minutes.",
+   "tip": "Say this trick is safe on DUAL but multiplies rows on a real table with many rows.",
+   "steps": [
+    {
+     "say": "Step one. Connect by level makes five rows from the one row of dual.",
+     "find": "CONNECT BY LEVEL <= 5;"
+    },
+    {
+     "say": "Step two. Level is the token number.",
+     "find": "SELECT LEVEL AS token_no,"
+    },
+    {
+     "say": "Finally, each token adds fifteen minutes after nine. Token five is at ten o'clock.",
+     "find": "TO_CHAR(DATE '2026-12-24'"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-902",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "START WITH picks the starting node",
+   "domain": "Education/School staff",
+   "title": "Everyone under the vice principal",
+   "scenario": "A Lucknow school keeps its staff tree in one table. The vice principal wants a list of herself and everyone who reports to her, directly or through someone else.",
+   "schema": "STAFF(\n  staff_id   NUMBER,\n  name       VARCHAR2(20),\n  reports_to NUMBER  -- staff_id of the boss, NULL for the principal\n)",
+   "data": [
+    {
+     "name": "STAFF",
+     "cols": [
+      "staff_id",
+      "name",
+      "reports_to"
+     ],
+     "rows": [
+      [
+       "1",
+       "Anita",
+       "NULL"
+      ],
+      [
+       "2",
+       "Ravina",
+       "1"
+      ],
+      [
+       "3",
+       "Meena",
+       "2"
+      ],
+      [
+       "4",
+       "Suresh",
+       "2"
+      ],
+      [
+       "5",
+       "Kavya",
+       "1"
+      ],
+      [
+       "6",
+       "Arjun",
+       "5"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "staff_id",
+     "name",
+     "lvl"
+    ],
+    "rows": [
+     [
+      "2",
+      "Ravina",
+      "1"
+     ],
+     [
+      "3",
+      "Meena",
+      "2"
+     ],
+     [
+      "4",
+      "Suresh",
+      "2"
+     ]
+    ]
+   },
+   "task": "List Ravina (staff 2) and everyone under her with their level, by level and staff_id.",
+   "hint": "START WITH staff_id = 2, then CONNECT BY PRIOR staff_id = reports_to.",
+   "solution": "SELECT staff_id, name, LEVEL AS lvl\nFROM   staff\nSTART  WITH staff_id = 2\nCONNECT BY PRIOR staff_id = reports_to\nORDER  BY lvl, staff_id;",
+   "simple": "Think of a family tree where you start from one aunt instead of the great-grandmother. START WITH says where to begin. CONNECT BY PRIOR says 'my children are the people whose boss is me'. Kavya and Arjun are in another branch, so they are left out.",
+   "remember": "START WITH = where the walk begins.",
+   "why": "START WITH chooses the root rows, and CONNECT BY PRIOR staff_id = reports_to finds each row's children. LEVEL is 1 for the start row and grows by one per step down.",
+   "tip": "Say PRIOR goes on the parent's column when you walk down the tree.",
+   "steps": [
+    {
+     "say": "Step one. Start the walk at Ravina, staff two.",
+     "find": "START  WITH staff_id = 2"
+    },
+    {
+     "say": "Step two. Children are the people whose boss is the row before.",
+     "find": "CONNECT BY PRIOR staff_id = reports_to"
+    },
+    {
+     "say": "Finally, Meena and Suresh come at level two. Kavya's branch is not included.",
+     "find": "ORDER  BY lvl, staff_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-903",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "LEVEL with LPAD indentation",
+   "domain": "E-commerce/Category menu",
+   "title": "Indented category menu for the app",
+   "scenario": "A shopping app shows its category menu as an indented list. Sub-categories must appear under their parent, pushed two spaces right for every level.",
+   "schema": "CATEGORIES(\n  cat_id    NUMBER,\n  cat_name  VARCHAR2(20),\n  parent_id NUMBER  -- NULL for top categories\n)",
+   "data": [
+    {
+     "name": "CATEGORIES",
+     "cols": [
+      "cat_id",
+      "cat_name",
+      "parent_id"
+     ],
+     "rows": [
+      [
+       "10",
+       "Electronics",
+       "NULL"
+      ],
+      [
+       "11",
+       "Mobiles",
+       "10"
+      ],
+      [
+       "12",
+       "Laptops",
+       "10"
+      ],
+      [
+       "13",
+       "Gaming Laptops",
+       "12"
+      ],
+      [
+       "20",
+       "Fashion",
+       "NULL"
+      ],
+      [
+       "21",
+       "Sarees",
+       "20"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "menu"
+    ],
+    "rows": [
+     [
+      "Electronics"
+     ],
+     [
+      "  Mobiles"
+     ],
+     [
+      "  Laptops"
+     ],
+     [
+      "    Gaming Laptops"
+     ],
+     [
+      "Fashion"
+     ],
+     [
+      "  Sarees"
+     ]
+    ]
+   },
+   "output_note": "Leading spaces are part of the values. At level 1 LPAD returns NULL, and NULL || name is just the name in Oracle.",
+   "task": "Show the menu as one column, indented two spaces per level, children under parents, siblings by cat_id.",
+   "hint": "LPAD(' ', 2 * (LEVEL - 1)) makes the spaces; ORDER SIBLINGS BY keeps the tree shape.",
+   "solution": "SELECT LPAD(' ', 2 * (LEVEL - 1)) || cat_name AS menu\nFROM   categories\nSTART  WITH parent_id IS NULL\nCONNECT BY PRIOR cat_id = parent_id\nORDER  SIBLINGS BY cat_id;",
+   "simple": "Think of a notebook index where sub-topics are written a little to the right. LEVEL tells how deep each category is. LPAD adds two spaces for each step down, so Gaming Laptops is pushed four spaces in.",
+   "remember": "LPAD by LEVEL draws the tree as text.",
+   "why": "LEVEL is 1 for top categories and grows by one per step down. LPAD(' ', 2 * (LEVEL - 1)) builds the indent, and ORDER SIBLINGS BY sorts children within each parent without breaking the hierarchy order.",
+   "tip": "Mention a plain ORDER BY would scatter children away from their parents.",
+   "steps": [
+    {
+     "say": "Step one. Start from top categories with no parent.",
+     "find": "START  WITH parent_id IS NULL"
+    },
+    {
+     "say": "Step two. Add two spaces for every level below the top.",
+     "find": "SELECT LPAD(' ', 2 * (LEVEL - 1)) || cat_name AS menu"
+    },
+    {
+     "say": "Finally, siblings are sorted without breaking the tree. Gaming Laptops sits under Laptops.",
+     "find": "ORDER  SIBLINGS BY cat_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-904",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "CONNECT_BY_ISLEAF finds the last level",
+   "domain": "Logistics/Warehouse bins",
+   "title": "Locations with nothing stored under them",
+   "scenario": "A Bhiwandi warehouse is split into zones and racks. Stock is placed only in locations that have nothing under them. Zone B has no racks yet.",
+   "schema": "LOCATIONS(\n  loc_id    VARCHAR2(3),\n  loc_name  VARCHAR2(20),\n  parent_id VARCHAR2(3)  -- NULL for the warehouse\n)",
+   "data": [
+    {
+     "name": "LOCATIONS",
+     "cols": [
+      "loc_id",
+      "loc_name",
+      "parent_id"
+     ],
+     "rows": [
+      [
+       "W1",
+       "Bhiwandi Warehouse",
+       "NULL"
+      ],
+      [
+       "Z1",
+       "Zone A",
+       "W1"
+      ],
+      [
+       "Z2",
+       "Zone B",
+       "W1"
+      ],
+      [
+       "R1",
+       "Rack A1",
+       "Z1"
+      ],
+      [
+       "R2",
+       "Rack A2",
+       "Z1"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "loc_id",
+     "loc_name"
+    ],
+    "rows": [
+     [
+      "R1",
+      "Rack A1"
+     ],
+     [
+      "R2",
+      "Rack A2"
+     ],
+     [
+      "Z2",
+      "Zone B"
+     ]
+    ]
+   },
+   "task": "List every location that has no child location, by loc_id.",
+   "hint": "CONNECT_BY_ISLEAF is 1 when a row has no children.",
+   "solution": "SELECT loc_id, loc_name\nFROM   locations\nWHERE  CONNECT_BY_ISLEAF = 1\nSTART  WITH parent_id IS NULL\nCONNECT BY PRIOR loc_id = parent_id\nORDER  BY loc_id;",
+   "simple": "Think of a tree: the leaves are at the ends of the branches, with nothing growing from them. CONNECT_BY_ISLEAF puts a 1 on those end rows. Zone B has no racks, so it is a leaf too.",
+   "remember": "CONNECT_BY_ISLEAF = 1 means nothing below me.",
+   "why": "CONNECT_BY_ISLEAF returns 1 when the current row has no child in the hierarchy being walked, else 0. The WHERE clause is applied after the tree is built, so filtering on it is safe.",
+   "tip": "Say a leaf can be at any level, not only the deepest one.",
+   "steps": [
+    {
+     "say": "Step one. Walk the tree from the warehouse down.",
+     "find": "START  WITH parent_id IS NULL",
+     "to": "CONNECT BY PRIOR loc_id = parent_id"
+    },
+    {
+     "say": "Step two. Keep only rows with nothing under them.",
+     "find": "WHERE  CONNECT_BY_ISLEAF = 1"
+    },
+    {
+     "say": "Finally, the two racks and empty Zone B are leaves.",
+     "find": "ORDER  BY loc_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-905",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Missing numbers with LEVEL and MINUS",
+   "domain": "Electricity/Bill book",
+   "title": "Find the missing bill numbers",
+   "scenario": "An electricity office in Nagpur issues bills numbered 1 to 8 from one book. The auditor wants to know which bill numbers are missing from the system.",
+   "schema": "BILLS(\n  bill_no  NUMBER,\n  consumer VARCHAR2(20),\n  amount   NUMBER  -- rupees\n)\nDUAL(\n  dummy VARCHAR2(1)\n)",
+   "data": [
+    {
+     "name": "BILLS",
+     "cols": [
+      "bill_no",
+      "consumer",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "Gupta",
+       "840"
+      ],
+      [
+       "2",
+       "Joshi",
+       "1210"
+      ],
+      [
+       "4",
+       "Khan",
+       "560"
+      ],
+      [
+       "5",
+       "Patil",
+       "990"
+      ],
+      [
+       "7",
+       "Rao",
+       "1430"
+      ],
+      [
+       "8",
+       "Shah",
+       "720"
+      ]
+     ]
+    },
+    {
+     "name": "DUAL",
+     "cols": [
+      "dummy"
+     ],
+     "rows": [
+      [
+       "X"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "bill_no"
+    ],
+    "rows": [
+     [
+      "3"
+     ],
+     [
+      "6"
+     ]
+    ]
+   },
+   "task": "Return the bill numbers from 1 to 8 that are not in BILLS, smallest first.",
+   "hint": "Make 1 to 8 with CONNECT BY LEVEL, then MINUS the issued numbers.",
+   "solution": "SELECT LEVEL AS bill_no FROM dual CONNECT BY LEVEL <= 8\nMINUS\nSELECT bill_no FROM bills\nORDER  BY bill_no;",
+   "simple": "Think of a class roll call from 1 to 8 where some children are absent. First you write all numbers 1 to 8. Then you cross out the numbers that answered. What is left is the missing bills.",
+   "remember": "Full list MINUS what exists = what is missing.",
+   "why": "CONNECT BY LEVEL <= 8 on DUAL generates the full range 1 to 8. MINUS returns rows from the first query that are not in the second, also removing duplicates.",
+   "tip": "Mention the ORDER BY goes once at the end of the whole set query.",
+   "steps": [
+    {
+     "say": "Step one. Make every number from one to eight.",
+     "find": "SELECT LEVEL AS bill_no FROM dual CONNECT BY LEVEL <= 8"
+    },
+    {
+     "say": "Step two. Take away the bill numbers that exist.",
+     "find": "MINUS",
+     "to": "SELECT bill_no FROM bills"
+    },
+    {
+     "say": "Finally, bills three and six are missing.",
+     "find": "ORDER  BY bill_no;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-906",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "PRIOR column shows the parent",
+   "domain": "Sports/Cricket academy",
+   "title": "Show each player's coach name",
+   "scenario": "A cricket academy in Pune has a head coach, assistant coaches and players. Each person row stores the id of their coach. The office wants names side by side.",
+   "schema": "ACADEMY(\n  person_id NUMBER,\n  name      VARCHAR2(20),\n  coach_id  NUMBER  -- NULL for the head coach\n)",
+   "data": [
+    {
+     "name": "ACADEMY",
+     "cols": [
+      "person_id",
+      "name",
+      "coach_id"
+     ],
+     "rows": [
+      [
+       "1",
+       "Rahul",
+       "NULL"
+      ],
+      [
+       "2",
+       "Priya",
+       "1"
+      ],
+      [
+       "3",
+       "Imran",
+       "1"
+      ],
+      [
+       "4",
+       "Dev",
+       "2"
+      ],
+      [
+       "5",
+       "Sana",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "name",
+     "coach_name",
+     "lvl"
+    ],
+    "rows": [
+     [
+      "Rahul",
+      "NULL",
+      "1"
+     ],
+     [
+      "Imran",
+      "Rahul",
+      "2"
+     ],
+     [
+      "Priya",
+      "Rahul",
+      "2"
+     ],
+     [
+      "Dev",
+      "Priya",
+      "3"
+     ],
+     [
+      "Sana",
+      "Imran",
+      "3"
+     ]
+    ]
+   },
+   "task": "Show each person, their coach's name and their level in the tree, by level then name.",
+   "hint": "In a CONNECT BY query, PRIOR name gives the parent row's name.",
+   "solution": "SELECT name, PRIOR name AS coach_name, LEVEL AS lvl\nFROM   academy\nSTART  WITH coach_id IS NULL\nCONNECT BY PRIOR person_id = coach_id\nORDER  BY lvl, name;",
+   "simple": "Think of a chain where each child holds the hand of the one above. PRIOR lets a row peek at the hand it is holding. So each player can read the name of their coach without a second join.",
+   "remember": "PRIOR column = the parent's value.",
+   "why": "PRIOR is not only for the CONNECT BY condition: in the SELECT list it returns the column from the parent row. The root has no parent, so PRIOR name is NULL for Rahul.",
+   "tip": "Say PRIOR in SELECT replaces a self join to the parent.",
+   "steps": [
+    {
+     "say": "Step one. Start from the head coach.",
+     "find": "START  WITH coach_id IS NULL"
+    },
+    {
+     "say": "Step two. Each person links to their coach.",
+     "find": "CONNECT BY PRIOR person_id = coach_id"
+    },
+    {
+     "say": "Finally, prior name shows the coach. Dev's coach is Priya, and Rahul gets null.",
+     "find": "SELECT name, PRIOR name AS coach_name, LEVEL AS lvl"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-907",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Breadcrumb with SYS_CONNECT_BY_PATH",
+   "domain": "Real estate/Location tree",
+   "title": "Breadcrumb for localities and projects",
+   "scenario": "A property portal shows a breadcrumb like 'Maharashtra > Pune > Hinjewadi' on each listing page. Places are stored as a state, city, locality and project tree.",
+   "schema": "PLACES(\n  place_id   NUMBER,\n  place_name VARCHAR2(20),\n  parent_id  NUMBER  -- NULL for a state\n)",
+   "data": [
+    {
+     "name": "PLACES",
+     "cols": [
+      "place_id",
+      "place_name",
+      "parent_id"
+     ],
+     "rows": [
+      [
+       "1",
+       "Maharashtra",
+       "NULL"
+      ],
+      [
+       "2",
+       "Pune",
+       "1"
+      ],
+      [
+       "3",
+       "Hinjewadi",
+       "2"
+      ],
+      [
+       "5",
+       "Skyline Towers",
+       "3"
+      ],
+      [
+       "6",
+       "Karnataka",
+       "NULL"
+      ],
+      [
+       "7",
+       "Bengaluru",
+       "6"
+      ],
+      [
+       "8",
+       "Whitefield",
+       "7"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "place_name",
+     "breadcrumb"
+    ],
+    "rows": [
+     [
+      "Whitefield",
+      "Karnataka > Bengaluru > Whitefield"
+     ],
+     [
+      "Hinjewadi",
+      "Maharashtra > Pune > Hinjewadi"
+     ],
+     [
+      "Skyline Towers",
+      "Maharashtra > Pune > Hinjewadi > Skyline Towers"
+     ]
+    ]
+   },
+   "task": "For places at level 3 or deeper, return the name and the breadcrumb joined with ' > ' with no leading separator, by breadcrumb.",
+   "hint": "SYS_CONNECT_BY_PATH puts the separator before every name, including the first, so cut the first 3 characters.",
+   "solution": "SELECT place_name,\n       SUBSTR(SYS_CONNECT_BY_PATH(place_name, ' > '), 4) AS breadcrumb\nFROM   places\nWHERE  LEVEL >= 3\nSTART  WITH parent_id IS NULL\nCONNECT BY PRIOR place_id = parent_id\nORDER  BY breadcrumb;",
+   "simple": "Think of writing your full address from state down to building. SYS_CONNECT_BY_PATH writes every name on the way, with ' > ' in front of each. The very first ' > ' is extra, so SUBSTR cuts it off.",
+   "remember": "SYS_CONNECT_BY_PATH = root-to-me path, separator first.",
+   "why": "SYS_CONNECT_BY_PATH(col, sep) returns sep||value for every ancestor from the root to the current row, so the string always starts with the separator. The WHERE LEVEL >= 3 filter runs after the tree is built, so deeper paths still include the dropped ancestors.",
+   "tip": "Mention ORA-30004 if the separator text appears inside a column value.",
+   "steps": [
+    {
+     "say": "Step one. Walk from each state down the tree.",
+     "find": "START  WITH parent_id IS NULL",
+     "to": "CONNECT BY PRIOR place_id = parent_id"
+    },
+    {
+     "say": "Step two. Build the path and cut the extra separator in front.",
+     "find": "SUBSTR(SYS_CONNECT_BY_PATH(place_name, ' > '), 4) AS breadcrumb"
+    },
+    {
+     "say": "Step three. Keep only localities and projects, level three or deeper.",
+     "find": "WHERE  LEVEL >= 3"
+    },
+    {
+     "say": "Finally, Skyline Towers shows all four names from Maharashtra down.",
+     "find": "ORDER  BY breadcrumb;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-908",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "CONNECT_BY_ROOT names the top boss",
+   "domain": "HR/Org chart",
+   "title": "Department head for every employee",
+   "scenario": "A Gurugram company has two department heads with no manager above them. HR wants each employee tagged with their department head and how many steps below the head they sit.",
+   "schema": "EMP(\n  emp_id NUMBER,\n  name   VARCHAR2(20),\n  mgr_id NUMBER  -- NULL for a department head\n)",
+   "data": [
+    {
+     "name": "EMP",
+     "cols": [
+      "emp_id",
+      "name",
+      "mgr_id"
+     ],
+     "rows": [
+      [
+       "101",
+       "Kiran",
+       "NULL"
+      ],
+      [
+       "102",
+       "Asha",
+       "101"
+      ],
+      [
+       "103",
+       "Vikram",
+       "102"
+      ],
+      [
+       "201",
+       "Neha",
+       "NULL"
+      ],
+      [
+       "202",
+       "Rohit",
+       "201"
+      ],
+      [
+       "203",
+       "Pooja",
+       "202"
+      ],
+      [
+       "204",
+       "Farhan",
+       "201"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "name",
+     "head",
+     "steps_below"
+    ],
+    "rows": [
+     [
+      "Asha",
+      "Kiran",
+      "1"
+     ],
+     [
+      "Vikram",
+      "Kiran",
+      "2"
+     ],
+     [
+      "Farhan",
+      "Neha",
+      "1"
+     ],
+     [
+      "Rohit",
+      "Neha",
+      "1"
+     ],
+     [
+      "Pooja",
+      "Neha",
+      "2"
+     ]
+    ]
+   },
+   "task": "For every employee who is not a head, show their name, their head's name and steps below the head. Order by head, steps, name.",
+   "hint": "CONNECT_BY_ROOT name gives the name of the row the walk started from; LEVEL > 1 drops the heads.",
+   "solution": "SELECT name,\n       CONNECT_BY_ROOT name AS head,\n       LEVEL - 1 AS steps_below\nFROM   emp\nWHERE  LEVEL > 1\nSTART  WITH mgr_id IS NULL\nCONNECT BY PRIOR emp_id = mgr_id\nORDER  BY head, steps_below, name;",
+   "simple": "Think of passing a family surname down the generations. Every row in a branch remembers the name of the person at the top. CONNECT_BY_ROOT reads that top name, so Pooja knows her head is Neha.",
+   "remember": "CONNECT_BY_ROOT col = value from the top of my branch.",
+   "why": "CONNECT_BY_ROOT returns the column value from the root row of the current branch. With two START WITH rows, each branch keeps its own root, and the WHERE LEVEL > 1 filter runs after the tree is built.",
+   "tip": "Say CONNECT_BY_ROOT avoids a second recursive query to find the top manager.",
+   "steps": [
+    {
+     "say": "Step one. Start a branch at every head with no manager.",
+     "find": "START  WITH mgr_id IS NULL"
+    },
+    {
+     "say": "Step two. Each row reads the head's name from the top of its branch.",
+     "find": "CONNECT_BY_ROOT name AS head,"
+    },
+    {
+     "say": "Step three. Drop the heads themselves.",
+     "find": "WHERE  LEVEL > 1"
+    },
+    {
+     "say": "Finally, Pooja is two steps below Neha.",
+     "find": "ORDER  BY head, steps_below, name;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-909",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Walk up the tree by flipping PRIOR",
+   "domain": "Logistics/Hub network",
+   "title": "Route from delivery centre to national hub",
+   "scenario": "A courier sends returned parcels up the hub chain: delivery centre, city hub, region hub, national hub. Support wants the full upward route for a parcel at the Kalyan centre.",
+   "schema": "HUBS(\n  hub_id     VARCHAR2(3),\n  hub_name   VARCHAR2(25),\n  parent_hub VARCHAR2(3)  -- NULL for the national hub\n)",
+   "data": [
+    {
+     "name": "HUBS",
+     "cols": [
+      "hub_id",
+      "hub_name",
+      "parent_hub"
+     ],
+     "rows": [
+      [
+       "N1",
+       "National Hub Nagpur",
+       "NULL"
+      ],
+      [
+       "R1",
+       "West Region Mumbai",
+       "N1"
+      ],
+      [
+       "R2",
+       "South Region Chennai",
+       "N1"
+      ],
+      [
+       "C1",
+       "Thane City Hub",
+       "R1"
+      ],
+      [
+       "D1",
+       "Kalyan Centre",
+       "C1"
+      ],
+      [
+       "D2",
+       "Velachery Centre",
+       "R2"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "hop",
+     "hub_id",
+     "hub_name"
+    ],
+    "rows": [
+     [
+      "1",
+      "D1",
+      "Kalyan Centre"
+     ],
+     [
+      "2",
+      "C1",
+      "Thane City Hub"
+     ],
+     [
+      "3",
+      "R1",
+      "West Region Mumbai"
+     ],
+     [
+      "4",
+      "N1",
+      "National Hub Nagpur"
+     ]
+    ]
+   },
+   "task": "Starting at D1, list each hop number, hub_id and hub_name up to the national hub, by hop.",
+   "hint": "To go up, PRIOR must sit on the parent column: CONNECT BY PRIOR parent_hub = hub_id.",
+   "solution": "SELECT LEVEL AS hop, hub_id, hub_name\nFROM   hubs\nSTART  WITH hub_id = 'D1'\nCONNECT BY PRIOR parent_hub = hub_id\nORDER  BY hop;",
+   "simple": "Think of climbing a ladder instead of going down a slide. Going down, you ask 'who has me as their parent?'. Going up, you ask 'who is my parent?'. Moving PRIOR to the parent column makes the walk climb.",
+   "remember": "PRIOR on the parent column walks up.",
+   "why": "PRIOR marks the column of the row already found. PRIOR parent_hub = hub_id means the next row's id equals the current row's parent, so each step moves one level up until parent_hub is NULL.",
+   "tip": "Say the same table answers both 'my team' and 'my chain of bosses' just by moving PRIOR.",
+   "steps": [
+    {
+     "say": "Step one. Start at the Kalyan delivery centre.",
+     "find": "START  WITH hub_id = 'D1'"
+    },
+    {
+     "say": "Step two. The next row is the parent of the row before, so we climb up.",
+     "find": "CONNECT BY PRIOR parent_hub = hub_id"
+    },
+    {
+     "say": "Finally, four hops reach the national hub in Nagpur. The Chennai branch never appears.",
+     "find": "ORDER  BY hop;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-910",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Prune a branch inside CONNECT BY",
+   "domain": "Retail/Category tree",
+   "title": "Hide an inactive category and its children",
+   "scenario": "A supermarket app switches off the Snacks category for a revamp. Everything under Snacks must vanish from the menu too, even though Chips and Biscuits are still marked active.",
+   "schema": "CATS(\n  cat_id    NUMBER,\n  cat_name  VARCHAR2(20),\n  parent_id NUMBER,       -- NULL for the top\n  active    VARCHAR2(1)   -- Y or N\n)",
+   "data": [
+    {
+     "name": "CATS",
+     "cols": [
+      "cat_id",
+      "cat_name",
+      "parent_id",
+      "active"
+     ],
+     "rows": [
+      [
+       "1",
+       "Grocery",
+       "NULL",
+       "Y"
+      ],
+      [
+       "2",
+       "Snacks",
+       "1",
+       "N"
+      ],
+      [
+       "3",
+       "Chips",
+       "2",
+       "Y"
+      ],
+      [
+       "4",
+       "Biscuits",
+       "2",
+       "Y"
+      ],
+      [
+       "5",
+       "Dairy",
+       "1",
+       "Y"
+      ],
+      [
+       "6",
+       "Paneer",
+       "5",
+       "Y"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "cat_id",
+     "cat_name",
+     "lvl"
+    ],
+    "rows": [
+     [
+      "1",
+      "Grocery",
+      "1"
+     ],
+     [
+      "5",
+      "Dairy",
+      "2"
+     ],
+     [
+      "6",
+      "Paneer",
+      "3"
+     ]
+    ]
+   },
+   "output_note": "With WHERE active = 'Y' instead, Chips and Biscuits would still appear at level 3 under a missing parent.",
+   "task": "Show cat_id, cat_name and level for categories reachable from the top through active categories only, by cat_id.",
+   "hint": "A WHERE filter removes one row but keeps its children; a condition in CONNECT BY stops the walk there.",
+   "solution": "SELECT cat_id, cat_name, LEVEL AS lvl\nFROM   cats\nSTART  WITH parent_id IS NULL AND active = 'Y'\nCONNECT BY PRIOR cat_id = parent_id AND active = 'Y'\nORDER  BY cat_id;",
+   "simple": "Think of cutting a branch off a tree: the leaves on it fall too. A WHERE filter is like plucking one leaf and leaving the rest hanging. Putting active = 'Y' inside CONNECT BY cuts the whole Snacks branch.",
+   "remember": "WHERE plucks a row; CONNECT BY cuts the branch.",
+   "why": "Conditions in CONNECT BY are checked while the tree is built, so a failing row is not added and its children are never reached. WHERE is applied after the tree is complete, so it removes only the failing rows.",
+   "tip": "Say you pick WHERE or CONNECT BY based on whether children should survive.",
+   "steps": [
+    {
+     "say": "Step one. Start from the active top category.",
+     "find": "START  WITH parent_id IS NULL AND active = 'Y'"
+    },
+    {
+     "say": "Step two. Only step into active children, so Snacks stops the walk.",
+     "find": "CONNECT BY PRIOR cat_id = parent_id AND active = 'Y'"
+    },
+    {
+     "say": "Finally, Chips and Biscuits vanish with Snacks. Dairy and Paneer stay.",
+     "find": "ORDER  BY cat_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-911",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "GROUP BY LEVEL counts per depth",
+   "domain": "Social media/Comment replies",
+   "title": "How deep do the reply threads go",
+   "scenario": "A social app studies how people reply under a viral post. Top comments have no parent; replies point to the comment they answer. The team wants a count at each depth.",
+   "schema": "COMMENTS(\n  comment_id NUMBER,\n  parent_id  NUMBER,       -- NULL for a top comment\n  author     VARCHAR2(10)\n)",
+   "data": [
+    {
+     "name": "COMMENTS",
+     "cols": [
+      "comment_id",
+      "parent_id",
+      "author"
+     ],
+     "rows": [
+      [
+       "1",
+       "NULL",
+       "Aman"
+      ],
+      [
+       "2",
+       "1",
+       "Riya"
+      ],
+      [
+       "3",
+       "1",
+       "Tara"
+      ],
+      [
+       "4",
+       "2",
+       "Aman"
+      ],
+      [
+       "5",
+       "NULL",
+       "Zoya"
+      ],
+      [
+       "6",
+       "4",
+       "Riya"
+      ],
+      [
+       "7",
+       "5",
+       "Neel"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "depth",
+     "comments"
+    ],
+    "rows": [
+     [
+      "1",
+      "2"
+     ],
+     [
+      "2",
+      "3"
+     ],
+     [
+      "3",
+      "1"
+     ],
+     [
+      "4",
+      "1"
+     ]
+    ]
+   },
+   "task": "Return each depth (1 = top comment) and how many comments sit at that depth, by depth.",
+   "hint": "The tree is built first, so you can GROUP BY LEVEL.",
+   "solution": "SELECT LEVEL AS depth, COUNT(*) AS comments\nFROM   comments\nSTART  WITH parent_id IS NULL\nCONNECT BY PRIOR comment_id = parent_id\nGROUP  BY LEVEL\nORDER  BY depth;",
+   "simple": "Think of a staircase: the top comments are on step 1, their replies on step 2, and so on. LEVEL tells which step each comment stands on. Grouping by LEVEL counts the people on each step.",
+   "remember": "Build the tree first, then GROUP BY LEVEL.",
+   "why": "Oracle runs START WITH and CONNECT BY before GROUP BY, so LEVEL is a normal value by the time rows are grouped. Comment 6 is a reply to a reply to a reply, so it lands at depth 4.",
+   "tip": "Mention the same order lets WHERE and GROUP BY use LEVEL or CONNECT_BY_ROOT.",
+   "steps": [
+    {
+     "say": "Step one. Start from top comments and follow replies.",
+     "find": "START  WITH parent_id IS NULL",
+     "to": "CONNECT BY PRIOR comment_id = parent_id"
+    },
+    {
+     "say": "Step two. Group the comments by their depth.",
+     "find": "GROUP  BY LEVEL"
+    },
+    {
+     "say": "Finally, three comments sit at depth two, and one thread goes four deep.",
+     "find": "ORDER  BY depth;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-912",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Recursive WITH stops at a threshold",
+   "domain": "Streaming/Video shares",
+   "title": "Day a video crosses one lakh views",
+   "scenario": "A short-video app models views per day: each video's daily views multiply by its growth factor. Marketing wants the first day each video's daily views reach 1,00,000.",
+   "schema": "VIDEOS(\n  video_id   VARCHAR2(3),\n  day1_views NUMBER,\n  growth     NUMBER  -- daily multiplier\n)",
+   "data": [
+    {
+     "name": "VIDEOS",
+     "cols": [
+      "video_id",
+      "day1_views",
+      "growth"
+     ],
+     "rows": [
+      [
+       "V1",
+       "500",
+       "3"
+      ],
+      [
+       "V2",
+       "2000",
+       "2"
+      ],
+      [
+       "V3",
+       "150000",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "video_id",
+     "day_no",
+     "views"
+    ],
+    "rows": [
+     [
+      "V1",
+      "6",
+      "121500"
+     ],
+     [
+      "V2",
+      "7",
+      "128000"
+     ],
+     [
+      "V3",
+      "1",
+      "150000"
+     ]
+    ]
+   },
+   "task": "For each video, return the first day number and that day's views when daily views reach at least 100000, by video_id.",
+   "hint": "Recurse only while views < 100000, then keep the rows that reached it.",
+   "solution": "WITH grow (video_id, day_no, views, growth) AS (\n  SELECT video_id, 1, day1_views, growth FROM videos\n  UNION ALL\n  SELECT video_id, day_no + 1, views * growth, growth\n  FROM   grow\n  WHERE  views < 100000\n)\nSELECT video_id, day_no, views\nFROM   grow\nWHERE  views >= 100000\nORDER  BY video_id;",
+   "simple": "Think of a snowball rolling downhill, getting bigger each day. You keep rolling only while it is smaller than one lakh. The day it gets that big, you stop and write the day down. V3 is already big on day 1, so it never rolls.",
+   "remember": "The WHERE in the recursive part is the brake.",
+   "why": "The anchor makes day 1 for every video; the recursive member adds the next day only while views < 100000. The first row at or above the limit is generated and then recursion stops, so exactly one row per video passes the final filter.",
+   "tip": "Say every recursive WITH needs a stop condition, or it errors on a cycle or runs away.",
+   "steps": [
+    {
+     "say": "Step one. Day one for every video comes from the table.",
+     "find": "SELECT video_id, 1, day1_views, growth FROM videos"
+    },
+    {
+     "say": "Step two. Make the next day by multiplying views, only while under one lakh.",
+     "find": "SELECT video_id, day_no + 1, views * growth, growth",
+     "to": "WHERE  views < 100000"
+    },
+    {
+     "say": "Step three. Keep the day that reached one lakh.",
+     "find": "WHERE  views >= 100000"
+    },
+    {
+     "say": "Finally, V1 gets there on day six, before V2 on day seven.",
+     "find": "ORDER  BY video_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-913",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Number islands with value minus ROW_NUMBER",
+   "domain": "Airlines/Seat map",
+   "title": "Blocks of free seats together",
+   "scenario": "A family of three wants seats together. The airline lists free seat numbers per flight (seats numbered in one running sequence) and must show each block of adjacent free seats.",
+   "schema": "FREE_SEATS(\n  flight  VARCHAR2(6),\n  seat_no NUMBER\n)",
+   "data": [
+    {
+     "name": "FREE_SEATS",
+     "cols": [
+      "flight",
+      "seat_no"
+     ],
+     "rows": [
+      [
+       "6E-204",
+       "4"
+      ],
+      [
+       "6E-204",
+       "5"
+      ],
+      [
+       "6E-204",
+       "6"
+      ],
+      [
+       "6E-204",
+       "9"
+      ],
+      [
+       "6E-204",
+       "10"
+      ],
+      [
+       "AI-101",
+       "7"
+      ],
+      [
+       "AI-101",
+       "8"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "flight",
+     "from_seat",
+     "to_seat",
+     "seats"
+    ],
+    "rows": [
+     [
+      "6E-204",
+      "4",
+      "6",
+      "3"
+     ],
+     [
+      "6E-204",
+      "9",
+      "10",
+      "2"
+     ],
+     [
+      "AI-101",
+      "7",
+      "8",
+      "2"
+     ]
+    ]
+   },
+   "task": "For each flight, return each block of consecutive free seats with first seat, last seat and size, by flight and first seat.",
+   "hint": "Within a block, seat_no minus ROW_NUMBER stays the same.",
+   "solution": "SELECT flight, MIN(seat_no) AS from_seat, MAX(seat_no) AS to_seat, COUNT(*) AS seats\nFROM  (SELECT flight, seat_no,\n              seat_no - ROW_NUMBER() OVER (PARTITION BY flight ORDER BY seat_no) AS grp\n       FROM   free_seats)\nGROUP  BY flight, grp\nORDER  BY flight, from_seat;",
+   "simple": "Think of children in a line holding numbered cards: 4, 5, 6, then 9, 10. Give them a second card counting 1, 2, 3, 4, 5. Subtract: 4-1, 5-2, 6-3 all give 3, while 9-4 and 10-5 give 5. Same answer means same block.",
+   "remember": "Value minus ROW_NUMBER = block label.",
+   "why": "ROW_NUMBER rises by 1 per row; seat_no also rises by 1 inside a block of adjacent seats, so their difference is constant. When a seat is skipped, the difference jumps, starting a new group.",
+   "tip": "Say this is the classic gaps-and-islands trick and works on dates too.",
+   "steps": [
+    {
+     "say": "Step one. Number each flight's free seats one, two, three.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY flight ORDER BY seat_no) AS grp"
+    },
+    {
+     "say": "Step two. Seat minus that number is the same inside one block.",
+     "find": "seat_no - ROW_NUMBER()"
+    },
+    {
+     "say": "Step three. Group each block and take first seat, last seat and count.",
+     "find": "GROUP  BY flight, grp"
+    },
+    {
+     "say": "Finally, only seats four to six fit the family of three.",
+     "find": "ORDER  BY flight, from_seat;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-914",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Missing date ranges with LEAD",
+   "domain": "Telecom/Tower uptime log",
+   "title": "Days a tower sent no health log",
+   "scenario": "Each mobile tower sends one health log per day. If a day is missing, the tower may have been down. The NOC team wants each missing stretch as a from and to date.",
+   "schema": "TOWER_LOG(\n  tower_id VARCHAR2(3),\n  log_date DATE\n)",
+   "data": [
+    {
+     "name": "TOWER_LOG",
+     "cols": [
+      "tower_id",
+      "log_date"
+     ],
+     "rows": [
+      [
+       "T1",
+       "01-12-2026"
+      ],
+      [
+       "T1",
+       "02-12-2026"
+      ],
+      [
+       "T1",
+       "05-12-2026"
+      ],
+      [
+       "T1",
+       "06-12-2026"
+      ],
+      [
+       "T1",
+       "09-12-2026"
+      ],
+      [
+       "T2",
+       "01-12-2026"
+      ],
+      [
+       "T2",
+       "02-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "tower_id",
+     "gap_from",
+     "gap_to"
+    ],
+    "rows": [
+     [
+      "T1",
+      "03-12-2026",
+      "04-12-2026"
+     ],
+     [
+      "T1",
+      "07-12-2026",
+      "08-12-2026"
+     ]
+    ]
+   },
+   "task": "For each tower, list each run of missing days between its logs as gap_from and gap_to, by tower and gap_from.",
+   "hint": "LEAD gives the next log date; a gap is from this date + 1 to next date - 1.",
+   "solution": "SELECT tower_id, log_date + 1 AS gap_from, next_date - 1 AS gap_to\nFROM  (SELECT tower_id, log_date,\n              LEAD(log_date) OVER (PARTITION BY tower_id ORDER BY log_date) AS next_date\n       FROM   tower_log)\nWHERE  next_date - log_date > 1\nORDER  BY tower_id, gap_from;",
+   "simple": "Think of a daily attendance register with some blank days. For each filled day, you look at the next filled day. If they are not neighbours, the days in between were blank, so you write 'from the day after to the day before'.",
+   "remember": "Gap = (this + 1) to (next - 1).",
+   "why": "LEAD returns the next log date for the same tower. When the difference is more than 1, the missing stretch runs from log_date + 1 to next_date - 1; the last row has a NULL next_date and drops out of the filter.",
+   "tip": "Mention this finds gaps only between logs, not before the first or after the last.",
+   "steps": [
+    {
+     "say": "Step one. For each log, look ahead to the tower's next log date.",
+     "find": "LEAD(log_date) OVER (PARTITION BY tower_id ORDER BY log_date) AS next_date"
+    },
+    {
+     "say": "Step two. Keep rows where the next log is more than one day away.",
+     "find": "WHERE  next_date - log_date > 1"
+    },
+    {
+     "say": "Step three. The gap runs from the day after to the day before.",
+     "find": "SELECT tower_id, log_date + 1 AS gap_from, next_date - 1 AS gap_to"
+    },
+    {
+     "say": "Finally, tower T1 missed two stretches. T2 has none.",
+     "find": "ORDER  BY tower_id, gap_from;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-915",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Status runs with two ROW_NUMBERs",
+   "domain": "Ride-hailing/Driver status",
+   "title": "Online and offline runs for a driver",
+   "scenario": "A ride app stores each driver's status per day. Ops wants each unbroken run of the same status, because a status can return later as a new run.",
+   "schema": "DRIVER_DAYS(\n  driver_id VARCHAR2(3),\n  work_date DATE,\n  status    VARCHAR2(7)  -- ONLINE or OFFLINE\n)",
+   "data": [
+    {
+     "name": "DRIVER_DAYS",
+     "cols": [
+      "driver_id",
+      "work_date",
+      "status"
+     ],
+     "rows": [
+      [
+       "D7",
+       "01-12-2026",
+       "ONLINE"
+      ],
+      [
+       "D7",
+       "02-12-2026",
+       "ONLINE"
+      ],
+      [
+       "D7",
+       "03-12-2026",
+       "OFFLINE"
+      ],
+      [
+       "D7",
+       "04-12-2026",
+       "ONLINE"
+      ],
+      [
+       "D7",
+       "05-12-2026",
+       "ONLINE"
+      ],
+      [
+       "D7",
+       "06-12-2026",
+       "ONLINE"
+      ],
+      [
+       "D7",
+       "07-12-2026",
+       "OFFLINE"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "driver_id",
+     "status",
+     "from_date",
+     "to_date",
+     "days"
+    ],
+    "rows": [
+     [
+      "D7",
+      "ONLINE",
+      "01-12-2026",
+      "02-12-2026",
+      "2"
+     ],
+     [
+      "D7",
+      "OFFLINE",
+      "03-12-2026",
+      "03-12-2026",
+      "1"
+     ],
+     [
+      "D7",
+      "ONLINE",
+      "04-12-2026",
+      "06-12-2026",
+      "3"
+     ],
+     [
+      "D7",
+      "OFFLINE",
+      "07-12-2026",
+      "07-12-2026",
+      "1"
+     ]
+    ]
+   },
+   "task": "Return each run of the same status with from_date, to_date and days, in date order.",
+   "hint": "ROW_NUMBER over the driver minus ROW_NUMBER over driver and status is constant inside a run.",
+   "solution": "SELECT driver_id, status, MIN(work_date) AS from_date, MAX(work_date) AS to_date, COUNT(*) AS days\nFROM  (SELECT d.*,\n              ROW_NUMBER() OVER (PARTITION BY driver_id ORDER BY work_date)\n            - ROW_NUMBER() OVER (PARTITION BY driver_id, status ORDER BY work_date) AS grp\n       FROM   driver_days d)\nGROUP  BY driver_id, status, grp\nORDER  BY driver_id, from_date;",
+   "simple": "Think of a row of red and green beads. One counter counts every bead; another counts only beads of the same colour. While the colour does not change, both counters move together, so their difference stays fixed. A new run of the same colour gets a new difference.",
+   "remember": "Count all minus count same = run label.",
+   "why": "Both ROW_NUMBERs increase by 1 per row inside an unbroken run, so their difference is constant. When another status interrupts, only the first counter keeps rising, so the next ONLINE run gets a different grp.",
+   "tip": "Say grouping by status alone would merge both ONLINE runs into one wrong row.",
+   "steps": [
+    {
+     "say": "Step one. Count every day for the driver.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY driver_id ORDER BY work_date)"
+    },
+    {
+     "say": "Step two. Subtract a count of days with the same status.",
+     "find": "- ROW_NUMBER() OVER (PARTITION BY driver_id, status ORDER BY work_date) AS grp"
+    },
+    {
+     "say": "Step three. Group by status and that difference.",
+     "find": "GROUP  BY driver_id, status, grp"
+    },
+    {
+     "say": "Finally, ONLINE shows up as two runs, of two days and three days.",
+     "find": "ORDER  BY driver_id, from_date;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-916",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "MATCH_RECOGNIZE quantifier {3,}",
+   "domain": "Food delivery/Rider performance",
+   "title": "Riders late three orders in a row",
+   "scenario": "A food delivery app flags riders who are more than 10 minutes late on three or more orders in a row. Two late orders in a row are not flagged.",
+   "schema": "DELIVERIES(\n  rider_id  VARCHAR2(3),\n  order_no  NUMBER,   -- increases with time\n  mins_late NUMBER\n)",
+   "data": [
+    {
+     "name": "DELIVERIES",
+     "cols": [
+      "rider_id",
+      "order_no",
+      "mins_late"
+     ],
+     "rows": [
+      [
+       "R1",
+       "101",
+       "5"
+      ],
+      [
+       "R1",
+       "102",
+       "12"
+      ],
+      [
+       "R1",
+       "103",
+       "15"
+      ],
+      [
+       "R1",
+       "104",
+       "11"
+      ],
+      [
+       "R1",
+       "105",
+       "3"
+      ],
+      [
+       "R2",
+       "201",
+       "14"
+      ],
+      [
+       "R2",
+       "202",
+       "20"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "rider_id",
+     "first_order",
+     "last_order",
+     "late_count"
+    ],
+    "rows": [
+     [
+      "R1",
+      "102",
+      "104",
+      "3"
+     ]
+    ]
+   },
+   "task": "For each run of 3 or more consecutive orders over 10 minutes late, return rider, first order, last order and count.",
+   "hint": "PATTERN (late{3,}) with DEFINE late AS mins_late > 10.",
+   "solution": "SELECT *\nFROM   deliveries\nMATCH_RECOGNIZE (\n  PARTITION BY rider_id\n  ORDER BY order_no\n  MEASURES FIRST(order_no) AS first_order,\n           LAST(order_no)  AS last_order,\n           COUNT(*)        AS late_count\n  ONE ROW PER MATCH\n  PATTERN (late{3,})\n  DEFINE late AS mins_late > 10\n);",
+   "simple": "Think of a teacher who only complains if you come late three days running. MATCH_RECOGNIZE reads each rider's orders in order, marks each late one, and looks for at least three marks in a row. R2 has only two, so no complaint.",
+   "remember": "{3,} = three or more in a row.",
+   "why": "DEFINE classifies each row as late when mins_late > 10, and PATTERN (late{3,}) needs at least three consecutive late rows. Matching is greedy, so R1's run takes orders 102 to 104 as one match.",
+   "tip": "Mention ONE ROW PER MATCH returns PARTITION BY columns plus MEASURES.",
+   "steps": [
+    {
+     "say": "Step one. Read each rider's orders in order.",
+     "find": "PARTITION BY rider_id",
+     "to": "ORDER BY order_no"
+    },
+    {
+     "say": "Step two. An order is late if more than ten minutes late.",
+     "find": "DEFINE late AS mins_late > 10"
+    },
+    {
+     "say": "Step three. Look for three or more late orders in a row.",
+     "find": "PATTERN (late{3,})"
+    },
+    {
+     "say": "Finally, rider R1 is flagged for orders one oh two to one oh four.",
+     "find": "MEASURES FIRST(order_no) AS first_order,",
+     "to": "COUNT(*)        AS late_count"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-917",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "First gap when number 1 is free",
+   "domain": "Banking/Bank lockers",
+   "title": "Smallest free locker number",
+   "scenario": "A bank branch allots safe-deposit lockers from number 1 upwards. When a customer surrenders a locker, the next new customer should get the smallest free number. Locker 1 was surrendered last week.",
+   "schema": "LOCKERS(\n  locker_no NUMBER,\n  customer  VARCHAR2(20)\n)\nDUAL(\n  dummy VARCHAR2(1)\n)",
+   "data": [
+    {
+     "name": "LOCKERS",
+     "cols": [
+      "locker_no",
+      "customer"
+     ],
+     "rows": [
+      [
+       "2",
+       "Bhatia"
+      ],
+      [
+       "3",
+       "Chopra"
+      ],
+      [
+       "5",
+       "Desai"
+      ],
+      [
+       "6",
+       "Fernandes"
+      ],
+      [
+       "9",
+       "Iyer"
+      ]
+     ]
+    },
+    {
+     "name": "DUAL",
+     "cols": [
+      "dummy"
+     ],
+     "rows": [
+      [
+       "X"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "first_free"
+    ],
+    "rows": [
+     [
+      "1"
+     ]
+    ]
+   },
+   "output_note": "Without the 0 row the answer would be 4, missing the free locker 1.",
+   "task": "Return the smallest locker number not yet allotted, counting from 1.",
+   "hint": "Add a fake 0 so the check 'n + 1 is free' can also find locker 1.",
+   "solution": "SELECT MIN(n + 1) AS first_free\nFROM  (SELECT 0 AS n FROM dual\n       UNION ALL\n       SELECT locker_no FROM lockers) l\nWHERE  NOT EXISTS (SELECT 1 FROM lockers x\n                   WHERE  x.locker_no = l.n + 1);",
+   "simple": "Think of a row of school lockers. For each taken locker, you peek at the next one: is it empty? The smallest empty 'next door' is the answer. But nobody stands before locker 1, so we add a pretend locker 0 to peek at it.",
+   "remember": "Add a 0 so locker 1 gets checked.",
+   "why": "For each allotted number n, NOT EXISTS checks whether n + 1 is free, and MIN picks the lowest such gap. Starting values only come from existing rows, so a free first number is invisible unless a 0 seed row is added.",
+   "tip": "Say always test the edge where the very first value is missing.",
+   "steps": [
+    {
+     "say": "Step one. Take every locker number plus a pretend zero.",
+     "find": "SELECT 0 AS n FROM dual",
+     "to": "SELECT locker_no FROM lockers) l"
+    },
+    {
+     "say": "Step two. Keep numbers whose next locker is not allotted.",
+     "find": "WHERE  NOT EXISTS (SELECT 1 FROM lockers x",
+     "to": "WHERE  x.locker_no = l.n + 1);"
+    },
+    {
+     "say": "Finally, the smallest next number is one, thanks to the zero.",
+     "find": "SELECT MIN(n + 1) AS first_free"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-918",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Month islands with ADD_MONTHS",
+   "domain": "Banking/Salary accounts",
+   "title": "Months in a row with salary credit",
+   "scenario": "A bank checks salary accounts for steady credits before offering a personal loan. Some months have a salary and a bonus. The team wants each streak of back-to-back months with a credit.",
+   "schema": "SALARY_CREDITS(\n  acct_no     VARCHAR2(3),\n  credit_date DATE,\n  amount      NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "SALARY_CREDITS",
+     "cols": [
+      "acct_no",
+      "credit_date",
+      "amount"
+     ],
+     "rows": [
+      [
+       "A1",
+       "30-06-2026",
+       "62000"
+      ],
+      [
+       "A1",
+       "15-07-2026",
+       "10000"
+      ],
+      [
+       "A1",
+       "31-07-2026",
+       "62000"
+      ],
+      [
+       "A1",
+       "31-08-2026",
+       "62000"
+      ],
+      [
+       "A1",
+       "31-10-2026",
+       "64000"
+      ],
+      [
+       "A1",
+       "30-11-2026",
+       "64000"
+      ],
+      [
+       "A2",
+       "30-09-2026",
+       "45000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "acct_no",
+     "from_month",
+     "to_month",
+     "months"
+    ],
+    "rows": [
+     [
+      "A1",
+      "JUN-2026",
+      "AUG-2026",
+      "3"
+     ],
+     [
+      "A1",
+      "OCT-2026",
+      "NOV-2026",
+      "2"
+     ]
+    ]
+   },
+   "task": "Return each streak of 2 or more consecutive credit months per account as from_month, to_month (MON-YYYY) and months, by account and start.",
+   "hint": "Count distinct months first, then ADD_MONTHS(month, -ROW_NUMBER) is the same inside a streak.",
+   "solution": "SELECT acct_no,\n       TO_CHAR(MIN(mon), 'MON-YYYY') AS from_month,\n       TO_CHAR(MAX(mon), 'MON-YYYY') AS to_month,\n       COUNT(*) AS months\nFROM  (SELECT acct_no, mon,\n              ADD_MONTHS(mon, -ROW_NUMBER() OVER (PARTITION BY acct_no ORDER BY mon)) AS grp\n       FROM  (SELECT DISTINCT acct_no, TRUNC(credit_date, 'MM') AS mon\n              FROM   salary_credits))\nGROUP  BY acct_no, grp\nHAVING COUNT(*) >= 2\nORDER  BY acct_no, MIN(mon);",
+   "simple": "Think of a calendar where you tick each month your pocket money came. Two payments in July still mean one tick. Then you look for ticks next to each other with no empty month in between.",
+   "remember": "DISTINCT months first, then month minus row number.",
+   "why": "TRUNC(date, 'MM') turns every credit into its month, and DISTINCT stops the July bonus from counting twice. Moving each month back by its row number gives the same date for back-to-back months, so GROUP BY that value forms each streak.",
+   "tip": "Say ADD_MONTHS handles month lengths, unlike subtracting days.",
+   "steps": [
+    {
+     "say": "Step one. Turn credits into distinct months, so the July bonus counts once.",
+     "find": "FROM  (SELECT DISTINCT acct_no, TRUNC(credit_date, 'MM') AS mon"
+    },
+    {
+     "say": "Step two. Move each month back by its row number to label streaks.",
+     "find": "ADD_MONTHS(mon, -ROW_NUMBER() OVER (PARTITION BY acct_no ORDER BY mon)) AS grp"
+    },
+    {
+     "say": "Step three. Group each streak and keep two months or more.",
+     "find": "GROUP  BY acct_no, grp",
+     "to": "HAVING COUNT(*) >= 2"
+    },
+    {
+     "say": "Finally, A1 has June to August, then October to November.",
+     "find": "ORDER  BY acct_no, MIN(mon);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-919",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "NOCYCLE with CONNECT_BY_ISCYCLE",
+   "domain": "HR/Leave delegation",
+   "title": "Approval delegations that loop back",
+   "scenario": "When a manager goes on leave, approvals pass to a delegate. Arun, Bela and Chirag delegated to each other in a circle, so leave requests bounce forever. Dinesh's delegate is inside that circle.",
+   "schema": "DELEGATIONS(\n  emp         VARCHAR2(10),\n  delegate_to VARCHAR2(10)\n)",
+   "data": [
+    {
+     "name": "DELEGATIONS",
+     "cols": [
+      "emp",
+      "delegate_to"
+     ],
+     "rows": [
+      [
+       "Arun",
+       "Bela"
+      ],
+      [
+       "Bela",
+       "Chirag"
+      ],
+      [
+       "Chirag",
+       "Arun"
+      ],
+      [
+       "Dinesh",
+       "Arun"
+      ],
+      [
+       "Esha",
+       "Farah"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "start_emp",
+     "chain"
+    ],
+    "rows": [
+     [
+      "Arun",
+      "Arun>Bela>Chirag"
+     ],
+     [
+      "Bela",
+      "Bela>Chirag>Arun"
+     ],
+     [
+      "Chirag",
+      "Chirag>Arun>Bela"
+     ],
+     [
+      "Dinesh",
+      "Dinesh>Arun>Bela>Chirag"
+     ]
+    ]
+   },
+   "output_note": "Dinesh is not in the circle, but his chain enters it, so it is flagged at Chirag. Without NOCYCLE the query fails with ORA-01436.",
+   "task": "Starting a chain from every employee, return the start and the chain path for each chain that runs into a loop, by start.",
+   "hint": "Leave out START WITH so every row starts a chain; NOCYCLE stops the loop and CONNECT_BY_ISCYCLE marks where.",
+   "solution": "SELECT CONNECT_BY_ROOT emp AS start_emp,\n       LTRIM(SYS_CONNECT_BY_PATH(emp, '>'), '>') AS chain\nFROM   delegations\nWHERE  CONNECT_BY_ISCYCLE = 1\nCONNECT BY NOCYCLE PRIOR delegate_to = emp\nORDER  BY start_emp;",
+   "simple": "Think of passing a note in class: Arun to Bela, Bela to Chirag, Chirag back to Arun. It goes round forever. NOCYCLE tells Oracle to stop when the note reaches someone who already had it, and CONNECT_BY_ISCYCLE puts a flag on the last person before the repeat.",
+   "remember": "NOCYCLE stops the loop; ISCYCLE = 1 marks it.",
+   "why": "Without START WITH, every row is a root, so each employee starts a chain. NOCYCLE refuses to add a row already in the current path, and CONNECT_BY_ISCYCLE = 1 on a row whose child would be one of its ancestors.",
+   "tip": "Say CONNECT_BY_ISCYCLE only works together with the NOCYCLE keyword.",
+   "steps": [
+    {
+     "say": "Step one. Every employee starts a chain and follows their delegate, with no-cycle to stop loops.",
+     "find": "CONNECT BY NOCYCLE PRIOR delegate_to = emp"
+    },
+    {
+     "say": "Step two. Keep the row where the next step would repeat someone.",
+     "find": "WHERE  CONNECT_BY_ISCYCLE = 1"
+    },
+    {
+     "say": "Step three. Show the starter and the path walked.",
+     "find": "SELECT CONNECT_BY_ROOT emp AS start_emp,",
+     "to": "LTRIM(SYS_CONNECT_BY_PATH(emp, '>'), '>') AS chain"
+    },
+    {
+     "say": "Finally, four chains loop, including Dinesh's. Esha's chain ends cleanly.",
+     "find": "ORDER  BY start_emp;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-920",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "CYCLE clause in recursive WITH",
+   "domain": "Airlines/Route network",
+   "title": "Fewest hops from Delhi to each city",
+   "scenario": "An airline's route table has loops, like Delhi to Mumbai to Goa and back to Delhi. Planning wants every city reachable from Delhi and the fewest flights needed to get there.",
+   "schema": "ROUTES(\n  from_city VARCHAR2(3),\n  to_city   VARCHAR2(3)\n)",
+   "data": [
+    {
+     "name": "ROUTES",
+     "cols": [
+      "from_city",
+      "to_city"
+     ],
+     "rows": [
+      [
+       "DEL",
+       "BOM"
+      ],
+      [
+       "DEL",
+       "JAI"
+      ],
+      [
+       "BOM",
+       "GOI"
+      ],
+      [
+       "GOI",
+       "DEL"
+      ],
+      [
+       "BOM",
+       "BLR"
+      ],
+      [
+       "JAI",
+       "BOM"
+      ]
+     ]
+    },
+    {
+     "name": "DUAL",
+     "cols": [
+      "dummy"
+     ],
+     "rows": [
+      [
+       "X"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city",
+     "min_hops"
+    ],
+    "rows": [
+     [
+      "BOM",
+      "1"
+     ],
+     [
+      "JAI",
+      "1"
+     ],
+     [
+      "BLR",
+      "2"
+     ],
+     [
+      "GOI",
+      "2"
+     ]
+    ]
+   },
+   "output_note": "Mumbai is reached in 1 hop directly and in 2 via Jaipur; MIN keeps 1. Rows that return to DEL are marked is_loop = 'Y' and not expanded.",
+   "task": "Return each city reachable from DEL (except DEL) with the minimum number of flights, by hops then city.",
+   "hint": "Add CYCLE city SET is_loop TO 'Y' DEFAULT 'N' so the recursion stops when a city repeats on a path.",
+   "solution": "WITH reach (city, hops) AS (\n  SELECT CAST('DEL' AS VARCHAR2(3)), 0 FROM dual\n  UNION ALL\n  SELECT r.to_city, h.hops + 1\n  FROM   reach h\n  JOIN   routes r ON r.from_city = h.city\n) CYCLE city SET is_loop TO 'Y' DEFAULT 'N'\nSELECT city, MIN(hops) AS min_hops\nFROM   reach\nWHERE  is_loop = 'N' AND city <> 'DEL'\nGROUP  BY city\nORDER  BY min_hops, city;",
+   "simple": "Think of exploring a city map and dropping a pin at every place you visit on one trip. If the road leads to a pin you already dropped, you stop that trip. The CYCLE clause is that pin. Then for each city you keep the trip with the fewest flights.",
+   "remember": "CYCLE clause stops a path at a repeat.",
+   "why": "Without the CYCLE clause, DEL-BOM-GOI-DEL repeats forever and Oracle raises ORA-32044. CYCLE city marks a row whose city already appears among its ancestors and does not expand it; MIN(hops) then picks the shortest path.",
+   "tip": "Mention CAST on the anchor literal avoids a CHAR versus VARCHAR2 type mismatch error.",
+   "steps": [
+    {
+     "say": "Step one. Start at Delhi with zero flights.",
+     "find": "SELECT CAST('DEL' AS VARCHAR2(3)), 0 FROM dual"
+    },
+    {
+     "say": "Step two. Each round takes one more flight from the cities reached.",
+     "find": "SELECT r.to_city, h.hops + 1",
+     "to": "JOIN   routes r ON r.from_city = h.city"
+    },
+    {
+     "say": "Step three. The cycle clause stops a path when a city repeats.",
+     "find": ") CYCLE city SET is_loop TO 'Y' DEFAULT 'N'"
+    },
+    {
+     "say": "Finally, keep the fewest hops per city. Mumbai and Jaipur need one flight.",
+     "find": "SELECT city, MIN(hops) AS min_hops",
+     "to": "GROUP  BY city"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-921",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Cheapest path with recursive WITH",
+   "domain": "Logistics/Road freight",
+   "title": "Cheapest truck route from Pune to Surat",
+   "scenario": "A freight company can send trucks from Pune to Surat through different hubs. Each road leg has a toll and fuel cost. The direct-looking route through Nashik is not always the cheapest.",
+   "schema": "ROADS(\n  from_hub VARCHAR2(12),\n  to_hub   VARCHAR2(12),\n  cost     NUMBER  -- rupees per trip\n)",
+   "data": [
+    {
+     "name": "ROADS",
+     "cols": [
+      "from_hub",
+      "to_hub",
+      "cost"
+     ],
+     "rows": [
+      [
+       "Pune",
+       "Nashik",
+       "900"
+      ],
+      [
+       "Pune",
+       "Ahmednagar",
+       "400"
+      ],
+      [
+       "Ahmednagar",
+       "Nashik",
+       "300"
+      ],
+      [
+       "Nashik",
+       "Surat",
+       "1000"
+      ],
+      [
+       "Ahmednagar",
+       "Aurangabad",
+       "350"
+      ],
+      [
+       "Aurangabad",
+       "Surat",
+       "1500"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "route",
+     "total_cost"
+    ],
+    "rows": [
+     [
+      "Pune>Ahmednagar>Nashik>Surat",
+      "1700"
+     ]
+    ]
+   },
+   "output_note": "All Surat routes: via Ahmednagar and Nashik 1700, via Nashik 1900, via Aurangabad 2250.",
+   "task": "Return the cheapest route from Pune to Surat as a path string and its total cost.",
+   "hint": "Recursively extend paths, carrying total cost and route text, then sort the Surat rows by cost.",
+   "solution": "WITH trip (hub, total_cost, route) AS (\n  SELECT to_hub, cost, CAST('Pune>' || to_hub AS VARCHAR2(200))\n  FROM   roads WHERE from_hub = 'Pune'\n  UNION ALL\n  SELECT r.to_hub, t.total_cost + r.cost, t.route || '>' || r.to_hub\n  FROM   trip t\n  JOIN   roads r ON r.from_hub = t.hub\n)\nSELECT route, total_cost\nFROM   trip\nWHERE  hub = 'Surat'\nORDER  BY total_cost\nFETCH  FIRST 1 ROW ONLY;",
+   "simple": "Think of planning a bus trip and writing every possible way on paper with its total fare. You keep adding one more leg and its fare to each line. When a line reaches Surat, you compare the fares and pick the smallest, even if it has more stops.",
+   "remember": "Carry cost and path along, then pick the cheapest.",
+   "why": "The anchor takes every leg out of Pune; each recursive step joins one more road and adds its cost and name to the path. Because all full paths to Surat are generated, ORDER BY total_cost with FETCH FIRST 1 ROW returns the cheapest, here a 3-leg route.",
+   "tip": "Say on graphs with loops you must add a CYCLE clause or a visited check.",
+   "steps": [
+    {
+     "say": "Step one. Start with every road leaving Pune and its cost.",
+     "find": "SELECT to_hub, cost, CAST('Pune>' || to_hub AS VARCHAR2(200))"
+    },
+    {
+     "say": "Step two. Add one more road each round, adding its cost and name to the route.",
+     "find": "SELECT r.to_hub, t.total_cost + r.cost, t.route || '>' || r.to_hub"
+    },
+    {
+     "say": "Step three. Keep only routes that end in Surat.",
+     "find": "WHERE  hub = 'Surat'"
+    },
+    {
+     "say": "Finally, the cheapest is seventeen hundred rupees through Ahmednagar and Nashik.",
+     "find": "ORDER  BY total_cost",
+     "to": "FETCH  FIRST 1 ROW ONLY;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-922",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "MATCH_NUMBER with ALL ROWS PER MATCH",
+   "domain": "Healthcare/Patient vitals",
+   "title": "Number each fever episode",
+   "scenario": "A hospital ward records a patient's temperature every two hours. A fever episode is one or more readings in a row at or above 100.4 F. Nurses want every fever reading tagged with its episode number.",
+   "schema": "VITALS(\n  patient_id VARCHAR2(3),\n  read_time  DATE,\n  temp_f     NUMBER(4,1)\n)",
+   "data": [
+    {
+     "name": "VITALS",
+     "cols": [
+      "patient_id",
+      "read_time",
+      "temp_f"
+     ],
+     "rows": [
+      [
+       "P1",
+       "24-12-2026 08:00",
+       "98.6"
+      ],
+      [
+       "P1",
+       "24-12-2026 10:00",
+       "100.8"
+      ],
+      [
+       "P1",
+       "24-12-2026 12:00",
+       "101.5"
+      ],
+      [
+       "P1",
+       "24-12-2026 14:00",
+       "99.0"
+      ],
+      [
+       "P1",
+       "24-12-2026 16:00",
+       "100.6"
+      ],
+      [
+       "P1",
+       "24-12-2026 18:00",
+       "98.4"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "patient_id",
+     "read_time",
+     "temp_f",
+     "episode"
+    ],
+    "rows": [
+     [
+      "P1",
+      "24-12-2026 10:00",
+      "100.8",
+      "1"
+     ],
+     [
+      "P1",
+      "24-12-2026 12:00",
+      "101.5",
+      "1"
+     ],
+     [
+      "P1",
+      "24-12-2026 16:00",
+      "100.6",
+      "2"
+     ]
+    ]
+   },
+   "task": "Return patient, reading time, temperature and episode number for every fever reading, by time.",
+   "hint": "ALL ROWS PER MATCH keeps each matched row; MATCH_NUMBER() numbers the matches.",
+   "solution": "SELECT patient_id, read_time, temp_f, episode\nFROM   vitals\nMATCH_RECOGNIZE (\n  PARTITION BY patient_id\n  ORDER BY read_time\n  MEASURES MATCH_NUMBER() AS episode\n  ALL ROWS PER MATCH\n  PATTERN (fever+)\n  DEFINE fever AS temp_f >= 100.4\n)\nORDER  BY read_time;",
+   "simple": "Think of a fever chart where the nurse circles each hot spell in a new colour. Readings in the same spell share a colour. MATCH_RECOGNIZE finds each spell, and MATCH_NUMBER says which spell it is: first, second.",
+   "remember": "ALL ROWS PER MATCH + MATCH_NUMBER() = tag each row.",
+   "why": "PATTERN (fever+) matches one or more consecutive rows meeting DEFINE fever, and MATCH_NUMBER() returns 1, 2, ... for each match within the partition. ALL ROWS PER MATCH returns every matched row instead of one summary row, and unmatched rows are left out.",
+   "tip": "Mention ONE ROW PER MATCH would give one summary row per episode instead.",
+   "steps": [
+    {
+     "say": "Step one. Read each patient's temperatures in time order.",
+     "find": "PARTITION BY patient_id",
+     "to": "ORDER BY read_time"
+    },
+    {
+     "say": "Step two. A fever reading is one hundred point four or more, one or more in a row.",
+     "find": "PATTERN (fever+)",
+     "to": "DEFINE fever AS temp_f >= 100.4"
+    },
+    {
+     "say": "Step three. Keep every matched row and number its episode.",
+     "find": "MEASURES MATCH_NUMBER() AS episode",
+     "to": "ALL ROWS PER MATCH"
+    },
+    {
+     "say": "Finally, ten and twelve o'clock are episode one, and four p.m. is episode two.",
+     "find": "ORDER  BY read_time;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-923",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "MATCH_RECOGNIZE with PREV for date runs",
+   "domain": "Hotels/Guest stays",
+   "title": "Turn booked nights into stays",
+   "scenario": "A Goa hotel stores one row per guest per night. Billing needs stays: a stay is nights back to back, and checkout is the morning after the last night.",
+   "schema": "NIGHTS(\n  guest      VARCHAR2(10),\n  night_date DATE\n)",
+   "data": [
+    {
+     "name": "NIGHTS",
+     "cols": [
+      "guest",
+      "night_date"
+     ],
+     "rows": [
+      [
+       "Rao",
+       "20-12-2026"
+      ],
+      [
+       "Rao",
+       "21-12-2026"
+      ],
+      [
+       "Rao",
+       "22-12-2026"
+      ],
+      [
+       "Rao",
+       "26-12-2026"
+      ],
+      [
+       "Iyer",
+       "21-12-2026"
+      ],
+      [
+       "Iyer",
+       "22-12-2026"
+      ],
+      [
+       "Iyer",
+       "23-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "guest",
+     "check_in",
+     "check_out",
+     "nights"
+    ],
+    "rows": [
+     [
+      "Iyer",
+      "21-12-2026",
+      "24-12-2026",
+      "3"
+     ],
+     [
+      "Rao",
+      "20-12-2026",
+      "23-12-2026",
+      "3"
+     ],
+     [
+      "Rao",
+      "26-12-2026",
+      "27-12-2026",
+      "1"
+     ]
+    ]
+   },
+   "task": "Return guest, check_in, check_out (last night + 1) and nights for each stay, by guest and check_in.",
+   "hint": "PATTERN (strt nxt*) with DEFINE nxt AS night_date = PREV(night_date) + 1.",
+   "solution": "SELECT guest, check_in, check_out, nights\nFROM   nights\nMATCH_RECOGNIZE (\n  PARTITION BY guest\n  ORDER BY night_date\n  MEASURES FIRST(night_date)    AS check_in,\n           LAST(night_date) + 1 AS check_out,\n           COUNT(*)             AS nights\n  ONE ROW PER MATCH\n  PATTERN (strt nxt*)\n  DEFINE nxt AS night_date = PREV(night_date) + 1\n)\nORDER  BY guest, check_in;",
+   "simple": "Think of beads on a string: each night is a bead, and you keep adding beads while the next night is the very next day. A gap breaks the string and starts a new one. Checkout is the morning after the last bead.",
+   "remember": "strt nxt* + PREV(date) + 1 = runs of days.",
+   "why": "strt has no DEFINE, so any row can start a match; nxt only matches a row whose date is the previous row's date plus 1. Rao's 26th breaks the chain and starts a new one-night stay, and LAST(night_date) + 1 gives the checkout day.",
+   "tip": "Say an undefined pattern variable is always true, which makes it a good starter.",
+   "steps": [
+    {
+     "say": "Step one. Read each guest's nights in date order.",
+     "find": "PARTITION BY guest",
+     "to": "ORDER BY night_date"
+    },
+    {
+     "say": "Step two. Any night starts a stay, and the next night must be exactly one day later.",
+     "find": "PATTERN (strt nxt*)",
+     "to": "DEFINE nxt AS night_date = PREV(night_date) + 1"
+    },
+    {
+     "say": "Step three. Checkout is the day after the last night.",
+     "find": "LAST(night_date) + 1 AS check_out,"
+    },
+    {
+     "say": "Finally, Rao has two stays because the twenty-sixth is not next to the twenty-second.",
+     "find": "ORDER  BY guest, check_in;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-924",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Running SUM inside DEFINE",
+   "domain": "E-commerce/Order picking",
+   "title": "Batch orders for pickers by item limit",
+   "scenario": "A warehouse picker's trolley holds at most 10 items. Orders are taken in order-number sequence: keep adding orders to the current batch while the total stays within 10, then start a new batch.",
+   "schema": "ORDER_QUEUE(\n  order_no NUMBER,\n  items    NUMBER\n)",
+   "data": [
+    {
+     "name": "ORDER_QUEUE",
+     "cols": [
+      "order_no",
+      "items"
+     ],
+     "rows": [
+      [
+       "1",
+       "4"
+      ],
+      [
+       "2",
+       "3"
+      ],
+      [
+       "3",
+       "2"
+      ],
+      [
+       "4",
+       "5"
+      ],
+      [
+       "5",
+       "6"
+      ],
+      [
+       "6",
+       "1"
+      ],
+      [
+       "7",
+       "8"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "batch_no",
+     "first_order",
+     "last_order",
+     "total_items"
+    ],
+    "rows": [
+     [
+      "1",
+      "1",
+      "3",
+      "9"
+     ],
+     [
+      "2",
+      "4",
+      "4",
+      "5"
+     ],
+     [
+      "3",
+      "5",
+      "6",
+      "7"
+     ],
+     [
+      "4",
+      "7",
+      "7",
+      "8"
+     ]
+    ]
+   },
+   "output_note": "Order 4 starts batch 2; adding order 5 would make 11, so order 5 starts batch 3.",
+   "task": "Return batch number, first order, last order and total items for each batch.",
+   "hint": "In DEFINE, SUM(items) is the running total of rows in the current match so far.",
+   "solution": "SELECT *\nFROM   order_queue\nMATCH_RECOGNIZE (\n  ORDER BY order_no\n  MEASURES MATCH_NUMBER()  AS batch_no,\n           FIRST(order_no) AS first_order,\n           LAST(order_no)  AS last_order,\n           SUM(items)      AS total_items\n  ONE ROW PER MATCH\n  PATTERN (o+)\n  DEFINE o AS SUM(items) <= 10\n);",
+   "simple": "Think of filling a school bag that holds 10 books. You keep adding books while the total stays 10 or less. When the next book would overflow, you close the bag and start a new one. SUM in DEFINE is the count of books already in the bag.",
+   "remember": "SUM in DEFINE = running total of this match.",
+   "why": "Inside DEFINE, an aggregate like SUM(items) covers the rows mapped to the match so far, including the current row. When adding the current row would exceed 10, the row fails, the match ends, and matching restarts from that row.",
+   "tip": "Say this greedy batching is hard with plain window functions because each batch resets the total.",
+   "steps": [
+    {
+     "say": "Step one. Read orders in order number sequence.",
+     "find": "ORDER BY order_no"
+    },
+    {
+     "say": "Step two. Keep adding orders while the batch total stays ten or less.",
+     "find": "PATTERN (o+)",
+     "to": "DEFINE o AS SUM(items) <= 10"
+    },
+    {
+     "say": "Step three. Report each batch with its first order, last order and items.",
+     "find": "MEASURES MATCH_NUMBER()  AS batch_no,",
+     "to": "SUM(items)      AS total_items"
+    },
+    {
+     "say": "Finally, four batches form. Order four rides alone because order five would overflow.",
+     "find": "ONE ROW PER MATCH"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-925",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Three consecutive days after DISTINCT dates",
+   "domain": "Banking/UPI payments",
+   "title": "UPI users paying three days running",
+   "scenario": "A UPI app gives a cashback badge to users who pay on at least 3 consecutive days. Some users pay many times a day, which breaks a naive streak query.",
+   "schema": "UPI_TXNS(\n  user_id  VARCHAR2(3),\n  txn_time DATE,\n  amount   NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "UPI_TXNS",
+     "cols": [
+      "user_id",
+      "txn_time",
+      "amount"
+     ],
+     "rows": [
+      [
+       "U1",
+       "01-12-2026 09:10",
+       "120"
+      ],
+      [
+       "U1",
+       "01-12-2026 18:40",
+       "450"
+      ],
+      [
+       "U1",
+       "02-12-2026 11:00",
+       "60"
+      ],
+      [
+       "U1",
+       "03-12-2026 20:15",
+       "300"
+      ],
+      [
+       "U2",
+       "01-12-2026 08:30",
+       "999"
+      ],
+      [
+       "U2",
+       "02-12-2026 13:05",
+       "75"
+      ],
+      [
+       "U2",
+       "04-12-2026 19:45",
+       "210"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      "U1"
+     ]
+    ]
+   },
+   "output_note": "Without DISTINCT, U1's two payments on 01-12 shift the row numbers and the streak splits.",
+   "task": "Return the users who made payments on at least 3 consecutive calendar days, by user_id.",
+   "hint": "Reduce to one row per user per day with DISTINCT TRUNC, then day minus ROW_NUMBER groups the streak.",
+   "solution": "SELECT DISTINCT user_id\nFROM  (SELECT user_id, d,\n              d - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY d) AS grp\n       FROM  (SELECT DISTINCT user_id, TRUNC(txn_time) AS d\n              FROM   upi_txns))\nGROUP  BY user_id, grp\nHAVING COUNT(*) >= 3\nORDER  BY user_id;",
+   "simple": "Think of a sticker chart where you get one sticker per day you paid, no matter how many times. First you squash each day to one sticker. Then you check for three stickers side by side. U2 missed the 3rd, so no badge.",
+   "remember": "One row per day first, then date minus ROW_NUMBER.",
+   "why": "TRUNC removes the time and DISTINCT leaves one row per user per day, so ROW_NUMBER rises exactly once per day. Day minus ROW_NUMBER is constant within consecutive days, and HAVING COUNT(*) >= 3 keeps long enough streaks.",
+   "tip": "Say duplicates per day are the usual trap in streak questions.",
+   "steps": [
+    {
+     "say": "Step one. Keep one row per user per day.",
+     "find": "FROM  (SELECT DISTINCT user_id, TRUNC(txn_time) AS d"
+    },
+    {
+     "say": "Step two. Day minus row number is the same inside a streak.",
+     "find": "d - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY d) AS grp"
+    },
+    {
+     "say": "Step three. Keep streaks of three days or more.",
+     "find": "GROUP  BY user_id, grp",
+     "to": "HAVING COUNT(*) >= 3"
+    },
+    {
+     "say": "Finally, only U1 earns the badge.",
+     "find": "SELECT DISTINCT user_id"
+    }
+   ],
+   "tech": {
+    "pattern": "User Shopping Sprees",
+    "company": "Amazon",
+    "source": "DataLemur",
+    "url": "https://datalemur.com/questions"
+   },
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-926",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Split CSV on many rows with PRIOR SYS_GUID",
+   "domain": "Ed-tech/Elective choices",
+   "title": "Split each student's elective list",
+   "scenario": "An ed-tech form saved each student's electives as one comma-separated string in order of preference. The timetable team needs one row per student per elective.",
+   "schema": "CHOICES(\n  student   VARCHAR2(10),\n  electives VARCHAR2(50)  -- comma separated, in preference order\n)",
+   "data": [
+    {
+     "name": "CHOICES",
+     "cols": [
+      "student",
+      "electives"
+     ],
+     "rows": [
+      [
+       "Asha",
+       "Python,SQL,Excel"
+      ],
+      [
+       "Bilal",
+       "SQL"
+      ],
+      [
+       "Charu",
+       "Excel,Python"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "student",
+     "pref",
+     "elective"
+    ],
+    "rows": [
+     [
+      "Asha",
+      "1",
+      "Python"
+     ],
+     [
+      "Asha",
+      "2",
+      "SQL"
+     ],
+     [
+      "Asha",
+      "3",
+      "Excel"
+     ],
+     [
+      "Bilal",
+      "1",
+      "SQL"
+     ],
+     [
+      "Charu",
+      "1",
+      "Excel"
+     ],
+     [
+      "Charu",
+      "2",
+      "Python"
+     ]
+    ]
+   },
+   "output_note": "Without the two PRIOR conditions, level 2 rows connect to every student's level 1 rows and the output multiplies with repeats.",
+   "task": "Return student, preference number and elective for every elective, by student and preference.",
+   "hint": "Add PRIOR student = student and PRIOR SYS_GUID() IS NOT NULL so each row only connects to itself.",
+   "solution": "SELECT student, LEVEL AS pref,\n       REGEXP_SUBSTR(electives, '[^,]+', 1, LEVEL) AS elective\nFROM   choices\nCONNECT BY LEVEL <= REGEXP_COUNT(electives, ',') + 1\n       AND PRIOR student = student\n       AND PRIOR SYS_GUID() IS NOT NULL\nORDER  BY student, pref;",
+   "simple": "Think of cutting a paper strip 'Python,SQL,Excel' at each comma. You make one cut piece per word. The PRIOR student = student line makes sure each student's scissors only cut their own strip, not everyone's.",
+   "remember": "Many rows? Add PRIOR key = key and PRIOR SYS_GUID().",
+   "why": "CONNECT BY LEVEL on a multi-row table connects every row to every row, so results explode. PRIOR student = student keeps each chain on its own row, and PRIOR SYS_GUID() IS NOT NULL makes each level look new, so Oracle does not raise ORA-01436 for connecting a row to itself.",
+   "tip": "Mention a lateral join with CONNECT BY on DUAL is a cleaner alternative in 12c and later.",
+   "steps": [
+    {
+     "say": "Step one. Make as many levels as there are words in the list.",
+     "find": "CONNECT BY LEVEL <= REGEXP_COUNT(electives, ',') + 1"
+    },
+    {
+     "say": "Step two. Each row only connects to itself, and sys guid stops a loop error.",
+     "find": "AND PRIOR student = student",
+     "to": "AND PRIOR SYS_GUID() IS NOT NULL"
+    },
+    {
+     "say": "Step three. Level picks the nth word between commas.",
+     "find": "REGEXP_SUBSTR(electives, '[^,]+', 1, LEVEL) AS elective"
+    },
+    {
+     "say": "Finally, Asha gets three rows, Bilal one and Charu two.",
+     "find": "ORDER  BY student, pref;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-927",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Capped running total with recursive WITH",
+   "domain": "Gaming/Player energy",
+   "title": "Energy bar that cannot overflow",
+   "scenario": "In a mobile game, a player's energy starts at 50 and changes after each event. Energy can never go above 100 or below 0. A plain running SUM gives the wrong bar.",
+   "schema": "ENERGY_LOG(\n  player_id VARCHAR2(3),\n  seq       NUMBER,   -- event order 1, 2, 3...\n  change    NUMBER    -- + refill, - spend\n)",
+   "data": [
+    {
+     "name": "ENERGY_LOG",
+     "cols": [
+      "player_id",
+      "seq",
+      "change"
+     ],
+     "rows": [
+      [
+       "P1",
+       "1",
+       "30"
+      ],
+      [
+       "P1",
+       "2",
+       "40"
+      ],
+      [
+       "P1",
+       "3",
+       "-60"
+      ],
+      [
+       "P1",
+       "4",
+       "-50"
+      ],
+      [
+       "P1",
+       "5",
+       "20"
+      ],
+      [
+       "P2",
+       "1",
+       "-70"
+      ],
+      [
+       "P2",
+       "2",
+       "10"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player_id",
+     "seq",
+     "energy"
+    ],
+    "rows": [
+     [
+      "P1",
+      "1",
+      "80"
+     ],
+     [
+      "P1",
+      "2",
+      "100"
+     ],
+     [
+      "P1",
+      "3",
+      "40"
+     ],
+     [
+      "P1",
+      "4",
+      "0"
+     ],
+     [
+      "P1",
+      "5",
+      "20"
+     ],
+     [
+      "P2",
+      "1",
+      "0"
+     ],
+     [
+      "P2",
+      "2",
+      "10"
+     ]
+    ]
+   },
+   "output_note": "A plain 50 + SUM(change) would end P1 at 30, not 20, because it ignores the cap at event 2 and the floor at event 4.",
+   "task": "Starting from 50, return the energy after every event, capped between 0 and 100, by player and seq.",
+   "hint": "Each row depends on the capped value before it, so carry it in recursive WITH with LEAST and GREATEST.",
+   "solution": "WITH bal (player_id, seq, energy) AS (\n  SELECT player_id, seq, LEAST(100, GREATEST(0, 50 + change))\n  FROM   energy_log WHERE seq = 1\n  UNION ALL\n  SELECT e.player_id, e.seq, LEAST(100, GREATEST(0, b.energy + e.change))\n  FROM   bal b\n  JOIN   energy_log e ON e.player_id = b.player_id AND e.seq = b.seq + 1\n)\nSELECT player_id, seq, energy\nFROM   bal\nORDER  BY player_id, seq;",
+   "simple": "Think of a glass that holds 100 ml. If you pour more, the extra spills; if you drink more than is left, it just goes empty. Each step starts from what is really in the glass now. Recursive WITH carries that real amount from one event to the next.",
+   "remember": "Caps break SUM; carry the value with recursive WITH.",
+   "why": "A running SUM adds raw changes and cannot clip intermediate results. The recursive member starts from the previous capped energy, applies the change, and clips it with LEAST and GREATEST, so each row depends on the corrected row before it.",
+   "tip": "Say MODEL clause or PL/SQL loops also work, but recursive WITH is pure SQL.",
+   "steps": [
+    {
+     "say": "Step one. The first event starts from fifty, kept between zero and one hundred.",
+     "find": "SELECT player_id, seq, LEAST(100, GREATEST(0, 50 + change))"
+    },
+    {
+     "say": "Step two. Each next event starts from the capped energy before it.",
+     "find": "SELECT e.player_id, e.seq, LEAST(100, GREATEST(0, b.energy + e.change))",
+     "to": "JOIN   energy_log e ON e.player_id = b.player_id AND e.seq = b.seq + 1"
+    },
+    {
+     "say": "Finally, P1 hits one hundred, falls to zero and ends at twenty.",
+     "find": "ORDER  BY player_id, seq;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-928",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "SEARCH BREADTH FIRST visit order",
+   "domain": "Electricity/Power grid",
+   "title": "Inspect the grid level by level",
+   "scenario": "An electricity board in Kota inspects its network level by level: the substation first, then every feeder, then every transformer. Within a level, crews go by name.",
+   "schema": "GRID(\n  node_id   NUMBER,\n  node_name VARCHAR2(20),\n  parent_id NUMBER  -- NULL for the substation\n)",
+   "data": [
+    {
+     "name": "GRID",
+     "cols": [
+      "node_id",
+      "node_name",
+      "parent_id"
+     ],
+     "rows": [
+      [
+       "1",
+       "Substation Kota",
+       "NULL"
+      ],
+      [
+       "2",
+       "Feeder F1",
+       "1"
+      ],
+      [
+       "3",
+       "Feeder F2",
+       "1"
+      ],
+      [
+       "4",
+       "Transformer T11",
+       "2"
+      ],
+      [
+       "5",
+       "Transformer T21",
+       "3"
+      ],
+      [
+       "6",
+       "Transformer T12",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "visit_no",
+     "node_name",
+     "lvl"
+    ],
+    "rows": [
+     [
+      "1",
+      "Substation Kota",
+      "1"
+     ],
+     [
+      "2",
+      "Feeder F1",
+      "2"
+     ],
+     [
+      "3",
+      "Feeder F2",
+      "2"
+     ],
+     [
+      "4",
+      "Transformer T11",
+      "3"
+     ],
+     [
+      "5",
+      "Transformer T12",
+      "3"
+     ],
+     [
+      "6",
+      "Transformer T21",
+      "3"
+     ]
+    ]
+   },
+   "output_note": "SEARCH DEPTH FIRST would instead go Substation, F1, T11, T12, F2, T21.",
+   "task": "Return the visit number, node name and level for an inspection that finishes each level before going deeper, ordered by visit number.",
+   "hint": "SEARCH BREADTH FIRST BY node_name SET visit_no after the recursive WITH.",
+   "solution": "WITH g (node_id, node_name, lvl) AS (\n  SELECT node_id, node_name, 1 FROM grid WHERE parent_id IS NULL\n  UNION ALL\n  SELECT c.node_id, c.node_name, g.lvl + 1\n  FROM   g JOIN grid c ON c.parent_id = g.node_id\n) SEARCH BREADTH FIRST BY node_name SET visit_no\nSELECT visit_no, node_name, lvl\nFROM   g\nORDER  BY visit_no;",
+   "simple": "Think of a school assembly: first the principal walks in, then all class teachers, then all students. Nobody from the next group goes before the current group is done. BREADTH FIRST numbers the grid the same way, level by level.",
+   "remember": "BREADTH FIRST = finish the floor before going down.",
+   "why": "The SEARCH clause adds an ordering column to a recursive WITH. BREADTH FIRST returns all rows of one level before any row of the next, ordering siblings by node_name, and SET visit_no stores that order as a number you can sort by.",
+   "tip": "Mention DEPTH FIRST gives the same order as CONNECT BY with ORDER SIBLINGS BY.",
+   "steps": [
+    {
+     "say": "Step one. Start at the substation.",
+     "find": "SELECT node_id, node_name, 1 FROM grid WHERE parent_id IS NULL"
+    },
+    {
+     "say": "Step two. Each round adds the children one level down.",
+     "find": "SELECT c.node_id, c.node_name, g.lvl + 1",
+     "to": "FROM   g JOIN grid c ON c.parent_id = g.node_id"
+    },
+    {
+     "say": "Step three. Number the rows level by level, by name inside a level.",
+     "find": ") SEARCH BREADTH FIRST BY node_name SET visit_no"
+    },
+    {
+     "say": "Finally, both feeders are visited before any transformer.",
+     "find": "ORDER  BY visit_no;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-929",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Recursive PL/SQL function over a tree",
+   "domain": "Retail/Franchise sales",
+   "title": "Roll up sales with a recursive function",
+   "scenario": "A retail chain stores outlets under regions and regions under the country. Regions also sell from their own warehouse counter. Finance wants total sales for the country and each region.",
+   "schema": "STORES(\n  store_id  VARCHAR2(5),\n  parent_id VARCHAR2(5),  -- NULL for the country\n  own_sales NUMBER        -- thousand rupees\n)",
+   "data": [
+    {
+     "name": "STORES",
+     "cols": [
+      "store_id",
+      "parent_id",
+      "own_sales"
+     ],
+     "rows": [
+      [
+       "IN",
+       "NULL",
+       "0"
+      ],
+      [
+       "N",
+       "IN",
+       "100"
+      ],
+      [
+       "S",
+       "IN",
+       "50"
+      ],
+      [
+       "DEL1",
+       "N",
+       "500"
+      ],
+      [
+       "DEL2",
+       "N",
+       "300"
+      ],
+      [
+       "BLR1",
+       "S",
+       "700"
+      ],
+      [
+       "CHN1",
+       "S",
+       "200"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "store_id",
+     "total_sales"
+    ],
+    "rows": [
+     [
+      "IN",
+      "1850"
+     ],
+     [
+      "N",
+      "900"
+     ],
+     [
+      "S",
+      "950"
+     ]
+    ]
+   },
+   "output_note": "Trace: total_sales('N') = 100 + 500 + 300 = 900; 'S' = 50 + 700 + 200 = 950; 'IN' = 0 + 900 + 950 = 1850. Leaf stores run the loop zero times and return their own sales.",
+   "task": "Write function total_sales(p_id) that returns its own sales plus all sales below it by calling itself. Show it for IN and its two regions.",
+   "hint": "Loop over the children and add total_sales(child) to the store's own sales.",
+   "solution": "CREATE OR REPLACE FUNCTION total_sales (p_id VARCHAR2) RETURN NUMBER IS\n  v_total NUMBER;\nBEGIN\n  SELECT own_sales INTO v_total FROM stores WHERE store_id = p_id;\n  FOR c IN (SELECT store_id FROM stores WHERE parent_id = p_id) LOOP\n    v_total := v_total + total_sales(c.store_id);\n  END LOOP;\n  RETURN v_total;\nEND;\n/\nSELECT store_id, total_sales(store_id) AS total_sales\nFROM   stores\nWHERE  parent_id IS NULL OR parent_id = 'IN'\nORDER  BY store_id;",
+   "simple": "Think of asking a family how much pocket money they have. Each parent says 'my own money plus whatever each of my children has', and each child asks their own children the same way. The function asks itself the same question one level down until there are no children.",
+   "remember": "My total = my sales + each child's total.",
+   "why": "Each call reads its own_sales and loops over direct children, calling total_sales for each, so the call stack walks the whole subtree. Leaf stores have no children, so the loop body never runs and the recursion stops there.",
+   "tip": "Say one SQL with CONNECT_BY_ROOT and SUM is faster; recursion in PL/SQL costs one query per node.",
+   "steps": [
+    {
+     "say": "Step one. Start with the store's own sales.",
+     "find": "SELECT own_sales INTO v_total FROM stores WHERE store_id = p_id;"
+    },
+    {
+     "say": "Step two. For each child, call the same function and add its total.",
+     "find": "FOR c IN (SELECT store_id FROM stores WHERE parent_id = p_id) LOOP",
+     "to": "v_total := v_total + total_sales(c.store_id);"
+    },
+    {
+     "say": "Step three. A store with no children just returns its own sales.",
+     "find": "RETURN v_total;"
+    },
+    {
+     "say": "Finally, the country totals eighteen fifty, South nine fifty and North nine hundred.",
+     "find": "SELECT store_id, total_sales(store_id) AS total_sales"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-930",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Catch ORA-01436 with EXCEPTION_INIT",
+   "domain": "Telecom/Reseller network",
+   "title": "Catch a loop in reseller data",
+   "scenario": "A telecom company counts each distributor's reseller network with CONNECT BY. Bad data made R4 and R5 each other's parent. The nightly job must log the loop and continue, not crash.",
+   "schema": "RESELLERS(\n  reseller_id VARCHAR2(3),\n  parent_id   VARCHAR2(3)\n)\nCHAIN_LOG(\n  reseller_id VARCHAR2(3),\n  result      VARCHAR2(40)\n)",
+   "data": [
+    {
+     "name": "RESELLERS",
+     "cols": [
+      "reseller_id",
+      "parent_id"
+     ],
+     "rows": [
+      [
+       "R1",
+       "NULL"
+      ],
+      [
+       "R2",
+       "R1"
+      ],
+      [
+       "R3",
+       "R2"
+      ],
+      [
+       "R6",
+       "R1"
+      ],
+      [
+       "R4",
+       "R5"
+      ],
+      [
+       "R5",
+       "R4"
+      ]
+     ]
+    },
+    {
+     "name": "CHAIN_LOG",
+     "cols": [
+      "reseller_id",
+      "result"
+     ],
+     "rows": []
+    },
+    {
+     "name": "DUAL",
+     "cols": [
+      "dummy"
+     ],
+     "rows": [
+      [
+       "X"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "reseller_id",
+     "result"
+    ],
+    "rows": [
+     [
+      "R1",
+      "Network size 4"
+     ],
+     [
+      "R4",
+      "Loop in data"
+     ]
+    ]
+   },
+   "output_note": "CHAIN_LOG after the block. R1 reaches R2, R3 and R6. From R4 the walk goes to R5 and back to R4, so Oracle raises ORA-01436 and the inner block logs it.",
+   "task": "For R1 and R4, count the network with CONNECT BY (no NOCYCLE). Log 'Network size n', or catch ORA-01436 as a named exception and log 'Loop in data'.",
+   "hint": "PRAGMA EXCEPTION_INIT(e_loop, -1436) gives ORA-01436 a name you can catch.",
+   "solution": "DECLARE\n  e_loop EXCEPTION;\n  PRAGMA EXCEPTION_INIT(e_loop, -1436);\n  v_cnt NUMBER;\nBEGIN\n  FOR r IN (SELECT 'R1' id FROM dual UNION ALL SELECT 'R4' FROM dual) LOOP\n    BEGIN\n      SELECT COUNT(*) INTO v_cnt\n      FROM   resellers\n      START  WITH reseller_id = r.id\n      CONNECT BY PRIOR reseller_id = parent_id;\n      INSERT INTO chain_log VALUES (r.id, 'Network size ' || v_cnt);\n    EXCEPTION\n      WHEN e_loop THEN\n        INSERT INTO chain_log VALUES (r.id, 'Loop in data');\n    END;\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of a game of 'who is your boss' where R4 says R5 and R5 says R4. Asking forever never ends, so Oracle stops and shouts an error. We give that error a name, catch it, write a note, and move on to the next distributor.",
+   "remember": "EXCEPTION_INIT turns an ORA number into a named exception.",
+   "why": "CONNECT BY without NOCYCLE raises ORA-01436 when a row would become its own ancestor. PRAGMA EXCEPTION_INIT binds that error code to e_loop, and the inner BEGIN ... EXCEPTION block handles it per reseller so the loop continues.",
+   "tip": "Say catching a named error is clearer and safer than WHEN OTHERS.",
+   "steps": [
+    {
+     "say": "Step one. Give error one four three six a name.",
+     "find": "e_loop EXCEPTION;",
+     "to": "PRAGMA EXCEPTION_INIT(e_loop, -1436);"
+    },
+    {
+     "say": "Step two. Count the network under each reseller with connect by.",
+     "find": "SELECT COUNT(*) INTO v_cnt",
+     "to": "CONNECT BY PRIOR reseller_id = parent_id;"
+    },
+    {
+     "say": "Step three. If the walk loops, catch it and log a note.",
+     "find": "WHEN e_loop THEN",
+     "to": "INSERT INTO chain_log VALUES (r.id, 'Loop in data');"
+    },
+    {
+     "say": "Finally, R1 logs a network of four, and R4 logs the loop.",
+     "find": "COMMIT;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-931",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Streak counter in a cursor loop",
+   "domain": "Fitness/Step goals",
+   "title": "Best goal streak with a PL/SQL loop",
+   "scenario": "A fitness app awards a badge for the longest run of days with at least 8,000 steps. A missed goal or a day with no sync breaks the run. The job runs in PL/SQL.",
+   "schema": "DAILY_STEPS(\n  user_id   VARCHAR2(3),\n  step_date DATE,\n  steps     NUMBER\n)\nSTREAK_RESULT(\n  user_id     VARCHAR2(3),\n  best_streak NUMBER\n)",
+   "data": [
+    {
+     "name": "DAILY_STEPS",
+     "cols": [
+      "user_id",
+      "step_date",
+      "steps"
+     ],
+     "rows": [
+      [
+       "U9",
+       "01-12-2026",
+       "9000"
+      ],
+      [
+       "U9",
+       "02-12-2026",
+       "10500"
+      ],
+      [
+       "U9",
+       "03-12-2026",
+       "7000"
+      ],
+      [
+       "U9",
+       "04-12-2026",
+       "8200"
+      ],
+      [
+       "U9",
+       "05-12-2026",
+       "8800"
+      ],
+      [
+       "U9",
+       "06-12-2026",
+       "9100"
+      ],
+      [
+       "U9",
+       "08-12-2026",
+       "12000"
+      ]
+     ]
+    },
+    {
+     "name": "STREAK_RESULT",
+     "cols": [
+      "user_id",
+      "best_streak"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "best_streak"
+    ],
+    "rows": [
+     [
+      "U9",
+      "3"
+     ]
+    ]
+   },
+   "output_note": "STREAK_RESULT after the block. Runs by day: 1, 2, 0, 1, 2, 3, then 08-12 restarts at 1 because 07-12 is missing. On the first row v_prev is NULL, so the IF is not true and the ELSIF sets 1.",
+   "task": "Loop over U9's days in date order, track the current run of goal days that are exactly one day apart, and insert the best run into STREAK_RESULT.",
+   "hint": "If the goal is met and the date is v_prev + 1, add 1; if met otherwise, restart at 1; else reset to 0.",
+   "solution": "DECLARE\n  v_prev DATE;\n  v_run  PLS_INTEGER := 0;\n  v_best PLS_INTEGER := 0;\nBEGIN\n  FOR r IN (SELECT step_date, steps FROM daily_steps\n            WHERE user_id = 'U9' ORDER BY step_date) LOOP\n    IF r.steps >= 8000 AND r.step_date = v_prev + 1 THEN\n      v_run := v_run + 1;\n    ELSIF r.steps >= 8000 THEN\n      v_run := 1;\n    ELSE\n      v_run := 0;\n    END IF;\n    v_best := GREATEST(v_best, v_run);\n    v_prev := r.step_date;\n  END LOOP;\n  INSERT INTO streak_result VALUES ('U9', v_best);\n  COMMIT;\nEND;",
+   "simple": "Think of counting how many days in a row you did your homework. Each day you check: did I do it, and was yesterday counted too? If yes, add one. If you skip a day, start again. You keep a note of the biggest count you ever reached.",
+   "remember": "Same day + 1 and goal met? Add one, else restart.",
+   "why": "The cursor returns rows in date order, so v_prev holds the previous row's date. On the first row v_prev is NULL, the comparison is NULL, and the ELSIF branch starts the run at 1; a missed goal resets to 0 and a missing date restarts at 1.",
+   "tip": "Say the same answer comes from date minus ROW_NUMBER in SQL, which is faster for big tables.",
+   "steps": [
+    {
+     "say": "Step one. Read the user's days in date order.",
+     "find": "FOR r IN (SELECT step_date, steps FROM daily_steps",
+     "to": "WHERE user_id = 'U9' ORDER BY step_date) LOOP"
+    },
+    {
+     "say": "Step two. Goal met and the very next day? Add one to the run.",
+     "find": "IF r.steps >= 8000 AND r.step_date = v_prev + 1 THEN",
+     "to": "v_run := v_run + 1;"
+    },
+    {
+     "say": "Step three. Otherwise restart at one, or zero if the goal was missed.",
+     "find": "ELSIF r.steps >= 8000 THEN",
+     "to": "v_run := 0;"
+    },
+    {
+     "say": "Finally, keep the best run and save it. U9's best is three days.",
+     "find": "v_best := GREATEST(v_best, v_run);",
+     "to": "INSERT INTO streak_result VALUES ('U9', v_best);"
+    }
+   ],
+   "by": "claude"
   }
  ],
  "lessons": [
