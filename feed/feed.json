@@ -50173,6 +50173,1755 @@
     }
    ],
    "id": "f20261223-15"
+  },
+  {
+   "lvl": "E",
+   "concept": "COUNT DISTINCT values",
+   "domain": "Retail",
+   "title": "How many cities do customers live in",
+   "scenario": "A supermarket chain wants to know in how many different cities its loyalty customers live.",
+   "schema": "CUSTOMERS(\n  cust_id NUMBER,\n  name    VARCHAR2(30),\n  city    VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "CUSTOMERS",
+     "cols": [
+      "cust_id",
+      "name",
+      "city"
+     ],
+     "rows": [
+      [
+       "1",
+       "Asha",
+       "Pune"
+      ],
+      [
+       "2",
+       "Bilal",
+       "Mumbai"
+      ],
+      [
+       "3",
+       "Chitra",
+       "Pune"
+      ],
+      [
+       "4",
+       "Dev",
+       "Nagpur"
+      ],
+      [
+       "5",
+       "Esha",
+       "Mumbai"
+      ],
+      [
+       "6",
+       "Farhan",
+       "Pune"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "cities"
+    ],
+    "rows": [
+     [
+      "3"
+     ]
+    ]
+   },
+   "task": "Count the number of different cities in CUSTOMERS.",
+   "hint": "COUNT(DISTINCT city) counts each city once.",
+   "solution": "SELECT COUNT(DISTINCT city) AS cities\nFROM   customers;",
+   "simple": "Think of a class where you ask everyone their home town and write each town on the board only once. Then you count the towns on the board. COUNT DISTINCT does exactly that.",
+   "remember": "COUNT(DISTINCT x) = count each value once.",
+   "why": "COUNT(DISTINCT expr) removes duplicate non-NULL values before counting. Six customers live in Pune, Mumbai and Nagpur, so the answer is 3, not 6.",
+   "tip": "Mention COUNT(DISTINCT) ignores NULLs, so a customer with no city is not counted as a city.",
+   "steps": [
+    {
+     "say": "Step one. Look at the city of every customer.",
+     "find": "FROM   customers;"
+    },
+    {
+     "say": "Finally, count each city only once. Customers live in three cities.",
+     "find": "SELECT COUNT(DISTINCT city) AS cities"
+    }
+   ],
+   "id": "f20261223-111",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "E",
+   "concept": "CASE buckets with boundaries",
+   "domain": "E-commerce",
+   "title": "Label orders as low, medium or high",
+   "scenario": "An online store labels orders by value: under 1,000 rupees is LOW, under 5,000 is MEDIUM, and 5,000 or more is HIGH.",
+   "schema": "ORDERS(\n  order_id NUMBER,\n  amount   NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "250"
+      ],
+      [
+       "2",
+       "999"
+      ],
+      [
+       "3",
+       "1000"
+      ],
+      [
+       "4",
+       "4500"
+      ],
+      [
+       "5",
+       "5000"
+      ],
+      [
+       "6",
+       "12000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "amount",
+     "band"
+    ],
+    "rows": [
+     [
+      "1",
+      "250",
+      "LOW"
+     ],
+     [
+      "2",
+      "999",
+      "LOW"
+     ],
+     [
+      "3",
+      "1000",
+      "MEDIUM"
+     ],
+     [
+      "4",
+      "4500",
+      "MEDIUM"
+     ],
+     [
+      "5",
+      "5000",
+      "HIGH"
+     ],
+     [
+      "6",
+      "12000",
+      "HIGH"
+     ]
+    ]
+   },
+   "output_note": "CASE stops at the first true branch, so 1000 is MEDIUM and 5000 is HIGH.",
+   "task": "Show every order with its band, by order id.",
+   "hint": "CASE checks conditions from top to bottom and stops at the first match.",
+   "solution": "SELECT order_id, amount,\n       CASE WHEN amount < 1000 THEN 'LOW'\n            WHEN amount < 5000 THEN 'MEDIUM'\n            ELSE 'HIGH'\n       END AS band\nFROM   orders\nORDER  BY order_id;",
+   "simple": "Think of sorting coins into three boxes: small, medium and big. You check the smallest box first; if it does not fit, you try the next. CASE checks each rule in order and stops at the first one that fits.",
+   "remember": "CASE: first true branch wins.",
+   "why": "A searched CASE evaluates WHEN conditions in order and returns the first match. Ordering the thresholds from low to high means each branch only needs an upper limit.",
+   "tip": "Say you test the edges, 999, 1000 and 5000, when writing CASE buckets.",
+   "steps": [
+    {
+     "say": "Step one. Under one thousand is low.",
+     "find": "CASE WHEN amount < 1000 THEN 'LOW'"
+    },
+    {
+     "say": "Step two. Under five thousand is medium.",
+     "find": "WHEN amount < 5000 THEN 'MEDIUM'"
+    },
+    {
+     "say": "Finally, everything else is high. Five thousand exactly is high.",
+     "find": "ELSE 'HIGH'"
+    }
+   ],
+   "id": "f20261223-112",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "E",
+   "concept": "UNION removes duplicates",
+   "domain": "Streaming",
+   "title": "One mailing list from two signup lists",
+   "scenario": "A streaming service collected signups on its app and its website. Neha signed up on both. Marketing wants one list with each email once.",
+   "schema": "APP_SIGNUPS(\n  email VARCHAR2(50)\n)\nWEB_SIGNUPS(\n  email VARCHAR2(50)\n)",
+   "data": [
+    {
+     "name": "APP_SIGNUPS",
+     "cols": [
+      "email"
+     ],
+     "rows": [
+      [
+       "ravi@mail.in"
+      ],
+      [
+       "neha@mail.in"
+      ],
+      [
+       "om@mail.in"
+      ]
+     ]
+    },
+    {
+     "name": "WEB_SIGNUPS",
+     "cols": [
+      "email"
+     ],
+     "rows": [
+      [
+       "neha@mail.in"
+      ],
+      [
+       "tara@mail.in"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "email"
+    ],
+    "rows": [
+     [
+      "neha@mail.in"
+     ],
+     [
+      "om@mail.in"
+     ],
+     [
+      "ravi@mail.in"
+     ],
+     [
+      "tara@mail.in"
+     ]
+    ]
+   },
+   "output_note": "UNION ALL would list neha@mail.in twice (5 rows).",
+   "task": "Combine both lists with each email once, sorted by email.",
+   "hint": "UNION removes duplicates; UNION ALL keeps them.",
+   "solution": "SELECT email FROM app_signups\nUNION\nSELECT email FROM web_signups\nORDER  BY email;",
+   "simple": "Think of two class lists for a picnic. You copy both onto one sheet, but if a name is on both lists you write it only once. UNION does that.",
+   "remember": "UNION = merge and remove duplicates.",
+   "why": "UNION combines the rows of both queries and removes duplicate rows, which needs a sort or hash. UNION ALL skips that step, so it is faster when duplicates are impossible or wanted.",
+   "tip": "Mention ORDER BY goes once, at the end of the whole UNION.",
+   "steps": [
+    {
+     "say": "Step one. Take the app signups.",
+     "find": "SELECT email FROM app_signups"
+    },
+    {
+     "say": "Step two. Add the website signups with UNION, which drops duplicates.",
+     "find": "UNION",
+     "to": "SELECT email FROM web_signups"
+    },
+    {
+     "say": "Finally, Neha appears once. Four emails in total.",
+     "find": "ORDER  BY email;"
+    }
+   ],
+   "id": "f20261223-113",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "E",
+   "concept": "Top N with FETCH FIRST",
+   "domain": "Sports",
+   "title": "Top three run scorers of the match",
+   "scenario": "A cricket app shows the three highest run scorers of a match on its home screen.",
+   "schema": "SCORES(\n  player VARCHAR2(20),\n  runs   NUMBER\n)",
+   "data": [
+    {
+     "name": "SCORES",
+     "cols": [
+      "player",
+      "runs"
+     ],
+     "rows": [
+      [
+       "Gill",
+       "88"
+      ],
+      [
+       "Rohit",
+       "45"
+      ],
+      [
+       "Pant",
+       "102"
+      ],
+      [
+       "Rahul",
+       "67"
+      ],
+      [
+       "Iyer",
+       "91"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player",
+     "runs"
+    ],
+    "rows": [
+     [
+      "Pant",
+      "102"
+     ],
+     [
+      "Iyer",
+      "91"
+     ],
+     [
+      "Gill",
+      "88"
+     ]
+    ]
+   },
+   "task": "Show the three players with the most runs, highest first.",
+   "hint": "Sort by runs descending, then FETCH FIRST 3 ROWS ONLY.",
+   "solution": "SELECT player, runs\nFROM   scores\nORDER  BY runs DESC\nFETCH  FIRST 3 ROWS ONLY;",
+   "simple": "Think of lining up players from the highest score to the lowest and giving medals to the first three in the line. ORDER BY makes the line and FETCH FIRST gives the medals.",
+   "remember": "ORDER BY first, then FETCH FIRST n.",
+   "why": "FETCH FIRST n ROWS ONLY (Oracle 12c+) limits rows after ORDER BY is applied. Older code used ROWNUM in a subquery, because ROWNUM is assigned before ORDER BY.",
+   "tip": "Mention FETCH FIRST 3 ROWS WITH TIES if a tie for third place should also be shown.",
+   "steps": [
+    {
+     "say": "Step one. Sort players by runs, highest first.",
+     "find": "ORDER  BY runs DESC"
+    },
+    {
+     "say": "Finally, keep the first three. Pant, Iyer and Gill.",
+     "find": "FETCH  FIRST 3 ROWS ONLY;"
+    }
+   ],
+   "id": "f20261223-114",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "M",
+   "concept": "MINUS to find lapsed customers",
+   "domain": "Grocery",
+   "title": "Customers who stopped buying in February",
+   "scenario": "A grocery app wants customers who bought in January but not in February, to send them a comeback offer.",
+   "schema": "JAN_BUYERS(\n  cust_id NUMBER\n)\nFEB_BUYERS(\n  cust_id NUMBER\n)",
+   "data": [
+    {
+     "name": "JAN_BUYERS",
+     "cols": [
+      "cust_id"
+     ],
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ]
+     ]
+    },
+    {
+     "name": "FEB_BUYERS",
+     "cols": [
+      "cust_id"
+     ],
+     "rows": [
+      [
+       "2"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "cust_id"
+    ],
+    "rows": [
+     [
+      "1"
+     ],
+     [
+      "3"
+     ]
+    ]
+   },
+   "task": "List customers in JAN_BUYERS who are not in FEB_BUYERS, by id.",
+   "hint": "MINUS returns rows of the first query that are not in the second.",
+   "solution": "SELECT cust_id FROM jan_buyers\nMINUS\nSELECT cust_id FROM feb_buyers\nORDER  BY cust_id;",
+   "simple": "Think of January’s visitor list and February’s list. You cross out every January name that also appears in February. The names left are the ones who stopped coming. MINUS does the crossing out.",
+   "remember": "MINUS = first list minus second list.",
+   "why": "MINUS returns distinct rows from the first query that do not appear in the second. Unlike NOT IN, it compares NULLs as equal, so a NULL in FEB_BUYERS does not wipe out the result.",
+   "tip": "Mention INTERSECT gives customers who bought in both months.",
+   "steps": [
+    {
+     "say": "Step one. Take January buyers.",
+     "find": "SELECT cust_id FROM jan_buyers"
+    },
+    {
+     "say": "Step two. Remove anyone who also bought in February.",
+     "find": "MINUS",
+     "to": "SELECT cust_id FROM feb_buyers"
+    },
+    {
+     "say": "Finally, customers one and three get the offer.",
+     "find": "ORDER  BY cust_id;"
+    }
+   ],
+   "id": "f20261223-115",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "M",
+   "concept": "Second highest with DENSE_RANK",
+   "domain": "Education",
+   "title": "Students with the second highest marks",
+   "scenario": "A school gives a prize for second place. Two students tied for first, so second place is the next mark below them.",
+   "schema": "EXAM(\n  student VARCHAR2(20),\n  marks   NUMBER\n)",
+   "data": [
+    {
+     "name": "EXAM",
+     "cols": [
+      "student",
+      "marks"
+     ],
+     "rows": [
+      [
+       "Anu",
+       "92"
+      ],
+      [
+       "Bala",
+       "88"
+      ],
+      [
+       "Charu",
+       "92"
+      ],
+      [
+       "Deepa",
+       "85"
+      ],
+      [
+       "Eshan",
+       "88"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "student",
+     "marks"
+    ],
+    "rows": [
+     [
+      "Bala",
+      "88"
+     ],
+     [
+      "Eshan",
+      "88"
+     ]
+    ]
+   },
+   "output_note": "RANK would give 3 to the 88s (two students tied at 1), so WHERE rnk = 2 would return nothing.",
+   "task": "Show the students with the second highest mark, by name.",
+   "hint": "DENSE_RANK gives ties the same rank and does not skip numbers.",
+   "solution": "SELECT student, marks\nFROM  (SELECT e.*, DENSE_RANK() OVER (ORDER BY marks DESC) AS dr\n       FROM   exam e)\nWHERE  dr = 2\nORDER  BY student;",
+   "simple": "Think of a race where two runners finish first together. The next runner is second, not third. DENSE_RANK counts places like that, with no gaps after a tie.",
+   "remember": "DENSE_RANK: ties share, next rank has no gap.",
+   "why": "RANK leaves gaps after ties (1, 1, 3), while DENSE_RANK does not (1, 1, 2). For \"second highest value\" you want DENSE_RANK so ties at the top do not hide second place.",
+   "tip": "Say ROW_NUMBER would pick only one student and hide the tie.",
+   "steps": [
+    {
+     "say": "Step one. Rank marks highest first with dense rank.",
+     "find": "DENSE_RANK() OVER (ORDER BY marks DESC) AS dr"
+    },
+    {
+     "say": "Step two. Keep rank two.",
+     "find": "WHERE  dr = 2"
+    },
+    {
+     "say": "Finally, Bala and Eshan share second place with eighty eight.",
+     "find": "ORDER  BY student;"
+    }
+   ],
+   "id": "f20261223-116",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "M",
+   "concept": "Self join for manager name",
+   "domain": "HR",
+   "title": "Show each employee with their manager",
+   "scenario": "An HR portal lists every employee with their manager’s name. The CEO has no manager.",
+   "schema": "EMPLOYEES(\n  emp_id     NUMBER,\n  name       VARCHAR2(20),\n  manager_id NUMBER  -- emp_id of the manager\n)",
+   "data": [
+    {
+     "name": "EMPLOYEES",
+     "cols": [
+      "emp_id",
+      "name",
+      "manager_id"
+     ],
+     "rows": [
+      [
+       "1",
+       "Kavita",
+       "NULL"
+      ],
+      [
+       "2",
+       "Arjun",
+       "1"
+      ],
+      [
+       "3",
+       "Sneha",
+       "1"
+      ],
+      [
+       "4",
+       "Rohan",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "employee",
+     "manager"
+    ],
+    "rows": [
+     [
+      "Kavita",
+      "-"
+     ],
+     [
+      "Arjun",
+      "Kavita"
+     ],
+     [
+      "Sneha",
+      "Kavita"
+     ],
+     [
+      "Rohan",
+      "Arjun"
+     ]
+    ]
+   },
+   "task": "Show each employee and their manager's name ('-' for none), by emp_id.",
+   "hint": "Join EMPLOYEES to itself with two aliases; LEFT JOIN keeps the CEO.",
+   "solution": "SELECT e.name AS employee, NVL(m.name, '-') AS manager\nFROM   employees e\nLEFT   JOIN employees m ON m.emp_id = e.manager_id\nORDER  BY e.emp_id;",
+   "simple": "Think of the same staff list printed twice. On the first copy you find a person, and on the second copy you look up their boss. A self join uses the same table as two copies.",
+   "remember": "Self join = same table, two aliases.",
+   "why": "Aliasing one table twice lets a row reference another row of the same table. A LEFT JOIN keeps rows whose manager_id is NULL, which an inner join would drop.",
+   "tip": "Mention CONNECT BY or recursive WITH for the full chain up to the CEO.",
+   "steps": [
+    {
+     "say": "Step one. Use the employee table twice, as e and m.",
+     "find": "FROM   employees e",
+     "to": "LEFT   JOIN employees m ON m.emp_id = e.manager_id"
+    },
+    {
+     "say": "Finally, show the manager name, or a dash for Kavita who has none.",
+     "find": "SELECT e.name AS employee, NVL(m.name, '-') AS manager"
+    }
+   ],
+   "id": "f20261223-117",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "M",
+   "concept": "Conditional aggregation pivot",
+   "domain": "Food Delivery",
+   "title": "Order status counts per city",
+   "scenario": "A food delivery app wants one row per city with counts of delivered, cancelled and returned orders.",
+   "schema": "ORDERS(\n  order_id NUMBER,\n  city     VARCHAR2(20),\n  status   VARCHAR2(10)\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "city",
+      "status"
+     ],
+     "rows": [
+      [
+       "1",
+       "Delhi",
+       "DELIVERED"
+      ],
+      [
+       "2",
+       "Delhi",
+       "CANCELLED"
+      ],
+      [
+       "3",
+       "Delhi",
+       "DELIVERED"
+      ],
+      [
+       "4",
+       "Jaipur",
+       "DELIVERED"
+      ],
+      [
+       "5",
+       "Jaipur",
+       "RETURNED"
+      ],
+      [
+       "6",
+       "Jaipur",
+       "CANCELLED"
+      ],
+      [
+       "7",
+       "Jaipur",
+       "CANCELLED"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city",
+     "delivered",
+     "cancelled",
+     "returned"
+    ],
+    "rows": [
+     [
+      "Delhi",
+      "2",
+      "1",
+      "0"
+     ],
+     [
+      "Jaipur",
+      "1",
+      "2",
+      "1"
+     ]
+    ]
+   },
+   "task": "Show each city with the number of DELIVERED, CANCELLED and RETURNED orders, by city.",
+   "hint": "SUM(CASE WHEN status = ... THEN 1 ELSE 0 END) per column.",
+   "solution": "SELECT city,\n       SUM(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) AS delivered,\n       SUM(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled,\n       SUM(CASE WHEN status = 'RETURNED'  THEN 1 ELSE 0 END) AS returned\nFROM   orders\nGROUP  BY city\nORDER  BY city;",
+   "simple": "Think of a tally sheet with three columns: delivered, cancelled, returned. For every order you put a mark in the right column for its city. Each CASE is one column of the tally.",
+   "remember": "SUM(CASE ... 1 ELSE 0) = one tally column.",
+   "why": "Each CASE turns a row into 1 or 0 for one status, and SUM per group counts them. This works in every database and is easy to extend, unlike PIVOT, which needs a fixed list of values.",
+   "tip": "Mention Oracle PIVOT gives the same result with less typing for a fixed set of statuses.",
+   "steps": [
+    {
+     "say": "Step one. Group orders by city.",
+     "find": "GROUP  BY city"
+    },
+    {
+     "say": "Step two. Each column counts one status with a case.",
+     "find": "SUM(CASE WHEN status = 'DELIVERED'",
+     "to": "SUM(CASE WHEN status = 'RETURNED'"
+    },
+    {
+     "say": "Finally, Jaipur has two cancelled orders.",
+     "find": "ORDER  BY city;"
+    }
+   ],
+   "id": "f20261223-118",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "M",
+   "concept": "COALESCE fallback chain",
+   "domain": "Insurance",
+   "title": "Pick the best phone to call",
+   "scenario": "An insurance call centre calls customers on mobile first, then landline. Some customers have neither.",
+   "schema": "CONTACTS(\n  cust_id  NUMBER,\n  mobile   VARCHAR2(15),\n  landline VARCHAR2(15)\n)",
+   "data": [
+    {
+     "name": "CONTACTS",
+     "cols": [
+      "cust_id",
+      "mobile",
+      "landline"
+     ],
+     "rows": [
+      [
+       "1",
+       "9820011111",
+       "NULL"
+      ],
+      [
+       "2",
+       "NULL",
+       "0222345678"
+      ],
+      [
+       "3",
+       "NULL",
+       "NULL"
+      ],
+      [
+       "4",
+       "9930022222",
+       "0204455667"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "cust_id",
+     "call_on"
+    ],
+    "rows": [
+     [
+      "1",
+      "9820011111"
+     ],
+     [
+      "2",
+      "0222345678"
+     ],
+     [
+      "3",
+      "NO CONTACT"
+     ],
+     [
+      "4",
+      "9930022222"
+     ]
+    ]
+   },
+   "task": "Show each customer with the number to call: mobile, else landline, else 'NO CONTACT', by id.",
+   "hint": "COALESCE returns the first non-NULL argument.",
+   "solution": "SELECT cust_id, COALESCE(mobile, landline, 'NO CONTACT') AS call_on\nFROM   contacts\nORDER  BY cust_id;",
+   "simple": "Think of calling a friend: try their mobile, and if there is none, try home, and if there is none, write \"no contact\". COALESCE walks down your list and stops at the first one that exists.",
+   "remember": "COALESCE = first value that is not NULL.",
+   "why": "COALESCE takes any number of arguments and returns the first non-NULL one, evaluating left to right and stopping early. NVL takes only two arguments and always evaluates both.",
+   "tip": "Mention all COALESCE arguments should have the same datatype.",
+   "steps": [
+    {
+     "say": "Step one. Try the mobile, then the landline, then a default.",
+     "find": "COALESCE(mobile, landline, 'NO CONTACT')"
+    },
+    {
+     "say": "Finally, customer three has no number at all.",
+     "find": "ORDER  BY cust_id;"
+    }
+   ],
+   "id": "f20261223-119",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "M",
+   "concept": "Percent of total with SUM OVER ()",
+   "domain": "Electronics",
+   "title": "Each category’s share of sales",
+   "scenario": "An electronics store shows what percentage of today’s sales came from each category.",
+   "schema": "SALES(\n  category VARCHAR2(20),\n  amount   NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "SALES",
+     "cols": [
+      "category",
+      "amount"
+     ],
+     "rows": [
+      [
+       "Mobiles",
+       "50000"
+      ],
+      [
+       "Laptops",
+       "30000"
+      ],
+      [
+       "Accessories",
+       "20000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "category",
+     "amount",
+     "pct"
+    ],
+    "rows": [
+     [
+      "Mobiles",
+      "50000",
+      "50"
+     ],
+     [
+      "Laptops",
+      "30000",
+      "30"
+     ],
+     [
+      "Accessories",
+      "20000",
+      "20"
+     ]
+    ]
+   },
+   "task": "Show each category, its amount and its percent of total sales (1 decimal), largest first.",
+   "hint": "SUM(amount) OVER () is the grand total on every row.",
+   "solution": "SELECT category, amount,\n       ROUND(100 * amount / SUM(amount) OVER (), 1) AS pct\nFROM   sales\nORDER  BY amount DESC;",
+   "simple": "Think of a pizza cut into slices of different sizes. To know each slice’s share, you need the whole pizza’s size on every slice. SUM OVER with empty brackets gives the whole total next to each row.",
+   "remember": "SUM() OVER () = grand total on every row.",
+   "why": "An analytic SUM with an empty OVER clause aggregates over the whole result without collapsing rows. Dividing each amount by it gives the share without a separate subquery or join.",
+   "tip": "Say RATIO_TO_REPORT(amount) OVER () is the Oracle shortcut for the same ratio.",
+   "steps": [
+    {
+     "say": "Step one. Put the total of all sales beside every row.",
+     "find": "SUM(amount) OVER ()"
+    },
+    {
+     "say": "Step two. Divide each amount by it and round.",
+     "find": "ROUND(100 * amount / SUM(amount) OVER (), 1) AS pct"
+    },
+    {
+     "say": "Finally, mobiles are fifty percent of sales.",
+     "find": "ORDER  BY amount DESC;"
+    }
+   ],
+   "id": "f20261223-120",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "M",
+   "concept": "Second purchase per customer",
+   "domain": "Fashion e-commerce",
+   "title": "When customers made their second purchase",
+   "scenario": "A fashion app measures repeat buying: the date and value of each customer’s second purchase. C2 has bought only once.",
+   "schema": "PURCHASES(\n  cust_id   VARCHAR2(5),\n  bought_on DATE,\n  amount    NUMBER\n)",
+   "data": [
+    {
+     "name": "PURCHASES",
+     "cols": [
+      "cust_id",
+      "bought_on",
+      "amount"
+     ],
+     "rows": [
+      [
+       "C1",
+       "02-12-2026",
+       "499"
+      ],
+      [
+       "C1",
+       "09-12-2026",
+       "1299"
+      ],
+      [
+       "C1",
+       "15-12-2026",
+       "299"
+      ],
+      [
+       "C2",
+       "05-12-2026",
+       "899"
+      ],
+      [
+       "C3",
+       "01-12-2026",
+       "150"
+      ],
+      [
+       "C3",
+       "20-12-2026",
+       "700"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "cust_id",
+     "bought_on",
+     "amount"
+    ],
+    "rows": [
+     [
+      "C1",
+      "09-12-2026",
+      "1299"
+     ],
+     [
+      "C3",
+      "20-12-2026",
+      "700"
+     ]
+    ]
+   },
+   "output_note": "C2 has only one purchase, so it does not appear.",
+   "task": "Show each customer’s second purchase, by customer id.",
+   "hint": "ROW_NUMBER by date and keep rn = 2.",
+   "solution": "SELECT cust_id, bought_on, amount\nFROM  (SELECT p.*,\n              ROW_NUMBER() OVER (PARTITION BY cust_id ORDER BY bought_on) AS rn\n       FROM   purchases p)\nWHERE  rn = 2\nORDER  BY cust_id;",
+   "simple": "Think of numbering each customer’s bills in date order: first, second, third. Then you pick out bill number two for everyone who has one.",
+   "remember": "Nth event = ROW_NUMBER by time, keep rn = N.",
+   "why": "ROW_NUMBER restarts at 1 for each customer and counts in date order, so rn = 2 is exactly the second purchase. Customers with fewer than two purchases have no rn = 2 row and drop out.",
+   "tip": "Mention LEAD(bought_on) gives the gap between first and second purchase in one pass.",
+   "steps": [
+    {
+     "say": "Step one. Number each customer’s purchases in date order.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY cust_id ORDER BY bought_on) AS rn"
+    },
+    {
+     "say": "Step two. Keep purchase number two.",
+     "find": "WHERE  rn = 2"
+    },
+    {
+     "say": "Finally, C2 bought only once, so it is not listed.",
+     "find": "ORDER  BY cust_id;"
+    }
+   ],
+   "id": "f20261223-121",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "A",
+   "concept": "Recursive WITH referral levels",
+   "domain": "Fintech app",
+   "title": "Referral chain level of every user",
+   "scenario": "A payments app pays referral bonuses by level. Ankit joined first; others joined through referral links.",
+   "schema": "USERS(\n  user_id     NUMBER,\n  name        VARCHAR2(20),\n  referred_by NUMBER  -- user_id of referrer\n)",
+   "data": [
+    {
+     "name": "USERS",
+     "cols": [
+      "user_id",
+      "name",
+      "referred_by"
+     ],
+     "rows": [
+      [
+       "1",
+       "Ankit",
+       "NULL"
+      ],
+      [
+       "2",
+       "Bhavya",
+       "1"
+      ],
+      [
+       "3",
+       "Chetan",
+       "1"
+      ],
+      [
+       "4",
+       "Diya",
+       "2"
+      ],
+      [
+       "5",
+       "Eshan",
+       "4"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "name",
+     "lvl"
+    ],
+    "rows": [
+     [
+      "Ankit",
+      "1"
+     ],
+     [
+      "Bhavya",
+      "2"
+     ],
+     [
+      "Chetan",
+      "2"
+     ],
+     [
+      "Diya",
+      "3"
+     ],
+     [
+      "Eshan",
+      "4"
+     ]
+    ]
+   },
+   "task": "Show every user with their referral level (Ankit = 1), ordered by level then name.",
+   "hint": "Anchor on referred_by IS NULL, then join children to the previous level.",
+   "solution": "WITH chain (user_id, name, lvl) AS (\n  SELECT user_id, name, 1 FROM users WHERE referred_by IS NULL\n  UNION ALL\n  SELECT u.user_id, u.name, c.lvl + 1\n  FROM   users u JOIN chain c ON u.referred_by = c.user_id\n)\nSELECT name, lvl FROM chain ORDER BY lvl, name;",
+   "simple": "Think of a family tree: grandparents at the top, then their children, then grandchildren. You start at the top and keep adding the next generation. Recursive WITH builds the tree one level at a time.",
+   "remember": "Recursive WITH: anchor row, then UNION ALL the next level.",
+   "why": "A recursive subquery factoring clause has an anchor member and a recursive member joined with UNION ALL. Each pass joins users to the rows found in the previous pass, adding one level, until no new rows appear.",
+   "tip": "Mention CONNECT BY PRIOR with LEVEL is the older Oracle syntax for the same tree.",
+   "steps": [
+    {
+     "say": "Step one. Start with the user nobody referred, at level one.",
+     "find": "SELECT user_id, name, 1 FROM users WHERE referred_by IS NULL"
+    },
+    {
+     "say": "Step two. Add users referred by the previous level, one level deeper.",
+     "find": "SELECT u.user_id, u.name, c.lvl + 1",
+     "to": "FROM   users u JOIN chain c ON u.referred_by = c.user_id"
+    },
+    {
+     "say": "Finally, Eshan is at level four.",
+     "find": "SELECT name, lvl FROM chain ORDER BY lvl, name;"
+    }
+   ],
+   "id": "f20261223-122",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "A",
+   "concept": "ROLLUP subtotals and grand total",
+   "domain": "Retail",
+   "title": "City sales with region subtotals",
+   "scenario": "A retail chain wants a report with sales per city, a subtotal per region and a grand total, in one query.",
+   "schema": "SALES(\n  region VARCHAR2(10),\n  city   VARCHAR2(20),\n  amount NUMBER  -- thousand rupees\n)",
+   "data": [
+    {
+     "name": "SALES",
+     "cols": [
+      "region",
+      "city",
+      "amount"
+     ],
+     "rows": [
+      [
+       "West",
+       "Pune",
+       "400"
+      ],
+      [
+       "West",
+       "Mumbai",
+       "600"
+      ],
+      [
+       "North",
+       "Delhi",
+       "700"
+      ],
+      [
+       "North",
+       "Jaipur",
+       "300"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "region",
+     "city",
+     "total"
+    ],
+    "rows": [
+     [
+      "North",
+      "Delhi",
+      "700"
+     ],
+     [
+      "North",
+      "Jaipur",
+      "300"
+     ],
+     [
+      "North",
+      "NULL",
+      "1000"
+     ],
+     [
+      "West",
+      "Mumbai",
+      "600"
+     ],
+     [
+      "West",
+      "Pune",
+      "400"
+     ],
+     [
+      "West",
+      "NULL",
+      "1000"
+     ],
+     [
+      "NULL",
+      "NULL",
+      "2000"
+     ]
+    ]
+   },
+   "output_note": "NULL city = region subtotal; NULL region and city = grand total.",
+   "task": "Show totals per region and city, plus region subtotals and a grand total.",
+   "hint": "GROUP BY ROLLUP(region, city).",
+   "solution": "SELECT region, city, SUM(amount) AS total\nFROM   sales\nGROUP  BY ROLLUP (region, city)\nORDER  BY region NULLS LAST, city NULLS LAST;",
+   "simple": "Think of a school report: marks per subject, then a total per term, then a total for the whole year. ROLLUP adds those extra total lines for you.",
+   "remember": "ROLLUP(a, b) = (a, b) + (a) + grand total.",
+   "why": "ROLLUP generates grouping sets from right to left: (region, city), (region), and (). Subtotal rows show NULL in rolled-up columns; GROUPING() can tell them from real NULLs.",
+   "tip": "Mention CUBE gives every combination, including city totals across regions.",
+   "steps": [
+    {
+     "say": "Step one. Group by region and city with rollup.",
+     "find": "GROUP  BY ROLLUP (region, city)"
+    },
+    {
+     "say": "Step two. Rollup adds a subtotal per region and one grand total.",
+     "find": "SELECT region, city, SUM(amount) AS total"
+    },
+    {
+     "say": "Finally, the grand total is two thousand.",
+     "find": "ORDER  BY region NULLS LAST, city NULLS LAST;"
+    }
+   ],
+   "id": "f20261223-123",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "A",
+   "concept": "MERGE upsert from a feed",
+   "domain": "Pharmacy",
+   "title": "Update prices and add new products",
+   "scenario": "A pharmacy chain gets a daily price feed. Existing products get the new price; new products are added.",
+   "schema": "PRICES(\n  sku   VARCHAR2(5),\n  price NUMBER\n)\nPRICE_FEED(\n  sku   VARCHAR2(5),\n  price NUMBER\n)",
+   "data": [
+    {
+     "name": "PRICES",
+     "cols": [
+      "sku",
+      "price"
+     ],
+     "rows": [
+      [
+       "P1",
+       "100"
+      ],
+      [
+       "P2",
+       "250"
+      ]
+     ]
+    },
+    {
+     "name": "PRICE_FEED",
+     "cols": [
+      "sku",
+      "price"
+     ],
+     "rows": [
+      [
+       "P2",
+       "240"
+      ],
+      [
+       "P3",
+       "90"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "sku",
+     "price"
+    ],
+    "rows": [
+     [
+      "P1",
+      "100"
+     ],
+     [
+      "P2",
+      "240"
+     ],
+     [
+      "P3",
+      "90"
+     ]
+    ]
+   },
+   "output_note": "PRICES after the MERGE: P2 updated, P3 inserted, P1 untouched.",
+   "task": "Merge PRICE_FEED into PRICES: update matching SKUs, insert new ones.",
+   "hint": "MERGE INTO ... USING ... ON (...) WHEN MATCHED THEN UPDATE WHEN NOT MATCHED THEN INSERT.",
+   "solution": "MERGE INTO prices p\nUSING price_feed f\nON (p.sku = f.sku)\nWHEN MATCHED THEN\n  UPDATE SET p.price = f.price\nWHEN NOT MATCHED THEN\n  INSERT (sku, price) VALUES (f.sku, f.price);",
+   "simple": "Think of updating your phone contacts from a new list: if a friend is already saved, you change their number; if not, you add them. MERGE does both in one go.",
+   "remember": "MERGE = update if found, insert if new.",
+   "why": "MERGE joins the target and source on the ON condition and applies UPDATE to matched rows and INSERT to unmatched source rows in one statement, reading the source only once.",
+   "tip": "Mention the source must not have duplicate keys, or MERGE fails with ORA-30926.",
+   "steps": [
+    {
+     "say": "Step one. Match feed rows to prices by SKU.",
+     "find": "MERGE INTO prices p",
+     "to": "ON (p.sku = f.sku)"
+    },
+    {
+     "say": "Step two. Matching SKUs get the new price.",
+     "find": "WHEN MATCHED THEN",
+     "to": "UPDATE SET p.price = f.price"
+    },
+    {
+     "say": "Finally, new SKUs are inserted. P3 is added.",
+     "find": "WHEN NOT MATCHED THEN",
+     "to": "INSERT (sku, price) VALUES (f.sku, f.price);"
+    }
+   ],
+   "id": "f20261223-124",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "A",
+   "concept": "3-day moving average ROWS frame",
+   "domain": "Quick commerce",
+   "title": "Smooth daily orders with a 3-day average",
+   "scenario": "A quick-commerce dark store plans staff with a 3-day moving average of orders. The first two days have fewer than three days of history.",
+   "schema": "DAILY_ORDERS(\n  order_date DATE,\n  orders     NUMBER\n)",
+   "data": [
+    {
+     "name": "DAILY_ORDERS",
+     "cols": [
+      "order_date",
+      "orders"
+     ],
+     "rows": [
+      [
+       "01-12-2026",
+       "120"
+      ],
+      [
+       "02-12-2026",
+       "90"
+      ],
+      [
+       "03-12-2026",
+       "150"
+      ],
+      [
+       "04-12-2026",
+       "60"
+      ],
+      [
+       "05-12-2026",
+       "180"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_date",
+     "orders",
+     "avg_3d"
+    ],
+    "rows": [
+     [
+      "01-12-2026",
+      "120",
+      "120"
+     ],
+     [
+      "02-12-2026",
+      "90",
+      "105"
+     ],
+     [
+      "03-12-2026",
+      "150",
+      "120"
+     ],
+     [
+      "04-12-2026",
+      "60",
+      "100"
+     ],
+     [
+      "05-12-2026",
+      "180",
+      "130"
+     ]
+    ]
+   },
+   "output_note": "Day 1 averages 1 day and day 2 averages 2 days, because the frame has fewer rows at the start.",
+   "task": "Show each day with the average of that day and the two days before it (1 decimal).",
+   "hint": "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW.",
+   "solution": "SELECT order_date, orders,\n       ROUND(AVG(orders) OVER (ORDER BY order_date\n             ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_3d\nFROM   daily_orders\nORDER  BY order_date;",
+   "simple": "Think of judging your mood by today and the two days before, not just today. A moving average looks at a small window that slides forward one day at a time.",
+   "remember": "ROWS 2 PRECEDING = me + 2 rows before.",
+   "why": "A ROWS frame counts physical rows, so each average uses at most three rows. Near the start the frame is shorter, so the average divides by fewer rows instead of treating missing days as zero.",
+   "tip": "Mention RANGE with an INTERVAL frame handles missing dates correctly when days can be absent.",
+   "steps": [
+    {
+     "say": "Step one. Average orders over a frame of today and the two days before.",
+     "find": "ROUND(AVG(orders) OVER (ORDER BY order_date",
+     "to": "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_3d"
+    },
+    {
+     "say": "Finally, on the fifth the average is one hundred thirty.",
+     "find": "ORDER  BY order_date;"
+    }
+   ],
+   "id": "f20261223-125",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "lvl": "A",
+   "concept": "LISTAGG DISTINCT ordered list",
+   "domain": "Social media",
+   "title": "All tags of a post in one line",
+   "scenario": "A social media app shows each post’s tags in one line, alphabetically, each tag once. One post was tagged travel twice.",
+   "schema": "TAGS(\n  post_id NUMBER,\n  tag     VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "TAGS",
+     "cols": [
+      "post_id",
+      "tag"
+     ],
+     "rows": [
+      [
+       "1",
+       "travel"
+      ],
+      [
+       "1",
+       "goa"
+      ],
+      [
+       "1",
+       "travel"
+      ],
+      [
+       "2",
+       "food"
+      ],
+      [
+       "2",
+       "biryani"
+      ],
+      [
+       "1",
+       "beach"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "post_id",
+     "tags"
+    ],
+    "rows": [
+     [
+      "1",
+      "beach, goa, travel"
+     ],
+     [
+      "2",
+      "biryani, food"
+     ]
+    ]
+   },
+   "task": "Show each post with its distinct tags as one comma-separated list in alphabetical order.",
+   "hint": "LISTAGG(DISTINCT tag, ', ') WITHIN GROUP (ORDER BY tag) (Oracle 19c).",
+   "solution": "SELECT post_id,\n       LISTAGG(DISTINCT tag, ', ') WITHIN GROUP (ORDER BY tag) AS tags\nFROM   tags\nGROUP  BY post_id\nORDER  BY post_id;",
+   "simple": "Think of writing all the stickers on a notebook as one line, in A to Z order, and not writing the same sticker twice. LISTAGG joins the values into one line.",
+   "remember": "LISTAGG = many rows into one string.",
+   "why": "LISTAGG concatenates values per group in the order given by WITHIN GROUP. Oracle 19c added DISTINCT inside LISTAGG; earlier versions needed a subquery to remove duplicates first.",
+   "tip": "Mention ON OVERFLOW TRUNCATE avoids ORA-01489 when the list is longer than 4000 bytes.",
+   "steps": [
+    {
+     "say": "Step one. Group the tags by post.",
+     "find": "GROUP  BY post_id"
+    },
+    {
+     "say": "Step two. Join distinct tags into one line, A to Z.",
+     "find": "LISTAGG(DISTINCT tag, ', ') WITHIN GROUP (ORDER BY tag) AS tags"
+    },
+    {
+     "say": "Finally, travel appears only once for post one.",
+     "find": "ORDER  BY post_id;"
+    }
+   ],
+   "id": "f20261223-126",
+   "by": "claude",
+   "kind": "sql"
+  },
+  {
+   "concept": "RAISE_APPLICATION_ERROR business rule",
+   "domain": "Wallet app",
+   "title": "Block a withdrawal that overdraws the wallet",
+   "scenario": "A wallet app lets users withdraw to their bank. A withdrawal larger than the balance must fail with a clear error, and the balance must stay unchanged.",
+   "schema": "WALLETS(\n  wallet_id VARCHAR2(5),\n  balance   NUMBER  -- rupees\n)\nWALLET_LOG(\n  wallet_id VARCHAR2(5),\n  result    VARCHAR2(80)\n)",
+   "data": [
+    {
+     "name": "WALLETS",
+     "cols": [
+      "wallet_id",
+      "balance"
+     ],
+     "rows": [
+      [
+       "W1",
+       "1500"
+      ],
+      [
+       "W2",
+       "300"
+      ]
+     ]
+    },
+    {
+     "name": "WALLET_LOG",
+     "cols": [
+      "wallet_id",
+      "result"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "wallet_id",
+     "result"
+    ],
+    "rows": [
+     [
+      "W1",
+      "OK"
+     ],
+     [
+      "W2",
+      "ORA-20001: Insufficient balance: 300 < 500"
+     ]
+    ]
+   },
+   "output_note": "WALLET_LOG after withdrawing 500 from W1 and from W2. W1 becomes 1000; W2 stays 300.",
+   "task": "Write withdraw(p_id, p_amt) that raises ORA-20001 with the balance when p_amt > balance, else deducts it. Withdraw 500 from W1 and W2, logging 'OK' or the error.",
+   "hint": "RAISE_APPLICATION_ERROR(-20001, message) raises a custom error code callers can catch.",
+   "solution": "CREATE OR REPLACE PROCEDURE withdraw (p_id VARCHAR2, p_amt NUMBER) IS\n  v_bal wallets.balance%TYPE;\nBEGIN\n  SELECT balance INTO v_bal FROM wallets WHERE wallet_id = p_id FOR UPDATE;\n  IF p_amt > v_bal THEN\n    RAISE_APPLICATION_ERROR(-20001, 'Insufficient balance: ' || v_bal || ' < ' || p_amt);\n  END IF;\n  UPDATE wallets SET balance = balance - p_amt WHERE wallet_id = p_id;\nEND;\n/\nBEGIN\n  FOR w IN (SELECT 'W1' id FROM dual UNION ALL SELECT 'W2' FROM dual) LOOP\n    BEGIN\n      withdraw(w.id, 500);\n      INSERT INTO wallet_log VALUES (w.id, 'OK');\n    EXCEPTION\n      WHEN OTHERS THEN\n        INSERT INTO wallet_log VALUES (w.id, SQLERRM);\n    END;\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of an ATM that checks your balance before giving cash. If you ask for more than you have, it shows a clear message and gives nothing. RAISE_APPLICATION_ERROR is that clear message.",
+   "remember": "Business rule broken? RAISE_APPLICATION_ERROR(-20xxx, msg).",
+   "why": "RAISE_APPLICATION_ERROR raises a user-defined error in the -20000 to -20999 range with your message, stopping the procedure before the UPDATE. The caller catches it per wallet, so one failure does not stop the loop.",
+   "tip": "Mention FOR UPDATE locks the wallet row so two withdrawals cannot both pass the check.",
+   "steps": [
+    {
+     "say": "Step one. Read and lock the wallet balance.",
+     "find": "SELECT balance INTO v_bal FROM wallets WHERE wallet_id = p_id FOR UPDATE;"
+    },
+    {
+     "say": "Step two. If the amount is more than the balance, raise a clear error.",
+     "find": "IF p_amt > v_bal THEN",
+     "to": "RAISE_APPLICATION_ERROR(-20001"
+    },
+    {
+     "say": "Finally, each call is wrapped so the error is logged. W2 is blocked.",
+     "find": "WHEN OTHERS THEN",
+     "to": "INSERT INTO wallet_log VALUES (w.id, SQLERRM);"
+    }
+   ],
+   "id": "f20261223-127",
+   "by": "claude",
+   "lvl": "A",
+   "kind": "plsql"
+  },
+  {
+   "concept": "PRAGMA EXCEPTION_INIT for ORA-02292",
+   "domain": "Hospital",
+   "title": "Friendly error when a doctor has appointments",
+   "scenario": "A hospital app deletes doctors who left. A doctor with appointments cannot be deleted because of a foreign key, and the app should say so in plain words.",
+   "schema": "DOCTORS(\n  doc_id NUMBER PRIMARY KEY,\n  name   VARCHAR2(30)\n)\nAPPOINTMENTS(\n  appt_id NUMBER,\n  doc_id  NUMBER REFERENCES doctors\n)\nADMIN_LOG(\n  doc_id NUMBER,\n  result VARCHAR2(60)\n)",
+   "data": [
+    {
+     "name": "DOCTORS",
+     "cols": [
+      "doc_id",
+      "name"
+     ],
+     "rows": [
+      [
+       "1",
+       "Dr Mehta"
+      ],
+      [
+       "2",
+       "Dr Rao"
+      ]
+     ]
+    },
+    {
+     "name": "APPOINTMENTS",
+     "cols": [
+      "appt_id",
+      "doc_id"
+     ],
+     "rows": [
+      [
+       "501",
+       "1"
+      ],
+      [
+       "502",
+       "1"
+      ]
+     ]
+    },
+    {
+     "name": "ADMIN_LOG",
+     "cols": [
+      "doc_id",
+      "result"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "doc_id",
+     "result"
+    ],
+    "rows": [
+     [
+      "1",
+      "Cannot delete: doctor has appointments"
+     ],
+     [
+      "2",
+      "Deleted"
+     ]
+    ]
+   },
+   "output_note": "ADMIN_LOG after trying to delete doctors 1 and 2. Dr Mehta stays; Dr Rao is removed.",
+   "task": "Name ORA-02292 (child record found) as e_has_children with PRAGMA EXCEPTION_INIT, try to delete doctors 1 and 2, and log 'Deleted' or a friendly message.",
+   "hint": "PRAGMA EXCEPTION_INIT(e_has_children, -2292) links the name to the Oracle error number.",
+   "solution": "DECLARE\n  e_has_children EXCEPTION;\n  PRAGMA EXCEPTION_INIT(e_has_children, -2292);\nBEGIN\n  FOR d IN (SELECT doc_id FROM doctors ORDER BY doc_id) LOOP\n    BEGIN\n      DELETE FROM doctors WHERE doc_id = d.doc_id;\n      INSERT INTO admin_log VALUES (d.doc_id, 'Deleted');\n    EXCEPTION\n      WHEN e_has_children THEN\n        INSERT INTO admin_log VALUES (d.doc_id, 'Cannot delete: doctor has appointments');\n    END;\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of a teacher who cannot leave while students are still in her class. Instead of a scary code, the office says \"she still has students\". EXCEPTION_INIT gives the error a friendly name you can catch.",
+   "remember": "EXCEPTION_INIT = give an ORA number a name.",
+   "why": "Only some Oracle errors have predefined names like NO_DATA_FOUND. PRAGMA EXCEPTION_INIT binds a declared exception to any error code, here -2292, so it can be caught by name instead of WHEN OTHERS.",
+   "tip": "Say catching a specific error by name is safer than WHEN OTHERS, which can hide unrelated bugs.",
+   "steps": [
+    {
+     "say": "Step one. Give error two two nine two a name.",
+     "find": "e_has_children EXCEPTION;",
+     "to": "PRAGMA EXCEPTION_INIT(e_has_children, -2292);"
+    },
+    {
+     "say": "Step two. Try to delete each doctor.",
+     "find": "DELETE FROM doctors WHERE doc_id = d.doc_id;"
+    },
+    {
+     "say": "Finally, a doctor with appointments gets a friendly message instead of an error.",
+     "find": "WHEN e_has_children THEN",
+     "to": "INSERT INTO admin_log VALUES (d.doc_id, 'Cannot delete"
+    }
+   ],
+   "id": "f20261223-128",
+   "by": "claude",
+   "lvl": "A",
+   "kind": "plsql"
+  },
+  {
+   "concept": "BEFORE INSERT trigger fills defaults",
+   "domain": "Airlines",
+   "title": "Clean booking codes as they are inserted",
+   "scenario": "An airline app inserts bookings from many channels. Some send PNR codes in lower case and no channel. The table must always store upper-case PNRs and a channel.",
+   "schema": "BOOKINGS(\n  pnr     VARCHAR2(6),\n  channel VARCHAR2(10)\n)",
+   "data": [
+    {
+     "name": "BOOKINGS",
+     "cols": [
+      "pnr",
+      "channel"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "pnr",
+     "channel"
+    ],
+    "rows": [
+     [
+      "AB12CD",
+      "APP"
+     ],
+     [
+      "XY99ZZ",
+      "UNKNOWN"
+     ]
+    ]
+   },
+   "output_note": "BOOKINGS after INSERT ('ab12cd', 'APP') and INSERT ('xy99zz', NULL).",
+   "task": "Create a BEFORE INSERT row trigger that upper-cases :NEW.pnr and sets :NEW.channel to 'UNKNOWN' when it is NULL. Insert the two sample bookings.",
+   "hint": "In a BEFORE row trigger you can change :NEW values before they are written.",
+   "solution": "CREATE OR REPLACE TRIGGER trg_bookings_clean\n  BEFORE INSERT ON bookings\n  FOR EACH ROW\nBEGIN\n  :NEW.pnr     := UPPER(:NEW.pnr);\n  :NEW.channel := NVL(:NEW.channel, 'UNKNOWN');\nEND;\n/\nINSERT INTO bookings VALUES ('ab12cd', 'APP');\nINSERT INTO bookings VALUES ('xy99zz', NULL);",
+   "simple": "Think of a receptionist who fixes your form before filing it: she writes your code in capitals and fills \"unknown\" if you left a box empty. A BEFORE trigger fixes each row just before it is saved.",
+   "remember": "BEFORE row trigger can change :NEW.",
+   "why": "A BEFORE INSERT FOR EACH ROW trigger runs for every row before it is written, and assignments to :NEW change the stored values. AFTER triggers cannot change :NEW, because the row is already written.",
+   "tip": "Mention a DEFAULT on the column only applies when the column is left out, not when NULL is passed explicitly.",
+   "steps": [
+    {
+     "say": "Step one. The trigger runs before each new booking row is saved.",
+     "find": "BEFORE INSERT ON bookings",
+     "to": "FOR EACH ROW"
+    },
+    {
+     "say": "Step two. Upper-case the code and fill a missing channel.",
+     "find": ":NEW.pnr     := UPPER(:NEW.pnr);",
+     "to": ":NEW.channel := NVL(:NEW.channel, 'UNKNOWN');"
+    },
+    {
+     "say": "Finally, both bookings are stored clean.",
+     "find": "INSERT INTO bookings VALUES ('ab12cd', 'APP');"
+    }
+   ],
+   "id": "f20261223-129",
+   "by": "claude",
+   "lvl": "A",
+   "kind": "plsql"
+  },
+  {
+   "concept": "EXECUTE IMMEDIATE INTO USING",
+   "domain": "Logistics",
+   "title": "Count shipments by a status chosen at runtime",
+   "scenario": "A logistics dashboard counts shipments for a status the user picks. The query text is built at runtime, but the status must be passed safely.",
+   "schema": "SHIPMENTS(\n  ship_id NUMBER,\n  status  VARCHAR2(12)\n)",
+   "data": [
+    {
+     "name": "SHIPMENTS",
+     "cols": [
+      "ship_id",
+      "status"
+     ],
+     "rows": [
+      [
+       "1",
+       "IN_TRANSIT"
+      ],
+      [
+       "2",
+       "DELIVERED"
+      ],
+      [
+       "3",
+       "IN_TRANSIT"
+      ],
+      [
+       "4",
+       "DELAYED"
+      ],
+      [
+       "5",
+       "IN_TRANSIT"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "status",
+     "shipments"
+    ],
+    "rows": [
+     [
+      "IN_TRANSIT",
+      "3"
+     ]
+    ]
+   },
+   "output_note": "Printed with DBMS_OUTPUT for p_status = 'IN_TRANSIT'.",
+   "task": "Write a block that counts shipments for p_status with EXECUTE IMMEDIATE, returning the count INTO a variable and passing the status with USING.",
+   "hint": "EXECUTE IMMEDIATE '... WHERE status = :s' INTO v_cnt USING p_status;",
+   "solution": "DECLARE\n  p_status VARCHAR2(12) := 'IN_TRANSIT';\n  v_cnt    NUMBER;\nBEGIN\n  EXECUTE IMMEDIATE\n    'SELECT COUNT(*) FROM shipments WHERE status = :s'\n    INTO v_cnt\n    USING p_status;\n  DBMS_OUTPUT.PUT_LINE(p_status || ' ' || v_cnt);\nEND;",
+   "simple": "Think of a form letter with a blank: \"Count all parcels that are ____.\" You fill the blank separately instead of rewriting the letter. The bind variable is that blank.",
+   "remember": "Dynamic SQL: INTO for results, USING for inputs.",
+   "why": "EXECUTE IMMEDIATE parses and runs a SQL string at runtime. INTO receives the single-row result and USING binds input values to placeholders, so the value is never part of the SQL text and cannot inject code.",
+   "tip": "Say binds also let Oracle reuse one parsed cursor for every status.",
+   "steps": [
+    {
+     "say": "Step one. Write the query text with a placeholder for the status.",
+     "find": "'SELECT COUNT(*) FROM shipments WHERE status = :s'"
+    },
+    {
+     "say": "Step two. Run it, getting the count into a variable and passing the status safely.",
+     "find": "INTO v_cnt",
+     "to": "USING p_status;"
+    },
+    {
+     "say": "Finally, print it. Three shipments are in transit.",
+     "find": "DBMS_OUTPUT.PUT_LINE(p_status || ' ' || v_cnt);"
+    }
+   ],
+   "id": "f20261223-130",
+   "by": "claude",
+   "lvl": "A",
+   "kind": "plsql"
   }
  ],
  "lessons": [

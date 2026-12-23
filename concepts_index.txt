@@ -505,6 +505,26 @@ f20261223-12|A|sql|Day-weighted average balance with LEAD|Core banking/Savings
 f20261223-13|A|plsql|Autonomous procedure without COMMIT (ORA-06519)|Cards/Fraud alerts
 f20261223-14|A|plsql|Associative array missing key NO_DATA_FOUND|E-commerce
 f20261223-15|A|plsql|Statement trigger fires once per multi-row INSERT|Education and ed-tech
+f20261223-111|E|sql|COUNT DISTINCT values|Retail
+f20261223-112|E|sql|CASE buckets with boundaries|E-commerce
+f20261223-113|E|sql|UNION removes duplicates|Streaming
+f20261223-114|E|sql|Top N with FETCH FIRST|Sports
+f20261223-115|M|sql|MINUS to find lapsed customers|Grocery
+f20261223-116|M|sql|Second highest with DENSE_RANK|Education
+f20261223-117|M|sql|Self join for manager name|HR
+f20261223-118|M|sql|Conditional aggregation pivot|Food Delivery
+f20261223-119|M|sql|COALESCE fallback chain|Insurance
+f20261223-120|M|sql|Percent of total with SUM OVER ()|Electronics
+f20261223-121|M|sql|Second purchase per customer|Fashion e-commerce
+f20261223-122|A|sql|Recursive WITH referral levels|Fintech app
+f20261223-123|A|sql|ROLLUP subtotals and grand total|Retail
+f20261223-124|A|sql|MERGE upsert from a feed|Pharmacy
+f20261223-125|A|sql|3-day moving average ROWS frame|Quick commerce
+f20261223-126|A|sql|LISTAGG DISTINCT ordered list|Social media
+f20261223-127|A|plsql|RAISE_APPLICATION_ERROR business rule|Wallet app
+f20261223-128|A|plsql|PRAGMA EXCEPTION_INIT for ORA-02292|Hospital
+f20261223-129|A|plsql|BEFORE INSERT trigger fills defaults|Airlines
+f20261223-130|A|plsql|EXECUTE IMMEDIATE INTO USING|Logistics
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
