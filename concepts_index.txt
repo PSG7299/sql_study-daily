@@ -866,6 +866,37 @@ f20261223-1228|A|plsql|Procedure undoes own work with SAVEPOINT|Payments/NEFT ba
 f20261223-1229|A|plsql|Optional filter needs matching USING list|Healthcare/Doctor roster
 f20261223-1230|A|plsql|Package-spec exception and daily limit state|Payments/UPI daily limit
 f20261223-1231|A|plsql|Dynamic procedure call with OUT bind|Insurance/Claim rules
+f20261223-1301|E|plsql|Sequence NEXTVAL for bill numbers|Retail/Supermarket billing
+f20261223-1302|E|plsql|Identity column fills ids|Education/Admissions
+f20261223-1303|E|sql|JSON_VALUE reads one field|Food delivery/Order JSON
+f20261223-1304|E|plsql|AFTER INSERT row trigger audit|Hotels/Bookings
+f20261223-1305|E|sql|Filter on a virtual column|E-commerce/Cart
+f20261223-1306|E|plsql|BEFORE UPDATE trigger cleans a value|Telecom/Customer profile
+f20261223-1307|M|plsql|Statement trigger fires on zero rows|Electricity/Meter readings
+f20261223-1308|M|plsql|Trigger WHEN catches price drops only|E-commerce/Price drops
+f20261223-1309|M|plsql|INSERTING, UPDATING, DELETING predicates|Healthcare/Pharmacy stock
+f20261223-1310|M|sql|UNPIVOT drops NULL marks|Education/Exam marks
+f20261223-1311|M|sql|PIVOT gives NULL for missing values|Gaming/In-app purchases
+f20261223-1312|M|sql|JSON_TABLE array to rows|Airlines/Passenger lists
+f20261223-1313|M|plsql|Sequence CYCLE wraps to MINVALUE|Healthcare/OPD tokens
+f20261223-1314|M|plsql|GENERATED ALWAYS rejects explicit id|Streaming/Subscriptions
+f20261223-1315|M|plsql|BY DEFAULT ON NULL identity|Logistics/Shipments
+f20261223-1316|M|plsql|Virtual column rejects inserted value|Real estate/Rent
+f20261223-1317|M|plsql|View WITH CHECK OPTION blocks insert|HR/Payroll
+f20261223-1318|M|plsql|On-demand MV is stale until refresh|Food delivery/City sales
+f20261223-1319|A|plsql|INSTEAD OF DELETE for soft delete|E-commerce/Orders
+f20261223-1320|A|plsql|Compound trigger batches audit with FORALL|Ride-hailing/Trip fares
+f20261223-1321|A|plsql|FOLLOWS clause orders two triggers|Airlines/Fares
+f20261223-1322|A|plsql|Autonomous log inside trigger survives rollback|Gaming/Coin purchases
+f20261223-1323|A|plsql|Timing points firing order|Sports/IPL points
+f20261223-1324|A|sql|PIVOT on two FOR columns|Hotels/Occupancy
+f20261223-1325|A|sql|UNPIVOT column pairs together|Retail/Monthly sales
+f20261223-1326|A|sql|JSON_TABLE ORDINALITY and DEFAULT ON EMPTY|Food delivery/Cart items
+f20261223-1327|A|plsql|ON COMMIT MV changes at commit|Banking/Branch deposits
+f20261223-1328|A|plsql|RETURNING INTO reads trigger-set id|Loans/Loan applications
+f20261223-1329|A|plsql|Identity START WITH LIMIT VALUE after migration|Core banking/Customer migration
+f20261223-1330|A|plsql|JSON_OBJECT_T parses webhook payloads|Payments/UPI webhooks
+f20261223-1331|A|plsql|NEXTVAL is one value per row|Telecom/SIM orders
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED

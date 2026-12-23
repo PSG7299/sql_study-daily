@@ -86940,6 +86940,2701 @@
     }
    ],
    "by": "claude"
+  },
+  {
+   "id": "f20261223-1301",
+   "lvl": "E",
+   "kind": "plsql",
+   "concept": "Sequence NEXTVAL for bill numbers",
+   "domain": "Retail/Supermarket billing",
+   "title": "Number supermarket bills with a sequence",
+   "scenario": "A supermarket in Nashik wants every bill to get the next number automatically. Bill numbers must start at 101.",
+   "schema": "BILLS(\n  bill_no NUMBER,       -- from BILL_SEQ\n  counter VARCHAR2(5),\n  amount  NUMBER        -- rupees\n)",
+   "data": [
+    {
+     "name": "BILLS",
+     "cols": [
+      "bill_no",
+      "counter",
+      "amount"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "bill_no",
+     "counter",
+     "amount"
+    ],
+    "rows": [
+     [
+      "101",
+      "C1",
+      "450"
+     ],
+     [
+      "102",
+      "C2",
+      "1200"
+     ],
+     [
+      "103",
+      "C1",
+      "80"
+     ]
+    ]
+   },
+   "output_note": "BILLS after the block.",
+   "task": "Create BILL_SEQ starting at 101, then insert three bills (C1 450, C2 1200, C1 80) using it for bill_no.",
+   "hint": "Each call to bill_seq.NEXTVAL hands out the next number.",
+   "solution": "CREATE SEQUENCE bill_seq START WITH 101 INCREMENT BY 1;\n\nBEGIN\n  INSERT INTO bills VALUES (bill_seq.NEXTVAL, 'C1', 450);\n  INSERT INTO bills VALUES (bill_seq.NEXTVAL, 'C2', 1200);\n  INSERT INTO bills VALUES (bill_seq.NEXTVAL, 'C1', 80);\n  COMMIT;\nEND;",
+   "simple": "Think of a token machine at a bakery. Every time you press it, it gives the next number. A sequence is that machine inside the database. NEXTVAL presses the button once.",
+   "remember": "NEXTVAL = press the token machine once.",
+   "why": "A sequence is a database object that generates unique numbers independently of any table. NEXTVAL returns the next value and advances the sequence, so each insert gets 101, 102, 103.",
+   "tip": "Say sequences guarantee uniqueness, not gap-free numbers.",
+   "steps": [
+    {
+     "say": "Step one. Create a sequence that starts at one hundred one.",
+     "find": "CREATE SEQUENCE bill_seq START WITH 101"
+    },
+    {
+     "say": "Step two. Each insert asks the sequence for the next number.",
+     "find": "INSERT INTO bills VALUES (bill_seq.NEXTVAL, 'C1', 450);",
+     "to": "INSERT INTO bills VALUES (bill_seq.NEXTVAL, 'C1', 80);"
+    },
+    {
+     "say": "Finally, the bills are numbered one oh one, one oh two and one oh three.",
+     "find": "COMMIT;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1302",
+   "lvl": "E",
+   "kind": "plsql",
+   "concept": "Identity column fills ids",
+   "domain": "Education/Admissions",
+   "title": "Admission ids without a sequence",
+   "scenario": "A college in Bhopal stores admissions. The admission id should fill itself, so the office staff only type the student and the course.",
+   "schema": "ADMISSIONS(\n  adm_id  NUMBER GENERATED ALWAYS AS IDENTITY,\n  student VARCHAR2(20),\n  course  VARCHAR2(10)\n)",
+   "data": [
+    {
+     "name": "ADMISSIONS",
+     "cols": [
+      "adm_id",
+      "student",
+      "course"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "adm_id",
+     "student",
+     "course"
+    ],
+    "rows": [
+     [
+      "1",
+      "Meera",
+      "BSc"
+     ],
+     [
+      "2",
+      "Arjun",
+      "BCom"
+     ],
+     [
+      "3",
+      "Fatima",
+      "BA"
+     ]
+    ]
+   },
+   "output_note": "ADMISSIONS after the block.",
+   "task": "Create ADMISSIONS with an identity adm_id and insert Meera (BSc), Arjun (BCom) and Fatima (BA) without giving adm_id.",
+   "hint": "GENERATED ALWAYS AS IDENTITY numbers rows 1, 2, 3 by itself.",
+   "solution": "CREATE TABLE admissions (\n  adm_id  NUMBER GENERATED ALWAYS AS IDENTITY,\n  student VARCHAR2(20),\n  course  VARCHAR2(10)\n);\n\nBEGIN\n  INSERT INTO admissions (student, course) VALUES ('Meera', 'BSc');\n  INSERT INTO admissions (student, course) VALUES ('Arjun', 'BCom');\n  INSERT INTO admissions (student, course) VALUES ('Fatima', 'BA');\n  COMMIT;\nEND;",
+   "simple": "Think of a class register where the roll number is already printed on each new line. You just write the name. An identity column is that pre-printed roll number. The table fills 1, 2, 3 for you.",
+   "remember": "Identity column = roll number printed for you.",
+   "why": "An identity column (Oracle 12c+) creates a hidden sequence tied to the column. GENERATED ALWAYS fills the value on every insert, starting at 1 with step 1 by default.",
+   "tip": "Mention identity columns replace the old sequence-plus-trigger pattern.",
+   "steps": [
+    {
+     "say": "Step one. Declare adm id as an identity column.",
+     "find": "adm_id  NUMBER GENERATED ALWAYS AS IDENTITY,"
+    },
+    {
+     "say": "Step two. Insert only the student and course.",
+     "find": "INSERT INTO admissions (student, course) VALUES ('Meera', 'BSc');",
+     "to": "INSERT INTO admissions (student, course) VALUES ('Fatima', 'BA');"
+    },
+    {
+     "say": "Finally, the ids come out as one, two and three.",
+     "find": "COMMIT;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1303",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "JSON_VALUE reads one field",
+   "domain": "Food delivery/Order JSON",
+   "title": "Read city and coupon from order JSON",
+   "scenario": "A food delivery app in Pune stores each order as a JSON text. The support team wants to see the city and the coupon used, if any.",
+   "schema": "ORDERS(\n  order_id NUMBER,\n  payload  VARCHAR2(400)  -- JSON text\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "payload"
+     ],
+     "rows": [
+      [
+       "101",
+       "{\"city\":\"Pune\",\"total\":420,\"coupon\":\"SAVE50\"}"
+      ],
+      [
+       "102",
+       "{\"city\":\"Chennai\",\"total\":180}"
+      ],
+      [
+       "103",
+       "{\"city\":\"Indore\",\"total\":650,\"coupon\":\"FEAST20\"}"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "city",
+     "coupon"
+    ],
+    "rows": [
+     [
+      "101",
+      "Pune",
+      "SAVE50"
+     ],
+     [
+      "102",
+      "Chennai",
+      "NULL"
+     ],
+     [
+      "103",
+      "Indore",
+      "FEAST20"
+     ]
+    ]
+   },
+   "task": "Show each order id with its city and coupon from the JSON, by order id.",
+   "hint": "JSON_VALUE(payload, '$.city') pulls one value out of the JSON.",
+   "solution": "SELECT order_id,\n       JSON_VALUE(payload, '$.city')   AS city,\n       JSON_VALUE(payload, '$.coupon') AS coupon\nFROM   orders\nORDER  BY order_id;",
+   "simple": "Think of a parcel with a label that says city and coupon. JSON_VALUE reads one line of that label. If the label has no coupon line, you get an empty answer instead of an error.",
+   "remember": "JSON_VALUE = read one line of the label.",
+   "why": "JSON_VALUE takes a JSON document and a path like $.city and returns a scalar as VARCHAR2 by default. A missing key returns NULL because the default is NULL ON ERROR and NULL ON EMPTY.",
+   "tip": "Say JSON_VALUE returns one scalar; use JSON_QUERY for objects or arrays.",
+   "steps": [
+    {
+     "say": "Step one. Read the city from each order's JSON.",
+     "find": "JSON_VALUE(payload, '$.city')"
+    },
+    {
+     "say": "Step two. Read the coupon the same way.",
+     "find": "JSON_VALUE(payload, '$.coupon') AS coupon"
+    },
+    {
+     "say": "Finally, order one oh two has no coupon, so it shows null.",
+     "find": "ORDER  BY order_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1304",
+   "lvl": "E",
+   "kind": "plsql",
+   "concept": "AFTER INSERT row trigger audit",
+   "domain": "Hotels/Bookings",
+   "title": "Audit every new hotel booking",
+   "scenario": "A hotel in Udaipur wants an audit line for every new booking. Booking 500 was entered before the trigger was created.",
+   "schema": "BOOKINGS(\n  booking_id NUMBER,\n  guest      VARCHAR2(20),\n  nights     NUMBER\n)\nBOOKING_AUDIT(\n  booking_id NUMBER,\n  note       VARCHAR2(40)\n)",
+   "data": [
+    {
+     "name": "BOOKINGS",
+     "cols": [
+      "booking_id",
+      "guest",
+      "nights"
+     ],
+     "rows": [
+      [
+       "500",
+       "Anil",
+       "1"
+      ]
+     ]
+    },
+    {
+     "name": "BOOKING_AUDIT",
+     "cols": [
+      "booking_id",
+      "note"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "booking_id",
+     "note"
+    ],
+    "rows": [
+     [
+      "501",
+      "New booking for Kavya"
+     ],
+     [
+      "502",
+      "New booking for Rohan"
+     ]
+    ]
+   },
+   "output_note": "BOOKING_AUDIT after the inserts. Booking 500 has no audit row because it existed before the trigger.",
+   "task": "Create an AFTER INSERT row trigger that writes 'New booking for <guest>' to BOOKING_AUDIT, then insert bookings 501 (Kavya, 2) and 502 (Rohan, 3).",
+   "hint": "Use :NEW.guest inside a FOR EACH ROW trigger.",
+   "solution": "CREATE OR REPLACE TRIGGER trg_booking_audit\nAFTER INSERT ON bookings\nFOR EACH ROW\nBEGIN\n  INSERT INTO booking_audit\n  VALUES (:NEW.booking_id, 'New booking for ' || :NEW.guest);\nEND;\n/\nINSERT INTO bookings VALUES (501, 'Kavya', 2);\nINSERT INTO bookings VALUES (502, 'Rohan', 3);\nCOMMIT;",
+   "simple": "Think of a doorbell camera that takes a photo each time someone enters. The trigger is that camera on the bookings table. Anil came in before the camera was fitted, so he has no photo.",
+   "remember": "Row trigger = a camera clicking once per new row.",
+   "why": "A FOR EACH ROW trigger fires once for every inserted row and can read the new values through :NEW. Triggers do not fire for rows that existed before they were created.",
+   "tip": "Mention AFTER triggers see final values; BEFORE triggers can still change them.",
+   "steps": [
+    {
+     "say": "Step one. Fire after each new booking row.",
+     "find": "AFTER INSERT ON bookings",
+     "to": "FOR EACH ROW"
+    },
+    {
+     "say": "Step two. Write an audit line using the new guest name.",
+     "find": "INSERT INTO booking_audit",
+     "to": "VALUES (:NEW.booking_id, 'New booking for ' || :NEW.guest);"
+    },
+    {
+     "say": "Finally, the two new bookings get audit lines. Anil does not.",
+     "find": "INSERT INTO bookings VALUES (501, 'Kavya', 2);",
+     "to": "INSERT INTO bookings VALUES (502, 'Rohan', 3);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1305",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Filter on a virtual column",
+   "domain": "E-commerce/Cart",
+   "title": "Big cart lines using a virtual column",
+   "scenario": "An online fashion store keeps line_total as a virtual column, so it is always qty times price. The team wants cart lines worth 600 rupees or more.",
+   "schema": "CART_ITEMS(\n  item_id    NUMBER,\n  product    VARCHAR2(20),\n  qty        NUMBER,\n  price      NUMBER,  -- rupees\n  line_total NUMBER GENERATED ALWAYS AS (qty * price) VIRTUAL\n)",
+   "data": [
+    {
+     "name": "CART_ITEMS",
+     "cols": [
+      "item_id",
+      "product",
+      "qty",
+      "price",
+      "line_total"
+     ],
+     "rows": [
+      [
+       "1",
+       "Kurta",
+       "2",
+       "450",
+       "900"
+      ],
+      [
+       "2",
+       "Socks",
+       "3",
+       "99",
+       "297"
+      ],
+      [
+       "3",
+       "Shoes",
+       "1",
+       "1899",
+       "1899"
+      ],
+      [
+       "4",
+       "Mug",
+       "4",
+       "150",
+       "600"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "product",
+     "qty",
+     "price",
+     "line_total"
+    ],
+    "rows": [
+     [
+      "Shoes",
+      "1",
+      "1899",
+      "1899"
+     ],
+     [
+      "Kurta",
+      "2",
+      "450",
+      "900"
+     ],
+     [
+      "Mug",
+      "4",
+      "150",
+      "600"
+     ]
+    ]
+   },
+   "task": "List product, qty, price and line_total for lines with line_total of at least 600, biggest first.",
+   "hint": "A virtual column is queried like any normal column.",
+   "solution": "SELECT product, qty, price, line_total\nFROM   cart_items\nWHERE  line_total >= 600\nORDER  BY line_total DESC;",
+   "simple": "Think of a shop bill where the last column is worked out by a calculator, never typed. A virtual column is that calculator column. You can still pick rows by it, like any other column.",
+   "remember": "Virtual column = calculator column, query it like normal.",
+   "why": "A virtual column stores only its expression; Oracle computes qty * price when the row is read. It can be used in WHERE, ORDER BY and even indexed, and >= keeps the Mug line at exactly 600.",
+   "tip": "Mention you can index a virtual column to speed up filters on the expression.",
+   "steps": [
+    {
+     "say": "Step one. Pick the columns, including the virtual line total.",
+     "find": "SELECT product, qty, price, line_total"
+    },
+    {
+     "say": "Step two. Keep lines worth six hundred or more.",
+     "find": "WHERE  line_total >= 600"
+    },
+    {
+     "say": "Finally, sort biggest first. The mug at exactly six hundred stays in.",
+     "find": "ORDER  BY line_total DESC;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1306",
+   "lvl": "E",
+   "kind": "plsql",
+   "concept": "BEFORE UPDATE trigger cleans a value",
+   "domain": "Telecom/Customer profile",
+   "title": "Keep customer cities in clean capitals",
+   "scenario": "A telecom company stores customer cities in capitals. Agents sometimes type a city in lower case with a leading space.",
+   "schema": "CUSTOMERS(\n  cust_id VARCHAR2(5),\n  name    VARCHAR2(20),\n  city    VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "CUSTOMERS",
+     "cols": [
+      "cust_id",
+      "name",
+      "city"
+     ],
+     "rows": [
+      [
+       "C1",
+       "Neha",
+       "MUMBAI"
+      ],
+      [
+       "C2",
+       "Vikram",
+       "PUNE"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "cust_id",
+     "name",
+     "city"
+    ],
+    "rows": [
+     [
+      "C1",
+      "Neha",
+      "MUMBAI"
+     ],
+     [
+      "C2",
+      "Vikram",
+      "NAGPUR"
+     ]
+    ]
+   },
+   "output_note": "CUSTOMERS after the update.",
+   "task": "Create a BEFORE UPDATE OF city row trigger that trims and upper-cases the city, then set C2's city to ' nagpur'.",
+   "hint": "In a BEFORE row trigger you can assign to :NEW.city.",
+   "solution": "CREATE OR REPLACE TRIGGER trg_city_upper\nBEFORE UPDATE OF city ON customers\nFOR EACH ROW\nBEGIN\n  :NEW.city := UPPER(TRIM(:NEW.city));\nEND;\n/\nUPDATE customers SET city = ' nagpur' WHERE cust_id = 'C2';\nCOMMIT;",
+   "simple": "Think of a teacher who corrects your spelling before your answer goes into the register. The BEFORE trigger is that teacher. It fixes the city just before it is saved.",
+   "remember": "BEFORE trigger = fix :NEW before it is saved.",
+   "why": "A BEFORE row trigger runs before the row is written, so changing :NEW changes what is stored. UPPER(TRIM(...)) turns ' nagpur' into 'NAGPUR' without the caller knowing.",
+   "tip": "Say you cannot change :NEW in an AFTER row trigger.",
+   "steps": [
+    {
+     "say": "Step one. Fire before the city column is updated.",
+     "find": "BEFORE UPDATE OF city ON customers"
+    },
+    {
+     "say": "Step two. Trim and capitalise the new city.",
+     "find": ":NEW.city := UPPER(TRIM(:NEW.city));"
+    },
+    {
+     "say": "Finally, Vikram's city is saved as Nagpur in capitals.",
+     "find": "UPDATE customers SET city = ' nagpur' WHERE cust_id = 'C2';"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1307",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "Statement trigger fires on zero rows",
+   "domain": "Electricity/Meter readings",
+   "title": "Statement trigger when nothing is updated",
+   "scenario": "An electricity board in Jaipur logs every billing run. One run updates no meters at all. The team is surprised to see a log line for it.",
+   "schema": "METERS(\n  meter_id VARCHAR2(5),\n  units    NUMBER,\n  status   VARCHAR2(10)\n)\nRUN_LOG(\n  log_id NUMBER GENERATED ALWAYS AS IDENTITY,\n  msg    VARCHAR2(30)\n)",
+   "data": [
+    {
+     "name": "METERS",
+     "cols": [
+      "meter_id",
+      "units",
+      "status"
+     ],
+     "rows": [
+      [
+       "M1",
+       "320",
+       "OPEN"
+      ],
+      [
+       "M2",
+       "150",
+       "OPEN"
+      ],
+      [
+       "M3",
+       "410",
+       "OPEN"
+      ]
+     ]
+    },
+    {
+     "name": "RUN_LOG",
+     "cols": [
+      "log_id",
+      "msg"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "log_id",
+     "msg"
+    ],
+    "rows": [
+     [
+      "1",
+      "STATEMENT"
+     ],
+     [
+      "2",
+      "ROW M1"
+     ],
+     [
+      "3",
+      "STATEMENT"
+     ]
+    ]
+   },
+   "output_note": "RUN_LOG after both updates. The first update matched no meters but the statement trigger still fired.",
+   "task": "With a statement trigger logging 'STATEMENT' and a row trigger logging 'ROW <meter_id>', run UPDATE for units > 500, then for meter_id = 'M1'. Show RUN_LOG.",
+   "hint": "A statement trigger fires once per statement, even when no row matches.",
+   "solution": "CREATE OR REPLACE TRIGGER trg_meter_stmt\nAFTER UPDATE ON meters\nBEGIN\n  INSERT INTO run_log (msg) VALUES ('STATEMENT');\nEND;\n/\nCREATE OR REPLACE TRIGGER trg_meter_row\nAFTER UPDATE ON meters\nFOR EACH ROW\nBEGIN\n  INSERT INTO run_log (msg) VALUES ('ROW ' || :NEW.meter_id);\nEND;\n/\nUPDATE meters SET status = 'BILLED' WHERE units > 500;\nUPDATE meters SET status = 'BILLED' WHERE meter_id = 'M1';\nCOMMIT;",
+   "simple": "Think of a school bell that rings at the start of every period, even if no student is in class. The statement trigger is the bell. The row trigger is the teacher marking each student present.",
+   "remember": "Statement trigger rings once, even for zero rows.",
+   "why": "Without FOR EACH ROW, a trigger fires once per DML statement regardless of how many rows it touches, including zero. The row trigger fires per changed row, and AFTER ROW runs before AFTER STATEMENT.",
+   "tip": "Say use a row trigger, or check a counter, if zero-row runs must not be logged.",
+   "steps": [
+    {
+     "say": "Step one. The statement trigger logs once per update statement.",
+     "find": "AFTER UPDATE ON meters",
+     "to": "INSERT INTO run_log (msg) VALUES ('STATEMENT');"
+    },
+    {
+     "say": "Step two. The row trigger logs each changed meter.",
+     "find": "FOR EACH ROW",
+     "to": "INSERT INTO run_log (msg) VALUES ('ROW ' || :NEW.meter_id);"
+    },
+    {
+     "say": "Finally, the first update hits no rows but still logs statement.",
+     "find": "UPDATE meters SET status = 'BILLED' WHERE units > 500;",
+     "to": "UPDATE meters SET status = 'BILLED' WHERE meter_id = 'M1';"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1308",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "Trigger WHEN catches price drops only",
+   "domain": "E-commerce/Price drops",
+   "title": "Alert only when a price drops",
+   "scenario": "An electronics store sends 'price dropped' alerts to wishlist users. A bulk price update raises some prices and leaves others unchanged; only real drops should create alerts.",
+   "schema": "PRODUCTS(\n  prod_id VARCHAR2(5),\n  name    VARCHAR2(20),\n  price   NUMBER  -- rupees\n)\nPRICE_ALERTS(\n  prod_id   VARCHAR2(5),\n  old_price NUMBER,\n  new_price NUMBER\n)",
+   "data": [
+    {
+     "name": "PRODUCTS",
+     "cols": [
+      "prod_id",
+      "name",
+      "price"
+     ],
+     "rows": [
+      [
+       "P1",
+       "Earbuds",
+       "1999"
+      ],
+      [
+       "P2",
+       "Smartwatch",
+       "3499"
+      ],
+      [
+       "P3",
+       "Power bank",
+       "1299"
+      ]
+     ]
+    },
+    {
+     "name": "PRICE_ALERTS",
+     "cols": [
+      "prod_id",
+      "old_price",
+      "new_price"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "prod_id",
+     "old_price",
+     "new_price"
+    ],
+    "rows": [
+     [
+      "P1",
+      "1999",
+      "1799"
+     ]
+    ]
+   },
+   "output_note": "PRICE_ALERTS after the update. P2 went up and P3 stayed at 1299, so neither is logged.",
+   "task": "Create a row trigger with a WHEN clause that logs to PRICE_ALERTS only when the new price is lower. Then set P1 to 1799 and P2 to 3799 in one UPDATE.",
+   "hint": "In the WHEN clause write NEW and OLD without colons.",
+   "solution": "CREATE OR REPLACE TRIGGER trg_price_drop\nAFTER UPDATE OF price ON products\nFOR EACH ROW\nWHEN (NEW.price < OLD.price)\nBEGIN\n  INSERT INTO price_alerts VALUES (:NEW.prod_id, :OLD.price, :NEW.price);\nEND;\n/\nUPDATE products\nSET    price = CASE prod_id WHEN 'P1' THEN 1799\n                            WHEN 'P2' THEN 3799\n                            ELSE price END;\nCOMMIT;",
+   "simple": "Think of a shopkeeper who rings a bell only when a price tag goes down. If the tag goes up or stays the same, no bell. The WHEN clause is the rule for ringing the bell.",
+   "remember": "WHEN (NEW < OLD) = ring only on a drop.",
+   "why": "The WHEN condition is checked per row before the trigger body runs, so P2 (price up) and P3 (price set to itself) skip the body. Inside WHEN, NEW and OLD are written without the colon.",
+   "tip": "Mention UPDATE OF price still fires for P3 because the column is in the SET list.",
+   "steps": [
+    {
+     "say": "Step one. Fire after the price column changes, for each row.",
+     "find": "AFTER UPDATE OF price ON products"
+    },
+    {
+     "say": "Step two. Only continue when the new price is lower.",
+     "find": "WHEN (NEW.price < OLD.price)"
+    },
+    {
+     "say": "Finally, only the earbuds dropped, so one alert is written.",
+     "find": "INSERT INTO price_alerts VALUES (:NEW.prod_id, :OLD.price, :NEW.price);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1309",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "INSERTING, UPDATING, DELETING predicates",
+   "domain": "Healthcare/Pharmacy stock",
+   "title": "One trigger logs every stock change",
+   "scenario": "A hospital pharmacy in Lucknow wants one trigger that logs whether a medicine row was inserted, updated or deleted.",
+   "schema": "STOCK(\n  med_id   VARCHAR2(5),\n  med_name VARCHAR2(20),\n  qty      NUMBER\n)\nSTOCK_LOG(\n  log_id NUMBER GENERATED ALWAYS AS IDENTITY,\n  med_id VARCHAR2(5),\n  action VARCHAR2(10)\n)",
+   "data": [
+    {
+     "name": "STOCK",
+     "cols": [
+      "med_id",
+      "med_name",
+      "qty"
+     ],
+     "rows": [
+      [
+       "M1",
+       "Paracetamol",
+       "200"
+      ],
+      [
+       "M2",
+       "Cetirizine",
+       "50"
+      ]
+     ]
+    },
+    {
+     "name": "STOCK_LOG",
+     "cols": [
+      "log_id",
+      "med_id",
+      "action"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "log_id",
+     "med_id",
+     "action"
+    ],
+    "rows": [
+     [
+      "1",
+      "M3",
+      "INSERT"
+     ],
+     [
+      "2",
+      "M1",
+      "UPDATE"
+     ],
+     [
+      "3",
+      "M2",
+      "DELETE"
+     ]
+    ]
+   },
+   "output_note": "STOCK_LOG after the three statements.",
+   "task": "Write one AFTER INSERT OR UPDATE OR DELETE row trigger logging the med_id and action. Insert M3, reduce M1 by 20, delete M2.",
+   "hint": "On DELETE, :NEW is NULL, so take the id from :OLD.",
+   "solution": "CREATE OR REPLACE TRIGGER trg_stock_log\nAFTER INSERT OR UPDATE OR DELETE ON stock\nFOR EACH ROW\nDECLARE\n  v_action VARCHAR2(10);\nBEGIN\n  IF INSERTING THEN\n    v_action := 'INSERT';\n  ELSIF UPDATING THEN\n    v_action := 'UPDATE';\n  ELSE\n    v_action := 'DELETE';\n  END IF;\n  INSERT INTO stock_log (med_id, action)\n  VALUES (NVL(:NEW.med_id, :OLD.med_id), v_action);\nEND;\n/\nINSERT INTO stock VALUES ('M3', 'Azithromycin', 30);\nUPDATE stock SET qty = qty - 20 WHERE med_id = 'M1';\nDELETE FROM stock WHERE med_id = 'M2';\nCOMMIT;",
+   "simple": "Think of a store guard with one notebook who writes 'in', 'changed' or 'out' for each box. The trigger is that guard. When a box leaves, its label is read from what it was before.",
+   "remember": "INSERTING / UPDATING / DELETING = which door was used.",
+   "why": "INSERTING, UPDATING and DELETING are Boolean predicates that tell a multi-event trigger which DML fired it. For a DELETE, :NEW columns are NULL, so NVL(:NEW.med_id, :OLD.med_id) gets the right id.",
+   "tip": "Mention UPDATING('qty') checks whether a specific column was updated.",
+   "steps": [
+    {
+     "say": "Step one. One trigger listens to insert, update and delete.",
+     "find": "AFTER INSERT OR UPDATE OR DELETE ON stock"
+    },
+    {
+     "say": "Step two. Pick the action word from the predicates.",
+     "find": "IF INSERTING THEN",
+     "to": "v_action := 'DELETE';"
+    },
+    {
+     "say": "Finally, take the id from new or old, so the delete is logged too.",
+     "find": "VALUES (NVL(:NEW.med_id, :OLD.med_id), v_action);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1310",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "UNPIVOT drops NULL marks",
+   "domain": "Education/Exam marks",
+   "title": "Turn subject columns into rows",
+   "scenario": "A school in Kochi stores marks with one column per subject. The report tool needs one row per student and subject. Absent students have NULL marks.",
+   "schema": "MARKS(\n  roll_no NUMBER,\n  name    VARCHAR2(20),\n  maths   NUMBER,\n  science NUMBER,  -- NULL = absent\n  english NUMBER\n)",
+   "data": [
+    {
+     "name": "MARKS",
+     "cols": [
+      "roll_no",
+      "name",
+      "maths",
+      "science",
+      "english"
+     ],
+     "rows": [
+      [
+       "1",
+       "Ananya",
+       "88",
+       "92",
+       "75"
+      ],
+      [
+       "2",
+       "Kabir",
+       "67",
+       "NULL",
+       "81"
+      ],
+      [
+       "3",
+       "Diya",
+       "NULL",
+       "NULL",
+       "90"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "roll_no",
+     "subject",
+     "marks"
+    ],
+    "rows": [
+     [
+      "1",
+      "ENGLISH",
+      "75"
+     ],
+     [
+      "1",
+      "MATHS",
+      "88"
+     ],
+     [
+      "1",
+      "SCIENCE",
+      "92"
+     ],
+     [
+      "2",
+      "ENGLISH",
+      "81"
+     ],
+     [
+      "2",
+      "MATHS",
+      "67"
+     ],
+     [
+      "3",
+      "ENGLISH",
+      "90"
+     ]
+    ]
+   },
+   "task": "Return roll_no, subject and marks, one row per subject, ordered by roll_no and subject.",
+   "hint": "UNPIVOT (marks FOR subject IN (...)) turns columns into rows.",
+   "solution": "SELECT roll_no, subject, marks\nFROM   marks\nUNPIVOT (marks FOR subject IN (maths   AS 'MATHS',\n                               science AS 'SCIENCE',\n                               english AS 'ENGLISH'))\nORDER  BY roll_no, subject;",
+   "simple": "Think of a report card printed sideways, with subjects across the top. UNPIVOT stands it up so each subject gets its own line. Blank boxes for absent students are simply skipped.",
+   "remember": "UNPIVOT = columns become rows; NULLs vanish by default.",
+   "why": "UNPIVOT creates one row per listed column, putting the column label in subject and the value in marks. The default EXCLUDE NULLS drops Kabir's science and Diya's maths and science.",
+   "tip": "Say add INCLUDE NULLS if absent subjects must still appear.",
+   "steps": [
+    {
+     "say": "Step one. Start from the marks table with one column per subject.",
+     "find": "FROM   marks"
+    },
+    {
+     "say": "Step two. Unpivot the three subject columns into rows.",
+     "find": "UNPIVOT (marks FOR subject IN (maths   AS 'MATHS',",
+     "to": "english AS 'ENGLISH'))"
+    },
+    {
+     "say": "Finally, Diya keeps only English, because her null marks are dropped.",
+     "find": "ORDER  BY roll_no, subject;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1311",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "PIVOT gives NULL for missing values",
+   "domain": "Gaming/In-app purchases",
+   "title": "Spend per platform with zeros, not blanks",
+   "scenario": "A mobile game studio in Bengaluru wants each player's in-app spend on Android and iOS side by side. Some players never bought on one platform.",
+   "schema": "PURCHASES(\n  player_id VARCHAR2(5),\n  platform  VARCHAR2(10),  -- ANDROID, IOS, WEB\n  amount    NUMBER         -- rupees\n)",
+   "data": [
+    {
+     "name": "PURCHASES",
+     "cols": [
+      "player_id",
+      "platform",
+      "amount"
+     ],
+     "rows": [
+      [
+       "P1",
+       "ANDROID",
+       "99"
+      ],
+      [
+       "P1",
+       "ANDROID",
+       "199"
+      ],
+      [
+       "P1",
+       "IOS",
+       "149"
+      ],
+      [
+       "P2",
+       "IOS",
+       "499"
+      ],
+      [
+       "P3",
+       "ANDROID",
+       "49"
+      ],
+      [
+       "P3",
+       "WEB",
+       "299"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player_id",
+     "android",
+     "ios"
+    ],
+    "rows": [
+     [
+      "P1",
+      "298",
+      "149"
+     ],
+     [
+      "P2",
+      "0",
+      "499"
+     ],
+     [
+      "P3",
+      "49",
+      "0"
+     ]
+    ]
+   },
+   "task": "Show each player's total Android and iOS spend as two columns, showing 0 instead of NULL, by player.",
+   "hint": "PIVOT gives NULL when no row matches, so wrap the columns in NVL outside.",
+   "solution": "SELECT player_id,\n       NVL(android, 0) AS android,\n       NVL(ios, 0)     AS ios\nFROM  (SELECT player_id, platform, amount FROM purchases)\nPIVOT (SUM(amount) FOR platform IN ('ANDROID' AS android, 'IOS' AS ios))\nORDER  BY player_id;",
+   "simple": "Think of a scoreboard with two columns, Android and iOS. If a player never played on iOS, the box is blank, not zero. NVL writes a zero into the blank box.",
+   "remember": "PIVOT blank = NULL; NVL it to 0.",
+   "why": "PIVOT computes SUM(amount) for each platform in the IN list; a combination with no rows gives NULL, not 0. NVL in the outer SELECT turns those into 0, and the WEB purchase is ignored because WEB is not listed.",
+   "tip": "Mention NVL cannot go inside PIVOT's aggregate for missing groups, only outside.",
+   "steps": [
+    {
+     "say": "Step one. Feed only player, platform and amount into the pivot.",
+     "find": "FROM  (SELECT player_id, platform, amount FROM purchases)"
+    },
+    {
+     "say": "Step two. Sum spend into one column per platform.",
+     "find": "PIVOT (SUM(amount) FOR platform IN ('ANDROID' AS android, 'IOS' AS ios))"
+    },
+    {
+     "say": "Finally, turn the empty boxes into zero. P2 never bought on Android.",
+     "find": "NVL(android, 0) AS android,",
+     "to": "NVL(ios, 0)     AS ios"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1312",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "JSON_TABLE array to rows",
+   "domain": "Airlines/Passenger lists",
+   "title": "One row per passenger from JSON",
+   "scenario": "An airline in Hyderabad receives each flight's passenger list as a JSON array. Some passengers have not picked a seat yet.",
+   "schema": "FLIGHTS(\n  flight_no VARCHAR2(8),\n  pax_json  VARCHAR2(400)  -- JSON array of passengers\n)",
+   "data": [
+    {
+     "name": "FLIGHTS",
+     "cols": [
+      "flight_no",
+      "pax_json"
+     ],
+     "rows": [
+      [
+       "6E-201",
+       "[{\"name\":\"Asha\",\"seat\":\"12A\"},{\"name\":\"Ravi\"}]"
+      ],
+      [
+       "AI-505",
+       "[{\"name\":\"Zubin\",\"seat\":\"3C\"},{\"name\":\"Gita\",\"seat\":\"3D\"}]"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "flight_no",
+     "name",
+     "seat"
+    ],
+    "rows": [
+     [
+      "6E-201",
+      "Asha",
+      "12A"
+     ],
+     [
+      "6E-201",
+      "Ravi",
+      "NULL"
+     ],
+     [
+      "AI-505",
+      "Gita",
+      "3D"
+     ],
+     [
+      "AI-505",
+      "Zubin",
+      "3C"
+     ]
+    ]
+   },
+   "task": "Return one row per passenger with flight_no, name and seat, ordered by flight_no and name.",
+   "hint": "JSON_TABLE(pax_json, '$[*]' COLUMNS ...) makes one row per array element.",
+   "solution": "SELECT f.flight_no, p.name, p.seat\nFROM   flights f,\n       JSON_TABLE(f.pax_json, '$[*]'\n         COLUMNS (name VARCHAR2(30) PATH '$.name',\n                  seat VARCHAR2(4)  PATH '$.seat')) p\nORDER  BY f.flight_no, p.name;",
+   "simple": "Think of a bus ticket listing all passengers on one strip. JSON_TABLE cuts the strip into one ticket per person. If a person has no seat written, that box stays empty.",
+   "remember": "JSON_TABLE = cut a JSON list into rows.",
+   "why": "JSON_TABLE is a row source joined laterally to each FLIGHTS row; '$[*]' produces one row per array element. Each COLUMNS path is read from that element, and a missing seat returns NULL.",
+   "tip": "Mention JSON_TABLE is correlated, so it can read columns of the table before it.",
+   "steps": [
+    {
+     "say": "Step one. Turn each flight's array into one row per passenger.",
+     "find": "JSON_TABLE(f.pax_json, '$[*]'"
+    },
+    {
+     "say": "Step two. Read the name and seat from each passenger.",
+     "find": "COLUMNS (name VARCHAR2(30) PATH '$.name',",
+     "to": "seat VARCHAR2(4)  PATH '$.seat')) p"
+    },
+    {
+     "say": "Finally, Ravi has no seat yet, so his seat is null.",
+     "find": "ORDER  BY f.flight_no, p.name;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1313",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "Sequence CYCLE wraps to MINVALUE",
+   "domain": "Healthcare/OPD tokens",
+   "title": "OPD token numbers that start again",
+   "scenario": "A clinic in Mysuru gives OPD tokens 1 to 3 per doctor slot, then starts again from 1. Four patients arrive in one slot.",
+   "schema": "TOKENS(\n  token_no NUMBER,       -- from TOKEN_SEQ\n  patient  VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "TOKENS",
+     "cols": [
+      "token_no",
+      "patient"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "token_no",
+     "patient"
+    ],
+    "rows": [
+     [
+      "1",
+      "Asha"
+     ],
+     [
+      "2",
+      "Babu"
+     ],
+     [
+      "3",
+      "Chitra"
+     ],
+     [
+      "1",
+      "Deepak"
+     ]
+    ]
+   },
+   "output_note": "TOKENS after the block.",
+   "task": "Create TOKEN_SEQ from 1 to 3 with CYCLE and NOCACHE, then insert tokens for Asha, Babu, Chitra and Deepak in that order.",
+   "hint": "With CYCLE, the value after MAXVALUE is MINVALUE.",
+   "solution": "CREATE SEQUENCE token_seq START WITH 1 MINVALUE 1 MAXVALUE 3 CYCLE NOCACHE;\n\nDECLARE\n  v_names SYS.ODCIVARCHAR2LIST :=\n    SYS.ODCIVARCHAR2LIST('Asha', 'Babu', 'Chitra', 'Deepak');\nBEGIN\n  FOR i IN 1 .. v_names.COUNT LOOP\n    INSERT INTO tokens VALUES (token_seq.NEXTVAL, v_names(i));\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of a clock that goes 1, 2, 3 and then back to 1. A CYCLE sequence is that clock. The fourth patient gets token 1 again.",
+   "remember": "CYCLE = clock hand goes back to the start.",
+   "why": "With MAXVALUE 3 CYCLE, NEXTVAL returns 1, 2, 3 and then wraps to MINVALUE 1 instead of raising ORA-08004. NOCACHE matters because the cache size must be smaller than one full cycle.",
+   "tip": "Say never use CYCLE for primary keys, because values repeat.",
+   "steps": [
+    {
+     "say": "Step one. Make a sequence from one to three that cycles.",
+     "find": "CREATE SEQUENCE token_seq START WITH 1 MINVALUE 1 MAXVALUE 3 CYCLE NOCACHE;"
+    },
+    {
+     "say": "Step two. Give each patient the next token in order.",
+     "find": "FOR i IN 1 .. v_names.COUNT LOOP",
+     "to": "INSERT INTO tokens VALUES (token_seq.NEXTVAL, v_names(i));"
+    },
+    {
+     "say": "Finally, after three the sequence wraps, so Deepak gets token one.",
+     "find": "COMMIT;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1314",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "GENERATED ALWAYS rejects explicit id",
+   "domain": "Streaming/Subscriptions",
+   "title": "Loading a subscription with its own id",
+   "scenario": "A streaming app in Gurugram moves subscribers from an old system. The loader tries to keep old ids, but sub_id is GENERATED ALWAYS.",
+   "schema": "SUBS(\n  sub_id    NUMBER GENERATED ALWAYS AS IDENTITY,\n  user_name VARCHAR2(20),\n  plan      VARCHAR2(10)\n)\nLOAD_LOG(\n  user_name VARCHAR2(20),\n  result    VARCHAR2(80)\n)",
+   "data": [
+    {
+     "name": "SUBS",
+     "cols": [
+      "sub_id",
+      "user_name",
+      "plan"
+     ],
+     "rows": [
+      [
+       "1",
+       "Ishaan",
+       "PREMIUM"
+      ]
+     ]
+    },
+    {
+     "name": "LOAD_LOG",
+     "cols": [
+      "user_name",
+      "result"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_name",
+     "result"
+    ],
+    "rows": [
+     [
+      "Tara",
+      "ORA-32795: cannot insert into a generated always identity column"
+     ],
+     [
+      "Nikhil",
+      "OK"
+     ]
+    ]
+   },
+   "output_note": "LOAD_LOG after the block. SUBS gains Nikhil with sub_id 2; Tara is not inserted.",
+   "task": "Insert Tara with sub_id 99, then Nikhil without sub_id, each in its own block that logs 'OK' or SQLERRM to LOAD_LOG.",
+   "hint": "GENERATED ALWAYS never accepts a value you supply.",
+   "solution": "BEGIN\n  BEGIN\n    INSERT INTO subs (sub_id, user_name, plan) VALUES (99, 'Tara', 'BASIC');\n    INSERT INTO load_log VALUES ('Tara', 'OK');\n  EXCEPTION\n    WHEN OTHERS THEN\n      INSERT INTO load_log VALUES ('Tara', SQLERRM);\n  END;\n  BEGIN\n    INSERT INTO subs (user_name, plan) VALUES ('Nikhil', 'BASIC');\n    INSERT INTO load_log VALUES ('Nikhil', 'OK');\n  EXCEPTION\n    WHEN OTHERS THEN\n      INSERT INTO load_log VALUES ('Nikhil', SQLERRM);\n  END;\n  COMMIT;\nEND;",
+   "simple": "Think of a cinema where only the machine prints seat numbers. If you write your own number on the ticket, the gate rejects it. GENERATED ALWAYS is that strict machine.",
+   "remember": "ALWAYS = the database picks the id, never you.",
+   "why": "A GENERATED ALWAYS identity column raises ORA-32795 on any INSERT that supplies it, even with a free value like 99. Omitting the column lets the identity give Nikhil the next value, 2.",
+   "tip": "Mention BY DEFAULT identity for migrations that must keep old ids.",
+   "steps": [
+    {
+     "say": "Step one. Try to insert Tara with her own id ninety nine.",
+     "find": "INSERT INTO subs (sub_id, user_name, plan) VALUES (99, 'Tara', 'BASIC');"
+    },
+    {
+     "say": "Step two. The error is caught and logged.",
+     "find": "WHEN OTHERS THEN",
+     "to": "INSERT INTO load_log VALUES ('Tara', SQLERRM);"
+    },
+    {
+     "say": "Finally, Nikhil is inserted without an id and works.",
+     "find": "INSERT INTO subs (user_name, plan) VALUES ('Nikhil', 'BASIC');"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1315",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "BY DEFAULT ON NULL identity",
+   "domain": "Logistics/Shipments",
+   "title": "Identity that accepts your own id",
+   "scenario": "A logistics firm in Surat lets the loader give a shipment id when it has one. Otherwise, or when the id is NULL, the table should fill it.",
+   "schema": "SHIPMENTS(\n  ship_id NUMBER GENERATED BY DEFAULT ON NULL AS IDENTITY,\n  city    VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "SHIPMENTS",
+     "cols": [
+      "ship_id",
+      "city"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "ship_id",
+     "city"
+    ],
+    "rows": [
+     [
+      "1",
+      "Surat"
+     ],
+     [
+      "500",
+      "Indore"
+     ],
+     [
+      "2",
+      "Kochi"
+     ]
+    ]
+   },
+   "output_note": "SHIPMENTS after the block.",
+   "task": "Create SHIPMENTS, then insert Surat without an id, Indore with id 500, and Kochi with id NULL. Show the table.",
+   "hint": "BY DEFAULT ON NULL uses your value, and generates one when it is missing or NULL.",
+   "solution": "CREATE TABLE shipments (\n  ship_id NUMBER GENERATED BY DEFAULT ON NULL AS IDENTITY,\n  city    VARCHAR2(20)\n);\n\nBEGIN\n  INSERT INTO shipments (city) VALUES ('Surat');\n  INSERT INTO shipments (ship_id, city) VALUES (500, 'Indore');\n  INSERT INTO shipments (ship_id, city) VALUES (NULL, 'Kochi');\n  COMMIT;\nEND;",
+   "simple": "Think of a parcel counter. If you bring your own tracking number, they use it. If you bring none, or a blank slip, they print the next one. The printer does not jump because you used 500.",
+   "remember": "ON NULL = blank slip gets the next number.",
+   "why": "BY DEFAULT ON NULL generates a value when the column is omitted or set to NULL, and accepts explicit values. Supplying 500 does not move the identity's internal counter, so Kochi gets 2.",
+   "tip": "Say explicit ids can later collide with generated ones; reset with START WITH LIMIT VALUE.",
+   "steps": [
+    {
+     "say": "Step one. The identity fills the id only when none is given.",
+     "find": "ship_id NUMBER GENERATED BY DEFAULT ON NULL AS IDENTITY,"
+    },
+    {
+     "say": "Step two. Surat gets one, Indore keeps five hundred.",
+     "find": "INSERT INTO shipments (city) VALUES ('Surat');",
+     "to": "INSERT INTO shipments (ship_id, city) VALUES (500, 'Indore');"
+    },
+    {
+     "say": "Finally, the null id for Kochi is filled with two, not five hundred one.",
+     "find": "INSERT INTO shipments (ship_id, city) VALUES (NULL, 'Kochi');"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1316",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "Virtual column rejects inserted value",
+   "domain": "Real estate/Rent",
+   "title": "Inserting into a virtual rent column",
+   "scenario": "A property manager in Navi Mumbai keeps annual_rent as a virtual column. A loader script sends values for all four columns.",
+   "schema": "LEASES(\n  lease_id     VARCHAR2(5),\n  flat         VARCHAR2(10),\n  monthly_rent NUMBER,  -- rupees\n  annual_rent  NUMBER GENERATED ALWAYS AS (monthly_rent * 12) VIRTUAL\n)\nLOAD_LOG(\n  lease_id VARCHAR2(5),\n  result   VARCHAR2(80)\n)",
+   "data": [
+    {
+     "name": "LEASES",
+     "cols": [
+      "lease_id",
+      "flat",
+      "monthly_rent",
+      "annual_rent"
+     ],
+     "rows": [
+      [
+       "L1",
+       "A-101",
+       "18000",
+       "216000"
+      ]
+     ]
+    },
+    {
+     "name": "LOAD_LOG",
+     "cols": [
+      "lease_id",
+      "result"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "lease_id",
+     "result"
+    ],
+    "rows": [
+     [
+      "L2",
+      "ORA-54013: INSERT operation disallowed on virtual columns"
+     ],
+     [
+      "L3",
+      "OK"
+     ]
+    ]
+   },
+   "output_note": "LOAD_LOG after the block. LEASES gains L3 with annual_rent 300000.",
+   "task": "Insert L2 with all four values and L3 with only the first three columns, logging 'OK' or SQLERRM for each. Show LOAD_LOG.",
+   "hint": "Never supply a value for a virtual column; name the other columns.",
+   "solution": "DECLARE\n  PROCEDURE log_it (p_id VARCHAR2, p_msg VARCHAR2) IS\n  BEGIN\n    INSERT INTO load_log VALUES (p_id, p_msg);\n  END;\nBEGIN\n  BEGIN\n    INSERT INTO leases VALUES ('L2', 'B-204', 22000, 264000);\n    log_it('L2', 'OK');\n  EXCEPTION\n    WHEN OTHERS THEN log_it('L2', SQLERRM);\n  END;\n  BEGIN\n    INSERT INTO leases (lease_id, flat, monthly_rent) VALUES ('L3', 'C-305', 25000);\n    log_it('L3', 'OK');\n  EXCEPTION\n    WHEN OTHERS THEN log_it('L3', SQLERRM);\n  END;\n  COMMIT;\nEND;",
+   "simple": "Think of a form where the total box is filled by the computer and is locked. If you try to type into it, the form complains. A virtual column is that locked total box.",
+   "remember": "Virtual column = locked box; leave it out of INSERT.",
+   "why": "A virtual column has no stored value, so supplying one raises ORA-54013, even if it equals monthly_rent * 12. Listing only the real columns works, and L3's annual_rent reads as 300000.",
+   "tip": "Mention INSERT without a column list breaks as soon as a virtual column is added.",
+   "steps": [
+    {
+     "say": "Step one. Insert L2 with a value for every column, including the virtual one.",
+     "find": "INSERT INTO leases VALUES ('L2', 'B-204', 22000, 264000);"
+    },
+    {
+     "say": "Step two. That fails, and the error is logged.",
+     "find": "WHEN OTHERS THEN log_it('L2', SQLERRM);"
+    },
+    {
+     "say": "Finally, L3 names only the real columns, so it works.",
+     "find": "INSERT INTO leases (lease_id, flat, monthly_rent) VALUES ('L3', 'C-305', 25000);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1317",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "View WITH CHECK OPTION blocks insert",
+   "domain": "HR/Payroll",
+   "title": "Sales view cannot hire into HR",
+   "scenario": "An HR team in Chandigarh gives sales managers a view of SALES employees only. A manager tries to add a person to HR through that view.",
+   "schema": "EMPLOYEES(\n  emp_id VARCHAR2(5),\n  name   VARCHAR2(20),\n  dept   VARCHAR2(10),\n  salary NUMBER  -- rupees per month\n)\nHIRE_LOG(\n  emp_id VARCHAR2(5),\n  result VARCHAR2(80)\n)",
+   "data": [
+    {
+     "name": "EMPLOYEES",
+     "cols": [
+      "emp_id",
+      "name",
+      "dept",
+      "salary"
+     ],
+     "rows": [
+      [
+       "E1",
+       "Priya",
+       "SALES",
+       "52000"
+      ],
+      [
+       "E2",
+       "Karan",
+       "HR",
+       "48000"
+      ]
+     ]
+    },
+    {
+     "name": "HIRE_LOG",
+     "cols": [
+      "emp_id",
+      "result"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "result"
+    ],
+    "rows": [
+     [
+      "E3",
+      "OK"
+     ],
+     [
+      "E4",
+      "ORA-01402: view WITH CHECK OPTION where-clause violation"
+     ]
+    ]
+   },
+   "output_note": "HIRE_LOG after the block. EMPLOYEES gains only E3.",
+   "task": "Create v_sales_emp for dept 'SALES' WITH CHECK OPTION. Insert E3 (SALES) and E4 (HR) through it, logging 'OK' or SQLERRM.",
+   "hint": "WITH CHECK OPTION rejects rows the view itself could not show.",
+   "solution": "CREATE OR REPLACE VIEW v_sales_emp AS\n  SELECT emp_id, name, dept, salary\n  FROM   employees\n  WHERE  dept = 'SALES'\n  WITH CHECK OPTION;\n\nBEGIN\n  BEGIN\n    INSERT INTO v_sales_emp VALUES ('E3', 'Sana', 'SALES', 45000);\n    INSERT INTO hire_log VALUES ('E3', 'OK');\n  EXCEPTION\n    WHEN OTHERS THEN INSERT INTO hire_log VALUES ('E3', SQLERRM);\n  END;\n  BEGIN\n    INSERT INTO v_sales_emp VALUES ('E4', 'Dev', 'HR', 47000);\n    INSERT INTO hire_log VALUES ('E4', 'OK');\n  EXCEPTION\n    WHEN OTHERS THEN INSERT INTO hire_log VALUES ('E4', SQLERRM);\n  END;\n  COMMIT;\nEND;",
+   "simple": "Think of a class monitor who can only add students to his own class list. If he tries to add someone from another class, the teacher refuses. WITH CHECK OPTION is that teacher.",
+   "remember": "CHECK OPTION = you can only add what you can see.",
+   "why": "A simple view on one table is updatable, so inserts go to EMPLOYEES. WITH CHECK OPTION makes Oracle verify each new row satisfies the view's WHERE clause, so the HR row fails with ORA-01402.",
+   "tip": "Mention that without CHECK OPTION the HR row would be inserted and then vanish from the view.",
+   "steps": [
+    {
+     "say": "Step one. The view shows only sales staff and checks new rows.",
+     "find": "WHERE  dept = 'SALES'",
+     "to": "WITH CHECK OPTION;"
+    },
+    {
+     "say": "Step two. Sana joins sales through the view and works.",
+     "find": "INSERT INTO v_sales_emp VALUES ('E3', 'Sana', 'SALES', 45000);"
+    },
+    {
+     "say": "Finally, Dev in HR breaks the view's rule, so the error is logged.",
+     "find": "INSERT INTO v_sales_emp VALUES ('E4', 'Dev', 'HR', 47000);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1318",
+   "lvl": "M",
+   "kind": "plsql",
+   "concept": "On-demand MV is stale until refresh",
+   "domain": "Food delivery/City sales",
+   "title": "City sales MV before and after refresh",
+   "scenario": "A food delivery company in Pune shows city sales from a materialized view refreshed on demand. A new order arrives, and the dashboard total does not move.",
+   "schema": "ORDERS(\n  order_id NUMBER,\n  city     VARCHAR2(20),\n  amount   NUMBER  -- rupees\n)\nREFRESH_LOG(\n  stage VARCHAR2(10),\n  city  VARCHAR2(20),\n  total NUMBER\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "city",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "Pune",
+       "300"
+      ],
+      [
+       "2",
+       "Pune",
+       "450"
+      ],
+      [
+       "3",
+       "Lucknow",
+       "200"
+      ]
+     ]
+    },
+    {
+     "name": "REFRESH_LOG",
+     "cols": [
+      "stage",
+      "city",
+      "total"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "stage",
+     "city",
+     "total"
+    ],
+    "rows": [
+     [
+      "BEFORE",
+      "Pune",
+      "750"
+     ],
+     [
+      "AFTER",
+      "Pune",
+      "1000"
+     ]
+    ]
+   },
+   "output_note": "REFRESH_LOG after the block.",
+   "task": "Create mv_city_sales (REFRESH COMPLETE ON DEMAND). Insert order 4 (Pune, 250), commit, log Pune's MV total, refresh the MV, and log it again.",
+   "hint": "An ON DEMAND MV only changes when you call DBMS_MVIEW.REFRESH.",
+   "solution": "CREATE MATERIALIZED VIEW mv_city_sales\n  BUILD IMMEDIATE\n  REFRESH COMPLETE ON DEMAND\nAS\n  SELECT city, SUM(amount) AS total\n  FROM   orders\n  GROUP  BY city;\n\nBEGIN\n  INSERT INTO orders VALUES (4, 'Pune', 250);\n  COMMIT;\n  INSERT INTO refresh_log\n    SELECT 'BEFORE', city, total FROM mv_city_sales WHERE city = 'Pune';\n  DBMS_MVIEW.REFRESH('MV_CITY_SALES', method => 'C');\n  INSERT INTO refresh_log\n    SELECT 'AFTER', city, total FROM mv_city_sales WHERE city = 'Pune';\n  COMMIT;\nEND;",
+   "simple": "Think of a printed newspaper. Even if something happens at noon, the morning paper does not change. A materialized view is that printed copy, and REFRESH prints a new edition.",
+   "remember": "MV = printed copy; REFRESH prints a new edition.",
+   "why": "A materialized view stores the query result as a table. With REFRESH ON DEMAND it stays at 750 for Pune until DBMS_MVIEW.REFRESH with method 'C' re-runs the query, giving 1000.",
+   "tip": "Mention DBMS_MVIEW.REFRESH commits, so call it outside a transaction you may roll back.",
+   "steps": [
+    {
+     "say": "Step one. Build the MV that sums sales per city, refreshed on demand.",
+     "find": "CREATE MATERIALIZED VIEW mv_city_sales",
+     "to": "REFRESH COMPLETE ON DEMAND"
+    },
+    {
+     "say": "Step two. A new Pune order is committed, but the MV still shows seven fifty.",
+     "find": "INSERT INTO orders VALUES (4, 'Pune', 250);",
+     "to": "SELECT 'BEFORE', city, total FROM mv_city_sales WHERE city = 'Pune';"
+    },
+    {
+     "say": "Finally, refresh the MV and Pune shows one thousand.",
+     "find": "DBMS_MVIEW.REFRESH('MV_CITY_SALES', method => 'C');",
+     "to": "SELECT 'AFTER', city, total FROM mv_city_sales WHERE city = 'Pune';"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1319",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "INSTEAD OF DELETE for soft delete",
+   "domain": "E-commerce/Orders",
+   "title": "Deleting from a view cancels orders",
+   "scenario": "An e-commerce site shows support agents a join view of open orders. When an agent deletes from the view, orders must be marked CANCELLED, never removed.",
+   "schema": "ORDERS(\n  order_id    NUMBER,\n  customer_id VARCHAR2(5),\n  status      VARCHAR2(10)  -- PLACED, SHIPPED, CANCELLED\n)\nCUSTOMERS(\n  customer_id VARCHAR2(5),\n  name        VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "customer_id",
+      "status"
+     ],
+     "rows": [
+      [
+       "1001",
+       "C1",
+       "PLACED"
+      ],
+      [
+       "1002",
+       "C2",
+       "SHIPPED"
+      ],
+      [
+       "1003",
+       "C1",
+       "PLACED"
+      ],
+      [
+       "1004",
+       "C3",
+       "CANCELLED"
+      ]
+     ]
+    },
+    {
+     "name": "CUSTOMERS",
+     "cols": [
+      "customer_id",
+      "name"
+     ],
+     "rows": [
+      [
+       "C1",
+       "Rahul"
+      ],
+      [
+       "C2",
+       "Anjali"
+      ],
+      [
+       "C3",
+       "Imran"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "customer_id",
+     "status"
+    ],
+    "rows": [
+     [
+      "1001",
+      "C1",
+      "CANCELLED"
+     ],
+     [
+      "1002",
+      "C2",
+      "SHIPPED"
+     ],
+     [
+      "1003",
+      "C1",
+      "CANCELLED"
+     ],
+     [
+      "1004",
+      "C3",
+      "CANCELLED"
+     ]
+    ]
+   },
+   "output_note": "ORDERS after the delete. No row is removed; the view now shows only order 1002.",
+   "task": "Create view v_open_orders (order_id, name, status) for non-cancelled orders and an INSTEAD OF DELETE trigger that cancels the order. Run DELETE FROM v_open_orders WHERE name = 'Rahul'.",
+   "hint": "Inside an INSTEAD OF DELETE trigger, :OLD holds the view row being deleted.",
+   "solution": "CREATE OR REPLACE VIEW v_open_orders AS\n  SELECT o.order_id, c.name, o.status\n  FROM   orders o\n  JOIN   customers c ON c.customer_id = o.customer_id\n  WHERE  o.status <> 'CANCELLED';\n\nCREATE OR REPLACE TRIGGER trg_soft_delete\nINSTEAD OF DELETE ON v_open_orders\nFOR EACH ROW\nBEGIN\n  UPDATE orders\n  SET    status = 'CANCELLED'\n  WHERE  order_id = :OLD.order_id;\nEND;\n/\nDELETE FROM v_open_orders WHERE name = 'Rahul';\nCOMMIT;",
+   "simple": "Think of crossing a name off a guest list with a pen instead of tearing the page. The name is still there, just marked. The INSTEAD OF trigger swaps the tearing for the pen mark.",
+   "remember": "INSTEAD OF DELETE = cross it out, don't tear it.",
+   "why": "An INSTEAD OF trigger replaces the DML on a view with your own code, here an UPDATE on the base table. It fires once per view row matched, using :OLD.order_id, so Rahul's two open orders become CANCELLED and leave the view.",
+   "tip": "Mention INSTEAD OF triggers work only on views and are always row-level.",
+   "steps": [
+    {
+     "say": "Step one. The view joins open orders with customer names.",
+     "find": "CREATE OR REPLACE VIEW v_open_orders AS",
+     "to": "WHERE  o.status <> 'CANCELLED';"
+    },
+    {
+     "say": "Step two. Replace any delete on the view with our own code.",
+     "find": "INSTEAD OF DELETE ON v_open_orders"
+    },
+    {
+     "say": "Step three. Mark the order cancelled instead of removing it.",
+     "find": "UPDATE orders",
+     "to": "WHERE  order_id = :OLD.order_id;"
+    },
+    {
+     "say": "Finally, both of Rahul's orders are cancelled but kept in the table.",
+     "find": "DELETE FROM v_open_orders WHERE name = 'Rahul';"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1320",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Compound trigger batches audit with FORALL",
+   "domain": "Ride-hailing/Trip fares",
+   "title": "Collect fare changes, insert once",
+   "scenario": "A ride-hailing app in Bengaluru raises one driver's fares by 10 percent. Auditing every row with a separate insert is slow, so changes are collected and written once at the end of the statement.",
+   "schema": "TRIPS(\n  trip_id VARCHAR2(5),\n  driver  VARCHAR2(20),\n  fare    NUMBER  -- rupees\n)\nFARE_AUDIT(\n  trip_id  VARCHAR2(5),\n  old_fare NUMBER,\n  new_fare NUMBER\n)",
+   "data": [
+    {
+     "name": "TRIPS",
+     "cols": [
+      "trip_id",
+      "driver",
+      "fare"
+     ],
+     "rows": [
+      [
+       "T1",
+       "Suresh",
+       "200"
+      ],
+      [
+       "T2",
+       "Suresh",
+       "0"
+      ],
+      [
+       "T3",
+       "Manoj",
+       "350"
+      ],
+      [
+       "T4",
+       "Suresh",
+       "450"
+      ]
+     ]
+    },
+    {
+     "name": "FARE_AUDIT",
+     "cols": [
+      "trip_id",
+      "old_fare",
+      "new_fare"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "trip_id",
+     "old_fare",
+     "new_fare"
+    ],
+    "rows": [
+     [
+      "T1",
+      "200",
+      "220"
+     ],
+     [
+      "T4",
+      "450",
+      "495"
+     ]
+    ]
+   },
+   "output_note": "FARE_AUDIT after the update (row order may vary). TRIPS: T1 220, T2 0, T4 495.",
+   "task": "Write a compound trigger that collects changed fares in AFTER EACH ROW and inserts them with FORALL in AFTER STATEMENT. Raise Suresh's fares by 10% with ROUND.",
+   "hint": "Keep a collection in the trigger's declaration section; it lives for one statement.",
+   "solution": "CREATE OR REPLACE TRIGGER trg_fare_audit\nFOR UPDATE OF fare ON trips\nCOMPOUND TRIGGER\n  TYPE t_audit IS TABLE OF fare_audit%ROWTYPE;\n  g_rows t_audit := t_audit();\n\n  AFTER EACH ROW IS\n  BEGIN\n    IF :NEW.fare <> :OLD.fare THEN\n      g_rows.EXTEND;\n      g_rows(g_rows.LAST).trip_id  := :NEW.trip_id;\n      g_rows(g_rows.LAST).old_fare := :OLD.fare;\n      g_rows(g_rows.LAST).new_fare := :NEW.fare;\n    END IF;\n  END AFTER EACH ROW;\n\n  AFTER STATEMENT IS\n  BEGIN\n    FORALL i IN 1 .. g_rows.COUNT\n      INSERT INTO fare_audit VALUES g_rows(i);\n  END AFTER STATEMENT;\nEND trg_fare_audit;\n/\nUPDATE trips SET fare = ROUND(fare * 1.1) WHERE driver = 'Suresh';\nCOMMIT;",
+   "simple": "Think of a cashier who notes every change on a sticky pad, then copies the whole pad into the ledger once at closing. The compound trigger's collection is the sticky pad. FORALL is copying it in one go.",
+   "remember": "Collect per row, write once per statement.",
+   "why": "A compound trigger shares its declaration section across all timing points of one statement, so g_rows survives from row to row. AFTER STATEMENT inserts all audit rows with one FORALL, and T2 (0 stays 0) is skipped by the IF.",
+   "tip": "Mention the collection is reset for every new triggering statement.",
+   "steps": [
+    {
+     "say": "Step one. Declare a collection shared by the whole statement.",
+     "find": "TYPE t_audit IS TABLE OF fare_audit%ROWTYPE;",
+     "to": "g_rows t_audit := t_audit();"
+    },
+    {
+     "say": "Step two. For each row whose fare really changed, add it to the collection.",
+     "find": "IF :NEW.fare <> :OLD.fare THEN",
+     "to": "g_rows(g_rows.LAST).new_fare := :NEW.fare;"
+    },
+    {
+     "say": "Step three. At the end, insert all audit rows in one bulk call.",
+     "find": "FORALL i IN 1 .. g_rows.COUNT",
+     "to": "INSERT INTO fare_audit VALUES g_rows(i);"
+    },
+    {
+     "say": "Finally, T1 and T4 are audited. T2 stays zero, so it is skipped.",
+     "find": "UPDATE trips SET fare = ROUND(fare * 1.1) WHERE driver = 'Suresh';"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1321",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "FOLLOWS clause orders two triggers",
+   "domain": "Airlines/Fares",
+   "title": "Make the GST trigger run first",
+   "scenario": "An airline in Delhi has two BEFORE INSERT triggers on tickets. One adds 5% GST, the other adds base fare and GST. If the total trigger runs first, total is NULL.",
+   "schema": "TICKETS(\n  pnr       VARCHAR2(6),\n  base_fare NUMBER,  -- rupees\n  gst       NUMBER,\n  total     NUMBER\n)",
+   "data": [
+    {
+     "name": "TICKETS",
+     "cols": [
+      "pnr",
+      "base_fare",
+      "gst",
+      "total"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "pnr",
+     "base_fare",
+     "gst",
+     "total"
+    ],
+    "rows": [
+     [
+      "PNR1",
+      "4000",
+      "200",
+      "4200"
+     ],
+     [
+      "PNR2",
+      "5500",
+      "275",
+      "5775"
+     ]
+    ]
+   },
+   "output_note": "TICKETS after the inserts.",
+   "task": "Create trg_gst (gst = 5% of base_fare, rounded) and trg_total (total = base_fare + gst) so trg_total always runs after trg_gst. Insert PNR1 (4000) and PNR2 (5500).",
+   "hint": "Add FOLLOWS trg_gst to the second trigger.",
+   "solution": "CREATE OR REPLACE TRIGGER trg_gst\nBEFORE INSERT ON tickets\nFOR EACH ROW\nBEGIN\n  :NEW.gst := ROUND(:NEW.base_fare * 0.05);\nEND;\n/\nCREATE OR REPLACE TRIGGER trg_total\nBEFORE INSERT ON tickets\nFOR EACH ROW\nFOLLOWS trg_gst\nBEGIN\n  :NEW.total := :NEW.base_fare + :NEW.gst;\nEND;\n/\nINSERT INTO tickets (pnr, base_fare) VALUES ('PNR1', 4000);\nINSERT INTO tickets (pnr, base_fare) VALUES ('PNR2', 5500);\nCOMMIT;",
+   "simple": "Think of making tea: milk must go in before you taste it. If someone tastes first, it is wrong. FOLLOWS tells the database which helper goes second.",
+   "remember": "FOLLOWS = run me after that trigger.",
+   "why": "Oracle does not guarantee the firing order of triggers with the same timing point unless FOLLOWS or PRECEDES is used. With FOLLOWS trg_gst, trg_total sees the gst already set in :NEW, so total = 4200 and 5775.",
+   "tip": "Say one combined trigger is often simpler than ordering many small ones.",
+   "steps": [
+    {
+     "say": "Step one. The first trigger fills five percent GST.",
+     "find": "CREATE OR REPLACE TRIGGER trg_gst",
+     "to": ":NEW.gst := ROUND(:NEW.base_fare * 0.05);"
+    },
+    {
+     "say": "Step two. The second trigger is told to follow the first.",
+     "find": "FOLLOWS trg_gst"
+    },
+    {
+     "say": "Step three. It adds base fare and GST into total.",
+     "find": ":NEW.total := :NEW.base_fare + :NEW.gst;"
+    },
+    {
+     "say": "Finally, PNR2 gets two seventy five GST and a total of five seven seven five.",
+     "find": "INSERT INTO tickets (pnr, base_fare) VALUES ('PNR2', 5500);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1322",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Autonomous log inside trigger survives rollback",
+   "domain": "Gaming/Coin purchases",
+   "title": "Log coin attempts even after rollback",
+   "scenario": "A gaming app in Noida must record every coin change attempt, even ones that fail. A trigger blocks negative balances, and the caller rolls back on any error.",
+   "schema": "WALLET(\n  player_id VARCHAR2(5),\n  coins     NUMBER\n)\nATTEMPT_LOG(\n  player_id VARCHAR2(5),\n  change    NUMBER\n)",
+   "data": [
+    {
+     "name": "WALLET",
+     "cols": [
+      "player_id",
+      "coins"
+     ],
+     "rows": [
+      [
+       "G1",
+       "100"
+      ],
+      [
+       "G2",
+       "120"
+      ]
+     ]
+    },
+    {
+     "name": "ATTEMPT_LOG",
+     "cols": [
+      "player_id",
+      "change"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "player_id",
+     "change"
+    ],
+    "rows": [
+     [
+      "G1",
+      "500"
+     ],
+     [
+      "G2",
+      "-300"
+     ]
+    ]
+   },
+   "output_note": "ATTEMPT_LOG after the block. WALLET is unchanged: G1 100, G2 120.",
+   "task": "A BEFORE UPDATE trigger calls autonomous log_attempt and raises ORA-20010 if coins go negative. In one block, add 500 to G1 and take 300 from G2, rolling back on error. Show ATTEMPT_LOG.",
+   "hint": "PRAGMA AUTONOMOUS_TRANSACTION commits the log on its own.",
+   "solution": "CREATE OR REPLACE PROCEDURE log_attempt (p_player VARCHAR2, p_change NUMBER) IS\n  PRAGMA AUTONOMOUS_TRANSACTION;\nBEGIN\n  INSERT INTO attempt_log VALUES (p_player, p_change);\n  COMMIT;\nEND;\n/\nCREATE OR REPLACE TRIGGER trg_wallet_check\nBEFORE UPDATE OF coins ON wallet\nFOR EACH ROW\nBEGIN\n  log_attempt(:NEW.player_id, :NEW.coins - :OLD.coins);\n  IF :NEW.coins < 0 THEN\n    RAISE_APPLICATION_ERROR(-20010, 'Not enough coins');\n  END IF;\nEND;\n/\nBEGIN\n  UPDATE wallet SET coins = coins + 500 WHERE player_id = 'G1';\n  UPDATE wallet SET coins = coins - 300 WHERE player_id = 'G2';\n  COMMIT;\nEXCEPTION\n  WHEN OTHERS THEN\n    ROLLBACK;\nEND;",
+   "simple": "Think of a CCTV camera at a shop door. Even if the customer puts everything back and leaves, the recording stays. The autonomous log is that camera; the rollback only empties the basket.",
+   "remember": "Autonomous log = CCTV that keeps recording after rollback.",
+   "why": "log_attempt runs in its own transaction and commits independently, so both attempt rows persist. The G2 update raises ORA-20010, the handler's ROLLBACK undoes G1's +500, and WALLET stays 100 and 120.",
+   "tip": "Mention autonomous logging in triggers can log attempts that never happened, so label them as attempts.",
+   "steps": [
+    {
+     "say": "Step one. The log procedure runs in its own transaction and commits.",
+     "find": "PRAGMA AUTONOMOUS_TRANSACTION;",
+     "to": "COMMIT;"
+    },
+    {
+     "say": "Step two. The trigger logs every attempt, then blocks negative coins.",
+     "find": "log_attempt(:NEW.player_id, :NEW.coins - :OLD.coins);",
+     "to": "RAISE_APPLICATION_ERROR(-20010, 'Not enough coins');"
+    },
+    {
+     "say": "Step three. G2 goes negative, so the block rolls back G1's update too.",
+     "find": "UPDATE wallet SET coins = coins - 300 WHERE player_id = 'G2';",
+     "to": "ROLLBACK;"
+    },
+    {
+     "say": "Finally, both attempts stay in the log, but the wallets are unchanged.",
+     "find": "INSERT INTO attempt_log VALUES (p_player, p_change);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1323",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Timing points firing order",
+   "domain": "Sports/IPL points",
+   "title": "In what order do triggers fire?",
+   "scenario": "A fantasy cricket app updates the IPL points table after a double-header. A compound trigger logs each timing point so the team can see the firing order for a two-row update.",
+   "schema": "POINTS(\n  team   VARCHAR2(5),\n  played NUMBER,\n  points NUMBER\n)\nFIRE_LOG(\n  log_id NUMBER GENERATED ALWAYS AS IDENTITY,\n  msg    VARCHAR2(20)\n)",
+   "data": [
+    {
+     "name": "POINTS",
+     "cols": [
+      "team",
+      "played",
+      "points"
+     ],
+     "rows": [
+      [
+       "CSK",
+       "5",
+       "6"
+      ],
+      [
+       "MI",
+       "5",
+       "4"
+      ],
+      [
+       "RCB",
+       "5",
+       "8"
+      ]
+     ]
+    },
+    {
+     "name": "FIRE_LOG",
+     "cols": [
+      "log_id",
+      "msg"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "log_id",
+     "msg"
+    ],
+    "rows": [
+     [
+      "1",
+      "BEFORE STATEMENT"
+     ],
+     [
+      "2",
+      "BEFORE ROW"
+     ],
+     [
+      "3",
+      "AFTER ROW"
+     ],
+     [
+      "4",
+      "BEFORE ROW"
+     ],
+     [
+      "5",
+      "AFTER ROW"
+     ],
+     [
+      "6",
+      "AFTER STATEMENT"
+     ]
+    ]
+   },
+   "output_note": "FIRE_LOG after the update. POINTS: CSK 6 played 8 points, MI 6 played 6 points.",
+   "task": "Create a compound trigger on POINTS that logs each of its four timing points. Give CSK and MI one more match and 2 points in one UPDATE. Show FIRE_LOG.",
+   "hint": "Row-level timing points fire as a pair for each row, between the statement-level ones.",
+   "solution": "CREATE OR REPLACE TRIGGER trg_points_order\nFOR UPDATE ON points\nCOMPOUND TRIGGER\n  BEFORE STATEMENT IS\n  BEGIN\n    INSERT INTO fire_log (msg) VALUES ('BEFORE STATEMENT');\n  END BEFORE STATEMENT;\n\n  BEFORE EACH ROW IS\n  BEGIN\n    INSERT INTO fire_log (msg) VALUES ('BEFORE ROW');\n  END BEFORE EACH ROW;\n\n  AFTER EACH ROW IS\n  BEGIN\n    INSERT INTO fire_log (msg) VALUES ('AFTER ROW');\n  END AFTER EACH ROW;\n\n  AFTER STATEMENT IS\n  BEGIN\n    INSERT INTO fire_log (msg) VALUES ('AFTER STATEMENT');\n  END AFTER STATEMENT;\nEND trg_points_order;\n/\nUPDATE points SET played = played + 1, points = points + 2\nWHERE  team IN ('CSK', 'MI');\nCOMMIT;",
+   "simple": "Think of a cricket match: the toss happens once, then each over has a start and an end, and the presentation happens once at the end. Statement points are the toss and presentation. Row points are each over.",
+   "remember": "Statement, then row-row pairs, then statement.",
+   "why": "Oracle fires BEFORE STATEMENT once, then for each affected row BEFORE EACH ROW, the row change, and AFTER EACH ROW, and finally AFTER STATEMENT. With two rows, the row pair appears twice, interleaved.",
+   "tip": "Mention which row is processed first is not guaranteed, only the timing pattern.",
+   "steps": [
+    {
+     "say": "Step one. Log once before the statement starts.",
+     "find": "BEFORE STATEMENT IS",
+     "to": "INSERT INTO fire_log (msg) VALUES ('BEFORE STATEMENT');"
+    },
+    {
+     "say": "Step two. Log before and after each row is changed.",
+     "find": "BEFORE EACH ROW IS",
+     "to": "INSERT INTO fire_log (msg) VALUES ('AFTER ROW');"
+    },
+    {
+     "say": "Step three. Log once when the statement ends.",
+     "find": "AFTER STATEMENT IS",
+     "to": "INSERT INTO fire_log (msg) VALUES ('AFTER STATEMENT');"
+    },
+    {
+     "say": "Finally, two teams change, so the row pair appears twice in the middle.",
+     "find": "UPDATE points SET played = played + 1, points = points + 2"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1324",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "PIVOT on two FOR columns",
+   "domain": "Hotels/Occupancy",
+   "title": "Peak-season rooms, this year versus last",
+   "scenario": "A hotel chain compares peak-season rooms sold in 2025 and 2026 per hotel. Ooty Hills opened in mid-2025 and has no 2025 peak row.",
+   "schema": "OCCUPANCY(\n  hotel      VARCHAR2(20),\n  yr         NUMBER,\n  season     VARCHAR2(5),  -- PEAK or OFF\n  rooms_sold NUMBER\n)",
+   "data": [
+    {
+     "name": "OCCUPANCY",
+     "cols": [
+      "hotel",
+      "yr",
+      "season",
+      "rooms_sold"
+     ],
+     "rows": [
+      [
+       "Goa Bay",
+       "2025",
+       "PEAK",
+       "900"
+      ],
+      [
+       "Goa Bay",
+       "2025",
+       "OFF",
+       "300"
+      ],
+      [
+       "Goa Bay",
+       "2026",
+       "PEAK",
+       "1100"
+      ],
+      [
+       "Goa Bay",
+       "2026",
+       "OFF",
+       "280"
+      ],
+      [
+       "Ooty Hills",
+       "2025",
+       "OFF",
+       "310"
+      ],
+      [
+       "Ooty Hills",
+       "2026",
+       "PEAK",
+       "600"
+      ],
+      [
+       "Ooty Hills",
+       "2026",
+       "OFF",
+       "350"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "hotel",
+     "y25_peak",
+     "y26_peak",
+     "peak_growth"
+    ],
+    "rows": [
+     [
+      "Goa Bay",
+      "900",
+      "1100",
+      "200"
+     ],
+     [
+      "Ooty Hills",
+      "NULL",
+      "600",
+      "NULL"
+     ]
+    ]
+   },
+   "task": "Pivot on (yr, season) to show each hotel's 2025 and 2026 PEAK rooms and peak_growth = 2026 minus 2025, by hotel.",
+   "hint": "PIVOT ... FOR (yr, season) IN ((2025, 'PEAK') AS y25_peak, ...).",
+   "solution": "SELECT hotel, y25_peak, y26_peak,\n       y26_peak - y25_peak AS peak_growth\nFROM  (SELECT hotel, yr, season, rooms_sold FROM occupancy)\nPIVOT (SUM(rooms_sold)\n       FOR (yr, season) IN ((2025, 'PEAK') AS y25_peak,\n                            (2026, 'PEAK') AS y26_peak))\nORDER  BY hotel;",
+   "simple": "Think of a table with a box for each year and season pair. You only fill the two peak boxes. Ooty's 2025 peak box is empty, so any sum using it is empty too.",
+   "remember": "PIVOT FOR (a, b) = one column per pair.",
+   "why": "PIVOT can match on several columns at once by listing tuples in IN; rows not matching any tuple, like OFF seasons, are ignored. The missing (2025, 'PEAK') for Ooty gives NULL, and NULL minus 600 is NULL.",
+   "tip": "Say wrap with NVL if a missing year should count as zero growth base.",
+   "steps": [
+    {
+     "say": "Step one. Feed hotel, year, season and rooms into the pivot.",
+     "find": "FROM  (SELECT hotel, yr, season, rooms_sold FROM occupancy)"
+    },
+    {
+     "say": "Step two. Make one column per year and season pair.",
+     "find": "FOR (yr, season) IN ((2025, 'PEAK') AS y25_peak,",
+     "to": "(2026, 'PEAK') AS y26_peak))"
+    },
+    {
+     "say": "Step three. Subtract last year's peak from this year's.",
+     "find": "y26_peak - y25_peak AS peak_growth"
+    },
+    {
+     "say": "Finally, Ooty has no twenty twenty five peak, so its growth is null.",
+     "find": "ORDER  BY hotel;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1325",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "UNPIVOT column pairs together",
+   "domain": "Retail/Monthly sales",
+   "title": "Unpivot amount and quantity in pairs",
+   "scenario": "A retail chain in Mumbai stores monthly amount and quantity as paired columns. The analyst wants one row per store and month, with average price.",
+   "schema": "SALES(\n  store   VARCHAR2(10),\n  jan_amt NUMBER, jan_qty NUMBER,\n  feb_amt NUMBER, feb_qty NUMBER,\n  mar_amt NUMBER, mar_qty NUMBER  -- amt in rupees\n)",
+   "data": [
+    {
+     "name": "SALES",
+     "cols": [
+      "store",
+      "jan_amt",
+      "jan_qty",
+      "feb_amt",
+      "feb_qty",
+      "mar_amt",
+      "mar_qty"
+     ],
+     "rows": [
+      [
+       "Andheri",
+       "12000",
+       "40",
+       "NULL",
+       "NULL",
+       "15000",
+       "50"
+      ],
+      [
+       "Baner",
+       "9000",
+       "30",
+       "8000",
+       "25",
+       "7000",
+       "NULL"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "store",
+     "mon",
+     "amt",
+     "qty",
+     "avg_price"
+    ],
+    "rows": [
+     [
+      "Andheri",
+      "JAN",
+      "12000",
+      "40",
+      "300"
+     ],
+     [
+      "Andheri",
+      "MAR",
+      "15000",
+      "50",
+      "300"
+     ],
+     [
+      "Baner",
+      "JAN",
+      "9000",
+      "30",
+      "300"
+     ],
+     [
+      "Baner",
+      "FEB",
+      "8000",
+      "25",
+      "320"
+     ],
+     [
+      "Baner",
+      "MAR",
+      "7000",
+      "NULL",
+      "NULL"
+     ]
+    ]
+   },
+   "task": "Unpivot (amt, qty) pairs into one row per store and month with avg_price = amt / qty, ordered by store and month number.",
+   "hint": "UNPIVOT ((amt, qty) FOR mon IN ((jan_amt, jan_qty) AS 'JAN', ...)).",
+   "solution": "SELECT store, mon, amt, qty, amt / qty AS avg_price\nFROM   sales\nUNPIVOT ((amt, qty) FOR mon IN ((jan_amt, jan_qty) AS 'JAN',\n                                (feb_amt, feb_qty) AS 'FEB',\n                                (mar_amt, mar_qty) AS 'MAR'))\nORDER  BY store,\n          CASE mon WHEN 'JAN' THEN 1 WHEN 'FEB' THEN 2 ELSE 3 END;",
+   "simple": "Think of shoes kept in pairs. You take out each pair together, left and right. A pair is thrown away only if both shoes are missing. One missing shoe still stays.",
+   "remember": "Pair UNPIVOT drops a row only when all are NULL.",
+   "why": "Multi-column UNPIVOT moves each column group into one row. With the default EXCLUDE NULLS, a row is dropped only when every column in the group is NULL, so Andheri FEB disappears but Baner MAR stays with a NULL qty and NULL avg_price.",
+   "tip": "Mention ordering by a CASE on month avoids alphabetical FEB, JAN, MAR.",
+   "steps": [
+    {
+     "say": "Step one. Unpivot amount and quantity together, month by month.",
+     "find": "UNPIVOT ((amt, qty) FOR mon IN ((jan_amt, jan_qty) AS 'JAN',",
+     "to": "(mar_amt, mar_qty) AS 'MAR'))"
+    },
+    {
+     "say": "Step two. Work out the average price for each row.",
+     "find": "SELECT store, mon, amt, qty, amt / qty AS avg_price"
+    },
+    {
+     "say": "Step three. Sort months in calendar order, not alphabetical.",
+     "find": "CASE mon WHEN 'JAN' THEN 1 WHEN 'FEB' THEN 2 ELSE 3 END;"
+    },
+    {
+     "say": "Finally, Andheri February is dropped, but Baner March stays with a null quantity.",
+     "find": "ORDER  BY store,"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1326",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "JSON_TABLE ORDINALITY and DEFAULT ON EMPTY",
+   "domain": "Food delivery/Cart items",
+   "title": "Order value from JSON cart items",
+   "scenario": "A food delivery app stores each cart as JSON. When a customer adds one portion, the app leaves out qty. The finance team wants order value and the first dish added.",
+   "schema": "CARTS(\n  order_id   NUMBER,\n  items_json VARCHAR2(400)  -- {\"items\":[{dish, qty, price}]}\n)",
+   "data": [
+    {
+     "name": "CARTS",
+     "cols": [
+      "order_id",
+      "items_json"
+     ],
+     "rows": [
+      [
+       "501",
+       "{\"items\":[{\"dish\":\"Biryani\",\"qty\":2,\"price\":250},{\"dish\":\"Raita\",\"price\":40}]}"
+      ],
+      [
+       "502",
+       "{\"items\":[{\"dish\":\"Dosa\",\"qty\":3,\"price\":90},{\"dish\":\"Filter Coffee\",\"qty\":2,\"price\":35},{\"dish\":\"Vada\",\"price\":30}]}"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_id",
+     "first_dish",
+     "items",
+     "order_value"
+    ],
+    "rows": [
+     [
+      "501",
+      "Biryani",
+      "2",
+      "540"
+     ],
+     [
+      "502",
+      "Dosa",
+      "3",
+      "370"
+     ]
+    ]
+   },
+   "task": "For each order, return the first dish in the array, number of items, and order value (qty × price, missing qty = 1), by order id.",
+   "hint": "Use pos FOR ORDINALITY and qty ... DEFAULT 1 ON EMPTY in JSON_TABLE.",
+   "solution": "SELECT c.order_id,\n       MAX(CASE WHEN j.pos = 1 THEN j.dish END) AS first_dish,\n       COUNT(*)                                AS items,\n       SUM(j.qty * j.price)                    AS order_value\nFROM   carts c,\n       JSON_TABLE(c.items_json, '$.items[*]'\n         COLUMNS (pos   FOR ORDINALITY,\n                  dish  VARCHAR2(30) PATH '$.dish',\n                  qty   NUMBER       PATH '$.qty' DEFAULT 1 ON EMPTY,\n                  price NUMBER       PATH '$.price')) j\nGROUP  BY c.order_id\nORDER  BY c.order_id;",
+   "simple": "Think of a shopping list where each line is numbered 1, 2, 3. If a line says 'Raita' with no number, you buy one. ORDINALITY numbers the lines, and DEFAULT 1 means 'no number, buy one'.",
+   "remember": "ORDINALITY numbers items; DEFAULT ON EMPTY fills the gap.",
+   "why": "FOR ORDINALITY gives each array element its position, so pos = 1 is the first dish. DEFAULT 1 ON EMPTY returns 1 when the qty key is missing, so Raita and Vada count once instead of making qty * price NULL and dropping out of the SUM.",
+   "tip": "Mention ON EMPTY handles a missing key, while ON ERROR handles a bad value.",
+   "steps": [
+    {
+     "say": "Step one. Turn each cart's items array into rows, numbered by position.",
+     "find": "JSON_TABLE(c.items_json, '$.items[*]'",
+     "to": "COLUMNS (pos   FOR ORDINALITY,"
+    },
+    {
+     "say": "Step two. Missing quantity means one portion.",
+     "find": "qty   NUMBER       PATH '$.qty' DEFAULT 1 ON EMPTY,"
+    },
+    {
+     "say": "Step three. Pick the first dish and add up quantity times price.",
+     "find": "MAX(CASE WHEN j.pos = 1 THEN j.dish END) AS first_dish,",
+     "to": "SUM(j.qty * j.price)"
+    },
+    {
+     "say": "Finally, order five oh one is five hundred forty: two biryanis and one raita.",
+     "find": "GROUP  BY c.order_id"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1327",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "ON COMMIT MV changes at commit",
+   "domain": "Banking/Branch deposits",
+   "title": "Branch totals that refresh on commit",
+   "scenario": "A bank's branch dashboard in Kolkata reads a fast-refresh ON COMMIT materialized view. A teller session checks the MV right after inserting a deposit, before committing.",
+   "schema": "DEPOSITS(\n  dep_id NUMBER,\n  branch VARCHAR2(10),\n  amount NUMBER  -- rupees\n)\nMV_CHECK(\n  stage VARCHAR2(15),\n  total NUMBER\n)",
+   "data": [
+    {
+     "name": "DEPOSITS",
+     "cols": [
+      "dep_id",
+      "branch",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "Kolkata",
+       "10000"
+      ],
+      [
+       "2",
+       "Kolkata",
+       "2500"
+      ],
+      [
+       "3",
+       "Chennai",
+       "8000"
+      ]
+     ]
+    },
+    {
+     "name": "MV_CHECK",
+     "cols": [
+      "stage",
+      "total"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "stage",
+     "total"
+    ],
+    "rows": [
+     [
+      "BEFORE COMMIT",
+      "12500"
+     ],
+     [
+      "AFTER COMMIT",
+      "17500"
+     ]
+    ]
+   },
+   "output_note": "MV_CHECK after the block.",
+   "task": "With an MV log and mv_branch_total REFRESH FAST ON COMMIT, insert a Kolkata deposit of 5000, log Kolkata's MV total, commit, and log it again.",
+   "hint": "ON COMMIT refresh happens as part of the COMMIT, not at the INSERT.",
+   "solution": "CREATE MATERIALIZED VIEW LOG ON deposits\n  WITH ROWID, SEQUENCE (branch, amount) INCLUDING NEW VALUES;\n\nCREATE MATERIALIZED VIEW mv_branch_total\n  REFRESH FAST ON COMMIT\nAS\n  SELECT branch, SUM(amount) AS total,\n         COUNT(amount) AS cnt_amt, COUNT(*) AS cnt\n  FROM   deposits\n  GROUP  BY branch;\n\nBEGIN\n  INSERT INTO deposits VALUES (4, 'Kolkata', 5000);\n  INSERT INTO mv_check\n    SELECT 'BEFORE COMMIT', total FROM mv_branch_total WHERE branch = 'Kolkata';\n  COMMIT;\n  INSERT INTO mv_check\n    SELECT 'AFTER COMMIT', total FROM mv_branch_total WHERE branch = 'Kolkata';\n  COMMIT;\nEND;",
+   "simple": "Think of a scoreboard that updates only when the umpire signals. A run is scored, but the board changes only at the signal. COMMIT is the umpire's signal for an ON COMMIT MV.",
+   "remember": "ON COMMIT MV = scoreboard moves at the commit signal.",
+   "why": "The MV log records changes to DEPOSITS, and the fast refresh is applied as part of the committing transaction. Before COMMIT, even the inserting session reads 12500 from the MV; after COMMIT it reads 17500.",
+   "tip": "Mention COUNT(*) and COUNT(amount) are required for fast refresh of SUM.",
+   "steps": [
+    {
+     "say": "Step one. A log on deposits records every change for fast refresh.",
+     "find": "CREATE MATERIALIZED VIEW LOG ON deposits",
+     "to": "WITH ROWID, SEQUENCE (branch, amount) INCLUDING NEW VALUES;"
+    },
+    {
+     "say": "Step two. The MV totals each branch and refreshes on commit.",
+     "find": "CREATE MATERIALIZED VIEW mv_branch_total",
+     "to": "REFRESH FAST ON COMMIT"
+    },
+    {
+     "say": "Step three. Right after the insert, the MV still shows twelve thousand five hundred.",
+     "find": "INSERT INTO deposits VALUES (4, 'Kolkata', 5000);",
+     "to": "SELECT 'BEFORE COMMIT', total FROM mv_branch_total WHERE branch = 'Kolkata';"
+    },
+    {
+     "say": "Finally, after commit, Kolkata shows seventeen thousand five hundred.",
+     "find": "SELECT 'AFTER COMMIT', total FROM mv_branch_total WHERE branch = 'Kolkata';"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1328",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "RETURNING INTO reads trigger-set id",
+   "domain": "Loans/Loan applications",
+   "title": "Get the id a trigger assigned",
+   "scenario": "A loan origination system gives each application an id from APP_SEQ through a BEFORE INSERT trigger, unless the branch already supplied one. The PL/SQL code needs the final id to write a log.",
+   "schema": "LOAN_APPS(\n  app_id    NUMBER,\n  applicant VARCHAR2(20),\n  amount    NUMBER  -- rupees\n)\nAPP_LOG(\n  app_id    NUMBER,\n  applicant VARCHAR2(20)\n)\nAPP_SEQ starts at 7001",
+   "data": [
+    {
+     "name": "LOAN_APPS",
+     "cols": [
+      "app_id",
+      "applicant",
+      "amount"
+     ],
+     "rows": []
+    },
+    {
+     "name": "APP_LOG",
+     "cols": [
+      "app_id",
+      "applicant"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "app_id",
+     "applicant"
+    ],
+    "rows": [
+     [
+      "7001",
+      "Gauri"
+     ],
+     [
+      "9000",
+      "Harsh"
+     ],
+     [
+      "7002",
+      "Ira"
+     ]
+    ]
+   },
+   "output_note": "APP_LOG after the block.",
+   "task": "The trigger sets app_id from APP_SEQ only when it is NULL. Insert Gauri (no id), Harsh (id 9000) and Ira (no id), using RETURNING INTO to log each final app_id.",
+   "hint": "RETURNING sees the value after BEFORE triggers have run.",
+   "solution": "CREATE SEQUENCE app_seq START WITH 7001;\n\nCREATE OR REPLACE TRIGGER trg_app_id\nBEFORE INSERT ON loan_apps\nFOR EACH ROW\nWHEN (NEW.app_id IS NULL)\nBEGIN\n  :NEW.app_id := app_seq.NEXTVAL;\nEND;\n/\nDECLARE\n  v_id loan_apps.app_id%TYPE;\nBEGIN\n  INSERT INTO loan_apps (applicant, amount) VALUES ('Gauri', 300000)\n  RETURNING app_id INTO v_id;\n  INSERT INTO app_log VALUES (v_id, 'Gauri');\n\n  INSERT INTO loan_apps (app_id, applicant, amount) VALUES (9000, 'Harsh', 150000)\n  RETURNING app_id INTO v_id;\n  INSERT INTO app_log VALUES (v_id, 'Harsh');\n\n  INSERT INTO loan_apps (applicant, amount) VALUES ('Ira', 500000)\n  RETURNING app_id INTO v_id;\n  INSERT INTO app_log VALUES (v_id, 'Ira');\n  COMMIT;\nEND;",
+   "simple": "Think of handing a form at a bank counter and getting a receipt with the number the clerk wrote. RETURNING INTO is that receipt. If you already wrote a number, the clerk keeps yours and does not use a new one.",
+   "remember": "RETURNING INTO = receipt with the final id.",
+   "why": "RETURNING reads the row as stored, after BEFORE ROW triggers changed :NEW, so it captures sequence values set by the trigger. The WHEN clause skips Harsh, so NEXTVAL is not consumed and Ira gets 7002.",
+   "tip": "Say RETURNING saves an extra SELECT CURRVAL and works with identity columns too.",
+   "steps": [
+    {
+     "say": "Step one. The trigger fills the id only when none is given.",
+     "find": "WHEN (NEW.app_id IS NULL)",
+     "to": ":NEW.app_id := app_seq.NEXTVAL;"
+    },
+    {
+     "say": "Step two. Insert Gauri and read back her new id.",
+     "find": "INSERT INTO loan_apps (applicant, amount) VALUES ('Gauri', 300000)",
+     "to": "RETURNING app_id INTO v_id;"
+    },
+    {
+     "say": "Step three. Harsh brings nine thousand, so the trigger is skipped.",
+     "find": "INSERT INTO loan_apps (app_id, applicant, amount) VALUES (9000, 'Harsh', 150000)"
+    },
+    {
+     "say": "Finally, Ira gets seven thousand two, because Harsh did not use a number.",
+     "find": "INSERT INTO app_log VALUES (v_id, 'Ira');"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1329",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Identity START WITH LIMIT VALUE after migration",
+   "domain": "Core banking/Customer migration",
+   "title": "Fix identity clashes after data migration",
+   "scenario": "A bank migrated customers with their old ids 1, 2 and 5 into a table whose cust_id is a BY DEFAULT identity. The first new customer then fails with a duplicate key.",
+   "schema": "CUSTOMERS(\n  cust_id NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,\n  name    VARCHAR2(20)\n)\nMIG_LOG(\n  step   VARCHAR2(10),\n  result VARCHAR2(30)\n)",
+   "data": [
+    {
+     "name": "CUSTOMERS",
+     "cols": [
+      "cust_id",
+      "name"
+     ],
+     "rows": [
+      [
+       "1",
+       "Ramesh"
+      ],
+      [
+       "2",
+       "Sunita"
+      ],
+      [
+       "5",
+       "Farhan"
+      ]
+     ]
+    },
+    {
+     "name": "MIG_LOG",
+     "cols": [
+      "step",
+      "result"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "step",
+     "result"
+    ],
+    "rows": [
+     [
+      "BEFORE FIX",
+      "ERROR -1"
+     ],
+     [
+      "AFTER FIX",
+      "OK id 6"
+     ]
+    ]
+   },
+   "output_note": "MIG_LOG after the block. The ALTER commits the first log row; CUSTOMERS gains Lakshmi with cust_id 6.",
+   "task": "Insert Lakshmi without an id and log the error code. Then reset the identity with START WITH LIMIT VALUE, insert her again and log the new id.",
+   "hint": "START WITH LIMIT VALUE moves the identity past the current maximum id.",
+   "solution": "DECLARE\n  v_id customers.cust_id%TYPE;\nBEGIN\n  BEGIN\n    INSERT INTO customers (name) VALUES ('Lakshmi') RETURNING cust_id INTO v_id;\n    INSERT INTO mig_log VALUES ('BEFORE FIX', 'OK id ' || v_id);\n  EXCEPTION\n    WHEN DUP_VAL_ON_INDEX THEN\n      INSERT INTO mig_log VALUES ('BEFORE FIX', 'ERROR ' || SQLCODE);\n  END;\n\n  EXECUTE IMMEDIATE 'ALTER TABLE customers MODIFY cust_id\n    GENERATED BY DEFAULT AS IDENTITY (START WITH LIMIT VALUE)';\n\n  INSERT INTO customers (name) VALUES ('Lakshmi') RETURNING cust_id INTO v_id;\n  INSERT INTO mig_log VALUES ('AFTER FIX', 'OK id ' || v_id);\n  COMMIT;\nEND;",
+   "simple": "Think of a new box of raffle tickets starting at 1, but tickets 1, 2 and 5 were already given out from an old box. The first new ticket clashes. LIMIT VALUE tells the machine to start after the biggest ticket already used.",
+   "remember": "LIMIT VALUE = restart after the highest id in the table.",
+   "why": "Explicitly loaded ids do not advance the identity, so the first generated value 1 hits the primary key (ORA-00001, SQLCODE -1). ALTER ... START WITH LIMIT VALUE resets the identity to MAX(cust_id) + 1, so Lakshmi gets 6.",
+   "tip": "Mention running this reset as the last step of every migration load.",
+   "steps": [
+    {
+     "say": "Step one. The first insert gets id one, which the migrated data already uses.",
+     "find": "INSERT INTO customers (name) VALUES ('Lakshmi') RETURNING cust_id INTO v_id;"
+    },
+    {
+     "say": "Step two. Catch the duplicate and log error minus one.",
+     "find": "WHEN DUP_VAL_ON_INDEX THEN",
+     "to": "INSERT INTO mig_log VALUES ('BEFORE FIX', 'ERROR ' || SQLCODE);"
+    },
+    {
+     "say": "Step three. Reset the identity to start after the highest id.",
+     "find": "EXECUTE IMMEDIATE 'ALTER TABLE customers MODIFY cust_id",
+     "to": "GENERATED BY DEFAULT AS IDENTITY (START WITH LIMIT VALUE)';"
+    },
+    {
+     "say": "Finally, Lakshmi is inserted with id six.",
+     "find": "INSERT INTO mig_log VALUES ('AFTER FIX', 'OK id ' || v_id);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1330",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "JSON_OBJECT_T parses webhook payloads",
+   "domain": "Payments/UPI webhooks",
+   "title": "Credit accounts from UPI webhook JSON",
+   "scenario": "A payments startup receives UPI webhook payloads as JSON text. Only SUCCESS payloads with an amount should credit the account; one payload arrived without an amount.",
+   "schema": "WEBHOOKS(\n  hook_id NUMBER,\n  payload VARCHAR2(200)  -- JSON text\n)\nACCOUNTS(\n  acct_id VARCHAR2(5),\n  balance NUMBER  -- rupees\n)",
+   "data": [
+    {
+     "name": "WEBHOOKS",
+     "cols": [
+      "hook_id",
+      "payload"
+     ],
+     "rows": [
+      [
+       "1",
+       "{\"acct\":\"A1\",\"amount\":500,\"status\":\"SUCCESS\"}"
+      ],
+      [
+       "2",
+       "{\"acct\":\"A2\",\"amount\":1200,\"status\":\"FAILED\"}"
+      ],
+      [
+       "3",
+       "{\"acct\":\"A1\",\"amount\":250.5,\"status\":\"SUCCESS\"}"
+      ],
+      [
+       "4",
+       "{\"acct\":\"A2\",\"status\":\"SUCCESS\"}"
+      ],
+      [
+       "5",
+       "{\"acct\":\"A2\",\"amount\":700,\"status\":\"SUCCESS\"}"
+      ]
+     ]
+    },
+    {
+     "name": "ACCOUNTS",
+     "cols": [
+      "acct_id",
+      "balance"
+     ],
+     "rows": [
+      [
+       "A1",
+       "1000"
+      ],
+      [
+       "A2",
+       "2000"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "acct_id",
+     "balance"
+    ],
+    "rows": [
+     [
+      "A1",
+      "1750.5"
+     ],
+     [
+      "A2",
+      "2700"
+     ]
+    ]
+   },
+   "output_note": "ACCOUNTS after the block. Hook 2 failed and hook 4 had no amount, so neither credits A2.",
+   "task": "Loop over WEBHOOKS by hook_id, parse each payload with JSON_OBJECT_T, and add the amount to the account only when status is SUCCESS and amount is present.",
+   "hint": "get_number returns NULL for a missing key, so check it before updating.",
+   "solution": "DECLARE\n  v_obj    JSON_OBJECT_T;\n  v_acct   VARCHAR2(5);\n  v_amount NUMBER;\nBEGIN\n  FOR h IN (SELECT payload FROM webhooks ORDER BY hook_id) LOOP\n    v_obj    := JSON_OBJECT_T.parse(h.payload);\n    v_acct   := v_obj.get_string('acct');\n    v_amount := v_obj.get_number('amount');\n    IF v_obj.get_string('status') = 'SUCCESS' AND v_amount IS NOT NULL THEN\n      UPDATE accounts\n      SET    balance = balance + v_amount\n      WHERE  acct_id = v_acct;\n    END IF;\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of opening envelopes of payment slips. You read the status and the amount on each slip. If it says paid and shows an amount, you add it to the passbook. A slip with no amount is set aside.",
+   "remember": "JSON_OBJECT_T.parse, then get_string / get_number.",
+   "why": "JSON_OBJECT_T.parse builds an in-memory JSON object, and get_string / get_number read keys from it. A missing amount returns NULL, and balance + NULL would wipe the balance, so the IS NOT NULL check protects A2.",
+   "tip": "Mention JSON_OBJECT_T also lets you put() keys and to_string() to build JSON.",
+   "steps": [
+    {
+     "say": "Step one. Parse each payload into a JSON object.",
+     "find": "v_obj    := JSON_OBJECT_T.parse(h.payload);"
+    },
+    {
+     "say": "Step two. Read the account and the amount.",
+     "find": "v_acct   := v_obj.get_string('acct');",
+     "to": "v_amount := v_obj.get_number('amount');"
+    },
+    {
+     "say": "Step three. Credit only successful payloads that have an amount.",
+     "find": "IF v_obj.get_string('status') = 'SUCCESS' AND v_amount IS NOT NULL THEN",
+     "to": "SET    balance = balance + v_amount"
+    },
+    {
+     "say": "Finally, A1 gets five hundred and two fifty point five. A2 gets only seven hundred.",
+     "find": "COMMIT;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261223-1331",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "NEXTVAL is one value per row",
+   "domain": "Telecom/SIM orders",
+   "title": "Two NEXTVAL calls in one row",
+   "scenario": "A telecom company in Ahmedabad gives each SIM order an order_no and a ref_no from the same sequence SIM_SEQ, which starts at 10. A developer expects different numbers in one row.",
+   "schema": "SIM_ORDERS(\n  order_no NUMBER,\n  ref_no   NUMBER,\n  customer VARCHAR2(20)\n)\nSIM_SEQ starts at 10",
+   "data": [
+    {
+     "name": "SIM_ORDERS",
+     "cols": [
+      "order_no",
+      "ref_no",
+      "customer"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "order_no",
+     "ref_no",
+     "customer"
+    ],
+    "rows": [
+     [
+      "10",
+      "10",
+      "Pooja"
+     ],
+     [
+      "12",
+      "11",
+      "Ramesh"
+     ]
+    ]
+   },
+   "output_note": "SIM_ORDERS after the block.",
+   "task": "Predict SIM_ORDERS after the block: Pooja uses NEXTVAL twice in one INSERT; for Ramesh, ref_no is taken with NEXTVAL in a separate statement first.",
+   "hint": "All NEXTVAL references in one row of one SQL statement return the same value.",
+   "solution": "CREATE SEQUENCE sim_seq START WITH 10;\n\nDECLARE\n  v_ref NUMBER;\nBEGIN\n  INSERT INTO sim_orders VALUES (sim_seq.NEXTVAL, sim_seq.NEXTVAL, 'Pooja');\n  v_ref := sim_seq.NEXTVAL;\n  INSERT INTO sim_orders VALUES (sim_seq.NEXTVAL, v_ref, 'Ramesh');\n  COMMIT;\nEND;",
+   "simple": "Think of a token machine that gives one token per customer at the counter, however many times you point at it while being served. Pointing twice in one visit still gives one token. Coming back for a second visit gives a new token.",
+   "remember": "One row, one NEXTVAL, however many times written.",
+   "why": "Oracle increments a sequence once per row of a SQL statement, so every NEXTVAL reference in that row returns the same number, 10 for Pooja. The PL/SQL assignment is a separate use and takes 11, and Ramesh's INSERT then takes 12.",
+   "tip": "Mention you need two sequences, or NEXTVAL in separate statements, for two different numbers.",
+   "steps": [
+    {
+     "say": "Step one. Pooja's insert uses next value twice in one row.",
+     "find": "INSERT INTO sim_orders VALUES (sim_seq.NEXTVAL, sim_seq.NEXTVAL, 'Pooja');"
+    },
+    {
+     "say": "Step two. Both columns get ten, because one row takes one value.",
+     "find": "sim_seq.NEXTVAL, sim_seq.NEXTVAL"
+    },
+    {
+     "say": "Step three. A separate assignment takes eleven for the reference.",
+     "find": "v_ref := sim_seq.NEXTVAL;"
+    },
+    {
+     "say": "Finally, Ramesh's order number is twelve, with reference eleven.",
+     "find": "INSERT INTO sim_orders VALUES (sim_seq.NEXTVAL, v_ref, 'Ramesh');"
+    }
+   ],
+   "by": "claude"
   }
  ],
  "lessons": [
