@@ -897,6 +897,21 @@ f20261223-1328|A|plsql|RETURNING INTO reads trigger-set id|Loans/Loan applicatio
 f20261223-1329|A|plsql|Identity START WITH LIMIT VALUE after migration|Core banking/Customer migration
 f20261223-1330|A|plsql|JSON_OBJECT_T parses webhook payloads|Payments/UPI webhooks
 f20261223-1331|A|plsql|NEXTVAL is one value per row|Telecom/SIM orders
+f20261224-1|E|sql|Sort groups by their SUM|E-commerce/Phone launch sale TREND:iQOO 16 Launch
+f20261224-2|E|sql|WHERE filter before COUNT per group|Healthcare/OPD visits
+f20261224-3|E|sql|LEFT JOIN plus NVL label|Education/Assignments
+f20261224-4|M|sql|ROW_NUMBER restart per day with TRUNC|Food delivery/Rider orders
+f20261224-5|M|sql|Points table with score-difference tie-break|Sports/Kabaddi league
+f20261224-6|M|sql|Aircraft turnaround under 45 minutes with LAG|Airlines/Aircraft turns
+f20261224-7|M|sql|Plan downgrade detection with LAG|Streaming/Subscriptions
+f20261224-8|M|sql|Gold loan LTV at latest rate date|Banking/Gold loans TREND:Gold Price Rebound
+f20261224-9|A|sql|First overdraft date from running balance|Banking/Savings accounts TECH:Final Account Balance
+f20261224-10|A|sql|Recursive WITH date spine for zero days|Telecom/Data usage
+f20261224-11|A|sql|Reset running total at threshold with recursive WITH|Retail/Loyalty vouchers
+f20261224-12|A|plsql|Inner block keeps loop going after error|HR/Payroll
+f20261224-13|A|plsql|Flashback query AS OF restores deleted rows|Logistics/Shipments
+f20261224-14|A|plsql|FOR UPDATE WAIT n raises ORA-30006|Hotels/Room bookings
+f20261224-15|A|plsql|INVISIBLE column skipped by SELECT * and positional INSERT|Gaming/Player profiles
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -943,3 +958,4 @@ fl20261218|lesson|COUNT(*) versus COUNT(column)
 fl20261219|lesson|NOCOPY compiler hint in PL/SQL
 fl20261220|lesson|Direct-path INSERT with APPEND hint
 fl20261223|lesson|KEEP DENSE_RANK FIRST and LAST
+fl20261224|lesson|TIMESTAMP minus TIMESTAMP gives INTERVAL

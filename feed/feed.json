@@ -89635,6 +89635,1610 @@
     }
    ],
    "by": "claude"
+  },
+  {
+   "id": "f20261224-1",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Sort groups by their SUM",
+   "domain": "E-commerce/Phone launch sale",
+   "title": "Top cities in phone launch sale",
+   "scenario": "A new phone went on its first flash sale this week. The e-commerce team in Bengaluru wants total units sold per city, biggest city first.",
+   "schema": "PHONE_SALE_ORDERS(\n  order_id NUMBER,\n  city     VARCHAR2(20),\n  units    NUMBER  -- phones in the order\n)",
+   "data": [
+    {
+     "name": "PHONE_SALE_ORDERS",
+     "cols": [
+      "order_id",
+      "city",
+      "units"
+     ],
+     "rows": [
+      [
+       "1",
+       "Mumbai",
+       "3"
+      ],
+      [
+       "2",
+       "Delhi",
+       "5"
+      ],
+      [
+       "3",
+       "Mumbai",
+       "4"
+      ],
+      [
+       "4",
+       "Pune",
+       "2"
+      ],
+      [
+       "5",
+       "Delhi",
+       "1"
+      ],
+      [
+       "6",
+       "Bengaluru",
+       "6"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "city",
+     "total_units"
+    ],
+    "rows": [
+     [
+      "Mumbai",
+      "7"
+     ],
+     [
+      "Bengaluru",
+      "6"
+     ],
+     [
+      "Delhi",
+      "6"
+     ],
+     [
+      "Pune",
+      "2"
+     ]
+    ]
+   },
+   "output_note": "Delhi and Bengaluru tie on 6, so the second sort key, city, puts Bengaluru first.",
+   "task": "Show each city with its total units sold, highest total first. Break ties by city name.",
+   "hint": "You can ORDER BY the alias of a SUM after GROUP BY.",
+   "solution": "SELECT city, SUM(units) AS total_units\nFROM phone_sale_orders\nGROUP BY city\nORDER BY total_units DESC, city;",
+   "simple": "Think of counting sweets that each class collected for a fair. First you add up every class's sweets, then you line the classes up from most to least. SQL adds the units for each city with SUM, then sorts the cities by that total.",
+   "remember": "GROUP BY adds up; ORDER BY lines them up.",
+   "why": "GROUP BY collapses the orders into one row per city and SUM adds their units. ORDER BY runs after SELECT, so it can use the total_units alias, and the extra city key makes the tie order fixed.",
+   "tip": "Say ORDER BY is the only clause that can use a SELECT alias.",
+   "steps": [
+    {
+     "say": "Step one. Group the orders by city.",
+     "find": "GROUP BY city"
+    },
+    {
+     "say": "Step two. Add up the units for each city.",
+     "find": "SUM(units) AS total_units"
+    },
+    {
+     "say": "Finally, sort by the total, biggest first, and break ties by city name.",
+     "find": "ORDER BY total_units DESC, city;"
+    }
+   ],
+   "trend": {
+    "topic": "iQOO 16 Launch",
+    "hook": "A new phone sold out in minutes this week. Which city bought the most?",
+    "hashtags": [
+     "iqoo16",
+     "phonelaunch",
+     "sql"
+    ]
+   },
+   "by": "claude"
+  },
+  {
+   "id": "f20261224-2",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "WHERE filter before COUNT per group",
+   "domain": "Healthcare/OPD visits",
+   "title": "Completed visits per doctor",
+   "scenario": "A hospital OPD in Chennai records every visit, including ones the patient cancelled. The admin wants only completed visits counted for each doctor.",
+   "schema": "OPD_VISITS(\n  visit_id NUMBER,\n  doctor   VARCHAR2(20),\n  status   VARCHAR2(10)  -- DONE or CANCELLED\n)",
+   "data": [
+    {
+     "name": "OPD_VISITS",
+     "cols": [
+      "visit_id",
+      "doctor",
+      "status"
+     ],
+     "rows": [
+      [
+       "101",
+       "Dr Rao",
+       "DONE"
+      ],
+      [
+       "102",
+       "Dr Rao",
+       "CANCELLED"
+      ],
+      [
+       "103",
+       "Dr Iyer",
+       "DONE"
+      ],
+      [
+       "104",
+       "Dr Rao",
+       "DONE"
+      ],
+      [
+       "105",
+       "Dr Iyer",
+       "CANCELLED"
+      ],
+      [
+       "106",
+       "Dr Khan",
+       "DONE"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "doctor",
+     "visits"
+    ],
+    "rows": [
+     [
+      "Dr Iyer",
+      "1"
+     ],
+     [
+      "Dr Khan",
+      "1"
+     ],
+     [
+      "Dr Rao",
+      "2"
+     ]
+    ]
+   },
+   "task": "Count the DONE visits for each doctor, sorted by doctor name.",
+   "hint": "Remove cancelled rows in WHERE, then GROUP BY doctor.",
+   "solution": "SELECT doctor, COUNT(*) AS visits\nFROM opd_visits\nWHERE status = 'DONE'\nGROUP BY doctor\nORDER BY doctor;",
+   "simple": "Imagine a teacher counting homework books, but first putting aside the empty ones. Only the finished books get counted for each student. SQL throws away cancelled visits with WHERE, then counts what is left for each doctor.",
+   "remember": "WHERE cleans the pile; GROUP BY counts it.",
+   "why": "WHERE runs before GROUP BY, so cancelled rows never reach the groups. COUNT(*) then counts only the DONE rows in each doctor's group.",
+   "tip": "Mention WHERE filters rows before grouping, HAVING filters groups after.",
+   "steps": [
+    {
+     "say": "Step one. Keep only visits that were done.",
+     "find": "WHERE status = 'DONE'"
+    },
+    {
+     "say": "Step two. Make one group per doctor.",
+     "find": "GROUP BY doctor"
+    },
+    {
+     "say": "Finally, count the rows in each group.",
+     "find": "COUNT(*) AS visits"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261224-3",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "LEFT JOIN plus NVL label",
+   "domain": "Education/Assignments",
+   "title": "Show Pending for missing homework",
+   "scenario": "An ed-tech class in Jaipur has four students. Only some have submitted the assignment. The teacher wants every student listed, with Pending for those who have not submitted.",
+   "schema": "STUDENTS(\n  student_id NUMBER,\n  name       VARCHAR2(20)\n)\nSUBMISSIONS(\n  student_id NUMBER,\n  grade      VARCHAR2(2)\n)",
+   "data": [
+    {
+     "name": "STUDENTS",
+     "cols": [
+      "student_id",
+      "name"
+     ],
+     "rows": [
+      [
+       "1",
+       "Aarav"
+      ],
+      [
+       "2",
+       "Diya"
+      ],
+      [
+       "3",
+       "Kabir"
+      ],
+      [
+       "4",
+       "Meera"
+      ]
+     ]
+    },
+    {
+     "name": "SUBMISSIONS",
+     "cols": [
+      "student_id",
+      "grade"
+     ],
+     "rows": [
+      [
+       "1",
+       "A"
+      ],
+      [
+       "3",
+       "B"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "name",
+     "grade"
+    ],
+    "rows": [
+     [
+      "Aarav",
+      "A"
+     ],
+     [
+      "Diya",
+      "Pending"
+     ],
+     [
+      "Kabir",
+      "B"
+     ],
+     [
+      "Meera",
+      "Pending"
+     ]
+    ]
+   },
+   "task": "List every student with their grade, showing Pending when there is no submission. Sort by name.",
+   "hint": "LEFT JOIN keeps all students; NVL replaces the NULL grade.",
+   "solution": "SELECT s.name, NVL(sub.grade, 'Pending') AS grade\nFROM students s\nLEFT JOIN submissions sub ON sub.student_id = s.student_id\nORDER BY s.name;",
+   "simple": "Think of a class register where every name stays on the list. If a child has not handed in homework, the teacher writes Pending next to the name. LEFT JOIN keeps every student, and NVL writes Pending where the grade is empty.",
+   "remember": "LEFT JOIN keeps everyone; NVL fills the blanks.",
+   "why": "A LEFT JOIN returns every row from STUDENTS, with NULL submission columns when there is no match. NVL swaps that NULL grade for the text Pending.",
+   "tip": "Say an INNER JOIN here would silently drop Diya and Meera.",
+   "steps": [
+    {
+     "say": "Step one. Start from all students.",
+     "find": "FROM students s"
+    },
+    {
+     "say": "Step two. Left join submissions, so students without one stay.",
+     "find": "LEFT JOIN submissions sub ON sub.student_id = s.student_id"
+    },
+    {
+     "say": "Finally, show Pending where the grade is empty.",
+     "find": "NVL(sub.grade, 'Pending') AS grade"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261224-4",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "ROW_NUMBER restart per day with TRUNC",
+   "domain": "Food delivery/Rider orders",
+   "title": "Number rider orders within each day",
+   "scenario": "A food-delivery app in Hyderabad numbers each rider's pickups within a calendar day for its daily incentive. Night shifts cross midnight, so numbering must start again at 00:00.",
+   "schema": "RIDER_ORDERS(\n  order_id  NUMBER,\n  rider     VARCHAR2(20),\n  picked_at DATE  -- date and time of pickup\n)",
+   "data": [
+    {
+     "name": "RIDER_ORDERS",
+     "cols": [
+      "order_id",
+      "rider",
+      "picked_at"
+     ],
+     "rows": [
+      [
+       "1",
+       "Ravi",
+       "23-12-2026 22:10"
+      ],
+      [
+       "2",
+       "Ravi",
+       "23-12-2026 23:50"
+      ],
+      [
+       "3",
+       "Ravi",
+       "24-12-2026 00:20"
+      ],
+      [
+       "4",
+       "Ravi",
+       "24-12-2026 09:05"
+      ],
+      [
+       "5",
+       "Sana",
+       "23-12-2026 12:30"
+      ],
+      [
+       "6",
+       "Sana",
+       "24-12-2026 13:00"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "rider",
+     "order_id",
+     "day",
+     "order_no_in_day"
+    ],
+    "rows": [
+     [
+      "Ravi",
+      "1",
+      "23-12-2026",
+      "1"
+     ],
+     [
+      "Ravi",
+      "2",
+      "23-12-2026",
+      "2"
+     ],
+     [
+      "Ravi",
+      "3",
+      "24-12-2026",
+      "1"
+     ],
+     [
+      "Ravi",
+      "4",
+      "24-12-2026",
+      "2"
+     ],
+     [
+      "Sana",
+      "5",
+      "23-12-2026",
+      "1"
+     ],
+     [
+      "Sana",
+      "6",
+      "24-12-2026",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "Ravi's 00:20 pickup is on a new day, so it restarts at 1.",
+   "task": "For every order show rider, order_id, the day, and its pickup number within that rider's day.",
+   "hint": "Partition by rider and TRUNC(picked_at).",
+   "solution": "SELECT rider, order_id, TRUNC(picked_at) AS day,\n       ROW_NUMBER() OVER (PARTITION BY rider, TRUNC(picked_at)\n                          ORDER BY picked_at) AS order_no_in_day\nFROM rider_orders\nORDER BY rider, picked_at;",
+   "simple": "Think of a token counter that starts again at one every morning. Ravi's late-night pickup at 00:20 belongs to the new day, so it gets token one. SQL cuts the time off the date with TRUNC and counts orders for each rider and day separately.",
+   "remember": "Partition by TRUNC(date) to restart every midnight.",
+   "why": "ROW_NUMBER restarts for every new PARTITION BY value. TRUNC(picked_at) removes the time, so all pickups on one calendar day fall in the same partition per rider.",
+   "tip": "Mention that partitioning by the raw DATE would give every row its own partition.",
+   "steps": [
+    {
+     "say": "Step one. Cut the time off each pickup, keeping just the day.",
+     "find": "TRUNC(picked_at) AS day"
+    },
+    {
+     "say": "Step two. Restart the count for each rider and each day.",
+     "find": "PARTITION BY rider, TRUNC(picked_at)"
+    },
+    {
+     "say": "Finally, number pickups by time inside that day.",
+     "find": "ORDER BY picked_at) AS order_no_in_day"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261224-5",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Points table with score-difference tie-break",
+   "domain": "Sports/Kabaddi league",
+   "title": "Kabaddi points table with tie-break",
+   "scenario": "A city kabaddi league awards 2 points for a win and 1 for a tie. Three teams finish level on points, so the organisers break ties by total score difference.",
+   "schema": "MATCH_RESULTS(\n  team     VARCHAR2(20),\n  result   VARCHAR2(4),  -- WIN, TIE or LOSS\n  scored   NUMBER,\n  conceded NUMBER\n)",
+   "data": [
+    {
+     "name": "MATCH_RESULTS",
+     "cols": [
+      "team",
+      "result",
+      "scored",
+      "conceded"
+     ],
+     "rows": [
+      [
+       "Patna",
+       "WIN",
+       "40",
+       "30"
+      ],
+      [
+       "Patna",
+       "LOSS",
+       "28",
+       "35"
+      ],
+      [
+       "Jaipur",
+       "WIN",
+       "33",
+       "31"
+      ],
+      [
+       "Jaipur",
+       "LOSS",
+       "25",
+       "30"
+      ],
+      [
+       "Bengal",
+       "TIE",
+       "30",
+       "30"
+      ],
+      [
+       "Bengal",
+       "TIE",
+       "27",
+       "27"
+      ],
+      [
+       "Pune",
+       "LOSS",
+       "20",
+       "38"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "team",
+     "points",
+     "score_diff"
+    ],
+    "rows": [
+     [
+      "Patna",
+      "2",
+      "3"
+     ],
+     [
+      "Bengal",
+      "2",
+      "0"
+     ],
+     [
+      "Jaipur",
+      "2",
+      "-3"
+     ],
+     [
+      "Pune",
+      "0",
+      "-18"
+     ]
+    ]
+   },
+   "task": "Build the points table: team, points and score difference, ordered by points then score difference, both highest first.",
+   "hint": "Turn each result into points with CASE inside SUM.",
+   "solution": "SELECT team,\n       SUM(CASE result WHEN 'WIN' THEN 2 WHEN 'TIE' THEN 1 ELSE 0 END) AS points,\n       SUM(scored - conceded) AS score_diff\nFROM match_results\nGROUP BY team\nORDER BY points DESC, score_diff DESC;",
+   "simple": "Think of a school sports day where a win gives two stars and a draw gives one. If three teams have the same stars, the team that scored more than it let in goes higher. SQL turns each result into stars with CASE, adds them up, and sorts by stars, then by score difference.",
+   "remember": "CASE turns results into points; second sort breaks ties.",
+   "why": "CASE maps each result to 2, 1 or 0 and SUM totals it per team. Patna, Bengal and Jaipur all have 2 points, so the second ORDER BY key, score difference, decides their order.",
+   "tip": "Say a tie-break column in ORDER BY makes rankings stable and explainable.",
+   "steps": [
+    {
+     "say": "Step one. Turn each result into points: two, one or zero.",
+     "find": "CASE result WHEN 'WIN' THEN 2"
+    },
+    {
+     "say": "Step two. Add up scored minus conceded for each team.",
+     "find": "SUM(scored - conceded) AS score_diff"
+    },
+    {
+     "say": "Finally, sort by points, then by score difference to break the tie.",
+     "find": "ORDER BY points DESC, score_diff DESC;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261224-6",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Aircraft turnaround under 45 minutes with LAG",
+   "domain": "Airlines/Aircraft turns",
+   "title": "Flag tight aircraft turnarounds",
+   "scenario": "An airline's operations team in Delhi wants to flag flights where the aircraft had less than 45 minutes on the ground after its previous arrival. Tight turns often cause delays.",
+   "schema": "FLIGHT_LEGS(\n  aircraft  VARCHAR2(10),  -- registration\n  flight_no VARCHAR2(6),\n  dep_time  DATE,\n  arr_time  DATE\n)",
+   "data": [
+    {
+     "name": "FLIGHT_LEGS",
+     "cols": [
+      "aircraft",
+      "flight_no",
+      "dep_time",
+      "arr_time"
+     ],
+     "rows": [
+      [
+       "VT-ABC",
+       "SB101",
+       "24-12-2026 06:00",
+       "24-12-2026 08:10"
+      ],
+      [
+       "VT-ABC",
+       "SB102",
+       "24-12-2026 08:45",
+       "24-12-2026 10:50"
+      ],
+      [
+       "VT-ABC",
+       "SB103",
+       "24-12-2026 11:50",
+       "24-12-2026 13:40"
+      ],
+      [
+       "VT-XYZ",
+       "SB301",
+       "24-12-2026 07:00",
+       "24-12-2026 09:00"
+      ],
+      [
+       "VT-XYZ",
+       "SB302",
+       "24-12-2026 09:40",
+       "24-12-2026 11:30"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "aircraft",
+     "flight_no",
+     "turn_mins"
+    ],
+    "rows": [
+     [
+      "VT-ABC",
+      "SB102",
+      "35"
+     ],
+     [
+      "VT-XYZ",
+      "SB302",
+      "40"
+     ]
+    ]
+   },
+   "output_note": "First legs have no previous arrival, so turn_mins is NULL and they drop out.",
+   "task": "List aircraft, flight_no and turnaround minutes for flights that departed less than 45 minutes after the same aircraft's previous arrival.",
+   "hint": "LAG(arr_time) per aircraft, then filter in an outer query.",
+   "solution": "SELECT aircraft, flight_no, turn_mins\nFROM (\n  SELECT aircraft, flight_no,\n         ROUND((dep_time - LAG(arr_time) OVER (PARTITION BY aircraft ORDER BY dep_time))\n               * 24 * 60) AS turn_mins\n  FROM flight_legs\n)\nWHERE turn_mins < 45\nORDER BY aircraft, flight_no;",
+   "simple": "Think of a school bus that drops one group and must leave again for the next trip. If it has less than 45 minutes in between, the driver is rushed. SQL peeks at the bus's previous arrival with LAG and subtracts it from the next departure.",
+   "remember": "LAG(arr_time) = when did this plane last land?",
+   "why": "LAG reads the previous leg's arrival for the same aircraft, and DATE minus DATE gives days, so multiplying by 24*60 gives minutes. The filter must sit in an outer query because window functions cannot appear in WHERE.",
+   "tip": "Mention the NULL first leg is dropped because NULL < 45 is not true.",
+   "steps": [
+    {
+     "say": "Step one. For each aircraft, peek at the previous leg's arrival.",
+     "find": "LAG(arr_time) OVER (PARTITION BY aircraft ORDER BY dep_time)"
+    },
+    {
+     "say": "Step two. Subtract it from this departure and turn days into minutes.",
+     "find": "* 24 * 60) AS turn_mins"
+    },
+    {
+     "say": "Finally, keep only turns under forty five minutes.",
+     "find": "WHERE turn_mins < 45"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261224-7",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Plan downgrade detection with LAG",
+   "domain": "Streaming/Subscriptions",
+   "title": "Find subscribers who downgraded",
+   "scenario": "A streaming app keeps a row for every plan change. The retention team in Mumbai wants each change where a user moved to a cheaper plan than before.",
+   "schema": "PLAN_HISTORY(\n  user_id     VARCHAR2(5),\n  change_date DATE,\n  plan        VARCHAR2(10),\n  price       NUMBER  -- monthly price in rupees\n)",
+   "data": [
+    {
+     "name": "PLAN_HISTORY",
+     "cols": [
+      "user_id",
+      "change_date",
+      "plan",
+      "price"
+     ],
+     "rows": [
+      [
+       "U1",
+       "01-10-2026",
+       "Premium",
+       "649"
+      ],
+      [
+       "U1",
+       "01-11-2026",
+       "Basic",
+       "199"
+      ],
+      [
+       "U1",
+       "01-12-2026",
+       "Premium",
+       "649"
+      ],
+      [
+       "U2",
+       "01-10-2026",
+       "Basic",
+       "199"
+      ],
+      [
+       "U2",
+       "01-11-2026",
+       "Standard",
+       "499"
+      ],
+      [
+       "U3",
+       "01-11-2026",
+       "Standard",
+       "499"
+      ],
+      [
+       "U3",
+       "01-12-2026",
+       "Mobile",
+       "149"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "change_date",
+     "prev_plan",
+     "plan"
+    ],
+    "rows": [
+     [
+      "U1",
+      "01-11-2026",
+      "Premium",
+      "Basic"
+     ],
+     [
+      "U3",
+      "01-12-2026",
+      "Standard",
+      "Mobile"
+     ]
+    ]
+   },
+   "task": "Show user_id, change_date, previous plan and new plan for every change to a lower price than the user's previous plan.",
+   "hint": "Use LAG on both plan and price, partitioned by user.",
+   "solution": "SELECT user_id, change_date, prev_plan, plan\nFROM (\n  SELECT user_id, change_date, plan, price,\n         LAG(plan)  OVER (PARTITION BY user_id ORDER BY change_date) AS prev_plan,\n         LAG(price) OVER (PARTITION BY user_id ORDER BY change_date) AS prev_price\n  FROM plan_history\n)\nWHERE price < prev_price\nORDER BY user_id, change_date;",
+   "simple": "Think of your phone recharge history in a notebook. You look at each recharge and the one just before it, and circle it if you paid less this time. LAG lets each row see the row before it for the same user, then we keep rows where the price went down.",
+   "remember": "LAG = look at my last plan.",
+   "why": "LAG returns the previous row's plan and price within each user's history ordered by date. The first row per user has NULL prev_price, so the comparison is unknown and the row is filtered out.",
+   "tip": "Say you compare price, not plan names, because names do not sort by value.",
+   "steps": [
+    {
+     "say": "Step one. For each user, look at the previous plan name.",
+     "find": "LAG(plan)  OVER (PARTITION BY user_id ORDER BY change_date) AS prev_plan"
+    },
+    {
+     "say": "Step two. Also look at the previous price.",
+     "find": "LAG(price) OVER (PARTITION BY user_id ORDER BY change_date) AS prev_price"
+    },
+    {
+     "say": "Finally, keep changes where the new price is lower.",
+     "find": "WHERE price < prev_price"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261224-8",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Gold loan LTV at latest rate date",
+   "domain": "Banking/Gold loans",
+   "title": "Gold loans over LTV limit today",
+   "scenario": "Gold dipped and then bounced back this week. A bank's gold-loan desk in Kochi checks which loans are above its 75% loan-to-value limit using only the latest gold rate. All figures are sample data.",
+   "schema": "GOLD_LOANS(\n  loan_id    VARCHAR2(5),\n  customer   VARCHAR2(20),\n  gold_grams NUMBER,\n  loan_amt   NUMBER\n)\nGOLD_RATES(\n  rate_date     DATE,\n  rate_per_gram NUMBER  -- sample rate in rupees\n)",
+   "data": [
+    {
+     "name": "GOLD_LOANS",
+     "cols": [
+      "loan_id",
+      "customer",
+      "gold_grams",
+      "loan_amt"
+     ],
+     "rows": [
+      [
+       "L1",
+       "Anita",
+       "10",
+       "85000"
+      ],
+      [
+       "L2",
+       "Farhan",
+       "20",
+       "185000"
+      ],
+      [
+       "L3",
+       "Gita",
+       "5",
+       "46000"
+      ],
+      [
+       "L4",
+       "Hari",
+       "10",
+       "88000"
+      ]
+     ]
+    },
+    {
+     "name": "GOLD_RATES",
+     "cols": [
+      "rate_date",
+      "rate_per_gram"
+     ],
+     "rows": [
+      [
+       "21-12-2026",
+       "12000"
+      ],
+      [
+       "22-12-2026",
+       "11600"
+      ],
+      [
+       "23-12-2026",
+       "11900"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "loan_id",
+     "customer",
+     "ltv_pct"
+    ],
+    "rows": [
+     [
+      "L2",
+      "Farhan",
+      "77.73"
+     ],
+     [
+      "L3",
+      "Gita",
+      "77.31"
+     ]
+    ]
+   },
+   "output_note": "Hari's loan was 75.86% on the dip day but is 73.95% at the latest rate, so it is not flagged.",
+   "task": "Using only the latest rate_date, list loans with LTV above 75%, where LTV = loan_amt / (gold_grams * rate) * 100, rounded to 2 decimals, highest first.",
+   "hint": "Pick the latest rate with a MAX(rate_date) subquery.",
+   "solution": "SELECT l.loan_id, l.customer,\n       ROUND(l.loan_amt / (l.gold_grams * r.rate_per_gram) * 100, 2) AS ltv_pct\nFROM gold_loans l\nCROSS JOIN gold_rates r\nWHERE r.rate_date = (SELECT MAX(rate_date) FROM gold_rates)\nAND l.loan_amt / (l.gold_grams * r.rate_per_gram) * 100 > 75\nORDER BY ltv_pct DESC;",
+   "simple": "Think of borrowing money against your gold chain at a pawn shop. The shop checks today's gold price, not last week's, to see if the loan has become too big compared to the chain's value. SQL picks today's rate, works out loan divided by gold value, and lists the loans above 75 percent.",
+   "remember": "Latest rate only: MAX(rate_date), then divide.",
+   "why": "The scalar subquery keeps only the latest rate row, so the CROSS JOIN pairs each loan with exactly one price. The filter repeats the expression because the ltv_pct alias cannot be used in WHERE.",
+   "tip": "Mention that joining all rate rows would flag Hari on the old dip-day price.",
+   "steps": [
+    {
+     "say": "Step one. Pair every loan with the gold rates.",
+     "find": "CROSS JOIN gold_rates r"
+    },
+    {
+     "say": "Step two. Keep only the latest rate date.",
+     "find": "WHERE r.rate_date = (SELECT MAX(rate_date) FROM gold_rates)"
+    },
+    {
+     "say": "Finally, work out loan to value and keep loans above seventy five percent.",
+     "find": "AND l.loan_amt / (l.gold_grams * r.rate_per_gram) * 100 > 75"
+    }
+   ],
+   "trend": {
+    "topic": "Gold Price Rebound",
+    "hook": "Gold bounced back this week. Which gold loans still cross the bank's limit?",
+    "hashtags": [
+     "goldprice",
+     "goldloan",
+     "sql"
+    ]
+   },
+   "by": "claude"
+  },
+  {
+   "id": "f20261224-9",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "First overdraft date from running balance",
+   "domain": "Banking/Savings accounts",
+   "title": "First day each account went negative",
+   "scenario": "A bank's operations team in Pune checks savings accounts that dipped below zero. For each such account they need the first date the running balance went negative, not later dips.",
+   "schema": "ACCT_TXNS(\n  txn_id     NUMBER,\n  account_id VARCHAR2(5),\n  txn_date   DATE,\n  txn_type   VARCHAR2(10),  -- Deposit or Withdrawal\n  amount     NUMBER\n)",
+   "data": [
+    {
+     "name": "ACCT_TXNS",
+     "cols": [
+      "txn_id",
+      "account_id",
+      "txn_date",
+      "txn_type",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "A1",
+       "01-12-2026",
+       "Deposit",
+       "5000"
+      ],
+      [
+       "2",
+       "A1",
+       "03-12-2026",
+       "Withdrawal",
+       "3000"
+      ],
+      [
+       "3",
+       "A1",
+       "05-12-2026",
+       "Withdrawal",
+       "2500"
+      ],
+      [
+       "4",
+       "A1",
+       "07-12-2026",
+       "Deposit",
+       "1000"
+      ],
+      [
+       "5",
+       "A1",
+       "08-12-2026",
+       "Withdrawal",
+       "900"
+      ],
+      [
+       "6",
+       "A2",
+       "02-12-2026",
+       "Deposit",
+       "2000"
+      ],
+      [
+       "7",
+       "A3",
+       "06-12-2026",
+       "Withdrawal",
+       "700"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "account_id",
+     "first_negative_date",
+     "balance"
+    ],
+    "rows": [
+     [
+      "A1",
+      "05-12-2026",
+      "-500"
+     ],
+     [
+      "A3",
+      "06-12-2026",
+      "-700"
+     ]
+    ]
+   },
+   "output_note": "A1 dips again on 08-12-2026 (-400), but only the first dip is shown. A2 never goes negative.",
+   "task": "For each account whose running balance ever goes below zero, return the first such date and the balance on it.",
+   "hint": "Signed running SUM, filter negatives, then ROW_NUMBER to keep the earliest.",
+   "solution": "WITH running AS (\n  SELECT account_id, txn_date,\n         SUM(CASE WHEN txn_type = 'Deposit' THEN amount ELSE -amount END)\n           OVER (PARTITION BY account_id ORDER BY txn_date, txn_id) AS balance\n  FROM acct_txns\n),\nneg AS (\n  SELECT account_id, txn_date, balance,\n         ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY txn_date) AS rn\n  FROM running\n  WHERE balance < 0\n)\nSELECT account_id, txn_date AS first_negative_date, balance\nFROM neg\nWHERE rn = 1\nORDER BY account_id;",
+   "simple": "Think of a piggy bank diary where you add coins in and take coins out. You keep a running total after every line, and circle the first line where the total drops below zero. SQL keeps a running total per account, keeps the negative lines, and picks the earliest one.",
+   "remember": "Running SUM first, then pick the first negative row.",
+   "why": "Withdrawals are turned negative so a window SUM gives the running balance per account. ROW_NUMBER over only the negative rows picks the earliest dip; txn_id in the running ORDER BY keeps same-day rows in order.",
+   "tip": "Mention this is the Final Account Balance pattern extended with a window running total.",
+   "steps": [
+    {
+     "say": "Step one. Make withdrawals negative and keep a running total per account.",
+     "find": "SUM(CASE WHEN txn_type = 'Deposit' THEN amount ELSE -amount END)",
+     "to": "OVER (PARTITION BY account_id ORDER BY txn_date, txn_id) AS balance"
+    },
+    {
+     "say": "Step two. Keep only rows where the balance is below zero.",
+     "find": "WHERE balance < 0"
+    },
+    {
+     "say": "Step three. Number those negative rows by date for each account.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY txn_date) AS rn"
+    },
+    {
+     "say": "Finally, keep the first negative row per account.",
+     "find": "WHERE rn = 1"
+    }
+   ],
+   "tech": {
+    "pattern": "Final Account Balance",
+    "company": "PayPal",
+    "source": "DataLemur",
+    "url": "https://datalemur.com/questions"
+   },
+   "by": "claude"
+  },
+  {
+   "id": "f20261224-10",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Recursive WITH date spine for zero days",
+   "domain": "Telecom/Data usage",
+   "title": "Count zero-data days per subscriber",
+   "scenario": "A telecom company in Lucknow flags prepaid users who stop using data. Days with no usage row, or a 0 MB row, both count as zero days in the week 20 to 24 December.",
+   "schema": "SUBSCRIBERS(\n  msisdn VARCHAR2(10)  -- mobile number\n)\nDATA_USAGE(\n  msisdn     VARCHAR2(10),\n  usage_date DATE,\n  mb_used    NUMBER\n)",
+   "data": [
+    {
+     "name": "SUBSCRIBERS",
+     "cols": [
+      "msisdn"
+     ],
+     "rows": [
+      [
+       "9800000001"
+      ],
+      [
+       "9800000002"
+      ],
+      [
+       "9800000003"
+      ]
+     ]
+    },
+    {
+     "name": "DATA_USAGE",
+     "cols": [
+      "msisdn",
+      "usage_date",
+      "mb_used"
+     ],
+     "rows": [
+      [
+       "9800000001",
+       "20-12-2026",
+       "500"
+      ],
+      [
+       "9800000001",
+       "21-12-2026",
+       "300"
+      ],
+      [
+       "9800000001",
+       "24-12-2026",
+       "200"
+      ],
+      [
+       "9800000002",
+       "22-12-2026",
+       "1000"
+      ],
+      [
+       "9800000002",
+       "23-12-2026",
+       "0"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "msisdn",
+     "zero_days"
+    ],
+    "rows": [
+     [
+      "9800000001",
+      "2"
+     ],
+     [
+      "9800000002",
+      "4"
+     ],
+     [
+      "9800000003",
+      "5"
+     ]
+    ]
+   },
+   "output_note": "9800000003 has no rows at all, so all 5 days count.",
+   "task": "For each subscriber, count days from 20-12-2026 to 24-12-2026 with no usage row or 0 MB used.",
+   "hint": "Generate the 5 dates with recursive WITH, cross join subscribers, then LEFT JOIN usage.",
+   "solution": "WITH days (d) AS (\n  SELECT DATE '2026-12-20' FROM dual\n  UNION ALL\n  SELECT d + 1 FROM days WHERE d < DATE '2026-12-24'\n)\nSELECT s.msisdn, COUNT(*) AS zero_days\nFROM subscribers s\nCROSS JOIN days\nLEFT JOIN data_usage u\n  ON u.msisdn = s.msisdn AND u.usage_date = days.d\nWHERE NVL(u.mb_used, 0) = 0\nGROUP BY s.msisdn\nORDER BY s.msisdn;",
+   "simple": "Think of a school attendance register with a box for every child on every day. You first draw all the boxes, then tick the days each child came, and count the empty boxes. The recursive WITH draws one row per day, the CROSS JOIN makes a box for every subscriber and day, and the LEFT JOIN fills in usage.",
+   "remember": "Missing rows can't be counted; generate the calendar first.",
+   "why": "Days with no row cannot be counted from DATA_USAGE alone, so a recursive WITH builds a date spine. CROSS JOIN creates every subscriber-day pair, the LEFT JOIN leaves NULL where usage is missing, and NVL treats NULL and 0 the same.",
+   "tip": "Mention CONNECT BY LEVEL is the older way to build the same calendar.",
+   "steps": [
+    {
+     "say": "Step one. Build a calendar row for each day from the twentieth to the twenty fourth.",
+     "find": "WITH days (d) AS (",
+     "to": "SELECT d + 1 FROM days WHERE d < DATE '2026-12-24'"
+    },
+    {
+     "say": "Step two. Pair every subscriber with every day.",
+     "find": "CROSS JOIN days"
+    },
+    {
+     "say": "Step three. Left join usage, so missing days show empty.",
+     "find": "LEFT JOIN data_usage u",
+     "to": "ON u.msisdn = s.msisdn AND u.usage_date = days.d"
+    },
+    {
+     "say": "Finally, treat empty and zero the same and count them.",
+     "find": "WHERE NVL(u.mb_used, 0) = 0"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261224-11",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Reset running total at threshold with recursive WITH",
+   "domain": "Retail/Loyalty vouchers",
+   "title": "Voucher every 1000 rupees, then reset",
+   "scenario": "A supermarket in Indore gives Neha a voucher each time her running purchase total reaches 1000 rupees. After a voucher, the counter restarts from zero with the next purchase.",
+   "schema": "LOYALTY_PURCHASES(\n  purchase_no NUMBER,  -- 1, 2, 3... in order\n  amount      NUMBER   -- rupees\n)",
+   "data": [
+    {
+     "name": "LOYALTY_PURCHASES",
+     "cols": [
+      "purchase_no",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "400"
+      ],
+      [
+       "2",
+       "700"
+      ],
+      [
+       "3",
+       "300"
+      ],
+      [
+       "4",
+       "500"
+      ],
+      [
+       "5",
+       "250"
+      ],
+      [
+       "6",
+       "100"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "purchase_no",
+     "amount",
+     "running",
+     "voucher"
+    ],
+    "rows": [
+     [
+      "1",
+      "400",
+      "400",
+      "N"
+     ],
+     [
+      "2",
+      "700",
+      "1100",
+      "Y"
+     ],
+     [
+      "3",
+      "300",
+      "300",
+      "N"
+     ],
+     [
+      "4",
+      "500",
+      "800",
+      "N"
+     ],
+     [
+      "5",
+      "250",
+      "1050",
+      "Y"
+     ],
+     [
+      "6",
+      "100",
+      "100",
+      "N"
+     ]
+    ]
+   },
+   "output_note": "A plain SUM OVER would give 2250 at purchase 6; the reset makes it 100.",
+   "task": "Show each purchase with its running total, restarting after any purchase that reaches 1000, and a Y/N voucher flag.",
+   "hint": "A window SUM cannot reset on its own result; walk the rows with recursive WITH.",
+   "solution": "WITH r (purchase_no, amount, running) AS (\n  SELECT purchase_no, amount, amount\n  FROM loyalty_purchases WHERE purchase_no = 1\n  UNION ALL\n  SELECT p.purchase_no, p.amount,\n         CASE WHEN r.running >= 1000 THEN p.amount ELSE r.running + p.amount END\n  FROM r\n  JOIN loyalty_purchases p ON p.purchase_no = r.purchase_no + 1\n)\nSELECT purchase_no, amount, running,\n       CASE WHEN running >= 1000 THEN 'Y' ELSE 'N' END AS voucher\nFROM r\nORDER BY purchase_no;",
+   "simple": "Think of filling a jar with coins; when it reaches 1000, you get a prize and empty the jar. The next coin starts a fresh count. The recursive WITH walks the purchases one by one, carrying the jar total, and empties it after each prize.",
+   "remember": "Reset depends on the running total? Use recursion.",
+   "why": "The reset depends on the previous running value, which a window SUM cannot reference. The recursive member carries running forward row by row and restarts from the current amount when the previous total reached 1000.",
+   "tip": "Mention MATCH_RECOGNIZE or a PL/SQL loop as alternative ways to do capped resets.",
+   "steps": [
+    {
+     "say": "Step one. Start with purchase one, its amount is the running total.",
+     "find": "SELECT purchase_no, amount, amount"
+    },
+    {
+     "say": "Step two. Join the next purchase number each time.",
+     "find": "JOIN loyalty_purchases p ON p.purchase_no = r.purchase_no + 1"
+    },
+    {
+     "say": "Step three. If the last total reached one thousand, restart; else keep adding.",
+     "find": "CASE WHEN r.running >= 1000 THEN p.amount ELSE r.running + p.amount END"
+    },
+    {
+     "say": "Finally, flag a voucher wherever the total reaches one thousand.",
+     "find": "CASE WHEN running >= 1000 THEN 'Y' ELSE 'N' END AS voucher"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261224-12",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Inner block keeps loop going after error",
+   "domain": "HR/Payroll",
+   "title": "One bad row should not stop payroll",
+   "scenario": "A payroll job in Gurugram computes a daily pay rate for each employee. Vikram has 0 days worked this month, and the old job stopped completely at his row.",
+   "schema": "EMP_PAY(\n  emp_id      NUMBER,\n  name        VARCHAR2(20),\n  monthly_pay NUMBER,\n  days_worked NUMBER\n)\nPAYROLL_LOG(\n  emp_id NUMBER,\n  msg    VARCHAR2(40)\n)",
+   "data": [
+    {
+     "name": "EMP_PAY",
+     "cols": [
+      "emp_id",
+      "name",
+      "monthly_pay",
+      "days_worked"
+     ],
+     "rows": [
+      [
+       "1",
+       "Asha",
+       "60000",
+       "30"
+      ],
+      [
+       "2",
+       "Vikram",
+       "45000",
+       "0"
+      ],
+      [
+       "3",
+       "Lata",
+       "31000",
+       "31"
+      ]
+     ]
+    },
+    {
+     "name": "PAYROLL_LOG",
+     "cols": [
+      "emp_id",
+      "msg"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_id",
+     "msg"
+    ],
+    "rows": [
+     [
+      "1",
+      "Rate 2000"
+     ],
+     [
+      "2",
+      "Skipped: zero days"
+     ],
+     [
+      "3",
+      "Rate 1000"
+     ]
+    ]
+   },
+   "output_note": "PAYROLL_LOG after the block. ZERO_DIVIDE is handled inside the loop, so Lata is still processed.",
+   "task": "Predict PAYROLL_LOG after this block runs.",
+   "hint": "An exception handled in an inner BEGIN-END lets the loop continue.",
+   "solution": "DECLARE\n  v_rate NUMBER;\nBEGIN\n  FOR e IN (SELECT emp_id, monthly_pay, days_worked FROM emp_pay ORDER BY emp_id) LOOP\n    BEGIN\n      v_rate := ROUND(e.monthly_pay / e.days_worked);\n      INSERT INTO payroll_log VALUES (e.emp_id, 'Rate ' || v_rate);\n    EXCEPTION\n      WHEN ZERO_DIVIDE THEN\n        INSERT INTO payroll_log VALUES (e.emp_id, 'Skipped: zero days');\n    END;\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of a teacher checking a pile of answer sheets. If one sheet is blank, she writes a note on it and moves to the next sheet instead of stopping. The small BEGIN and END inside the loop catch Vikram's error, write a note, and let the loop carry on to Lata.",
+   "remember": "Inner BEGIN-EXCEPTION-END = skip the bad row, keep looping.",
+   "why": "An exception jumps to the nearest enclosing handler. Because the handler sits in a block inside the loop, control returns to the loop after logging, instead of leaving the whole FOR loop.",
+   "tip": "Mention SAVE EXCEPTIONS as the bulk equivalent when using FORALL.",
+   "steps": [
+    {
+     "say": "Step one. Loop over employees, one row at a time.",
+     "find": "FOR e IN (SELECT emp_id, monthly_pay, days_worked FROM emp_pay ORDER BY emp_id) LOOP"
+    },
+    {
+     "say": "Step two. Divide pay by days worked; Vikram's zero causes an error.",
+     "find": "v_rate := ROUND(e.monthly_pay / e.days_worked);"
+    },
+    {
+     "say": "Step three. The inner handler catches it and logs a skip.",
+     "find": "WHEN ZERO_DIVIDE THEN",
+     "to": "INSERT INTO payroll_log VALUES (e.emp_id, 'Skipped: zero days');"
+    },
+    {
+     "say": "Finally, the loop moves on, so Lata gets her rate of one thousand.",
+     "find": "END LOOP;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261224-13",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Flashback query AS OF restores deleted rows",
+   "domain": "Logistics/Shipments",
+   "title": "Undo a wrong DELETE with flashback",
+   "scenario": "A logistics clerk in Nagpur deleted all DELIVERED shipments at 10:00 and committed. At 10:05 S2 was genuinely delivered. At 10:15 the team restores the lost rows from the 09:55 snapshot.",
+   "schema": "SHIPMENTS(\n  ship_id VARCHAR2(5),\n  city    VARCHAR2(20),\n  status  VARCHAR2(12)\n)\nRows shown are as at 09:55.",
+   "data": [
+    {
+     "name": "SHIPMENTS",
+     "cols": [
+      "ship_id",
+      "city",
+      "status"
+     ],
+     "rows": [
+      [
+       "S1",
+       "Pune",
+       "DELIVERED"
+      ],
+      [
+       "S2",
+       "Surat",
+       "IN_TRANSIT"
+      ],
+      [
+       "S3",
+       "Nagpur",
+       "DELIVERED"
+      ],
+      [
+       "S4",
+       "Indore",
+       "IN_TRANSIT"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "ship_id",
+     "city",
+     "status"
+    ],
+    "rows": [
+     [
+      "S1",
+      "Pune",
+      "DELIVERED"
+     ],
+     [
+      "S2",
+      "Surat",
+      "DELIVERED"
+     ],
+     [
+      "S3",
+      "Nagpur",
+      "DELIVERED"
+     ],
+     [
+      "S4",
+      "Indore",
+      "IN_TRANSIT"
+     ]
+    ]
+   },
+   "output_note": "SHIPMENTS after 10:15, ordered by ship_id. S2 is not copied from the snapshot, so its 10:05 update is kept.",
+   "task": "The three steps run at 10:00, 10:05 and 10:15. Predict SHIPMENTS after the restore.",
+   "hint": "AS OF TIMESTAMP reads the table as it was; NOT IN skips rows still present.",
+   "solution": "BEGIN\n  -- 10:00 the mistake\n  DELETE FROM shipments WHERE status = 'DELIVERED';\n  COMMIT;\n  -- 10:05 a real update\n  UPDATE shipments SET status = 'DELIVERED' WHERE ship_id = 'S2';\n  COMMIT;\n  -- 10:15 restore only the missing rows from 09:55\n  INSERT INTO shipments\n  SELECT * FROM shipments\n  AS OF TIMESTAMP TO_TIMESTAMP('24-12-2026 09:55', 'DD-MM-YYYY HH24:MI')\n  WHERE ship_id NOT IN (SELECT ship_id FROM shipments);\n  COMMIT;\nEND;",
+   "simple": "Think of a phone photo gallery with a 'recently deleted' folder. You can look at how the album was at 9:55 and bring back only the photos that are missing now. Flashback query reads the old copy of the table, and NOT IN brings back just S1 and S3.",
+   "remember": "AS OF TIMESTAMP = look at the table in the past.",
+   "why": "Flashback query uses undo data to show the table as at 09:55, so S1 and S3 are visible again. The NOT IN filter on the current table restores only missing rows and keeps S2's newer status.",
+   "tip": "Mention flashback only works while undo retention still covers that time.",
+   "steps": [
+    {
+     "say": "Step one. At ten, the delivered rows are deleted and committed.",
+     "find": "DELETE FROM shipments WHERE status = 'DELIVERED';"
+    },
+    {
+     "say": "Step two. At ten oh five, S2 really gets delivered.",
+     "find": "UPDATE shipments SET status = 'DELIVERED' WHERE ship_id = 'S2';"
+    },
+    {
+     "say": "Step three. Read the table as it was at nine fifty five.",
+     "find": "AS OF TIMESTAMP TO_TIMESTAMP('24-12-2026 09:55', 'DD-MM-YYYY HH24:MI')"
+    },
+    {
+     "say": "Finally, insert only rows missing now, so S1 and S3 come back.",
+     "find": "WHERE ship_id NOT IN (SELECT ship_id FROM shipments);"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261224-14",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "FOR UPDATE WAIT n raises ORA-30006",
+   "domain": "Hotels/Room bookings",
+   "title": "Wait three seconds for a locked room",
+   "scenario": "A hotel booking app in Goa locks a room row before booking it. Another session has updated room 204 and not committed. The app should wait 3 seconds, then log the room as busy.",
+   "schema": "ROOMS(\n  room_no NUMBER,\n  status  VARCHAR2(10)  -- FREE or BOOKED\n)\nBOOKING_LOG(\n  room_no NUMBER,\n  msg     VARCHAR2(30)\n)",
+   "data": [
+    {
+     "name": "ROOMS",
+     "cols": [
+      "room_no",
+      "status"
+     ],
+     "rows": [
+      [
+       "203",
+       "FREE"
+      ],
+      [
+       "204",
+       "FREE"
+      ],
+      [
+       "205",
+       "FREE"
+      ]
+     ]
+    },
+    {
+     "name": "BOOKING_LOG",
+     "cols": [
+      "room_no",
+      "msg"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "room_no",
+     "msg"
+    ],
+    "rows": [
+     [
+      "203",
+      "Booked"
+     ],
+     [
+      "204",
+      "Busy after 3s"
+     ]
+    ]
+   },
+   "output_note": "BOOKING_LOG after the block. Room 203 becomes BOOKED; 204 stays FREE because its lock never came.",
+   "task": "Room 204 is locked by another session for the whole run. Predict BOOKING_LOG after this block.",
+   "hint": "WAIT 3 raises ORA-30006 when the lock is not free in time.",
+   "solution": "DECLARE\n  e_busy EXCEPTION;\n  PRAGMA EXCEPTION_INIT(e_busy, -30006);\n  v_status rooms.status%TYPE;\nBEGIN\n  FOR r IN (SELECT room_no FROM rooms WHERE room_no IN (203, 204) ORDER BY room_no) LOOP\n    BEGIN\n      SELECT status INTO v_status FROM rooms\n      WHERE room_no = r.room_no\n      FOR UPDATE WAIT 3;\n      UPDATE rooms SET status = 'BOOKED' WHERE room_no = r.room_no;\n      INSERT INTO booking_log VALUES (r.room_no, 'Booked');\n    EXCEPTION\n      WHEN e_busy THEN\n        INSERT INTO booking_log VALUES (r.room_no, 'Busy after 3s');\n    END;\n  END LOOP;\n  COMMIT;\nEND;",
+   "simple": "Think of waiting outside a changing room in a shop. You knock and wait three seconds; if it is still busy, you note it down and try another room. FOR UPDATE WAIT 3 waits up to three seconds for the lock, and the handler writes Busy when time runs out.",
+   "remember": "NOWAIT fails now; WAIT 3 fails after three seconds.",
+   "why": "FOR UPDATE WAIT n waits up to n seconds for a row lock and then raises ORA-30006, unlike NOWAIT which raises ORA-00054 at once. PRAGMA EXCEPTION_INIT names that error so the inner handler can log it and continue.",
+   "tip": "Mention WAIT n avoids sessions hanging forever on a busy row.",
+   "steps": [
+    {
+     "say": "Step one. Give error thirty thousand and six a name we can catch.",
+     "find": "PRAGMA EXCEPTION_INIT(e_busy, -30006);"
+    },
+    {
+     "say": "Step two. Try to lock each room, waiting at most three seconds.",
+     "find": "SELECT status INTO v_status FROM rooms",
+     "to": "FOR UPDATE WAIT 3;"
+    },
+    {
+     "say": "Step three. Room two oh three is free, so it gets booked.",
+     "find": "UPDATE rooms SET status = 'BOOKED' WHERE room_no = r.room_no;"
+    },
+    {
+     "say": "Finally, room two oh four times out and is logged as busy.",
+     "find": "WHEN e_busy THEN",
+     "to": "INSERT INTO booking_log VALUES (r.room_no, 'Busy after 3s');"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261224-15",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "INVISIBLE column skipped by SELECT * and positional INSERT",
+   "domain": "Gaming/Player profiles",
+   "title": "Add a hidden column without breaking inserts",
+   "scenario": "A mobile game studio in Bengaluru adds a referral_code column to PLAYERS. Old code inserts with VALUES and no column list, so the team makes the column INVISIBLE.",
+   "schema": "PLAYERS(\n  player_id NUMBER,\n  gamer_tag VARCHAR2(20),\n  level_no  NUMBER\n)\nreferral_code VARCHAR2(10) is added as INVISIBLE",
+   "data": [
+    {
+     "name": "PLAYERS",
+     "cols": [
+      "player_id",
+      "gamer_tag",
+      "level_no"
+     ],
+     "rows": [
+      [
+       "1",
+       "ShadowAman",
+       "12"
+      ],
+      [
+       "2",
+       "LunaK",
+       "7"
+      ],
+      [
+       "3",
+       "BoltSid",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "player_id",
+     "gamer_tag",
+     "level_no",
+     "referral_code"
+    ],
+    "rows": [
+     [
+      "1",
+      "ShadowAman",
+      "12",
+      "NULL"
+     ],
+     [
+      "2",
+      "LunaK",
+      "7",
+      "NULL"
+     ],
+     [
+      "3",
+      "BoltSid",
+      "3",
+      "NULL"
+     ],
+     [
+      "4",
+      "NinjaRaj",
+      "1",
+      "NULL"
+     ],
+     [
+      "5",
+      "PixelPriya",
+      "2",
+      "REF55"
+     ]
+    ]
+   },
+   "output_note": "Result of the final SELECT that names referral_code. SELECT * would show only the three visible columns.",
+   "task": "Predict the final SELECT. Does the old three-value INSERT still work after the new column is added?",
+   "hint": "INVISIBLE columns are ignored by SELECT * and by INSERT without a column list.",
+   "solution": "ALTER TABLE players ADD (referral_code VARCHAR2(10) INVISIBLE);\n\nBEGIN\n  INSERT INTO players VALUES (4, 'NinjaRaj', 1);\n  INSERT INTO players (player_id, gamer_tag, level_no, referral_code)\n  VALUES (5, 'PixelPriya', 2, 'REF55');\n  COMMIT;\nEND;\n/\n\nSELECT player_id, gamer_tag, level_no, referral_code\nFROM players\nORDER BY player_id;",
+   "simple": "Think of a secret pocket sewn inside a school bag. Anyone who opens the bag normally sees the same pockets as before, so nothing breaks. Only if you ask for the secret pocket by name can you put something in or look inside it.",
+   "remember": "INVISIBLE: there if you name it, hidden if you don't.",
+   "why": "An INVISIBLE column is excluded from SELECT * and from INSERT ... VALUES without a column list, so old three-value inserts still compile and run. You must name the column explicitly to write or read it, which is how PixelPriya gets REF55.",
+   "tip": "Mention invisible columns let you add columns without breaking positional inserts in legacy code.",
+   "steps": [
+    {
+     "say": "Step one. Add the referral code as an invisible column.",
+     "find": "ALTER TABLE players ADD (referral_code VARCHAR2(10) INVISIBLE);"
+    },
+    {
+     "say": "Step two. The old insert with three values still works; the code stays empty.",
+     "find": "INSERT INTO players VALUES (4, 'NinjaRaj', 1);"
+    },
+    {
+     "say": "Step three. Naming the column lets us store REF fifty five.",
+     "find": "INSERT INTO players (player_id, gamer_tag, level_no, referral_code)"
+    },
+    {
+     "say": "Finally, we see the hidden column only because we name it.",
+     "find": "SELECT player_id, gamer_tag, level_no, referral_code"
+    }
+   ],
+   "by": "claude"
   }
  ],
  "lessons": [
@@ -90055,6 +91659,18 @@
    "example": "WITH rates AS (\n  SELECT DATE '2026-12-19' AS rate_date, 90.95 AS rate FROM dual UNION ALL\n  SELECT DATE '2026-12-22', 90.60 FROM dual UNION ALL\n  SELECT DATE '2026-12-23', 90.80 FROM dual\n)\nSELECT MAX(rate) AS highest_rate,\n       MAX(rate) KEEP (DENSE_RANK LAST ORDER BY rate_date) AS latest_rate\nFROM   rates;",
    "gotcha": "If rate_date can be NULL, DENSE_RANK LAST sorts NULLs last by default, so the NULL-dated row becomes the latest unless you add NULLS FIRST.",
    "line": "Interviewers like KEEP as the one-pass alternative to ROW_NUMBER for latest-value-per-group, without a subquery."
+  },
+  {
+   "id": "fl20261224",
+   "concept": "TIMESTAMP minus TIMESTAMP gives INTERVAL",
+   "why": "Interviewers check whether you know DATE subtraction gives days while TIMESTAMP subtraction gives an INTERVAL.",
+   "simple": "Think of two stopwatch readings. Subtracting two calendar dates gives you a plain number of days, like 0.5. Subtracting two TIMESTAMPs gives a ready-made answer like 0 days, 2 hours, 30 minutes, 15 seconds. You then pick out the hours or minutes you need.",
+   "remember": "DATE minus DATE = number; TIMESTAMP minus TIMESTAMP = INTERVAL.",
+   "explain": "In Oracle, DATE - DATE returns a NUMBER of days, so you multiply by 24 or 1440 for hours or minutes. TIMESTAMP - TIMESTAMP returns an INTERVAL DAY TO SECOND value. Use EXTRACT(DAY/HOUR/MINUTE/SECOND FROM interval) to read its parts. Mixing a DATE and a TIMESTAMP converts the DATE to TIMESTAMP, so the result is also an INTERVAL.",
+   "example": "WITH t AS (\n  SELECT TIMESTAMP '2026-12-24 09:00:00' AS start_ts,\n         TIMESTAMP '2026-12-24 11:30:15' AS end_ts\n  FROM dual\n)\nSELECT end_ts - start_ts AS gap,\n       EXTRACT(HOUR FROM (end_ts - start_ts)) AS hrs,\n       EXTRACT(MINUTE FROM (end_ts - start_ts)) AS mins\nFROM t;",
+   "gotcha": "Multiplying a TIMESTAMP difference by 24 fails or misleads; EXTRACT the parts or CAST both values to DATE first.",
+   "line": "DATE differences are numbers of days, but TIMESTAMP differences are INTERVALs, so I use EXTRACT to get hours and minutes.",
+   "by": "claude"
   }
  ]
 }
