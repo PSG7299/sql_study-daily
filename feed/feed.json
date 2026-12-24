@@ -93,7 +93,7 @@
    "schema": "ADVANCES(loan_id NUMBER, region VARCHAR2(20), sector VARCHAR2(30), npa_flag CHAR(1), outstanding NUMBER(16,2), asof_date DATE)\n-- sector like 'Agriculture','MSME','Retail' or NULL for legacy loans\n-- npa_flag 'Y' or 'N'; asof_date is the snapshot date with no time part",
    "task": "For the 31-Mar-2026 snapshot return row_type, region, sector, total outstanding, NPA outstanding and GNPA % for (region, sector), (sector) and grand total only.",
    "hint": "GROUPING SETS lets you list exactly the groupings you want, and GROUPING() tells a real NULL apart from a subtotal NULL.",
-   "solution": "SELECT CASE GROUPING_ID(region, sector)\n         WHEN 0 THEN 'Region x Sector'\n         WHEN 2 THEN 'Sector total'\n         WHEN 3 THEN 'Grand total'\n       END AS row_type,\n       CASE WHEN GROUPING(region) = 1 THEN 'ALL' ELSE NVL(region, 'Unknown') END AS region,\n       CASE WHEN GROUPING(sector) = 1 THEN 'ALL' ELSE NVL(sector, 'Unclassified') END AS sector,\n       SUM(outstanding) AS total_os,\n       SUM(CASE WHEN npa_flag = 'Y' THEN outstanding ELSE 0 END) AS npa_os,\n       ROUND(100 * SUM(CASE WHEN npa_flag = 'Y' THEN outstanding ELSE 0 END)\n             / NULLIF(SUM(outstanding), 0), 2) AS gnpa_pct\nFROM   advances\nWHERE  asof_date = DATE '2026-03-31'\nGROUP  BY GROUPING SETS ((region, sector), (sector), ())\nORDER  BY GROUPING_ID(region, sector), sector, region;",
+   "solution": "SELECT CASE GROUPING_ID(region, sector)\n         WHEN 0 THEN 'Region x Sector'\n         WHEN 2 THEN 'Sector total'\n         WHEN 3 THEN 'Grand total'\n       END AS row_type,\n       CASE WHEN GROUPING(region) = 1 THEN 'ALL' ELSE NVL(region, 'Unknown') END AS region,\n       CASE WHEN GROUPING(sector) = 1 THEN 'ALL' ELSE NVL(sector, 'Unclassified') END AS sector,\n       SUM(outstanding) AS total_os,\n       SUM(CASE WHEN npa_flag = 'Y' THEN outstanding ELSE 0 END) AS npa_os,\n       ROUND(100 * SUM(CASE WHEN npa_flag = 'Y' THEN outstanding ELSE 0 END)\n             / NULLIF(SUM(outstanding), 0), 2) AS gnpa_pct\nFROM   advances\nWHERE  asof_date = DATE '2026-03-31'\nGROUP  BY GROUPING SETS ((region, sector), (sector), ())\nORDER  BY GROUPING_ID(advances.region, advances.sector), sector, region;",
    "why": "ROLLUP(region, sector) would produce region subtotals and no sector totals, so GROUPING SETS is the precise tool. GROUPING_ID builds a bit pattern (region = 2, sector = 1), giving 0 for detail, 2 for sector totals and 3 for the grand total. Checking GROUPING() before NVL means a legacy loan with NULL sector shows 'Unclassified' while the subtotal row shows 'ALL'.",
    "tip": "ROLLUP and CUBE are shortcuts for fixed sets of groupings; when a report format needs a specific mix I write GROUPING SETS and label rows with GROUPING_ID.",
    "simple": "The report needs some lines by sector and region, some totals by sector, and one grand total, but not every possible mix. GROUPING SETS lets you list exactly which totals you want, like picking only the dishes you want from a menu instead of the full buffet.",
@@ -2013,7 +2013,7 @@
    "schema": "CARD_TXN(txn_id VARCHAR2(10), card_type VARCHAR2(10), channel VARCHAR2(10), amount NUMBER(12,2))\n-- card_type: CREDIT or DEBIT\n-- channel: POS, ECOM or ATM; amount in INR",
    "task": "Return card_type, channel, total_amt and txn_cnt for every combination, every card type total, every channel total and the grand total. Show 'ALL' where a column is rolled up, and order detail rows first, then card type totals, then channel totals, then the grand total.",
    "hint": "CUBE(a, b) produces all four grouping levels; GROUPING(col) returns 1 on rows where that column was rolled up.",
-   "solution": "SELECT DECODE(GROUPING(card_type), 1, 'ALL', card_type) AS card_type,\n       DECODE(GROUPING(channel),   1, 'ALL', channel)   AS channel,\n       SUM(amount) AS total_amt,\n       COUNT(*)    AS txn_cnt\nFROM   card_txn\nGROUP  BY CUBE(card_type, channel)\nORDER  BY GROUPING_ID(card_type, channel), card_type, channel;",
+   "solution": "SELECT DECODE(GROUPING(card_type), 1, 'ALL', card_type) AS card_type,\n       DECODE(GROUPING(channel),   1, 'ALL', channel)   AS channel,\n       SUM(amount) AS total_amt,\n       COUNT(*)    AS txn_cnt\nFROM   card_txn\nGROUP  BY CUBE(card_type, channel)\nORDER  BY GROUPING_ID(card_txn.card_type, card_txn.channel), card_type, channel;",
    "simple": "Think of a class marks sheet where you add up marks for each child, for each subject, and then the total of everything. CUBE does all these totals in one go. It gives the total for each card type with each channel, then each card type alone, then each channel alone, and finally one grand total. 'ALL' shows which column was added up.",
    "remember": "CUBE = every possible subtotal, plus the grand total.",
    "why": "GROUP BY CUBE(a, b) is shorthand for GROUPING SETS ((a, b), (a), (b), ()), so it returns 2^n grouping levels for n columns, unlike ROLLUP which only produces the hierarchical levels (a, b), (a), (). GROUPING(col) distinguishes a subtotal NULL from a real NULL value in the data. GROUPING_ID(card_type, channel) packs those bits into one number (0, 1, 2, 3), which is handy for ordering or filtering levels.",
@@ -13876,7 +13876,7 @@
    "output_note": "PURCHASE_LOG after the block; WALLETS ends as P1 = 200, P2 = 120. P1 had only 200 left for purchase 3, and P9 has no wallet, so SELECT INTO raises NO_DATA_FOUND (SQLCODE 100).",
    "task": "Run the block. What rows end up in PURCHASE_LOG?",
    "hint": "RAISE_APPLICATION_ERROR sets SQLCODE to your number and SQLERRM to ORA-<number>: <your message>.",
-   "solution": "DECLARE\n  PROCEDURE buy(p_player VARCHAR2, p_cost NUMBER) IS\n    v_coins wallets.coins%TYPE;\n  BEGIN\n    SELECT coins INTO v_coins FROM wallets WHERE player_id = p_player;\n    IF v_coins < p_cost THEN\n      RAISE_APPLICATION_ERROR(-20001, 'Not enough coins');\n    END IF;\n    UPDATE wallets SET coins = coins - p_cost WHERE player_id = p_player;\n  END buy;\nBEGIN\n  FOR p IN (SELECT player_id, item_cost FROM purchases ORDER BY purchase_id) LOOP\n    BEGIN\n      buy(p.player_id, p.item_cost);\n      INSERT INTO purchase_log VALUES (p.player_id, 'OK');\n    EXCEPTION\n      WHEN OTHERS THEN\n        INSERT INTO purchase_log VALUES (p.player_id, SQLCODE || ' ' || SQLERRM);\n    END;\n  END LOOP;\n  COMMIT;\nEND;\n/",
+   "solution": "DECLARE\n  v_code NUMBER;\n  v_err  VARCHAR2(512);\n  PROCEDURE buy(p_player VARCHAR2, p_cost NUMBER) IS\n    v_coins wallets.coins%TYPE;\n  BEGIN\n    SELECT coins INTO v_coins FROM wallets WHERE player_id = p_player;\n    IF v_coins < p_cost THEN\n      RAISE_APPLICATION_ERROR(-20001, 'Not enough coins');\n    END IF;\n    UPDATE wallets SET coins = coins - p_cost WHERE player_id = p_player;\n  END buy;\nBEGIN\n  FOR p IN (SELECT player_id, item_cost FROM purchases ORDER BY purchase_id) LOOP\n    BEGIN\n      buy(p.player_id, p.item_cost);\n      INSERT INTO purchase_log VALUES (p.player_id, 'OK');\n    EXCEPTION\n      WHEN OTHERS THEN\n        v_code := SQLCODE;\n        v_err  := SQLERRM;\n        INSERT INTO purchase_log VALUES (p.player_id, v_code || ' ' || v_err);\n    END;\n  END LOOP;\n  COMMIT;\nEND;\n/",
    "simple": "Think of a toy shop where you pay with tokens from a piggy bank. If you do not have enough tokens, the shopkeeper says 'Not enough coins' and gives you a slip with error number 20001. If you have no piggy bank at all, you get a different slip. The block writes down every slip in a notebook and serves the next child.",
    "remember": "RAISE_APPLICATION_ERROR = your own error number and message.",
    "why": "RAISE_APPLICATION_ERROR raises a user-defined exception with a code from -20000 to -20999, and SQLERRM returns it as ORA-20001: message. The inner BEGIN-EXCEPTION block catches it per purchase, so the loop continues. Purchase 3 fails because purchase 1 already reduced P1 to 200 coins, and the unknown player triggers NO_DATA_FOUND, whose SQLCODE is +100.",
@@ -13894,7 +13894,7 @@
     {
      "say": "Step three. Any error is caught here and logged with its code and message, so the loop keeps going.",
      "find": "WHEN OTHERS THEN",
-     "to": "INSERT INTO purchase_log VALUES (p.player_id, SQLCODE || ' ' || SQLERRM);"
+     "to": "INSERT INTO purchase_log VALUES (p.player_id, v_code || ' ' || v_err);"
     },
     {
      "say": "Finally, P9 has no wallet, so we log one hundred, no data found.",
@@ -18533,7 +18533,7 @@
    "output_note": "ROLLUP(city, vehicle) would give city subtotals instead of vehicle totals, so GROUPING SETS is needed here.",
    "task": "Return ride count and total fare for each city and vehicle, for each vehicle across all cities, and a grand total. Label rolled-up columns.",
    "hint": "List exactly the groups you want in GROUPING SETS and label them with GROUPING().",
-   "solution": "SELECT CASE WHEN GROUPING(city) = 1 THEN 'ALL CITIES' ELSE city END AS city,\n       CASE WHEN GROUPING(vehicle) = 1 THEN 'ALL' ELSE vehicle END AS vehicle,\n       COUNT(*)  AS rides,\n       SUM(fare) AS total_fare\nFROM   rides\nGROUP  BY GROUPING SETS ((city, vehicle), (vehicle), ())\nORDER  BY GROUPING(city), city, GROUPING(vehicle), vehicle;",
+   "solution": "SELECT CASE WHEN GROUPING(city) = 1 THEN 'ALL CITIES' ELSE city END AS city,\n       CASE WHEN GROUPING(vehicle) = 1 THEN 'ALL' ELSE vehicle END AS vehicle,\n       COUNT(*)  AS rides,\n       SUM(fare) AS total_fare\nFROM   rides\nGROUP  BY GROUPING SETS ((city, vehicle), (vehicle), ())\nORDER  BY GROUPING(rides.city), city, GROUPING(rides.vehicle), vehicle;",
    "simple": "Imagine a class teacher making a marks sheet. She wants marks by class and subject, then each subject's total for the whole school, and one big total at the bottom. GROUPING SETS lets you list exactly which totals you want, all in one report.",
    "remember": "GROUPING SETS: pick exactly the totals you want.",
    "why": "GROUPING SETS runs several GROUP BYs in one pass and unions the results; () is the grand total. GROUPING(col) returns 1 when that column was rolled up, which tells a real NULL apart from a subtotal row. ROLLUP only builds left-to-right hierarchies, so it cannot skip city subtotals while keeping vehicle totals.",
@@ -18555,7 +18555,7 @@
     },
     {
      "say": "Finally, detail rows come first and the grand total comes last.",
-     "find": "ORDER  BY GROUPING(city), city, GROUPING(vehicle), vehicle;"
+     "find": "ORDER  BY GROUPING(rides.city), city, GROUPING(rides.vehicle), vehicle;"
     }
    ]
   },
@@ -19103,7 +19103,7 @@
    "output_note": "A1 has 5 transfers but only 3 different counterparties, so it ties with A3. Row order of the tie may vary.",
    "task": "Find the account(s) with the most distinct counterparties across sent and received transfers. Return all accounts in case of a tie.",
    "hint": "Stack payer-payee and payee-payer with UNION ALL, then COUNT(DISTINCT) and FETCH FIRST WITH TIES.",
-   "solution": "WITH pairs AS (\n  SELECT payer AS account_id, payee AS other FROM upi_transfers\n  UNION ALL\n  SELECT payee, payer FROM upi_transfers\n)\nSELECT account_id, COUNT(DISTINCT other) AS counterparties\nFROM   pairs\nGROUP  BY account_id\nORDER  BY counterparties DESC\nFETCH FIRST 1 ROW WITH TIES;",
+   "solution": "SELECT account_id, counterparties\nFROM (\nWITH pairs AS (\n    SELECT payer AS account_id, payee AS other FROM upi_transfers\n    UNION ALL\n    SELECT payee, payer FROM upi_transfers\n  )\n  SELECT account_id, COUNT(DISTINCT other) AS counterparties\n  FROM   pairs\n  GROUP  BY account_id\n  ORDER  BY counterparties DESC\n  FETCH FIRST 1 ROW WITH TIES\n)\nORDER  BY account_id;",
    "simple": "Think of a friendship list where every handshake has two people. To count each person's friends, you write the handshake twice: once from each person's side. Then you count the different names on each person's list, and the person with the longest list wins, ties included.",
    "remember": "Flip the pair, stack it, count distinct.",
    "why": "Each transfer involves two accounts, so UNION ALL with the columns swapped gives one row per account per transfer. COUNT(DISTINCT other) removes repeat partners like A1 and A2. FETCH FIRST 1 ROW WITH TIES returns every row equal to the top value, unlike ROWNUM = 1.",
@@ -19122,7 +19122,7 @@
     {
      "say": "Finally, sort by that count and keep the top account, plus any ties.",
      "find": "ORDER  BY counterparties DESC",
-     "to": "FETCH FIRST 1 ROW WITH TIES;"
+     "to": "FETCH FIRST 1 ROW WITH TIES"
     }
    ],
    "tech": {
@@ -35655,7 +35655,7 @@
    "output_note": "Category subtotals are labeled 'ALL CHANNELS' and the grand total is labeled 'ALL CATEGORIES' using GROUPING.",
    "task": "Aggregate total bids and amount by category and channel using ROLLUP. Use GROUPING to label category subtotals as 'ALL CHANNELS' and the grand total as 'ALL CATEGORIES'.",
    "hint": "GROUP BY ROLLUP creates hierarchical subtotals, while GROUPING identifies the summary rows.",
-   "solution": "SELECT CASE WHEN GROUPING(category) = 1 THEN 'ALL CATEGORIES' ELSE category END AS category,\n       CASE WHEN GROUPING(channel) = 1 THEN 'ALL CHANNELS' ELSE channel END AS channel,\n       COUNT(*) AS total_bids,\n       SUM(bid_amount) AS total_amount\nFROM   ipo_bids\nGROUP  BY ROLLUP(category, channel)\nORDER  BY GROUPING(category), category, GROUPING(channel), channel;",
+   "solution": "SELECT CASE WHEN GROUPING(category) = 1 THEN 'ALL CATEGORIES' ELSE category END AS category,\n       CASE WHEN GROUPING(channel) = 1 THEN 'ALL CHANNELS' ELSE channel END AS channel,\n       COUNT(*) AS total_bids,\n       SUM(bid_amount) AS total_amount\nFROM   ipo_bids\nGROUP  BY ROLLUP(category, channel)\nORDER  BY GROUPING(ipo_bids.category), category, GROUPING(ipo_bids.channel), channel;",
    "simple": "Think of an invoice sheet where each department has line items, a subtotal at the bottom of the section, and a grand total at the very end. Instead of running three separate queries and gluing them together with UNION ALL, ROLLUP builds the details, subtotals, and grand total in one go. GROUPING checks if a row is a summary row so you can give it a friendly name.",
    "remember": "GROUPING identifies ROLLUP subtotal rows for custom labeling.",
    "why": "ROLLUP(category, channel) generates hierarchical groupings for (category, channel), (category), and the grand total (). The GROUPING function returns 1 when a column is aggregated away by the rollup and 0 when it is part of the grouping set, allowing CASE to assign descriptive summary labels. Sorting by GROUPING guarantees detail rows precede subtotals and the grand total appears last.",
@@ -35677,7 +35677,7 @@
     },
     {
      "say": "Finally, sort by GROUPING flags so subtotals appear right after their category.",
-     "find": "ORDER  BY GROUPING(category), category, GROUPING(channel), channel;"
+     "find": "ORDER  BY GROUPING(ipo_bids.category), category, GROUPING(ipo_bids.channel), channel;"
     }
    ],
    "trend": {
@@ -35973,7 +35973,7 @@
    "domain": "Stock Market",
    "title": "IPO bids within price band",
    "scenario": "Carlsberg India launches its IPO with a price band between 120 and 130 rupees per share. The merchant banker needs to check total bids placed within the band versus invalid bids below the floor.",
-   "schema": "IPO_BIDS(bid_id   VARCHAR2(6),\n         category VARCHAR2(5),\n         bid_qty  NUMBER,\n         bid_rate NUMBER)",
+   "schema": "IPO_BIDS(bid_id   VARCHAR2(6),\n         category VARCHAR2(10),\n         bid_qty  NUMBER,\n         bid_rate NUMBER)",
    "data": [
     {
      "name": "IPO_BIDS",
@@ -36719,7 +36719,7 @@
    "output_note": "Each city shows detailed mode totals followed by its city-wide subtotal, finishing with the network grand total of 1750 tons.",
    "task": "Produce a tonnage summary across hub-mode pairs, hub-level subtotals, and the network grand total, replacing subtotal nulls with descriptive labels.",
    "hint": "Use GROUPING SETS with the GROUPING function inside CASE expressions to substitute custom text for generated NULLs.",
-   "solution": "SELECT CASE WHEN GROUPING(hub_city) = 1 THEN 'All Hubs' ELSE hub_city END AS hub_city,\n       CASE WHEN GROUPING(transport_mode) = 1 THEN 'All Modes' ELSE transport_mode END AS transport_mode,\n       SUM(tonnage) AS total_tonnage\nFROM   cargo_shipments\nGROUP  BY GROUPING SETS ((hub_city, transport_mode), (hub_city), ())\nORDER  BY GROUPING(hub_city), hub_city, GROUPING(transport_mode), transport_mode;",
+   "solution": "SELECT CASE WHEN GROUPING(hub_city) = 1 THEN 'All Hubs' ELSE hub_city END AS hub_city,\n       CASE WHEN GROUPING(transport_mode) = 1 THEN 'All Modes' ELSE transport_mode END AS transport_mode,\n       SUM(tonnage) AS total_tonnage\nFROM   cargo_shipments\nGROUP  BY GROUPING SETS ((hub_city, transport_mode), (hub_city), ())\nORDER  BY GROUPING(cargo_shipments.hub_city), hub_city, GROUPING(cargo_shipments.transport_mode), transport_mode;",
    "simple": "Think of a receipt that prints item prices, a subtotal for each department, and a grand total at the bottom. Instead of running three separate queries joined with UNION, GROUPING SETS calculates all three levels in a single scan. The GROUPING function detects subtotal rows so we can label them nicely.",
    "remember": "GROUPING returns 1 for subtotals, letting us label them.",
    "why": "GROUPING SETS computes specified aggregate combinations in a single table scan. The GROUPING function returns 1 when a column is collapsed into a subtotal, allowing CASE statements to label subtotal rows instead of leaving generated NULLs.",
@@ -36740,7 +36740,7 @@
     },
     {
      "say": "Finally, sort so detail rows appear before their subtotal, with grand total last.",
-     "find": "ORDER  BY GROUPING(hub_city), hub_city, GROUPING(transport_mode), transport_mode;"
+     "find": "ORDER  BY GROUPING(cargo_shipments.hub_city), hub_city, GROUPING(cargo_shipments.transport_mode), transport_mode;"
     }
    ]
   },
@@ -39234,7 +39234,7 @@
    "output_note": "GROUPING function replaces NULL subtotal labels with meaningful titles.",
    "task": "Aggregate watch minutes by ROLLUP(genre, lang) and label subtotal rows cleanly.",
    "hint": "Use CASE WHEN GROUPING(col) = 1 to substitute subtotal text.",
-   "solution": "SELECT\n  CASE WHEN GROUPING(genre) = 1 THEN 'ALL GENRES' ELSE genre END AS genre,\n  CASE WHEN GROUPING(lang) = 1 THEN 'ALL LANGUAGES' ELSE lang END AS lang,\n  SUM(watch_minutes) AS total_minutes\nFROM stream_watch_logs\nGROUP BY ROLLUP(genre, lang)\nORDER BY GROUPING(genre), genre, GROUPING(lang), lang;",
+   "solution": "SELECT\n  CASE WHEN GROUPING(genre) = 1 THEN 'ALL GENRES' ELSE genre END AS genre,\n  CASE WHEN GROUPING(lang) = 1 THEN 'ALL LANGUAGES' ELSE lang END AS lang,\n  SUM(watch_minutes) AS total_minutes\nFROM stream_watch_logs\nGROUP BY ROLLUP(genre, lang)\nORDER BY GROUPING(stream_watch_logs.genre), genre, GROUPING(stream_watch_logs.lang), lang;",
    "simple": "Think of an invoice breakdown showing line item totals, category subtotals, and a final summary bottom total. ROLLUP automatically calculates higher-level summaries.",
    "remember": "ROLLUP creates hierarchical subtotals and grand totals in GROUP BY queries.",
    "why": "GROUPING returns 1 when a column is aggregated into a subtotal row, allowing readable replacement labels instead of confusing NULLs.",
@@ -39250,7 +39250,7 @@
     },
     {
      "say": "Finally, sort by grouping status and genre language combinations.",
-     "find": "ORDER BY GROUPING(genre), genre, GROUPING(lang), lang;"
+     "find": "ORDER BY GROUPING(stream_watch_logs.genre), genre, GROUPING(stream_watch_logs.lang), lang;"
     }
    ]
   },
@@ -39528,7 +39528,7 @@
    "output_note": "Items 1 and 3 update to SENT, while item 2 fails due to status string overflow, logging 1 caught exception.",
    "task": "Use FORALL ... SAVE EXCEPTIONS to update dispatch status and print total caught exception count.",
    "hint": "Catch exceptions in WHEN OTHERS and inspect SQL%BULK_EXCEPTIONS.COUNT.",
-   "solution": "DECLARE\n  TYPE t_ids IS TABLE OF NUMBER;\n  TYPE t_statuses IS TABLE OF VARCHAR2(10);\n  v_ids t_ids := t_ids(1, 2, 3);\n  v_statuses t_statuses := t_statuses('SENT', 'TOOLONGSTATUS', 'SENT');\n  v_err_count NUMBER;\nBEGIN\n  FORALL i IN v_ids.FIRST..v_ids.LAST SAVE EXCEPTIONS\n    UPDATE dispatch_items\n    SET status = v_statuses(i)\n    WHERE item_id = v_ids(i);\nEXCEPTION\n  WHEN OTHERS THEN\n    v_err_count := SQL%BULK_EXCEPTIONS.COUNT;\n    DBMS_OUTPUT.PUT_LINE('Bulk exceptions caught: ' || v_err_count);\nEND;",
+   "solution": "DECLARE\n  TYPE t_ids IS TABLE OF NUMBER;\n  TYPE t_statuses IS TABLE OF VARCHAR2(20);\n  v_ids t_ids := t_ids(1, 2, 3);\n  v_statuses t_statuses := t_statuses('SENT', 'TOOLONGSTATUS', 'SENT');\n  v_err_count NUMBER;\nBEGIN\n  FORALL i IN v_ids.FIRST..v_ids.LAST SAVE EXCEPTIONS\n    UPDATE dispatch_items\n    SET status = v_statuses(i)\n    WHERE item_id = v_ids(i);\nEXCEPTION\n  WHEN OTHERS THEN\n    v_err_count := SQL%BULK_EXCEPTIONS.COUNT;\n    DBMS_OUTPUT.PUT_LINE('Bulk exceptions caught: ' || v_err_count);\nEND;",
    "simple": "Think of posting 100 letters at once. If 1 letter has a bad address, the post office flags that bad envelope instead of throwing away all 100 letters.",
    "remember": "SAVE EXCEPTIONS keeps FORALL bulk operations processing despite individual row errors.",
    "why": "Without SAVE EXCEPTIONS, the first runtime error in FORALL aborts the entire batch. SAVE EXCEPTIONS allows valid bulk operations to complete.",
@@ -41869,7 +41869,7 @@
    },
    "task": "Find all child and grandchild transformer nodes under SUB-1 along with their depth level.",
    "hint": "Start anchor member with parent_id = 'SUB-1' and join recursive member on parent_id = node_id.",
-   "solution": "WITH RECURSIVE grid_nodes (parent_id, node_id, lvl) AS (\n    SELECT parent_id,\n           node_id,\n           1 AS lvl\n    FROM   power_grid\n    WHERE  parent_id = 'SUB-1'\n    UNION ALL\n    SELECT p.parent_id,\n           p.node_id,\n           g.lvl + 1\n    FROM   power_grid p\n           JOIN grid_nodes g\n             ON p.parent_id = g.node_id\n)\nSELECT node_id,\n       parent_id,\n       lvl\nFROM   grid_nodes\nORDER  BY lvl, node_id;",
+   "solution": "WITH grid_nodes (parent_id, node_id, lvl) AS (\n    SELECT parent_id,\n           node_id,\n           1 AS lvl\n    FROM   power_grid\n    WHERE  parent_id = 'SUB-1'\n    UNION ALL\n    SELECT p.parent_id,\n           p.node_id,\n           g.lvl + 1\n    FROM   power_grid p\n           JOIN grid_nodes g\n             ON p.parent_id = g.node_id\n)\nSELECT node_id,\n       parent_id,\n       lvl\nFROM   grid_nodes\nORDER  BY lvl, node_id;",
    "simple": "Think of tracing power lines branching out from a main power station tree. You start with lines directly connected to the main station, then follow each branch to smaller neighborhood transformers, counting each hop away from the source.",
    "remember": "Recursive WITH joins child records to parent results from the previous pass.",
    "why": "An ANSI recursive CTE anchors starting parent nodes and repeatedly joins offspring records until no further child relationships remain in the graph.",
@@ -42810,7 +42810,7 @@
    },
    "task": "Use MATCH_RECOGNIZE to find pattern of initial reading followed by 2 consecutive temperature increases.",
    "hint": "Define pattern (FIRST_ROW RISE RISE) with RISE as temp_c > PREV(temp_c).",
-   "solution": "SELECT container_id, start_temp, end_temp FROM temp_readings MATCH_RECOGNIZE (PARTITION BY container_id ORDER BY TO_DATE(read_time, 'DD-MM-YYYY HH24:MI') MEASURES FIRST(A.temp_c) AS start_temp, LAST(B.temp_c) AS end_temp ONE ROW PER MATCH PATTERN (A B{2}) DEFINE B AS B.temp_c > PREV(B.temp_c) ) ORDER BY container_id",
+   "solution": "SELECT container_id, start_temp, end_temp FROM (SELECT container_id, temp_c, TO_DATE(read_time, 'DD-MM-YYYY HH24:MI') AS read_dt FROM temp_readings) MATCH_RECOGNIZE (PARTITION BY container_id ORDER BY read_dt MEASURES FIRST(A.temp_c) AS start_temp, LAST(B.temp_c) AS end_temp ONE ROW PER MATCH PATTERN (A B{2}) DEFINE B AS B.temp_c > PREV(B.temp_c) ) ORDER BY container_id",
    "simple": "Think of monitoring a fever chart. MATCH_RECOGNIZE scans rows sequentially to catch exact patterns like two temperature rises in a row.",
    "remember": "MATCH_RECOGNIZE matches complex multi-row sequential patterns efficiently in SQL.",
    "why": "MATCH_RECOGNIZE processes partitioned ordered data to spot structural trends using regular-expression-like patterns and conditions.",
@@ -42818,7 +42818,7 @@
    "steps": [
     {
      "say": "Step one. Partition readings by container ID and order by timestamp.",
-     "find": "PARTITION BY container_id ORDER BY TO_DATE(read_time, 'DD-MM-YYYY HH24:MI')"
+     "find": "SELECT container_id, start_temp, end_temp FROM (SELECT container_id, temp_c, TO_DATE(read_time, 'DD-MM-YYYY HH24:MI') AS read_dt FROM temp_readings) MATCH_RECOGNIZE (PARTITION BY container_id ORDER BY read_dt MEASURES FIRST(A.temp_c) AS start_temp, LAST(B.temp_c) AS end_temp ONE ROW PER MATCH PATTERN (A B{2}) DEFINE B AS B.temp_c > PREV(B.temp_c) ) ORDER BY container_id"
     },
     {
      "say": "Step two. Define pattern for two consecutive temperature rises.",
@@ -44584,7 +44584,7 @@
    "output_note": "SENSEX dropped across 3 consecutive transitions (14->15, 15->16, 16->17), ending on 17-12-2026.",
    "task": "Write a query using MATCH_RECOGNIZE to detect continuous downward price patterns lasting at least 3 consecutive drop steps.",
    "hint": "Define pattern DOWN+ where DOWN checks close_price < PREV(close_price), and match ONE ROW PER MATCH.",
-   "solution": "SELECT index_code,\n       TO_CHAR(start_date, 'DD-MM-YYYY') AS start_date,\n       TO_CHAR(end_date, 'DD-MM-YYYY') AS end_date,\n       drop_count\nFROM   daily_market_index\nMATCH_RECOGNIZE (\n    PARTITION BY index_code\n    ORDER BY trade_date\n    ONE ROW PER MATCH\n    MEASURES\n        FIRST(start_row.trade_date) AS start_date,\n        LAST(down.trade_date)      AS end_date,\n        COUNT(down.trade_date)     AS drop_count\n    PATTERN (start_row down{3,})\n    DEFINE\n        down AS down.close_price < PREV(down.close_price)\n)\nORDER BY index_code, start_date;",
+   "solution": "SELECT index_code,\n       TO_CHAR(start_date, 'DD-MM-YYYY') AS start_date,\n       TO_CHAR(end_date, 'DD-MM-YYYY') AS end_date,\n       drop_count\nFROM   daily_market_index\nMATCH_RECOGNIZE (\n    PARTITION BY index_code\n    ORDER BY trade_date\n    MEASURES\n        FIRST(start_row.trade_date) AS start_date,\n        LAST(down.trade_date)      AS end_date,\n        COUNT(down.trade_date)     AS drop_count\n    ONE ROW PER MATCH\n    PATTERN (start_row down{3,})\n    DEFINE\n        down AS down.close_price < PREV(down.close_price)\n)\nORDER BY index_code, start_date;",
    "simple": "Imagine watching a temperature gauge drop day after day. You want a single alert triggering only when the reading drops for 3 days in a row without a single rise. MATCH_RECOGNIZE scans rows sequentially like a scanner looking for a specific falling shape.",
    "remember": "MATCH_RECOGNIZE uses regular expression syntax to find sequence patterns in rows.",
    "why": "MATCH_RECOGNIZE provides native pattern matching over ordered database rows. The quantifier down{3,} matches sequence occurrences where each row's close price strictly falls below its predecessor.",
@@ -44597,7 +44597,7 @@
     },
     {
      "say": "Step two. Define pattern measures for start date, end date, and drop count.",
-     "find": "ONE ROW PER MATCH",
+     "find": "MEASURES",
      "to": "COUNT(down.trade_date)     AS drop_count"
     },
     {
@@ -51664,7 +51664,7 @@
    "output_note": "WALLET_LOG after withdrawing 500 from W1 and from W2. W1 becomes 1000; W2 stays 300.",
    "task": "Write withdraw(p_id, p_amt) that raises ORA-20001 with the balance when p_amt > balance, else deducts it. Withdraw 500 from W1 and W2, logging 'OK' or the error.",
    "hint": "RAISE_APPLICATION_ERROR(-20001, message) raises a custom error code callers can catch.",
-   "solution": "CREATE OR REPLACE PROCEDURE withdraw (p_id VARCHAR2, p_amt NUMBER) IS\n  v_bal wallets.balance%TYPE;\nBEGIN\n  SELECT balance INTO v_bal FROM wallets WHERE wallet_id = p_id FOR UPDATE;\n  IF p_amt > v_bal THEN\n    RAISE_APPLICATION_ERROR(-20001, 'Insufficient balance: ' || v_bal || ' < ' || p_amt);\n  END IF;\n  UPDATE wallets SET balance = balance - p_amt WHERE wallet_id = p_id;\nEND;\n/\nBEGIN\n  FOR w IN (SELECT 'W1' id FROM dual UNION ALL SELECT 'W2' FROM dual) LOOP\n    BEGIN\n      withdraw(w.id, 500);\n      INSERT INTO wallet_log VALUES (w.id, 'OK');\n    EXCEPTION\n      WHEN OTHERS THEN\n        INSERT INTO wallet_log VALUES (w.id, SQLERRM);\n    END;\n  END LOOP;\n  COMMIT;\nEND;",
+   "solution": "CREATE OR REPLACE PROCEDURE withdraw (p_id VARCHAR2, p_amt NUMBER) IS\n  v_bal wallets.balance%TYPE;\nBEGIN\n  SELECT balance INTO v_bal FROM wallets WHERE wallet_id = p_id FOR UPDATE;\n  IF p_amt > v_bal THEN\n    RAISE_APPLICATION_ERROR(-20001, 'Insufficient balance: ' || v_bal || ' < ' || p_amt);\n  END IF;\n  UPDATE wallets SET balance = balance - p_amt WHERE wallet_id = p_id;\nEND;\n/\nDECLARE\n  v_err  VARCHAR2(512);\nBEGIN\n  FOR w IN (SELECT 'W1' id FROM dual UNION ALL SELECT 'W2' FROM dual) LOOP\n    BEGIN\n      withdraw(w.id, 500);\n      INSERT INTO wallet_log VALUES (w.id, 'OK');\n    EXCEPTION\n      WHEN OTHERS THEN\n        v_err  := SQLERRM;\n        INSERT INTO wallet_log VALUES (w.id, v_err);\n    END;\n  END LOOP;\n  COMMIT;\nEND;",
    "simple": "Think of an ATM that checks your balance before giving cash. If you ask for more than you have, it shows a clear message and gives nothing. RAISE_APPLICATION_ERROR is that clear message.",
    "remember": "Business rule broken? RAISE_APPLICATION_ERROR(-20xxx, msg).",
    "why": "RAISE_APPLICATION_ERROR raises a user-defined error in the -20000 to -20999 range with your message, stopping the procedure before the UPDATE. The caller catches it per wallet, so one failure does not stop the loop.",
@@ -51682,7 +51682,7 @@
     {
      "say": "Finally, each call is wrapped so the error is logged. W2 is blocked.",
      "find": "WHEN OTHERS THEN",
-     "to": "INSERT INTO wallet_log VALUES (w.id, SQLERRM);"
+     "to": "INSERT INTO wallet_log VALUES (w.id, v_err);"
     }
    ],
    "id": "f20261223-127",
@@ -58121,7 +58121,7 @@
    "output_note": "Bengaluru zones show 2 + 2 but the city has 3 customers; overall is 4, not 3 + 2.",
    "task": "Show unique customers per city and zone, per city, and overall using ROLLUP; label rolled-up values ALL.",
    "hint": "COUNT(DISTINCT) is recomputed for each ROLLUP level, so subtotals are not sums of children.",
-   "solution": "SELECT CASE WHEN GROUPING(city) = 1 THEN 'ALL' ELSE city END AS city,\n       CASE WHEN GROUPING(zone) = 1 THEN 'ALL' ELSE zone END AS zone,\n       COUNT(DISTINCT customer_id) AS customers\nFROM   orders\nGROUP  BY ROLLUP (city, zone)\nORDER  BY GROUPING(city), city, GROUPING(zone), zone;",
+   "solution": "SELECT CASE WHEN GROUPING(city) = 1 THEN 'ALL' ELSE city END AS city,\n       CASE WHEN GROUPING(zone) = 1 THEN 'ALL' ELSE zone END AS zone,\n       COUNT(DISTINCT customer_id) AS customers\nFROM   orders\nGROUP  BY ROLLUP (city, zone)\nORDER  BY GROUPING(orders.city), city, GROUPING(orders.zone), zone;",
    "simple": "Think of children who go to two different tuition classes. Each class counts them, but the school counts each child only once. So the school total is smaller than adding up the classes.",
    "remember": "Distinct subtotals are recounted, never added up.",
    "why": "ROLLUP evaluates COUNT(DISTINCT customer_id) separately on each grouping set’s rows, so a customer in two zones is counted once at city level. That is why distinct subtotals cannot be computed by summing the detail rows in Excel.",
@@ -58137,7 +58137,7 @@
     },
     {
      "say": "Finally, Bengaluru zones show two and two, but the city has three, because C one is in both.",
-     "find": "ORDER  BY GROUPING(city), city, GROUPING(zone), zone;"
+     "find": "ORDER  BY GROUPING(orders.city), city, GROUPING(orders.zone), zone;"
     }
    ],
    "by": "claude"
@@ -58461,7 +58461,7 @@
    "output_note": "ROLLUP rolls up from the right, so grade must be listed first to get grade subtotals.",
    "task": "Show payroll per grade and department, a subtotal per grade and a grand total; label rolled-up values ALL.",
    "hint": "ROLLUP(a, b) gives (a, b), (a) and (); put grade first.",
-   "solution": "SELECT CASE WHEN GROUPING(grade) = 1 THEN 'ALL' ELSE grade END AS grade,\n       CASE WHEN GROUPING(dept)  = 1 THEN 'ALL' ELSE dept  END AS dept,\n       SUM(salary) AS payroll\nFROM   salaries\nGROUP  BY ROLLUP (grade, dept)\nORDER  BY GROUPING(grade), grade, GROUPING(dept), dept;",
+   "solution": "SELECT CASE WHEN GROUPING(grade) = 1 THEN 'ALL' ELSE grade END AS grade,\n       CASE WHEN GROUPING(dept)  = 1 THEN 'ALL' ELSE dept  END AS dept,\n       SUM(salary) AS payroll\nFROM   salaries\nGROUP  BY ROLLUP (grade, dept)\nORDER  BY GROUPING(salaries.grade), grade, GROUPING(salaries.dept), dept;",
    "simple": "Think of folders inside drawers. ROLLUP closes the folders first and then the drawers. So whatever you list first becomes the drawer that gets its own total. Here grade is the drawer.",
    "remember": "ROLLUP removes columns from the right.",
    "why": "ROLLUP(grade, dept) builds the sets (grade, dept), (grade) and (), so subtotals are per grade. ROLLUP(dept, grade) would build (dept) subtotals instead; the column order decides the hierarchy.",
@@ -58478,7 +58478,7 @@
     },
     {
      "say": "Finally, G two totals two lakh twenty five thousand, and the company total comes last.",
-     "find": "ORDER  BY GROUPING(grade), grade, GROUPING(dept), dept;"
+     "find": "ORDER  BY GROUPING(salaries.grade), grade, GROUPING(salaries.dept), dept;"
     }
    ],
    "by": "claude"
@@ -70866,7 +70866,7 @@
    "output_note": "BIN_ERRORS after the block. BIN_STOCK gets B1 40, B3 75 and B5 15.",
    "task": "Write a block that assigns each qty_txt to a NUMBER variable, inserts good rows into BIN_STOCK and logs SQLERRM for bad ones into BIN_ERRORS, without stopping.",
    "hint": "Assigning text to a NUMBER variable converts implicitly and raises VALUE_ERROR when it cannot.",
-   "solution": "DECLARE\n  v_qty NUMBER;\nBEGIN\n  FOR r IN (SELECT bin_id, qty_txt FROM bin_counts ORDER BY bin_id) LOOP\n    BEGIN\n      v_qty := r.qty_txt;\n      INSERT INTO bin_stock VALUES (r.bin_id, v_qty);\n    EXCEPTION\n      WHEN VALUE_ERROR THEN\n        INSERT INTO bin_errors VALUES (r.bin_id, SQLERRM);\n    END;\n  END LOOP;\n  COMMIT;\nEND;",
+   "solution": "DECLARE\n  v_err  VARCHAR2(512);\n  v_qty NUMBER;\nBEGIN\n  FOR r IN (SELECT bin_id, qty_txt FROM bin_counts ORDER BY bin_id) LOOP\n    BEGIN\n      v_qty := r.qty_txt;\n      INSERT INTO bin_stock VALUES (r.bin_id, v_qty);\n    EXCEPTION\n      WHEN VALUE_ERROR THEN\n        v_err  := SQLERRM;\n        INSERT INTO bin_errors VALUES (r.bin_id, v_err);\n    END;\n  END LOOP;\n  COMMIT;\nEND;",
    "simple": "Think of a cashier copying amounts from slips into a calculator. If a slip says 12A, the calculator beeps. Instead of closing the shop, the cashier puts that slip in a 'problem' tray and moves on.",
    "remember": "Text into NUMBER variable fails? VALUE_ERROR, ORA-06502.",
    "why": "Assigning a VARCHAR2 to a NUMBER variable makes PL/SQL convert implicitly, and invalid text raises ORA-06502 (VALUE_ERROR) in PL/SQL, not ORA-01722 as in SQL. The inner BEGIN-EXCEPTION block catches it per row, so the loop continues.",
@@ -70883,7 +70883,7 @@
     {
      "say": "Step three. A bad value raises value error, which we log and move on.",
      "find": "WHEN VALUE_ERROR THEN",
-     "to": "INSERT INTO bin_errors VALUES (r.bin_id, SQLERRM);"
+     "to": "INSERT INTO bin_errors VALUES (r.bin_id, v_err);"
     },
     {
      "say": "Finally, B2 and B4 are logged, and the other three bins load fine.",
@@ -72963,7 +72963,7 @@
    ],
    "task": "Show side ('CORE_ONLY' or 'SWITCH_ONLY'), txn_ref and amount for rows present on one side only, ordered by txn_ref then side.",
    "hint": "Run MINUS in both directions in inline views and stack them with UNION ALL.",
-   "solution": "SELECT 'CORE_ONLY' AS side, d.*\nFROM  (SELECT txn_ref, amount FROM core_txns\n       MINUS\n       SELECT txn_ref, amount FROM switch_txns) d\nUNION ALL\nSELECT 'SWITCH_ONLY', d.*\nFROM  (SELECT txn_ref, amount FROM switch_txns\n       MINUS\n       SELECT txn_ref, amount FROM core_txns) d\nORDER  BY txn_ref, side;",
+   "solution": "SELECT 'CORE_ONLY' AS side, d.txn_ref, d.amount\nFROM  (SELECT txn_ref, amount FROM core_txns\n       MINUS\n       SELECT txn_ref, amount FROM switch_txns) d\nUNION ALL\nSELECT 'SWITCH_ONLY', d.txn_ref, d.amount\nFROM  (SELECT txn_ref, amount FROM switch_txns\n       MINUS\n       SELECT txn_ref, amount FROM core_txns) d\nORDER  BY txn_ref, side;",
    "simple": "Think of comparing your diary with a friend's. First you find lines only in your diary, then lines only in theirs. If you wrote 2000 and they wrote 2100, that line shows up in both lists.",
    "remember": "MINUS both ways, label each side, UNION ALL.",
    "why": "One MINUS only shows rows missing from the second table, so a full reconciliation needs both directions. Because whole rows are compared, T3 with different amounts appears once per side, which is exactly what ops must investigate.",
@@ -76774,11 +76774,11 @@
      ],
      [
       "Dinesh",
-      "Dinesh>Arun>Bela>Chirag"
+      "Dinesh>Arun>Bela"
      ]
     ]
    },
-   "output_note": "Dinesh is not in the circle, but his chain enters it, so it is flagged at Chirag. Without NOCYCLE the query fails with ORA-01436.",
+   "output_note": "Dinesh is not in the circle, but his chain runs into it. Oracle flags it at Bela: the next row, Chirag, also delegates to Arun, the same value Dinesh's own row has, so NOCYCLE treats adding it as a loop. Without NOCYCLE the query fails with ORA-01436.",
    "task": "Starting a chain from every employee, return the start and the chain path for each chain that runs into a loop, by start.",
    "hint": "Leave out START WITH so every row starts a chain; NOCYCLE stops the loop and CONNECT_BY_ISCYCLE marks where.",
    "solution": "SELECT CONNECT_BY_ROOT emp AS start_emp,\n       LTRIM(SYS_CONNECT_BY_PATH(emp, '>'), '>') AS chain\nFROM   delegations\nWHERE  CONNECT_BY_ISCYCLE = 1\nCONNECT BY NOCYCLE PRIOR delegate_to = emp\nORDER  BY start_emp;",
@@ -81114,7 +81114,7 @@
    "output_note": "SEATS after the block. The 1B insert fails, control jumps to the handler, and 4C for Harish is never tried. The handler COMMIT saves 3A and 3B.",
    "task": "Trace the block. Which rows are in SEATS at the end?",
    "hint": "After an exception, PL/SQL jumps straight to the handler and never returns to the next statement.",
-   "solution": "BEGIN\n  INSERT INTO seats VALUES ('6E101', '3A', 'Priyanka');\n  INSERT INTO seats VALUES ('6E101', '3B', 'Kabir');\n  INSERT INTO seats VALUES ('6E101', '1B', 'Deepa');\n  INSERT INTO seats VALUES ('6E101', '4C', 'Harish');\n  COMMIT;\nEXCEPTION\n  WHEN DUP_VAL_ON_INDEX THEN\n    INSERT INTO seat_log VALUES ('Seat taken: ' || SQLERRM);\n    COMMIT;\nEND;",
+   "solution": "DECLARE\n  v_err  VARCHAR2(512);\nBEGIN\n  INSERT INTO seats VALUES ('6E101', '3A', 'Priyanka');\n  INSERT INTO seats VALUES ('6E101', '3B', 'Kabir');\n  INSERT INTO seats VALUES ('6E101', '1B', 'Deepa');\n  INSERT INTO seats VALUES ('6E101', '4C', 'Harish');\n  COMMIT;\nEXCEPTION\n  WHEN DUP_VAL_ON_INDEX THEN\n    v_err  := SQLERRM;\n    INSERT INTO seat_log VALUES ('Seat taken: ' || v_err);\n    COMMIT;\nEND;",
    "simple": "Think of a waiter taking four orders who finds the third dish is sold out. He stops, writes a note to the kitchen, and sends only the orders he already took. The fourth order is never asked.",
    "remember": "Error jumps to EXCEPTION; later lines never run.",
    "why": "Only the failing INSERT is rolled back (statement-level rollback); 3A and 3B stay pending in the transaction. Control moves to the handler, which logs and commits them, so the 4C insert after the error never executes.",
@@ -81135,7 +81135,7 @@
     },
     {
      "say": "Finally, the handler logs and commits, saving three A and three B.",
-     "find": "INSERT INTO seat_log VALUES ('Seat taken: ' || SQLERRM);",
+     "find": "INSERT INTO seat_log VALUES ('Seat taken: ' || v_err);",
      "to": "COMMIT;"
     }
    ],
@@ -88082,7 +88082,7 @@
    "output_note": "LOAD_LOG after the block. SUBS gains Nikhil with sub_id 2; Tara is not inserted.",
    "task": "Insert Tara with sub_id 99, then Nikhil without sub_id, each in its own block that logs 'OK' or SQLERRM to LOAD_LOG.",
    "hint": "GENERATED ALWAYS never accepts a value you supply.",
-   "solution": "BEGIN\n  BEGIN\n    INSERT INTO subs (sub_id, user_name, plan) VALUES (99, 'Tara', 'BASIC');\n    INSERT INTO load_log VALUES ('Tara', 'OK');\n  EXCEPTION\n    WHEN OTHERS THEN\n      INSERT INTO load_log VALUES ('Tara', SQLERRM);\n  END;\n  BEGIN\n    INSERT INTO subs (user_name, plan) VALUES ('Nikhil', 'BASIC');\n    INSERT INTO load_log VALUES ('Nikhil', 'OK');\n  EXCEPTION\n    WHEN OTHERS THEN\n      INSERT INTO load_log VALUES ('Nikhil', SQLERRM);\n  END;\n  COMMIT;\nEND;",
+   "solution": "DECLARE\n  v_err  VARCHAR2(512);\nBEGIN\n  BEGIN\n    INSERT INTO subs (sub_id, user_name, plan) VALUES (99, 'Tara', 'BASIC');\n    INSERT INTO load_log VALUES ('Tara', 'OK');\n  EXCEPTION\n    WHEN OTHERS THEN\n      v_err  := SQLERRM;\n      INSERT INTO load_log VALUES ('Tara', v_err);\n  END;\n  BEGIN\n    INSERT INTO subs (user_name, plan) VALUES ('Nikhil', 'BASIC');\n    INSERT INTO load_log VALUES ('Nikhil', 'OK');\n  EXCEPTION\n    WHEN OTHERS THEN\n      v_err  := SQLERRM;\n      INSERT INTO load_log VALUES ('Nikhil', v_err);\n  END;\n  COMMIT;\nEND;",
    "simple": "Think of a cinema where only the machine prints seat numbers. If you write your own number on the ticket, the gate rejects it. GENERATED ALWAYS is that strict machine.",
    "remember": "ALWAYS = the database picks the id, never you.",
    "why": "A GENERATED ALWAYS identity column raises ORA-32795 on any INSERT that supplies it, even with a free value like 99. Omitting the column lets the identity give Nikhil the next value, 2.",
@@ -88095,7 +88095,7 @@
     {
      "say": "Step two. The error is caught and logged.",
      "find": "WHEN OTHERS THEN",
-     "to": "INSERT INTO load_log VALUES ('Tara', SQLERRM);"
+     "to": "INSERT INTO load_log VALUES ('Tara', v_err);"
     },
     {
      "say": "Finally, Nikhil is inserted without an id and works.",
@@ -88305,7 +88305,7 @@
    "output_note": "HIRE_LOG after the block. EMPLOYEES gains only E3.",
    "task": "Create v_sales_emp for dept 'SALES' WITH CHECK OPTION. Insert E3 (SALES) and E4 (HR) through it, logging 'OK' or SQLERRM.",
    "hint": "WITH CHECK OPTION rejects rows the view itself could not show.",
-   "solution": "CREATE OR REPLACE VIEW v_sales_emp AS\n  SELECT emp_id, name, dept, salary\n  FROM   employees\n  WHERE  dept = 'SALES'\n  WITH CHECK OPTION;\n\nBEGIN\n  BEGIN\n    INSERT INTO v_sales_emp VALUES ('E3', 'Sana', 'SALES', 45000);\n    INSERT INTO hire_log VALUES ('E3', 'OK');\n  EXCEPTION\n    WHEN OTHERS THEN INSERT INTO hire_log VALUES ('E3', SQLERRM);\n  END;\n  BEGIN\n    INSERT INTO v_sales_emp VALUES ('E4', 'Dev', 'HR', 47000);\n    INSERT INTO hire_log VALUES ('E4', 'OK');\n  EXCEPTION\n    WHEN OTHERS THEN INSERT INTO hire_log VALUES ('E4', SQLERRM);\n  END;\n  COMMIT;\nEND;",
+   "solution": "CREATE OR REPLACE VIEW v_sales_emp AS\n  SELECT emp_id, name, dept, salary\n  FROM   employees\n  WHERE  dept = 'SALES'\n  WITH CHECK OPTION;\n\nDECLARE\n  v_err  VARCHAR2(512);\nBEGIN\n  BEGIN\n    INSERT INTO v_sales_emp VALUES ('E3', 'Sana', 'SALES', 45000);\n    INSERT INTO hire_log VALUES ('E3', 'OK');\n  EXCEPTION\n    WHEN OTHERS THEN\n      v_err  := SQLERRM;\n      INSERT INTO hire_log VALUES ('E3', v_err);\n  END;\n  BEGIN\n    INSERT INTO v_sales_emp VALUES ('E4', 'Dev', 'HR', 47000);\n    INSERT INTO hire_log VALUES ('E4', 'OK');\n  EXCEPTION\n    WHEN OTHERS THEN\n      v_err  := SQLERRM;\n      INSERT INTO hire_log VALUES ('E4', v_err);\n  END;\n  COMMIT;\nEND;",
    "simple": "Think of a class monitor who can only add students to his own class list. If he tries to add someone from another class, the teacher refuses. WITH CHECK OPTION is that teacher.",
    "remember": "CHECK OPTION = you can only add what you can see.",
    "why": "A simple view on one table is updatable, so inserts go to EMPLOYEES. WITH CHECK OPTION makes Oracle verify each new row satisfies the view's WHERE clause, so the HR row fails with ORA-01402.",
@@ -89439,7 +89439,7 @@
    "output_note": "MIG_LOG after the block. The ALTER commits the first log row; CUSTOMERS gains Lakshmi with cust_id 6.",
    "task": "Insert Lakshmi without an id and log the error code. Then reset the identity with START WITH LIMIT VALUE, insert her again and log the new id.",
    "hint": "START WITH LIMIT VALUE moves the identity past the current maximum id.",
-   "solution": "DECLARE\n  v_id customers.cust_id%TYPE;\nBEGIN\n  BEGIN\n    INSERT INTO customers (name) VALUES ('Lakshmi') RETURNING cust_id INTO v_id;\n    INSERT INTO mig_log VALUES ('BEFORE FIX', 'OK id ' || v_id);\n  EXCEPTION\n    WHEN DUP_VAL_ON_INDEX THEN\n      INSERT INTO mig_log VALUES ('BEFORE FIX', 'ERROR ' || SQLCODE);\n  END;\n\n  EXECUTE IMMEDIATE 'ALTER TABLE customers MODIFY cust_id\n    GENERATED BY DEFAULT AS IDENTITY (START WITH LIMIT VALUE)';\n\n  INSERT INTO customers (name) VALUES ('Lakshmi') RETURNING cust_id INTO v_id;\n  INSERT INTO mig_log VALUES ('AFTER FIX', 'OK id ' || v_id);\n  COMMIT;\nEND;",
+   "solution": "DECLARE\n  v_code NUMBER;\n  v_id customers.cust_id%TYPE;\nBEGIN\n  BEGIN\n    INSERT INTO customers (name) VALUES ('Lakshmi') RETURNING cust_id INTO v_id;\n    INSERT INTO mig_log VALUES ('BEFORE FIX', 'OK id ' || v_id);\n  EXCEPTION\n    WHEN DUP_VAL_ON_INDEX THEN\n      v_code := SQLCODE;\n      INSERT INTO mig_log VALUES ('BEFORE FIX', 'ERROR ' || v_code);\n  END;\n\n  EXECUTE IMMEDIATE 'ALTER TABLE customers MODIFY cust_id\n    GENERATED BY DEFAULT AS IDENTITY (START WITH LIMIT VALUE)';\n\n  INSERT INTO customers (name) VALUES ('Lakshmi') RETURNING cust_id INTO v_id;\n  INSERT INTO mig_log VALUES ('AFTER FIX', 'OK id ' || v_id);\n  COMMIT;\nEND;",
    "simple": "Think of a new box of raffle tickets starting at 1, but tickets 1, 2 and 5 were already given out from an old box. The first new ticket clashes. LIMIT VALUE tells the machine to start after the biggest ticket already used.",
    "remember": "LIMIT VALUE = restart after the highest id in the table.",
    "why": "Explicitly loaded ids do not advance the identity, so the first generated value 1 hits the primary key (ORA-00001, SQLCODE -1). ALTER ... START WITH LIMIT VALUE resets the identity to MAX(cust_id) + 1, so Lakshmi gets 6.",
@@ -89452,7 +89452,7 @@
     {
      "say": "Step two. Catch the duplicate and log error minus one.",
      "find": "WHEN DUP_VAL_ON_INDEX THEN",
-     "to": "INSERT INTO mig_log VALUES ('BEFORE FIX', 'ERROR ' || SQLCODE);"
+     "to": "INSERT INTO mig_log VALUES ('BEFORE FIX', 'ERROR ' || v_code);"
     },
     {
      "say": "Step three. Reset the identity to start after the highest id.",
