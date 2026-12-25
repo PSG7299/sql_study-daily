@@ -91239,6 +91239,1574 @@
     }
    ],
    "by": "claude"
+  },
+  {
+   "id": "f20261225-1",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "Top sellers with SUM and FETCH FIRST",
+   "domain": "Quick commerce/Christmas cake orders",
+   "title": "Top 3 Christmas cakes by quantity",
+   "scenario": "On Christmas Eve a quick-commerce app in Mumbai is flooded with cake orders. The category team wants the three best-selling cakes, counting only delivered orders.",
+   "schema": "XMAS_ORDERS(\n  order_id NUMBER,       -- order number\n  cake     VARCHAR2(30), -- cake name\n  qty      NUMBER,       -- cakes in the order\n  status   VARCHAR2(10)  -- DELIVERED or CANCELLED\n)",
+   "data": [
+    {
+     "name": "XMAS_ORDERS",
+     "cols": [
+      "order_id",
+      "cake",
+      "qty",
+      "status"
+     ],
+     "rows": [
+      [
+       "1",
+       "Plum Cake",
+       "3",
+       "DELIVERED"
+      ],
+      [
+       "2",
+       "Red Velvet",
+       "2",
+       "DELIVERED"
+      ],
+      [
+       "3",
+       "Plum Cake",
+       "2",
+       "DELIVERED"
+      ],
+      [
+       "4",
+       "Choco Truffle",
+       "4",
+       "DELIVERED"
+      ],
+      [
+       "5",
+       "Red Velvet",
+       "5",
+       "CANCELLED"
+      ],
+      [
+       "6",
+       "Black Forest",
+       "1",
+       "DELIVERED"
+      ],
+      [
+       "7",
+       "Red Velvet",
+       "2",
+       "DELIVERED"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "cake",
+     "total_qty"
+    ],
+    "rows": [
+     [
+      "Plum Cake",
+      "5"
+     ],
+     [
+      "Choco Truffle",
+      "4"
+     ],
+     [
+      "Red Velvet",
+      "4"
+     ]
+    ]
+   },
+   "output_note": "The cancelled order of 5 Red Velvet cakes is ignored, so Red Velvet only reaches 4.",
+   "task": "Show the top 3 cakes by total delivered quantity, highest first. Break ties by cake name.",
+   "hint": "Filter rows with WHERE, add them up with SUM, then keep the first 3 rows.",
+   "solution": "SELECT cake, SUM(qty) AS total_qty\nFROM xmas_orders\nWHERE status = 'DELIVERED'\nGROUP BY cake\nORDER BY total_qty DESC, cake\nFETCH FIRST 3 ROWS ONLY;",
+   "simple": "Imagine a bakery counting cakes at the end of the day, but skipping the boxes that came back. First we throw away the cancelled orders. Then we add up cakes for each flavour, line them up from most to least, and keep only the top three.",
+   "remember": "WHERE first, SUM next, FETCH FIRST last.",
+   "why": "WHERE removes cancelled rows before grouping, so they never reach SUM. ORDER BY runs after GROUP BY and can use the alias total_qty, and FETCH FIRST 3 ROWS ONLY keeps the top three after sorting. Adding cake as a second sort key makes the tie between Choco Truffle and Red Velvet predictable.",
+   "tip": "Say that FETCH FIRST is applied after ORDER BY, unlike ROWNUM in the same query block.",
+   "steps": [
+    {
+     "say": "Step one. Keep only delivered orders.",
+     "find": "WHERE status = 'DELIVERED'"
+    },
+    {
+     "say": "Step two. Add up the cakes for each flavour.",
+     "find": "SELECT cake, SUM(qty) AS total_qty",
+     "to": "GROUP BY cake"
+    },
+    {
+     "say": "Step three. Sort biggest first, and break ties by name.",
+     "find": "ORDER BY total_qty DESC, cake"
+    },
+    {
+     "say": "Finally, keep just the top three cakes.",
+     "find": "FETCH FIRST 3 ROWS ONLY;"
+    }
+   ],
+   "trend": {
+    "topic": "Christmas Quick Commerce Rush",
+    "hook": "Christmas Eve cake orders are flooding quick-commerce apps. Can you find the top three cakes?",
+    "hashtags": [
+     "christmas2026",
+     "quickcommerce",
+     "christmascake"
+    ]
+   },
+   "by": "claude"
+  },
+  {
+   "id": "f20261225-2",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "ROUND of AVG per group",
+   "domain": "Education/School marks",
+   "title": "Average marks per subject, one decimal",
+   "scenario": "A school in Jaipur prepares its term report. The principal wants the class average for each subject, rounded to one decimal place.",
+   "schema": "MARKS(\n  student VARCHAR2(20), -- student name\n  subject VARCHAR2(20), -- subject name\n  marks   NUMBER        -- marks out of 100\n)",
+   "data": [
+    {
+     "name": "MARKS",
+     "cols": [
+      "student",
+      "subject",
+      "marks"
+     ],
+     "rows": [
+      [
+       "Aarav",
+       "Maths",
+       "78"
+      ],
+      [
+       "Diya",
+       "Maths",
+       "85"
+      ],
+      [
+       "Kabir",
+       "Maths",
+       "90"
+      ],
+      [
+       "Aarav",
+       "Science",
+       "66"
+      ],
+      [
+       "Diya",
+       "Science",
+       "71"
+      ],
+      [
+       "Kabir",
+       "English",
+       "88"
+      ],
+      [
+       "Diya",
+       "English",
+       "79"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "subject",
+     "avg_marks"
+    ],
+    "rows": [
+     [
+      "English",
+      "83.5"
+     ],
+     [
+      "Maths",
+      "84.3"
+     ],
+     [
+      "Science",
+      "68.5"
+     ]
+    ]
+   },
+   "output_note": "Maths is 253 / 3 = 84.333..., which rounds to 84.3.",
+   "task": "Show each subject with its average marks rounded to 1 decimal place, sorted by subject name.",
+   "hint": "Wrap AVG(marks) inside ROUND(..., 1).",
+   "solution": "SELECT subject, ROUND(AVG(marks), 1) AS avg_marks\nFROM marks\nGROUP BY subject\nORDER BY subject;",
+   "simple": "Think of a teacher adding up every mark in a subject and dividing by the number of students. The answer can have many decimals, like 84.333. ROUND with 1 keeps just one digit after the point, so the report shows 84.3.",
+   "remember": "AVG finds the middle, ROUND tidies the decimals.",
+   "why": "AVG is computed per subject because of GROUP BY subject. ROUND(value, 1) rounds half up to one decimal place, so 84.333 becomes 84.3 and 68.5 stays 68.5. Rounding is applied after averaging, which is what a report needs.",
+   "tip": "Mention that you round the final average, not each mark, to avoid rounding drift.",
+   "steps": [
+    {
+     "say": "Step one. Group the marks by subject.",
+     "find": "GROUP BY subject"
+    },
+    {
+     "say": "Step two. Average each subject and round to one decimal.",
+     "find": "SELECT subject, ROUND(AVG(marks), 1) AS avg_marks"
+    },
+    {
+     "say": "Finally, sort the subjects by name.",
+     "find": "ORDER BY subject;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261225-3",
+   "lvl": "E",
+   "kind": "sql",
+   "concept": "CEIL for per-minute call billing",
+   "domain": "Telecom/Call billing",
+   "title": "Bill every started minute",
+   "scenario": "A telecom operator in Kolkata bills calls per started minute. A 61-second call is billed as 2 minutes, while a 60-second call is just 1 minute.",
+   "schema": "CALLS(\n  call_id      NUMBER,       -- call number\n  mobile       VARCHAR2(10), -- caller number\n  duration_sec NUMBER        -- call length in seconds\n)",
+   "data": [
+    {
+     "name": "CALLS",
+     "cols": [
+      "call_id",
+      "mobile",
+      "duration_sec"
+     ],
+     "rows": [
+      [
+       "101",
+       "9876500011",
+       "45"
+      ],
+      [
+       "102",
+       "9876500011",
+       "60"
+      ],
+      [
+       "103",
+       "9830012345",
+       "61"
+      ],
+      [
+       "104",
+       "9830012345",
+       "150"
+      ],
+      [
+       "105",
+       "9123400099",
+       "7"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "call_id",
+     "duration_sec",
+     "billed_min"
+    ],
+    "rows": [
+     [
+      "101",
+      "45",
+      "1"
+     ],
+     [
+      "102",
+      "60",
+      "1"
+     ],
+     [
+      "103",
+      "61",
+      "2"
+     ],
+     [
+      "104",
+      "150",
+      "3"
+     ],
+     [
+      "105",
+      "7",
+      "1"
+     ]
+    ]
+   },
+   "task": "Show each call with the number of billed minutes, rounding any part minute up. Sort by call_id.",
+   "hint": "CEIL always rounds up to the next whole number.",
+   "solution": "SELECT call_id, duration_sec,\n       CEIL(duration_sec / 60) AS billed_min\nFROM calls\nORDER BY call_id;",
+   "simple": "Think of a parking lot that charges for every hour you start, even if you stay one extra minute. CEIL works the same way. It pushes 1.02 up to 2 and 0.12 up to 1, but leaves exactly 1 as 1.",
+   "remember": "CEIL = always round up to the next whole step.",
+   "why": "duration_sec / 60 gives minutes with decimals, for example 61 / 60 = 1.0167. CEIL returns the smallest integer greater than or equal to that value, so any part minute becomes a full one. ROUND would bill 61 seconds as 1 minute, which is wrong for this rule.",
+   "tip": "Contrast CEIL, FLOOR, ROUND and TRUNC with one example like 1.2 minutes.",
+   "steps": [
+    {
+     "say": "Step one. Turn seconds into minutes by dividing by sixty.",
+     "find": "CEIL(duration_sec / 60) AS billed_min"
+    },
+    {
+     "say": "Finally, CEIL rounds any part minute up, so sixty one seconds bills two minutes.",
+     "find": "CEIL(duration_sec / 60) AS billed_min",
+     "to": "ORDER BY call_id;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261225-4",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Close above full 3-day average",
+   "domain": "Treasury/Commodity desk",
+   "title": "Silver closes above its 3-day average",
+   "scenario": "Silver prices are swinging this week and a bank commodity desk in Mumbai tracks momentum. Flag days when the close beat the 3-day moving average, but only once three days of history exist. All prices are invented.",
+   "schema": "SILVER_RATES(\n  rate_date   DATE,   -- trading day\n  rate_per_kg NUMBER  -- closing rate in rupees per kg (sample data)\n)",
+   "data": [
+    {
+     "name": "SILVER_RATES",
+     "cols": [
+      "rate_date",
+      "rate_per_kg"
+     ],
+     "rows": [
+      [
+       "15-12-2026",
+       "92000"
+      ],
+      [
+       "16-12-2026",
+       "93500"
+      ],
+      [
+       "17-12-2026",
+       "92500"
+      ],
+      [
+       "18-12-2026",
+       "95000"
+      ],
+      [
+       "19-12-2026",
+       "94000"
+      ],
+      [
+       "22-12-2026",
+       "97000"
+      ],
+      [
+       "23-12-2026",
+       "96500"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "rate_date",
+     "rate_per_kg",
+     "avg3"
+    ],
+    "rows": [
+     [
+      "18-12-2026",
+      "95000",
+      "93666.67"
+     ],
+     [
+      "19-12-2026",
+      "94000",
+      "93833.33"
+     ],
+     [
+      "22-12-2026",
+      "97000",
+      "95333.33"
+     ],
+     [
+      "23-12-2026",
+      "96500",
+      "95833.33"
+     ]
+    ]
+   },
+   "output_note": "16-12 (93500) beats its 2-day average of 92750 but is skipped because the window has only 2 days. 17-12 is below its average.",
+   "task": "List days where the close is above the average of that day and the 2 trading days before it. Ignore days with fewer than 3 days in the window.",
+   "hint": "You cannot use a window function in WHERE, so compute it in an inline view and also count the rows in the frame.",
+   "solution": "SELECT rate_date, rate_per_kg, avg3\nFROM (\n  SELECT rate_date, rate_per_kg,\n         ROUND(AVG(rate_per_kg) OVER (ORDER BY rate_date\n               ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS avg3,\n         COUNT(*) OVER (ORDER BY rate_date\n               ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS days_in\n  FROM silver_rates\n)\nWHERE days_in = 3\nAND rate_per_kg > avg3\nORDER BY rate_date;",
+   "simple": "Imagine checking if today's test score is better than your average of the last three tests. On your first or second test you do not have three scores yet, so the comparison is not fair. The query works out the 3-day average for every day, counts how many days it used, and keeps only full windows where today beat the average.",
+   "remember": "Short window? Count the rows before you trust the average.",
+   "why": "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW averages up to three rows, but the first two rows silently use fewer. COUNT(*) over the same frame exposes that, and the filter days_in = 3 drops the warm-up days. The filter sits in the outer query because analytic functions are evaluated after WHERE.",
+   "tip": "Point out that moving averages are misleading at the start of a series unless you check the frame size.",
+   "steps": [
+    {
+     "say": "Step one. Average today and the two trading days before it.",
+     "find": "ROUND(AVG(rate_per_kg) OVER (ORDER BY rate_date",
+     "to": "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS avg3"
+    },
+    {
+     "say": "Step two. Count how many days went into that average.",
+     "find": "COUNT(*) OVER (ORDER BY rate_date",
+     "to": "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS days_in"
+    },
+    {
+     "say": "Step three. Keep only full three-day windows.",
+     "find": "WHERE days_in = 3"
+    },
+    {
+     "say": "Finally, keep days where the close beat the average.",
+     "find": "AND rate_per_kg > avg3"
+    }
+   ],
+   "trend": {
+    "topic": "Silver Price Rally",
+    "hook": "Silver prices are on the move again. Which days beat the three-day average?",
+    "hashtags": [
+     "silverprice",
+     "silverrate",
+     "commodities"
+    ]
+   },
+   "by": "claude"
+  },
+  {
+   "id": "f20261225-5",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Business-day cutoff with DATE minus hours",
+   "domain": "Food delivery/Cloud kitchen",
+   "title": "Late-night orders count for yesterday",
+   "scenario": "A cloud kitchen in Hyderabad runs from 4 AM to 4 AM. Orders placed at 1 AM belong to the previous business day, not the calendar day.",
+   "schema": "ORDERS(\n  order_id   NUMBER, -- order number\n  order_time DATE,   -- date and time of the order\n  amount     NUMBER  -- order value in rupees\n)",
+   "data": [
+    {
+     "name": "ORDERS",
+     "cols": [
+      "order_id",
+      "order_time",
+      "amount"
+     ],
+     "rows": [
+      [
+       "1",
+       "23-12-2026 21:30",
+       "450"
+      ],
+      [
+       "2",
+       "23-12-2026 23:50",
+       "300"
+      ],
+      [
+       "3",
+       "24-12-2026 01:15",
+       "250"
+      ],
+      [
+       "4",
+       "24-12-2026 03:59",
+       "200"
+      ],
+      [
+       "5",
+       "24-12-2026 04:00",
+       "500"
+      ],
+      [
+       "6",
+       "24-12-2026 22:10",
+       "350"
+      ],
+      [
+       "7",
+       "25-12-2026 02:30",
+       "400"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "business_day",
+     "orders",
+     "revenue"
+    ],
+    "rows": [
+     [
+      "23-12-2026",
+      "4",
+      "1200"
+     ],
+     [
+      "24-12-2026",
+      "3",
+      "1250"
+     ]
+    ]
+   },
+   "output_note": "Orders at 01:15 and 03:59 on 24-12 roll back to 23-12; the 04:00 order starts the new business day.",
+   "task": "Show order count and revenue per business day, where a business day starts at 04:00.",
+   "hint": "Shift every time back by 4 hours (4/24 of a day) before using TRUNC.",
+   "solution": "SELECT TRUNC(order_time - 4/24) AS business_day,\n       COUNT(*) AS orders,\n       SUM(amount) AS revenue\nFROM orders\nGROUP BY TRUNC(order_time - 4/24)\nORDER BY business_day;",
+   "simple": "Think of a night-shift guard whose duty runs from 4 AM to the next 4 AM. Anything that happens at 2 AM still belongs to his shift that started the day before. We move every clock back by 4 hours, and then simply cut off the time to get the shift date.",
+   "remember": "Shift the clock back, then TRUNC to the day.",
+   "why": "In Oracle, DATE arithmetic works in days, so 4/24 is four hours. Subtracting it moves 03:59 to 23:59 of the previous day while 04:00 lands exactly on midnight of the same day. TRUNC then removes the time, giving a business-day key for GROUP BY.",
+   "tip": "Mention that 4/24 works for DATE; for TIMESTAMP use INTERVAL '4' HOUR.",
+   "steps": [
+    {
+     "say": "Step one. Move every order back by four hours, then cut off the time.",
+     "find": "SELECT TRUNC(order_time - 4/24) AS business_day,"
+    },
+    {
+     "say": "Step two. Count orders and add up the money.",
+     "find": "COUNT(*) AS orders,",
+     "to": "SUM(amount) AS revenue"
+    },
+    {
+     "say": "Finally, group by the shifted business day.",
+     "find": "GROUP BY TRUNC(order_time - 4/24)"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261225-6",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Show zero-count bands with LEFT JOIN",
+   "domain": "Airlines/Flight delays",
+   "title": "Delay bands including empty ones",
+   "scenario": "An airline operations team in Delhi reports flights by delay band. Management wants every band on the report, even a band with zero flights.",
+   "schema": "FLIGHTS(\n  flight_no VARCHAR2(10), -- flight code\n  delay_min NUMBER        -- departure delay in minutes\n)",
+   "data": [
+    {
+     "name": "FLIGHTS",
+     "cols": [
+      "flight_no",
+      "delay_min"
+     ],
+     "rows": [
+      [
+       "6E201",
+       "5"
+      ],
+      [
+       "AI505",
+       "0"
+      ],
+      [
+       "UK811",
+       "25"
+      ],
+      [
+       "6E450",
+       "75"
+      ],
+      [
+       "SG302",
+       "40"
+      ],
+      [
+       "AI677",
+       "12"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "band",
+     "flights"
+    ],
+    "rows": [
+     [
+      "On time",
+      "3"
+     ],
+     [
+      "Short delay",
+      "2"
+     ],
+     [
+      "Long delay",
+      "1"
+     ],
+     [
+      "Severe",
+      "0"
+     ]
+    ]
+   },
+   "output_note": "No flight was delayed 180+ minutes, yet Severe still appears with 0.",
+   "task": "Count flights in bands On time (0-14), Short delay (15-59), Long delay (60-179) and Severe (180+). Show all four bands in that order.",
+   "hint": "Start FROM a list of bands and LEFT JOIN flights; count a flight column, not *.",
+   "solution": "WITH bands AS (\n  SELECT 'On time' AS band, 0 AS lo, 14 AS hi FROM dual UNION ALL\n  SELECT 'Short delay', 15, 59 FROM dual UNION ALL\n  SELECT 'Long delay', 60, 179 FROM dual UNION ALL\n  SELECT 'Severe', 180, 9999 FROM dual\n)\nSELECT b.band, COUNT(f.flight_no) AS flights\nFROM bands b\nLEFT JOIN flights f\n  ON f.delay_min BETWEEN b.lo AND b.hi\nGROUP BY b.band, b.lo\nORDER BY b.lo;",
+   "simple": "Picture a school register with a row for every class, even a class where nobody came today. If you only list the children who came, the empty class disappears. Here we first write down all four delay bands, then attach the flights, so an empty band still shows 0.",
+   "remember": "Want empty groups? Start from the full list.",
+   "why": "A plain GROUP BY on FLIGHTS can only produce bands that have rows, so Severe would vanish. Driving the query from the bands list with a LEFT JOIN keeps every band, and COUNT(f.flight_no) counts only matched rows, giving 0 instead of 1. Grouping by b.lo as well lets us order bands logically.",
+   "tip": "Say COUNT(*) would return 1 for the empty band because the outer-joined row still exists.",
+   "steps": [
+    {
+     "say": "Step one. Write down all four delay bands with their limits.",
+     "find": "WITH bands AS (",
+     "to": "SELECT 'Severe', 180, 9999 FROM dual"
+    },
+    {
+     "say": "Step two. Attach each flight to the band its delay falls in.",
+     "find": "LEFT JOIN flights f",
+     "to": "ON f.delay_min BETWEEN b.lo AND b.hi"
+    },
+    {
+     "say": "Finally, count flight numbers, so an empty band shows zero.",
+     "find": "SELECT b.band, COUNT(f.flight_no) AS flights"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261225-7",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Overtime from DATE difference times 24",
+   "domain": "HR/Attendance",
+   "title": "Weekly overtime beyond 9 hours",
+   "scenario": "An IT company in Pune pays overtime for time beyond 9 hours a day. HR needs each employee's total overtime hours for the week.",
+   "schema": "ATTENDANCE(\n  emp_name  VARCHAR2(20), -- employee\n  punch_in  DATE,         -- entry time\n  punch_out DATE          -- exit time\n)",
+   "data": [
+    {
+     "name": "ATTENDANCE",
+     "cols": [
+      "emp_name",
+      "punch_in",
+      "punch_out"
+     ],
+     "rows": [
+      [
+       "Neha",
+       "21-12-2026 09:00",
+       "21-12-2026 19:30"
+      ],
+      [
+       "Neha",
+       "22-12-2026 09:15",
+       "22-12-2026 17:45"
+      ],
+      [
+       "Neha",
+       "23-12-2026 08:45",
+       "23-12-2026 20:15"
+      ],
+      [
+       "Rohit",
+       "21-12-2026 10:00",
+       "21-12-2026 19:00"
+      ],
+      [
+       "Rohit",
+       "22-12-2026 10:00",
+       "22-12-2026 21:20"
+      ],
+      [
+       "Imran",
+       "22-12-2026 09:00",
+       "22-12-2026 17:00"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "emp_name",
+     "ot_hours"
+    ],
+    "rows": [
+     [
+      "Neha",
+      "4"
+     ],
+     [
+      "Rohit",
+      "2.33"
+     ],
+     [
+      "Imran",
+      "0"
+     ]
+    ]
+   },
+   "output_note": "Short days count as 0, not negative: Neha's 8.5-hour day does not cancel her overtime.",
+   "task": "Show each employee's total overtime hours (hours worked above 9 per day, never negative), rounded to 2 decimals, highest first.",
+   "hint": "DATE minus DATE gives days; multiply by 24, subtract 9, and floor at zero with GREATEST.",
+   "solution": "SELECT emp_name,\n       ROUND(SUM(GREATEST((punch_out - punch_in) * 24 - 9, 0)), 2) AS ot_hours\nFROM attendance\nGROUP BY emp_name\nORDER BY ot_hours DESC;",
+   "simple": "Think of a stopwatch that only starts counting extra time after 9 hours. If you leave early, the extra-time stopwatch just stays at zero; it never goes backwards. We work out each day's hours, take away 9, treat negatives as zero, and add up the week.",
+   "remember": "Days times 24 = hours; GREATEST stops negatives.",
+   "why": "Subtracting two DATEs returns days as a decimal, so multiplying by 24 converts to hours. GREATEST(x, 0) is applied per row before SUM, so a short day cannot reduce overtime earned on other days. Without it, Neha would get 1.5 - 0.5 + 2.5 = 3.5 instead of 4.",
+   "tip": "Stress applying the zero floor per day, before aggregation, not on the weekly total.",
+   "steps": [
+    {
+     "say": "Step one. Punch out minus punch in gives days; times twenty four gives hours.",
+     "find": "ROUND(SUM(GREATEST((punch_out - punch_in) * 24 - 9, 0)), 2) AS ot_hours"
+    },
+    {
+     "say": "Step two. Take away nine hours and never go below zero, then add up the week.",
+     "find": "ROUND(SUM(GREATEST((punch_out - punch_in) * 24 - 9, 0)), 2) AS ot_hours",
+     "to": "GROUP BY emp_name"
+    },
+    {
+     "say": "Finally, show the biggest overtime first.",
+     "find": "ORDER BY ot_hours DESC;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261225-8",
+   "lvl": "M",
+   "kind": "sql",
+   "concept": "Trial to paid within 7 days self-join",
+   "domain": "Streaming/Subscriptions",
+   "title": "Trials that converted within a week",
+   "scenario": "A streaming app in Chennai gives a free trial. Marketing wants users who bought a paid plan within 7 days of starting the trial, counting day 7 itself.",
+   "schema": "SUBS(\n  user_id    VARCHAR2(5),  -- user\n  plan_type  VARCHAR2(5),  -- TRIAL or PAID\n  start_date DATE          -- plan start date\n)",
+   "data": [
+    {
+     "name": "SUBS",
+     "cols": [
+      "user_id",
+      "plan_type",
+      "start_date"
+     ],
+     "rows": [
+      [
+       "U1",
+       "TRIAL",
+       "01-12-2026"
+      ],
+      [
+       "U1",
+       "PAID",
+       "08-12-2026"
+      ],
+      [
+       "U2",
+       "TRIAL",
+       "03-12-2026"
+      ],
+      [
+       "U2",
+       "PAID",
+       "11-12-2026"
+      ],
+      [
+       "U3",
+       "TRIAL",
+       "05-12-2026"
+      ],
+      [
+       "U3",
+       "PAID",
+       "06-12-2026"
+      ],
+      [
+       "U4",
+       "PAID",
+       "02-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "trial_start",
+     "paid_start",
+     "days_taken"
+    ],
+    "rows": [
+     [
+      "U1",
+      "01-12-2026",
+      "08-12-2026",
+      "7"
+     ],
+     [
+      "U3",
+      "05-12-2026",
+      "06-12-2026",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "U2 took 8 days, so it is out; U4 never had a trial.",
+   "task": "List users whose PAID plan started 0 to 7 days after their TRIAL start, with the days taken. Sort by user_id.",
+   "hint": "Join SUBS to itself: one copy for the trial row, one copy for the paid row of the same user.",
+   "solution": "SELECT t.user_id, t.start_date AS trial_start,\n       p.start_date AS paid_start,\n       p.start_date - t.start_date AS days_taken\nFROM subs t\nJOIN subs p\n  ON p.user_id = t.user_id\n AND p.plan_type = 'PAID'\nWHERE t.plan_type = 'TRIAL'\nAND p.start_date - t.start_date BETWEEN 0 AND 7\nORDER BY t.user_id;",
+   "simple": "Imagine two copies of the same class list: one shows when each child joined the free demo class, the other when they paid for the course. We match the same child on both lists and keep those who paid within a week. BETWEEN 0 AND 7 includes day 7, so U1 just makes it.",
+   "remember": "Same table twice: one copy per role.",
+   "why": "A self-join puts the trial row and the paid row of the same user side by side so their dates can be subtracted. DATE minus DATE gives whole days here, and BETWEEN 0 AND 7 is inclusive on both ends. Users with no trial row, like U4, never match because the inner join needs both rows.",
+   "tip": "Mention that the alias names (t, p) make a self-join readable and should reflect each row's role.",
+   "steps": [
+    {
+     "say": "Step one. Take the trial rows as copy t.",
+     "find": "FROM subs t",
+     "to": "WHERE t.plan_type = 'TRIAL'"
+    },
+    {
+     "say": "Step two. Match each trial to a paid row of the same user.",
+     "find": "JOIN subs p",
+     "to": "AND p.plan_type = 'PAID'"
+    },
+    {
+     "say": "Finally, keep users who paid within zero to seven days.",
+     "find": "AND p.start_date - t.start_date BETWEEN 0 AND 7"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261225-9",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Rate on a date with a default fallback",
+   "domain": "Banking/Fixed deposits",
+   "title": "FD rate on a given date",
+   "scenario": "A bank in Bengaluru logs every FD rate change. For an audit, it needs the rate each scheme had on 15-12-2026. Schemes that had no change by then use the base rate of 6.50%.",
+   "schema": "RATE_CHANGES(\n  scheme      VARCHAR2(10), -- FD scheme code\n  new_rate    NUMBER(5,2),  -- new interest rate %\n  change_date DATE          -- date the rate took effect\n)\nBase rate before any change: 6.50",
+   "data": [
+    {
+     "name": "RATE_CHANGES",
+     "cols": [
+      "scheme",
+      "new_rate",
+      "change_date"
+     ],
+     "rows": [
+      [
+       "FD_1Y",
+       "6.80",
+       "01-11-2026"
+      ],
+      [
+       "FD_1Y",
+       "7.10",
+       "10-12-2026"
+      ],
+      [
+       "FD_1Y",
+       "7.25",
+       "20-12-2026"
+      ],
+      [
+       "FD_3Y",
+       "7.00",
+       "15-12-2026"
+      ],
+      [
+       "FD_5Y",
+       "7.40",
+       "18-12-2026"
+      ],
+      [
+       "TAX_SAVER",
+       "6.90",
+       "05-10-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "scheme",
+     "rate_on_date"
+    ],
+    "rows": [
+     [
+      "FD_1Y",
+      "7.10"
+     ],
+     [
+      "FD_3Y",
+      "7.00"
+     ],
+     [
+      "FD_5Y",
+      "6.50"
+     ],
+     [
+      "TAX_SAVER",
+      "6.90"
+     ]
+    ]
+   },
+   "output_note": "FD_1Y ignores the 20-12 change; FD_3Y counts a change on the date itself; FD_5Y only changed later, so it falls back to 6.50.",
+   "task": "Show every scheme with its rate on 15-12-2026: the latest change on or before that date, else 6.50. Sort by scheme.",
+   "hint": "Rank changes up to the date per scheme, then LEFT JOIN from the full scheme list and NVL the missing ones.",
+   "solution": "WITH latest AS (\n  SELECT scheme, new_rate,\n         ROW_NUMBER() OVER (PARTITION BY scheme\n                            ORDER BY change_date DESC) AS rn\n  FROM rate_changes\n  WHERE change_date <= DATE '2026-12-15'\n)\nSELECT s.scheme, NVL(l.new_rate, 6.50) AS rate_on_date\nFROM (SELECT DISTINCT scheme FROM rate_changes) s\nLEFT JOIN latest l\n  ON l.scheme = s.scheme\n AND l.rn = 1\nORDER BY s.scheme;",
+   "simple": "Think of a price board that a shopkeeper repaints from time to time. To know the price on one day, you look at the last repaint on or before that day. If the board was never repainted by then, you use the original price. The query finds the last change before the date for each scheme, and uses 6.50 when there is none.",
+   "remember": "Latest change on or before the date, else the default.",
+   "why": "Filtering change_date <= the target date before ROW_NUMBER means future changes never compete, and rn = 1 picks the most recent remaining one. Driving the query from all distinct schemes with a LEFT JOIN keeps schemes like FD_5Y that have no qualifying change. NVL then supplies the base rate for those rows.",
+   "tip": "Say the classic bug is filtering rn = 1 first and the date later, which drops schemes whose latest change is in the future.",
+   "steps": [
+    {
+     "say": "Step one. Keep only changes on or before the fifteenth.",
+     "find": "WHERE change_date <= DATE '2026-12-15'"
+    },
+    {
+     "say": "Step two. Number the changes per scheme, newest first.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY scheme",
+     "to": "ORDER BY change_date DESC) AS rn"
+    },
+    {
+     "say": "Step three. Start from every scheme and attach its newest change.",
+     "find": "FROM (SELECT DISTINCT scheme FROM rate_changes) s",
+     "to": "AND l.rn = 1"
+    },
+    {
+     "say": "Finally, schemes with no change get the base rate.",
+     "find": "SELECT s.scheme, NVL(l.new_rate, 6.50) AS rate_on_date"
+    }
+   ],
+   "tech": {
+    "pattern": "Product Price at a Given Date",
+    "company": "Amazon",
+    "source": "LeetCode",
+    "url": "https://leetcode.com/studyplan/top-sql-50/"
+   },
+   "by": "claude"
+  },
+  {
+   "id": "f20261225-10",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "OUTER APPLY keeps rows with no match",
+   "domain": "Retail/Store billing",
+   "title": "Latest bill per store, even none",
+   "scenario": "A supermarket chain in Maharashtra wants each store's latest bill. A new store in Nashik has not billed anything yet but must still appear.",
+   "schema": "STORES(\n  store_id VARCHAR2(5),  -- store code\n  city     VARCHAR2(20)  -- city\n)\nBILLS(\n  bill_id   VARCHAR2(5), -- bill number\n  store_id  VARCHAR2(5), -- store code\n  bill_time DATE,        -- billing time\n  amount    NUMBER       -- bill value in rupees\n)",
+   "data": [
+    {
+     "name": "STORES",
+     "cols": [
+      "store_id",
+      "city"
+     ],
+     "rows": [
+      [
+       "S1",
+       "Pune"
+      ],
+      [
+       "S2",
+       "Nagpur"
+      ],
+      [
+       "S3",
+       "Nashik"
+      ]
+     ]
+    },
+    {
+     "name": "BILLS",
+     "cols": [
+      "bill_id",
+      "store_id",
+      "bill_time",
+      "amount"
+     ],
+     "rows": [
+      [
+       "B1",
+       "S1",
+       "24-12-2026 10:05",
+       "820"
+      ],
+      [
+       "B2",
+       "S1",
+       "24-12-2026 18:40",
+       "1250"
+      ],
+      [
+       "B3",
+       "S2",
+       "24-12-2026 12:00",
+       "430"
+      ],
+      [
+       "B4",
+       "S2",
+       "23-12-2026 20:15",
+       "990"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "store_id",
+     "city",
+     "bill_id",
+     "bill_time",
+     "amount"
+    ],
+    "rows": [
+     [
+      "S1",
+      "Pune",
+      "B2",
+      "24-12-2026 18:40",
+      "1250"
+     ],
+     [
+      "S2",
+      "Nagpur",
+      "B3",
+      "24-12-2026 12:00",
+      "430"
+     ],
+     [
+      "S3",
+      "Nashik",
+      "NULL",
+      "NULL",
+      "NULL"
+     ]
+    ]
+   },
+   "output_note": "CROSS APPLY would drop S3; OUTER APPLY keeps it with NULLs.",
+   "task": "For every store show its single latest bill (id, time, amount). Stores without bills must appear with NULLs. Sort by store_id.",
+   "hint": "OUTER APPLY runs a correlated top-1 subquery per store and behaves like a LEFT JOIN.",
+   "solution": "SELECT s.store_id, s.city, b.bill_id, b.bill_time, b.amount\nFROM stores s\nOUTER APPLY (\n  SELECT x.bill_id, x.bill_time, x.amount\n  FROM bills x\n  WHERE x.store_id = s.store_id\n  ORDER BY x.bill_time DESC\n  FETCH FIRST 1 ROW ONLY\n) b\nORDER BY s.store_id;",
+   "simple": "Imagine visiting each shop with a notebook and asking for its most recent receipt. Some shops hand you one; the brand-new shop has none, so you write a blank line for it instead of skipping it. OUTER APPLY does exactly this: for each store it fetches the newest bill, and leaves blanks when there is nothing.",
+   "remember": "OUTER APPLY = per-row subquery that never drops the row.",
+   "why": "APPLY lets the inline view reference s.store_id from the outer table, so ORDER BY plus FETCH FIRST 1 ROW runs separately for each store. OUTER APPLY returns the outer row even when the subquery is empty, filling the columns with NULL, while CROSS APPLY removes it. It is available from Oracle 12c, together with LATERAL.",
+   "tip": "Say APPLY is a clean way to do top-N per row without ROW_NUMBER and a second pass.",
+   "steps": [
+    {
+     "say": "Step one. Go through every store.",
+     "find": "FROM stores s"
+    },
+    {
+     "say": "Step two. For this store, sort its bills newest first.",
+     "find": "OUTER APPLY (",
+     "to": "ORDER BY x.bill_time DESC"
+    },
+    {
+     "say": "Step three. Keep only the single newest bill.",
+     "find": "FETCH FIRST 1 ROW ONLY"
+    },
+    {
+     "say": "Finally, stores with no bills still show, with blanks.",
+     "find": "SELECT s.store_id, s.city, b.bill_id, b.bill_time, b.amount"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261225-11",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Capped carry-forward with recursive WITH",
+   "domain": "Telecom/Data rollover",
+   "title": "Data rollover capped at 3 GB",
+   "scenario": "A telecom plan in Lucknow gives 2 GB per day. Unused data rolls over to the next day, but the carried balance can never exceed 3 GB.",
+   "schema": "DAILY_USE(\n  day_no  NUMBER,      -- day of the plan, 1, 2, 3...\n  used_gb NUMBER(4,1)  -- data used that day\n)\nDaily quota: 2 GB, carry cap: 3 GB",
+   "data": [
+    {
+     "name": "DAILY_USE",
+     "cols": [
+      "day_no",
+      "used_gb"
+     ],
+     "rows": [
+      [
+       "1",
+       "0.5"
+      ],
+      [
+       "2",
+       "0"
+      ],
+      [
+       "3",
+       "1"
+      ],
+      [
+       "4",
+       "4.5"
+      ],
+      [
+       "5",
+       "1.5"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "day_no",
+     "available_gb",
+     "used_gb",
+     "carry_gb"
+    ],
+    "rows": [
+     [
+      "1",
+      "2",
+      "0.5",
+      "1.5"
+     ],
+     [
+      "2",
+      "3.5",
+      "0",
+      "3"
+     ],
+     [
+      "3",
+      "5",
+      "1",
+      "3"
+     ],
+     [
+      "4",
+      "5",
+      "4.5",
+      "0.5"
+     ],
+     [
+      "5",
+      "2.5",
+      "1.5",
+      "1"
+     ]
+    ]
+   },
+   "output_note": "Day 2 would carry 3.5 GB but is capped at 3, so day 3 starts with 5 GB, not 5.5.",
+   "task": "For each day show available data (2 GB plus carry), used data and the carry to the next day, capped at 3 GB and never below 0.",
+   "hint": "Each day depends on the previous day's capped carry, so a running SUM cannot do it; use recursive WITH.",
+   "solution": "WITH r (day_no, used_gb, available_gb, carry_gb) AS (\n  SELECT day_no, used_gb, 2,\n         LEAST(GREATEST(2 - used_gb, 0), 3)\n  FROM daily_use\n  WHERE day_no = 1\n  UNION ALL\n  SELECT d.day_no, d.used_gb, 2 + r.carry_gb,\n         LEAST(GREATEST(2 + r.carry_gb - d.used_gb, 0), 3)\n  FROM r\n  JOIN daily_use d ON d.day_no = r.day_no + 1\n)\nSELECT day_no, available_gb, used_gb, carry_gb\nFROM r\nORDER BY day_no;",
+   "simple": "Think of a piggy bank that can hold at most 3 coins. Every day you get 2 new coins, spend some, and put the rest in the piggy bank, but extra coins beyond 3 fall out. Tomorrow starts with 2 coins plus what is in the piggy bank. The query walks day by day because each day needs yesterday's piggy bank.",
+   "remember": "Cap changes the future? Walk it row by row with recursion.",
+   "why": "Once a cap is applied, the carry is no longer a simple running total, because the lost amount changes every later day. Recursive WITH computes day 1 in the anchor member and then derives each next day from the previous row's capped carry_gb. LEAST enforces the 3 GB cap and GREATEST stops the carry going negative.",
+   "tip": "Say a running SUM works only when nothing clips the value; caps or floors need recursion or MODEL.",
+   "steps": [
+    {
+     "say": "Step one. Day one starts with two gigabytes; carry what is left, capped at three.",
+     "find": "SELECT day_no, used_gb, 2,",
+     "to": "LEAST(GREATEST(2 - used_gb, 0), 3)"
+    },
+    {
+     "say": "Step two. Each next day gets two plus yesterday's carry.",
+     "find": "SELECT d.day_no, d.used_gb, 2 + r.carry_gb,"
+    },
+    {
+     "say": "Step three. Work out the new carry, never above three or below zero.",
+     "find": "LEAST(GREATEST(2 + r.carry_gb - d.used_gb, 0), 3)"
+    },
+    {
+     "say": "Finally, the join walks forward one day at a time.",
+     "find": "JOIN daily_use d ON d.day_no = r.day_no + 1"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261225-12",
+   "lvl": "A",
+   "kind": "sql",
+   "concept": "Top 3 per group as columns",
+   "domain": "Gaming/Regional leaderboard",
+   "title": "Podium per region in one row",
+   "scenario": "A mobile game studio in Noida shows a podium for each region: first, second and third place in one row. Ties go to the player whose name comes first.",
+   "schema": "SCORES(\n  region VARCHAR2(10), -- region\n  player VARCHAR2(20), -- gamer name\n  points NUMBER        -- season points\n)",
+   "data": [
+    {
+     "name": "SCORES",
+     "cols": [
+      "region",
+      "player",
+      "points"
+     ],
+     "rows": [
+      [
+       "North",
+       "Arjun",
+       "980"
+      ],
+      [
+       "North",
+       "Meera",
+       "1200"
+      ],
+      [
+       "North",
+       "Vikram",
+       "870"
+      ],
+      [
+       "North",
+       "Sana",
+       "650"
+      ],
+      [
+       "South",
+       "Kiran",
+       "1100"
+      ],
+      [
+       "South",
+       "Lakshmi",
+       "1100"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "region",
+     "first_place",
+     "second_place",
+     "third_place"
+    ],
+    "rows": [
+     [
+      "North",
+      "Meera",
+      "Arjun",
+      "Vikram"
+     ],
+     [
+      "South",
+      "Kiran",
+      "Lakshmi",
+      "NULL"
+     ]
+    ]
+   },
+   "output_note": "South has only two players, so third_place is NULL; Kiran beats Lakshmi on the name tie-break.",
+   "task": "Show one row per region with the top 3 players as columns first_place, second_place and third_place. Sort by region.",
+   "hint": "Number players per region with ROW_NUMBER, then turn rn 1, 2, 3 into columns with MAX(CASE ...).",
+   "solution": "WITH ranked AS (\n  SELECT region, player,\n         ROW_NUMBER() OVER (PARTITION BY region\n                            ORDER BY points DESC, player) AS rn\n  FROM scores\n)\nSELECT region,\n       MAX(CASE WHEN rn = 1 THEN player END) AS first_place,\n       MAX(CASE WHEN rn = 2 THEN player END) AS second_place,\n       MAX(CASE WHEN rn = 3 THEN player END) AS third_place\nFROM ranked\nGROUP BY region\nORDER BY region;",
+   "simple": "Think of a sports day podium with three steps. First we line up the players in each region from best to worst and give them numbers 1, 2, 3. Then we put number 1 on the top step, number 2 on the next and number 3 on the last. If a region has only two players, the third step stays empty.",
+   "remember": "Number the rows, then MAX(CASE) moves them into columns.",
+   "why": "ROW_NUMBER gives unique positions per region, with player as a tie-breaker so the result is deterministic. Grouping by region collapses each region to one row, and each MAX(CASE WHEN rn = n THEN player END) picks the single player in that position. A missing position yields NULL, which is why South has no third place.",
+   "tip": "Mention that MAX(CASE) pivots also work when the PIVOT clause needs a fixed IN list you do not have.",
+   "steps": [
+    {
+     "say": "Step one. Number players in each region, best score first, name as tie-break.",
+     "find": "ROW_NUMBER() OVER (PARTITION BY region",
+     "to": "ORDER BY points DESC, player) AS rn"
+    },
+    {
+     "say": "Step two. Put number one in the first place column.",
+     "find": "MAX(CASE WHEN rn = 1 THEN player END) AS first_place,"
+    },
+    {
+     "say": "Step three. Numbers two and three fill the next columns.",
+     "find": "MAX(CASE WHEN rn = 2 THEN player END) AS second_place,",
+     "to": "MAX(CASE WHEN rn = 3 THEN player END) AS third_place"
+    },
+    {
+     "say": "Finally, group by region so each region is one row.",
+     "find": "GROUP BY region"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261225-13",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "VARCHAR2-key array loops in string order",
+   "domain": "Electricity/Meter readings",
+   "title": "Meter totals print in string order",
+   "scenario": "An electricity board in Bhopal totals units per meter in an associative array keyed by meter ID, then prints the totals by looping with FIRST and NEXT.",
+   "schema": "METER_READS(\n  read_seq NUMBER,       -- reading order\n  meter_id VARCHAR2(10), -- meter code\n  units    NUMBER        -- units consumed\n)",
+   "data": [
+    {
+     "name": "METER_READS",
+     "cols": [
+      "read_seq",
+      "meter_id",
+      "units"
+     ],
+     "rows": [
+      [
+       "1",
+       "MTR-30",
+       "120"
+      ],
+      [
+       "2",
+       "MTR-10",
+       "80"
+      ],
+      [
+       "3",
+       "MTR-200",
+       "50"
+      ],
+      [
+       "4",
+       "MTR-10",
+       "40"
+      ],
+      [
+       "5",
+       "MTR-30",
+       "30"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "dbms_output"
+    ],
+    "rows": [
+     [
+      "MTR-10: 120"
+     ],
+     [
+      "MTR-200: 50"
+     ],
+     [
+      "MTR-30: 150"
+     ]
+    ]
+   },
+   "output_note": "DBMS_OUTPUT lines. Keys come back in string sort order, so MTR-200 prints before MTR-30, not in insertion or numeric order.",
+   "task": "Predict the printed lines. In which order do the meters appear?",
+   "hint": "An associative array indexed by VARCHAR2 keeps its keys sorted as strings, character by character.",
+   "solution": "DECLARE\n  TYPE t_units IS TABLE OF NUMBER INDEX BY VARCHAR2(10);\n  v_units t_units;\n  k       VARCHAR2(10);\nBEGIN\n  FOR r IN (SELECT meter_id, units FROM meter_reads ORDER BY read_seq) LOOP\n    IF v_units.EXISTS(r.meter_id) THEN\n      v_units(r.meter_id) := v_units(r.meter_id) + r.units;\n    ELSE\n      v_units(r.meter_id) := r.units;\n    END IF;\n  END LOOP;\n\n  k := v_units.FIRST;\n  WHILE k IS NOT NULL LOOP\n    DBMS_OUTPUT.PUT_LINE(k || ': ' || v_units(k));\n    k := v_units.NEXT(k);\n  END LOOP;\nEND;\n/",
+   "simple": "Think of a phone contact list. It always shows names in alphabetical order, no matter when you saved them. A text key like MTR-200 is compared letter by letter, and 2 comes before 3, so MTR-200 sits before MTR-30. The loop simply reads the contacts from top to bottom.",
+   "remember": "VARCHAR2 keys sort like words, not numbers.",
+   "why": "Associative arrays indexed by VARCHAR2 store keys in sorted order, so FIRST and NEXT walk them in string order, not insertion order. Comparing MTR-200 with MTR-30, the first difference is 2 versus 3, so MTR-200 comes first. EXISTS is checked before adding because reading a missing key raises NO_DATA_FOUND.",
+   "tip": "Mention that zero-padding keys like MTR-030 makes string order match numeric order.",
+   "steps": [
+    {
+     "say": "Step one. Make an array that uses the meter ID text as its key.",
+     "find": "TYPE t_units IS TABLE OF NUMBER INDEX BY VARCHAR2(10);"
+    },
+    {
+     "say": "Step two. Add each reading to its meter, creating the key the first time.",
+     "find": "IF v_units.EXISTS(r.meter_id) THEN",
+     "to": "END IF;"
+    },
+    {
+     "say": "Step three. Start at the first key and walk with NEXT.",
+     "find": "k := v_units.FIRST;",
+     "to": "k := v_units.NEXT(k);"
+    },
+    {
+     "say": "Finally, keys come out in text order, so M T R two hundred prints before M T R thirty.",
+     "find": "DBMS_OUTPUT.PUT_LINE(k || ': ' || v_units(k));"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261225-14",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Row trigger reads own table: ORA-04091",
+   "domain": "Healthcare/Doctor appointments",
+   "title": "Booking limit trigger hits mutating table",
+   "scenario": "A hospital in Kochi limits each doctor to 3 appointments per day. A developer adds a row-level trigger that counts appointments in the same table, then loads two new bookings with INSERT ... SELECT.",
+   "schema": "APPOINTMENTS(\n  appt_id   NUMBER,       -- appointment id\n  doctor    VARCHAR2(20), -- doctor name\n  slot_date DATE          -- appointment date\n)\nNEW_BOOKINGS has the same columns (staging table)",
+   "data": [
+    {
+     "name": "APPOINTMENTS",
+     "cols": [
+      "appt_id",
+      "doctor",
+      "slot_date"
+     ],
+     "rows": [
+      [
+       "1",
+       "Dr Menon",
+       "26-12-2026"
+      ],
+      [
+       "2",
+       "Dr Menon",
+       "26-12-2026"
+      ],
+      [
+       "3",
+       "Dr Iyer",
+       "26-12-2026"
+      ]
+     ]
+    },
+    {
+     "name": "NEW_BOOKINGS",
+     "cols": [
+      "appt_id",
+      "doctor",
+      "slot_date"
+     ],
+     "rows": [
+      [
+       "4",
+       "Dr Menon",
+       "26-12-2026"
+      ],
+      [
+       "5",
+       "Dr Iyer",
+       "26-12-2026"
+      ]
+     ]
+    }
+   ],
+   "output": {
+    "cols": [
+     "appt_id",
+     "doctor",
+     "slot_date"
+    ],
+    "rows": [
+     [
+      "1",
+      "Dr Menon",
+      "26-12-2026"
+     ],
+     [
+      "2",
+      "Dr Menon",
+      "26-12-2026"
+     ],
+     [
+      "3",
+      "Dr Iyer",
+      "26-12-2026"
+     ]
+    ]
+   },
+   "output_note": "The INSERT fails with ORA-04091: table APPOINTMENTS is mutating, trigger/function may not see it. The whole statement is rolled back, so APPOINTMENTS is unchanged.",
+   "task": "What happens when the INSERT ... SELECT runs, and what does APPOINTMENTS contain afterwards?",
+   "hint": "A row-level trigger may not query the table that the multi-row statement is changing.",
+   "solution": "CREATE OR REPLACE TRIGGER trg_appt_limit\nAFTER INSERT ON appointments\nFOR EACH ROW\nDECLARE\n  v_cnt NUMBER;\nBEGIN\n  SELECT COUNT(*) INTO v_cnt\n  FROM appointments\n  WHERE doctor = :NEW.doctor\n  AND slot_date = :NEW.slot_date;\n  IF v_cnt > 3 THEN\n    RAISE_APPLICATION_ERROR(-20001, 'Doctor fully booked');\n  END IF;\nEND;\n/\n\nINSERT INTO appointments (appt_id, doctor, slot_date)\nSELECT appt_id, doctor, slot_date\nFROM new_bookings;",
+   "simple": "Imagine counting people in a queue while new people are still joining it. Your count could be wrong because the queue is changing under you. Oracle stops this: a trigger that runs for each new row may not count rows in the same table during a multi-row insert. It throws an error and undoes the whole insert.",
+   "remember": "Row trigger + SELECT on its own table = mutating error.",
+   "why": "During a multi-row INSERT ... SELECT the table is mutating, and a FOR EACH ROW trigger that queries it raises ORA-04091 because the result would depend on row order. The error fails the triggering statement, and statement-level rollback removes every row it had inserted. The usual fixes are a compound trigger, a statement-level check, or a constraint-based design.",
+   "tip": "Say single-row INSERT ... VALUES is exempt, which is why such triggers pass unit tests and fail in batch loads.",
+   "steps": [
+    {
+     "say": "Step one. The trigger fires once for every new appointment row.",
+     "find": "AFTER INSERT ON appointments",
+     "to": "FOR EACH ROW"
+    },
+    {
+     "say": "Step two. It counts appointments in the same table that is being changed.",
+     "find": "SELECT COUNT(*) INTO v_cnt",
+     "to": "AND slot_date = :NEW.slot_date;"
+    },
+    {
+     "say": "Step three. The multi-row insert fires it, and Oracle raises the mutating table error.",
+     "find": "INSERT INTO appointments (appt_id, doctor, slot_date)",
+     "to": "FROM new_bookings;"
+    },
+    {
+     "say": "Finally, the whole insert is undone, so the table still has three rows.",
+     "find": "FROM new_bookings;"
+    }
+   ],
+   "by": "claude"
+  },
+  {
+   "id": "f20261225-15",
+   "lvl": "A",
+   "kind": "plsql",
+   "concept": "Unhandled error undoes the whole block",
+   "domain": "E-commerce/Wallet payments",
+   "title": "One failure rolls back the block",
+   "scenario": "An e-commerce wallet in Gurugram debits two users in one anonymous block and logs the first order. The second debit breaks a CHECK constraint, and the block has no exception handler.",
+   "schema": "WALLET(\n  user_id VARCHAR2(5), -- user\n  balance NUMBER       -- rupees, CHECK (balance >= 0)\n)\nORDER_LOG(\n  order_id NUMBER,\n  user_id  VARCHAR2(5),\n  amount   NUMBER\n)",
+   "data": [
+    {
+     "name": "WALLET",
+     "cols": [
+      "user_id",
+      "balance"
+     ],
+     "rows": [
+      [
+       "U1",
+       "1000"
+      ],
+      [
+       "U2",
+       "300"
+      ]
+     ]
+    },
+    {
+     "name": "ORDER_LOG",
+     "cols": [
+      "order_id",
+      "user_id",
+      "amount"
+     ],
+     "rows": []
+    }
+   ],
+   "output": {
+    "cols": [
+     "user_id",
+     "balance"
+    ],
+    "rows": [
+     [
+      "U1",
+      "1000"
+     ],
+     [
+      "U2",
+      "300"
+     ]
+    ]
+   },
+   "output_note": "The block fails with ORA-02290 (check constraint violated). Because the error is unhandled, all work done by the block is rolled back: U1 keeps 1000 and ORDER_LOG stays empty.",
+   "task": "The block runs and fails on the second UPDATE. What do WALLET and ORDER_LOG contain afterwards?",
+   "hint": "An anonymous block called from the client is one statement; an unhandled error undoes everything it did since it started.",
+   "solution": "BEGIN\n  UPDATE wallet SET balance = balance - 500 WHERE user_id = 'U1';\n  INSERT INTO order_log VALUES (1, 'U1', 500);\n  UPDATE wallet SET balance = balance - 800 WHERE user_id = 'U2';\n  COMMIT;\nEND;\n/\n\nSELECT user_id, balance FROM wallet ORDER BY user_id;",
+   "simple": "Think of building a sandcastle with a friend who says: if any part falls, we flatten it and start again. The first two steps worked, but the third failed. Because nobody caught the problem, Oracle flattens all the steps of the block, not just the last one. The wallet looks exactly as it did before.",
+   "remember": "Unhandled error = the whole block is undone.",
+   "why": "When a PL/SQL block is called from the client, Oracle treats the call as a single statement with an implicit savepoint before it. If an exception reaches the client unhandled, Oracle rolls back to that savepoint, undoing the first UPDATE and the INSERT as well; the COMMIT never runs. If the block had a WHEN OTHERS handler that swallowed the error, the first two changes would stay pending instead.",
+   "tip": "Mention that handling and swallowing an exception changes transaction outcome, so handlers must re-raise or roll back explicitly.",
+   "steps": [
+    {
+     "say": "Step one. Debit five hundred from U1 and log the order.",
+     "find": "UPDATE wallet SET balance = balance - 500 WHERE user_id = 'U1';",
+     "to": "INSERT INTO order_log VALUES (1, 'U1', 500);"
+    },
+    {
+     "say": "Step two. Debiting eight hundred from U2 would go negative, so the check fails.",
+     "find": "UPDATE wallet SET balance = balance - 800 WHERE user_id = 'U2';"
+    },
+    {
+     "say": "Step three. No handler catches it, so the commit never runs.",
+     "find": "COMMIT;"
+    },
+    {
+     "say": "Finally, Oracle undoes the whole block, so both balances are unchanged.",
+     "find": "SELECT user_id, balance FROM wallet ORDER BY user_id;"
+    }
+   ],
+   "by": "claude"
   }
  ],
  "lessons": [
@@ -91670,6 +93238,18 @@
    "example": "WITH t AS (\n  SELECT TIMESTAMP '2026-12-24 09:00:00' AS start_ts,\n         TIMESTAMP '2026-12-24 11:30:15' AS end_ts\n  FROM dual\n)\nSELECT end_ts - start_ts AS gap,\n       EXTRACT(HOUR FROM (end_ts - start_ts)) AS hrs,\n       EXTRACT(MINUTE FROM (end_ts - start_ts)) AS mins\nFROM t;",
    "gotcha": "Multiplying a TIMESTAMP difference by 24 fails or misleads; EXTRACT the parts or CAST both values to DATE first.",
    "line": "DATE differences are numbers of days, but TIMESTAMP differences are INTERVALs, so I use EXTRACT to get hours and minutes.",
+   "by": "claude"
+  },
+  {
+   "id": "fl20261225",
+   "concept": "LATERAL, CROSS APPLY and OUTER APPLY",
+   "why": "Interviewers like asking for top-N per row, and APPLY solves it in one readable query.",
+   "simple": "Imagine going to each shop with a notebook and asking a question only that shop can answer, like its latest receipt. A normal join cannot ask a different question per row. APPLY can: it runs a small query for every row on the left. OUTER APPLY writes a blank line when the shop has nothing; CROSS APPLY skips that shop.",
+   "remember": "APPLY = a subquery that can see the current row.",
+   "explain": "From Oracle 12c, an inline view after LATERAL, CROSS APPLY or OUTER APPLY may reference columns of tables listed before it. CROSS APPLY works like an inner join and removes outer rows when the subquery returns nothing. OUTER APPLY works like a left outer join and keeps them with NULLs. Because the subquery is correlated, ORDER BY with FETCH FIRST n ROWS ONLY inside it gives a clean top-N per outer row.",
+   "example": "WITH stores AS (\n  SELECT 'S1' AS store_id FROM dual UNION ALL\n  SELECT 'S2' FROM dual\n), bills AS (\n  SELECT 'S1' AS store_id, 820 AS amount, 1 AS seq FROM dual UNION ALL\n  SELECT 'S1', 1250, 2 FROM dual\n)\nSELECT s.store_id, b.amount\nFROM stores s\nOUTER APPLY (\n  SELECT x.amount FROM bills x\n  WHERE x.store_id = s.store_id\n  ORDER BY x.seq DESC\n  FETCH FIRST 1 ROW ONLY\n) b;",
+   "gotcha": "CROSS APPLY silently drops outer rows with no match; use OUTER APPLY when every outer row must appear.",
+   "line": "I use OUTER APPLY with FETCH FIRST for top-N per row because it keeps rows that have no match, like a LEFT JOIN.",
    "by": "claude"
   }
  ]

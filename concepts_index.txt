@@ -912,6 +912,21 @@ f20261224-12|A|plsql|Inner block keeps loop going after error|HR/Payroll
 f20261224-13|A|plsql|Flashback query AS OF restores deleted rows|Logistics/Shipments
 f20261224-14|A|plsql|FOR UPDATE WAIT n raises ORA-30006|Hotels/Room bookings
 f20261224-15|A|plsql|INVISIBLE column skipped by SELECT * and positional INSERT|Gaming/Player profiles
+f20261225-1|E|sql|Top sellers with SUM and FETCH FIRST|Quick commerce/Christmas cake orders TREND:Christmas Quick Commerce Rush
+f20261225-2|E|sql|ROUND of AVG per group|Education/School marks
+f20261225-3|E|sql|CEIL for per-minute call billing|Telecom/Call billing
+f20261225-4|M|sql|Close above full 3-day average|Treasury/Commodity desk TREND:Silver Price Rally
+f20261225-5|M|sql|Business-day cutoff with DATE minus hours|Food delivery/Cloud kitchen
+f20261225-6|M|sql|Show zero-count bands with LEFT JOIN|Airlines/Flight delays
+f20261225-7|M|sql|Overtime from DATE difference times 24|HR/Attendance
+f20261225-8|M|sql|Trial to paid within 7 days self-join|Streaming/Subscriptions
+f20261225-9|A|sql|Rate on a date with a default fallback|Banking/Fixed deposits TECH:Product Price at a Given Date
+f20261225-10|A|sql|OUTER APPLY keeps rows with no match|Retail/Store billing
+f20261225-11|A|sql|Capped carry-forward with recursive WITH|Telecom/Data rollover
+f20261225-12|A|sql|Top 3 per group as columns|Gaming/Regional leaderboard
+f20261225-13|A|plsql|VARCHAR2-key array loops in string order|Electricity/Meter readings
+f20261225-14|A|plsql|Row trigger reads own table: ORA-04091|Healthcare/Doctor appointments
+f20261225-15|A|plsql|Unhandled error undoes the whole block|E-commerce/Wallet payments
 l01|lesson|ROWS versus RANGE window frames
 l02|lesson|Partition pruning
 l03|lesson|SELECT FOR UPDATE SKIP LOCKED
@@ -959,3 +974,4 @@ fl20261219|lesson|NOCOPY compiler hint in PL/SQL
 fl20261220|lesson|Direct-path INSERT with APPEND hint
 fl20261223|lesson|KEEP DENSE_RANK FIRST and LAST
 fl20261224|lesson|TIMESTAMP minus TIMESTAMP gives INTERVAL
+fl20261225|lesson|LATERAL, CROSS APPLY and OUTER APPLY
